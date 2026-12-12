@@ -1,85 +1,141 @@
 # AGENTS.md — Agenda Bilbao
 
-Instrucciones para cualquier agente de IA que trabaje en este repositorio. **La misión completa está en [`SPECS.md`](SPECS.md): léela entera antes de escribir código.**
+Instrucciones técnicas para cualquier agente de IA que trabaje en este repositorio, y útiles también para personas. **Qué es el proyecto, su estado y lo que queda por hacer están en [`SPECS.md`](SPECS.md)**: plan en §7, pendientes en §8 y registro de decisiones en §12.
 
 ## Qué es este proyecto
 
-Una web estática y bilingüe (castellano / euskera) que muestra la agenda municipal de Bilbao (Open Data del Ayuntamiento). Está pensada para el móvil, la tablet y el ordenador, y el foco es la experiencia de usuario. Los datos se descargan y se normalizan cada día con GitHub Actions, y la web se publica en GitHub Pages.
+Una web estática y bilingüe (castellano / euskera) con la agenda cultural de Bilbao. Está pensada para el móvil, la tablet y el ordenador, y el foco es la experiencia de usuario. El objetivo a medio plazo es una guía de la ciudad (SPECS §1). Se publica en GitHub Pages: <https://debilbao.github.io/bilbao-agenda/>.
+
+## Arquitectura en una vista
+
+```
+KulturKlik (API de Open Data Euskadi; fuente principal, de hoy a 30 días)
+XML Agenda Municipal ES/EU (+ JSON para formato; complemento: permanentes y programas)
+        │  descarga desde un Mac (launchd → scripts/actualizar.sh)
+        ▼
+pipeline/ (Python, solo librería estándar)
+  normaliza → empareja ES/EU → fusiona XML y KulturKlik
+  → ubica: data/lugares.json (OSM, GeoBilbao, confirmados por el usuario) → caché → Nominatim
+  → valida → site/data/agenda.json (índice) + site/data/eventos/<id>.json (fichas)
+        │  commit y push a main
+        ▼
+GitHub Actions «Publicar» (cada push a main): tests → site/ a GitHub Pages
+        ▼
+Navegador: site/ estático (HTML, CSS y JS vanilla, módulos ES, sin build) + Leaflet
+```
+
+El detalle está en SPECS §2 (fuentes), §3 (normalización) y §4 (arquitectura y modelo de datos).
 
 ## Reglas de oro
 
-1. **Trabaja por fases** (SPECS §7). Al terminar cada fase, para, resume lo que has hecho y lo que queda pendiente, y espera el OK del usuario.
-2. **Si algo no está en SPECS o es ambiguo, pregunta** antes de decidir. Cuando haya una decisión nueva, añádela a SPECS §12, «Registro de decisiones».
+1. **Encargos acotados.** Cada encargo va en su rama y su PR (CLAUDE.md). Al terminar, para, resume y espera al usuario.
+2. **Si algo no está en SPECS o es ambiguo, pregunta** antes de decidir. Las decisiones nuevas se anotan en SPECS §12.
 3. **UX primero.** Ante la duda, elige lo que haga la web más rápida, clara y accesible en el móvil.
-4. **Sin dependencias nuevas sin permiso.** El pipeline usa solo la librería estándar de Python. El frontend es HTML, CSS y JS vanilla (módulos ES), sin bundler ni npm. La única excepción aprobada es **Leaflet**, que se copia en `site/vendor/`.
-5. **Nada de terceros en tiempo de ejecución:** sin CDNs, Google Fonts, analítica ni cookies. Las únicas excepciones son las teselas de OpenStreetMap y las imágenes de los eventos de KulturKlik, solo desde `opendata.euskadi.eus` (SPECS §7.1.4, paso 5).
-6. **No te hagas pasar por el Ayuntamiento:** no uses su escudo, su logo ni su marca. Cita siempre la fuente y la licencia (CC BY 3.0 ES) e indica «Web no oficial».
-7. **Sé respetuoso con los servicios externos:** pide cada feed una sola vez por ejecución. Con Nominatim, como máximo 1 petición por segundo y siempre con caché. Usa un `User-Agent` con el nombre del proyecto y la URL del repo, **nunca datos personales** (ni emails ni nombres).
-8. **No hagas push, no publiques y no cambies la configuración de GitHub** sin que el usuario lo pida expresamente. No hagas commit de secretos.
+4. **Sin dependencias nuevas sin permiso.** El pipeline usa solo la librería estándar de Python. El frontend es HTML, CSS y JS vanilla (módulos ES), sin bundler ni npm. La única excepción aprobada es **Leaflet**, copiado en `site/vendor/`.
+5. **Nada de terceros en tiempo de ejecución:** sin CDNs, Google Fonts, analítica ni cookies. Solo hay dos excepciones, y las dos están en la CSP (`site/index.html`):
+   - las teselas de OpenStreetMap;
+   - las imágenes de los eventos de KulturKlik, solo desde `https://opendata.euskadi.eus`.
+6. **No te hagas pasar por nadie.** No uses el escudo, el logo ni la marca del Ayuntamiento de Bilbao ni del Gobierno Vasco. Cita siempre las dos fuentes con su licencia (KulturKlik, CC BY 4.0; Ayuntamiento, CC BY 3.0 ES) e indica «Web no oficial».
+7. **Sé respetuoso con los servicios externos.** Pide cada feed o página una sola vez por ejecución. Con Nominatim, como máximo 1 petición por segundo y siempre con caché. Usa un `User-Agent` con el nombre del proyecto y la URL del repositorio, **nunca datos personales** (ni emails ni nombres).
+8. **No hagas push a `main`, no publiques y no cambies la configuración de GitHub** sin que el usuario lo pida expresamente. No hagas commit de secretos.
+
+## Reglas de datos aprendidas
+
+Están documentadas en SPECS §3 y §12. Estas son las que más fácil se rompen:
+
+- **Fechas de KulturKlik:** llegan como `AAAA-MM-DDT00:00:00Z`. Se lee la parte `AAAA-MM-DD` como **fecha local, sin convertir de zona**.
+- **Coordenadas de KulturKlik:** `municipalityLatitude/Longitude` son las **del municipio**. **Nunca** se usan como ubicación de un evento.
+- **Fechas del XML municipal:** se toman **siempre del feed ES**. El EU tiene ids distintos y fechas a veces corruptas.
+- **JSON municipal:** nunca se usa sin validarlo contra el XML, porque arrastra la descripción del evento anterior. Solo sirve para recuperar formato.
+- **Lugar deducido** (`lugar_deducido`): a un evento de KulturKlik sin lugar se le asigna el de `lugares.json` que nombren su título o su descripción, **solo si nombran exactamente uno**.
+  - Nunca se eligen los lugares con `"deducir": false`: el Ayuntamiento y El Arenal.
+  - Nunca se deduce en festivales, desfiles, recorridos, kalejiras ni rutas, porque su texto nombra sitios de paso.
+- **«Varios lugares»** (`varios_lugares`): solo en eventos **sin lugar ni dirección**, y en estos casos:
+  - los de categoría festival;
+  - los desfiles, recorridos y kalejiras;
+  - los programas municipales (categoría `programas` del XML).
+- **Mejor sin ubicación que en el sitio equivocado.** Las coordenadas que se añadan a `lugares.json` deben estar verificadas (en OSM o en GeoBilbao) o confirmadas por el usuario, y anotadas con su origen.
+- **Estado:** «(APLAZADO)» y «(CANCELADO)», y sus formas en euskera, se quitan del título y pasan al campo `estado`.
+- **Respaldo:**
+  - Si falla KulturKlik, no se publica nada y la web sigue con los últimos datos buenos.
+  - Si falla el XML municipal, se publica con KulturKlik y con los eventos municipales de la última publicación, si tiene 7 días o menos.
+
+## Acceso a las fuentes
+
+| Fuente | Desde el Mac | Desde GitHub Actions |
+|---|---|---|
+| XML y JSON de `www.bilbao.eus` | Sí | **No**: 403 en todo el dominio, con cualquier User-Agent (cortafuegos del Ayuntamiento, 10-12-2026) |
+| API de KulturKlik (`api.euskadi.eus`) e imágenes (`opendata.euskadi.eus`) | Sí | **Sí**: HTTP 200, comprobado el 11-12-2026 con un workflow temporal que ya se ha retirado |
+| GeoBilbao WFS (`www.geobilbao.eus`) | Sí | Sin comprobar. No lo usa el pipeline: se consultó a mano para curar `lugares.json` |
+| Nominatim | Sí: con caché y como máximo 30 peticiones por ejecución | No se usa |
+
+Como el XML municipal solo se puede descargar desde fuera de la nube, **todo se descarga desde el Mac**.
+
+## Actualización de los datos
+
+- **launchd en un Mac siempre encendido.** `scripts/programar-macos.sh` instala el LaunchAgent `io.github.debilbao.bilbao-agenda`, que ejecuta `scripts/actualizar.sh` a estas horas:
+  - **7:30 y 10:30**, sin forzar. La segunda es un reintento: no hace nada si los datos ya son de hoy.
+  - **13:30**, con `--forzar`, para recoger lo que el Ayuntamiento añade por la mañana.
+- **Clon dedicado** en `~/Servicios/bilbao-agenda`, en `main` y con la identidad de git local. **No se trabaja en él.**
+- **Registro** en `~/Library/Logs/bilbao-agenda.log`, recortado a 5000 líneas.
+- **Opciones:** `scripts/programar-macos.sh --probar` la lanza ahora y enseña el registro; `--quitar` la desinstala.
+- `actualizar.sh` pasa los tests, regenera los datos, hace commit de `site/data/` y `data/geocache.json` y hace push a `main`. Ese push dispara «Publicar».
 
 ## Stack y estructura
 
 - **Pipeline:** Python ≥ 3.11 (en Actions, 3.12), solo librería estándar: `urllib`, `xml.etree`, `html.parser`, `json`, `zoneinfo`, `unittest`.
-- **Frontend:** `site/`, que se sirve tal cual. No hay paso de build.
+- **Frontend:** `site/`, que se sirve tal cual, sin paso de build.
 - La estructura de carpetas está en SPECS §4.1. Respétala.
 
 ## Comandos
 
 ```bash
-# Generar los datos a partir de las fixtures (sin red)
+# Tests del pipeline
+python3 -m unittest discover -s pipeline/tests -v
+
+# Generar los datos a partir de las fixtures (sin red), en una carpeta aparte
 python3 pipeline/build_data.py \
   --es pipeline/tests/fixtures/AgendaMunicipal.xml \
   --eu pipeline/tests/fixtures/AgendaMunicipal_eu.xml \
   --json pipeline/tests/fixtures/EventosInfoBilbao.json \
   --json-eu pipeline/tests/fixtures/EventosInfoBilbao_eu.json \
   --kulturklik pipeline/tests/fixtures/kulturklik \
-  --out site/data/agenda.json --offline --today 2026-12-10
+  --out /tmp/agenda-prueba/agenda.json --offline --today 2026-12-10
 
-# Generar los datos con los feeds reales y el API de KulturKlik (una petición por feed o página; úsalo con moderación)
-python3 pipeline/build_data.py --out site/data/agenda.json --offline
+# Generar los datos con las fuentes reales (una petición por feed o página; con moderación)
+python3 pipeline/build_data.py --out /tmp/agenda-prueba/agenda.json --offline
 
-# Tests del pipeline
-python3 -m unittest discover -s pipeline/tests -v
-
-# Actualizar los datos publicados (modo manual: el Ayuntamiento bloquea GitHub Actions)
+# Actualizar los datos publicados a mano (normalmente lo hace la tarea del Mac)
 scripts/actualizar.sh            # no hace nada si ya se actualizó hoy; --forzar para repetir
 
 # Servir la web en local
 python3 -m http.server 8000 -d site   # → http://localhost:8000
 ```
 
-## Lo que hay que saber de los datos (resumen; el detalle está en SPECS §2–3)
-
-- El **XML ES** es la fuente de verdad. El **XML EU** aporta los textos en euskera, pero sus **ids son distintos** y sus **fechas pueden venir corruptas**: las fechas se toman siempre del feed ES.
-- **Nunca uses el JSON sin validarlo contra el XML:** tiene un error de arrastre (un evento hereda la descripción del anterior). Solo se aprovecha para recuperar formato (los espacios del título y el HTML de las observaciones), y únicamente cuando su texto coincide con el del XML.
-- En el XML, las `observaciones` llegan **sin HTML** y la `info` trae las comillas escapadas (`href=\"…\"`).
-- El feed **solo trae los eventos activos hoy**. «Mañana» y «Fin de semana» se construyen con los eventos de varios días, y la interfaz lo explica.
-- Las fechas vienen en **dos formatos** (`DD-MM-AAAA` y `AAAA-MM-DD HH:MM:SS`). La `hora` es texto libre y puede faltar.
-- Las descripciones son HTML que hay que **sanear en el pipeline** (lista de etiquetas permitidas y reparación de URLs rotas).
-- El servidor no tiene CORS, así que el navegador **nunca** lee el feed directamente: solo lee `site/data/agenda.json` (índice) y `site/data/eventos/<id>.json` (fichas, al abrir el detalle).
-- El feed puede llegar con espacios o líneas en blanco antes de `<?xml`. Recórtalos antes de parsear.
-
 ## Convenciones de código
 
 - **Identificadores** en inglés en el código. **Claves del JSON de datos** en castellano, tal como se definen en SPECS §4.4, sin cambiarlas. Comentarios en castellano, breves y solo cuando aporten algo.
-- **Textos de la interfaz:** solo en `site/i18n/es.json` y `site/i18n/eu.json`, nunca escritos en el código. Marca con `"_revisar": true` las traducciones al euskera que no tengas claras.
-- **JS:** módulos ES pequeños (`state.js`, `filters.js`, `render.js`, `map.js`, `i18n.js`, `ics.js`…), sin globals y con `textContent` por defecto. Solo se usa `innerHTML` para `descripcion_html`, que ya viene saneado.
+- **Textos de la interfaz:** solo en `site/i18n/es.json` y `site/i18n/eu.json`, nunca escritos en el código. Los textos en euskera sin validar se escriben como `{ "texto": "…", "_revisar": true }` hasta que el usuario los revise.
+- **JS:**
+  - Módulos ES pequeños (`state.js`, `filters.js`, `render.js`, `map.js`, `detail.js`, `i18n.js`, `ics.js`…), sin globals.
+  - `textContent` por defecto. `innerHTML` solo para `descripcion_html`, que ya llega saneado.
+  - No pases `null` a `Element.append`, porque lo escribe como texto.
+- **Service worker:** al cambiar la lista de ficheros o el comportamiento de la caché, sube `VERSION` en `site/sw.js`.
 - **CSS:** mobile-first, custom properties para los colores de las categorías y los temas claro y oscuro, unidades relativas y `:focus-visible`.
-- **Fechas:** se calculan siempre en la zona horaria **Europe/Madrid**, tanto en el pipeline como en el cliente.
-- **Python:** funciones puras en `normalize.py` y `match.py`, fáciles de testear. Con type hints.
+- **Fechas:** se calculan siempre en la zona **Europe/Madrid**, tanto en el pipeline como en el cliente, salvo las de KulturKlik, que se leen sin convertir.
+- **Python:** funciones puras en `normalize.py` y `match.py`, fáciles de testear, con type hints.
 
 ## Antes de dar una tarea por terminada
 
 1. `python3 -m unittest discover -s pipeline/tests` pasa sin errores.
-2. El pipeline regenera `agenda.json` a partir de las fixtures y el JSON resultante cumple el modelo de SPECS §4.4.
-3. Has revisado la web en local a 360, 768 y 1440 px, en castellano y en euskera, en modo claro y en modo oscuro, y manejándola solo con el teclado.
-4. Has repasado los criterios de aceptación de SPECS §8 que afectan a la fase. Indica cuáles se cumplen y cuáles no, **sin maquillar los resultados**.
-5. La consola del navegador no muestra errores.
+2. Si se ha tocado el pipeline, regenera los datos a partir de las fixtures en una carpeta aparte y comprueba que cumplen el modelo de SPECS §4.4.
+3. Si se ha tocado la web, revísala como indica CLAUDE.md: 390, 1024 o 1280 y 1500 px; ES y EU; claro y oscuro; teclado; consola limpia.
+4. Informa de lo que funciona, de lo que falla y de lo que no se ha podido comprobar, **sin maquillar los resultados**.
 
 ## Qué no hacer
 
 - No añadas frameworks (React, Vue…), bundlers ni dependencias de npm.
-- No guardes histórico de eventos pasados: está fuera de alcance.
+- No guardes histórico de eventos pasados: está fuera de alcance (SPECS §1).
 - No uses Netlify ni otros servicios de pago.
-- No inventes datos (precios, imágenes, coordenadas no verificadas). Si falta un dato, la interfaz lo dice o lo omite.
+- No inventes datos: ni precios, ni imágenes, ni coordenadas sin verificar. Si falta un dato, la interfaz lo dice o lo omite.
 - No ignores los fallos de los tests ni desactives salvaguardas para que algo «funcione».
