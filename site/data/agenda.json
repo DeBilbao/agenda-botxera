@@ -1,6 +1,6 @@
 {
  "version": 2,
- "generado": "2026-12-12T13:30:32+01:00",
+ "generado": "2026-12-12T20:30:26+01:00",
  "fecha_feed": "2026-12-12",
  "fecha_ayuntamiento": "2026-12-12",
  "fuente": {
@@ -428,10 +428,7 @@
     "es": "Biblioteca de Bilbao (Begoña)",
     "eu": "Bilboko Liburutegia (Begoña)"
    },
-   "direccion": {
-    "es": "Calle Circo Amateur Del Club Deportivo 2 48004 Bilbao",
-    "eu": "Kalea Club Deportivoren Zirko Amateurraren 2 48004 Bilbao"
-   },
+   "direccion": null,
    "distrito": "Begoña",
    "coords": [
     43.24986,
@@ -471,10 +468,7 @@
     "es": "Biblioteca de Bilbao (Deusto)",
     "eu": "Bilboko Liburutegia (Deusto)"
    },
-   "direccion": {
-    "es": "Avenida Aguirre Lehendakari 42 48014 Bilbao",
-    "eu": "Etorbidea Agirre Lehendakariaren 42 48014 Bilbao"
-   },
+   "direccion": null,
    "distrito": "Deusto",
    "coords": [
     43.2723,
@@ -6463,10 +6457,10 @@
    "varios_lugares": false,
    "lugar_deducido": false,
    "fuente": "kulturklik",
-   "estado": null,
+   "estado": "agotado",
    "precio": {
-    "es": "59 / 98 € (AGOTADAS)",
-    "eu": "59 / 98 € (AGORTUTA)"
+    "es": "59 / 98 €",
+    "eu": "59 / 98 €"
    }
   },
   {
@@ -7691,11 +7685,8 @@
    "varios_lugares": false,
    "lugar_deducido": false,
    "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "AGOTADAS",
-    "eu": "AGORTUTA"
-   }
+   "estado": "agotado",
+   "precio": null
   },
   {
    "id": "2026092810115497",
@@ -7802,10 +7793,10 @@
    "varios_lugares": false,
    "lugar_deducido": false,
    "fuente": "kulturklik",
-   "estado": null,
+   "estado": "agotado",
    "precio": {
-    "es": "15 € (AGOTADAS)",
-    "eu": "15 € (AGORTUTA)"
+    "es": "15 €",
+    "eu": "15 €"
    }
   },
   {
@@ -7990,10 +7981,10 @@
    "varios_lugares": false,
    "lugar_deducido": false,
    "fuente": "kulturklik",
-   "estado": null,
+   "estado": "agotado",
    "precio": {
-    "es": "25 / 30 € (AGOTADAS)",
-    "eu": "25 / 30 € (AGORTUTA)"
+    "es": "25 / 30 €",
+    "eu": "25 / 30 €"
    }
   },
   {
@@ -8104,10 +8095,10 @@
    "varios_lugares": false,
    "lugar_deducido": false,
    "fuente": "kulturklik",
-   "estado": null,
+   "estado": "agotado",
    "precio": {
-    "es": "20 € (AGOTADAS)",
-    "eu": "20 € (AGORTUTA)"
+    "es": "20 €",
+    "eu": "20 €"
    }
   },
   {
@@ -9244,10 +9235,10 @@
    "varios_lugares": false,
    "lugar_deducido": false,
    "fuente": "kulturklik",
-   "estado": null,
+   "estado": "agotado",
    "precio": {
-    "es": "27 / 30 € (AGOTADAS)",
-    "eu": "27 / 30 € (AGORTUTA)"
+    "es": "27 / 30 €",
+    "eu": "27 / 30 €"
    }
   },
   {
