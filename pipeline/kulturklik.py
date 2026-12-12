@@ -1,4 +1,4 @@
-"""Descarga de la agenda cultural de KulturKlik (Open Data Euskadi) para Bilbao (SPECS §7.1).
+"""Descarga de la agenda cultural de KulturKlik (Open Data Euskadi) para Bilbao (SPECS §2.2).
 
 Se piden los meses que cubre la ventana de hoy a 30 días (el actual y el
 siguiente), en páginas de 100, recorriendo `totalPages`. Cada URL se pide una

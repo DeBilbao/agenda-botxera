@@ -1,4 +1,4 @@
-"""Categorías (SPECS §3.4, §7.1.4 paso 3): mapeo de KulturKlik y coherencia con el frontend."""
+"""Categorías (SPECS §3.4): mapeo de KulturKlik y coherencia con el frontend."""
 
 import json
 import re

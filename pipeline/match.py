@@ -1,4 +1,4 @@
-"""Emparejamiento de eventos: feed ES ↔ feed EU (SPECS §3.2) y XML municipal ↔ KulturKlik (§7.1.3).
+"""Emparejamiento de eventos: feed ES ↔ feed EU (SPECS §3.2) y XML municipal ↔ KulturKlik (§4).
 
 Los dos feeds traen los mismos eventos en el mismo orden, pero con ids
 distintos. Se empareja por posición validando cada pareja y, si eso falla,
@@ -60,7 +60,7 @@ def match_events(es_events: list[dict], eu_events: list[dict]) -> list[dict | No
     return result
 
 
-# --- XML municipal ↔ KulturKlik (SPECS §7.1.3) --------------------------------
+# --- XML municipal ↔ KulturKlik (SPECS §4) ------------------------------------
 #
 # Los títulos no siempre coinciden («Bajo nieve» / «Rojo Nieve», «Etzakit» /
 # «Etzatik») y el XML a veces no trae lugar, así que se puntúa el parecido del

@@ -146,7 +146,7 @@ export function buildView(events, state, today, now, lang) {
   let sections;
 
   if (state.vista === 'hoy') {
-    // Las exposiciones no tienen pase: van en su propia sección, tras las franjas (SPECS §7.1.4).
+    // Las exposiciones no tienen pase: van en su propia sección, tras las franjas (SPECS §5.2).
     const exhibitions = filtered.filter((e) => e.categoria === 'exposiciones');
     const rest = filtered.filter((e) => e.categoria !== 'exposiciones');
     const started = rest.filter((e) => hasStarted(e, today, now));

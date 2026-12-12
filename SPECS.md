@@ -48,19 +48,19 @@ Inventario de fuentes. «Acceso» indica desde dónde se puede descargar. El det
 |---|---|---|---|---|---|
 | **KulturKlik** (Open Data Euskadi, Gobierno Vasco) | **En uso, principal** | Agenda cultural de Bilbao (provincia 48, municipio 167) de hoy a 30 días: título, fechas, horario, lugar, precio, entradas, imágenes y descripción ES/EU | CC BY 4.0 | API REST JSON (`api.euskadi.eus`). Accesible desde el Mac y desde GitHub Actions | Coordenadas solo del municipio; códigos de idioma sin documentar; el lugar a veces falta (§2.2) |
 | **Agenda Municipal de Bilbao** (Ayuntamiento, Open Data) | **En uso, complemento** | Oferta permanente, programas municipales y la ficha municipal de los eventos que están también en KulturKlik | CC BY 3.0 ES | XML ES/EU y JSON ES/EU (`www.bilbao.eus`). **Solo desde fuera de la nube:** 403 a GitHub Actions | Solo trae lo activo hoy; ids y fechas EU poco fiables; JSON con error de arrastre (§2.3, §3) |
-| **GeoBilbao** (geoportal del Ayuntamiento), WFS `BilbaoTik_Geobilbao`, capas `Bibliotecas` y `CentrosCivicos` | **En uso, a mano** | Coordenadas de equipamientos municipales para `data/lugares.json` | Por confirmar; el README lo cita en los créditos | WFS 2.0, GeoJSON en EPSG:4326 (`www.geobilbao.eus`). Consultado desde el Mac. Desde Actions, sin probar | No lo descarga el pipeline: se consulta al curar lugares (§2.4) |
+| **GeoBilbao** (geoportal del Ayuntamiento), WFS `BilbaoTik_Geobilbao`, capas `Bibliotecas` y `CentrosCivicos` | **En uso, a mano** | Coordenadas de equipamientos municipales para `data/lugares.json` | Cartografía base: CC BY 4.0 (IGN y Ayuntamiento). Datos de las capas: probablemente CC BY 3.0 ES, vía Bilbao Open Data; **sin comprobar capa por capa** | WFS 2.0, GeoJSON en EPSG:4326 (`www.geobilbao.eus`). Consultado desde el Mac. Desde Actions, sin probar | No lo descarga el pipeline: se consulta al curar lugares (§2.4) |
 | **OpenStreetMap / Nominatim** | **En uso** | Teselas del mapa y coordenadas de lugares (curadas y caché) | ODbL | Teselas en el navegador. Nominatim desde el pipeline, con caché | 1 petición por segundo y como máximo 30 por ejecución (§4.5) |
-| **GeoBilbao, capa Eventos** («Para hoy» y «Próximamente») | **Prevista (fase 7)** | Eventos municipales futuros, ya geolocalizados | Por confirmar | WFS de GeoBilbao | **Sin comprobar:** campos, fechas y si es la agenda municipal completa (§7.2) |
-| **Calendario de festivos de Euskadi** (Open Data Euskadi) | **Prevista (fase 7)** | Festivos por municipio, para avisar en la agenda | Por confirmar | JSON e iCal | Sin comprobar |
-| **Capas prácticas de GeoBilbao**: aseos, fuentes, bancos, parques, WiFi, aparcamientos, puntos de recarga, zonas de acceso regulado, ruta del autobús turístico, arte urbano | **Prevista (fases 7 y 8)** | Capa práctica del mapa y «Llegar en coche» | Por confirmar | WFS de GeoBilbao | Sin comprobar qué capas existen con esos nombres |
-| **Lugares de interés turístico de Bilbao** | **Prevista (fase 8)** | Imprescindibles: museos y lugares turísticos | Por confirmar | CSV y RDF, actualización trimestral | Sin comprobar |
-| **Agenda turística de Euskadi** | **Prevista (fase 8)** | Grandes citas del año, con coordenadas | Por confirmar | Por confirmar | Sin comprobar |
+| **GeoBilbao, capa Eventos** («Para hoy» y «Próximamente») | **Prevista (fase 7)** | Eventos municipales futuros, ya geolocalizados | Como las demás capas de GeoBilbao: probablemente CC BY 3.0 ES, **sin comprobar** | WFS de GeoBilbao | **Sin comprobar:** campos, fechas y si es la agenda municipal completa (§7.2) |
+| **Calendario laboral de Euskadi 2026** (Gobierno Vasco): <https://datos.gob.es/es/catalogo/a16003011-calendario-laboral-de-euskadi-para-el-2026> | **Prevista (fase 7)** | Festivos por municipio, identificado con el código EUSTAT, para avisar en la agenda | **Sin comprobar** | Excel, XML, CSV, JSON e iCal | Un conjunto por año: habrá que localizar el de cada año. Acceso desde Actions, sin comprobar |
+| **Capas prácticas de GeoBilbao**: aseos, fuentes, bancos, parques, WiFi, aparcamientos, puntos de recarga, zonas de acceso regulado, ruta del autobús turístico, arte urbano | **Prevista (fases 7 y 8)** | Capa práctica del mapa y «Llegar en coche» | Como las demás capas de GeoBilbao: probablemente CC BY 3.0 ES, **sin comprobar** | WFS de GeoBilbao | Sin comprobar qué capas existen con esos nombres |
+| **Lugares de interés turístico de Bilbao** (Ayuntamiento): <https://datos.gob.es/es/catalogo/l01480209-lugares-de-interes-turistico> | **Prevista (fase 8)** | Imprescindibles: museos y lugares turísticos | CC BY 3.0 ES | CSV y RDF, actualización trimestral. Se sirve desde `bilbao.eus`, así que se descarga desde el Mac (§2.3) | Campos y coordenadas, sin comprobar |
+| **Agenda turística de Euskadi** (Gobierno Vasco): <https://turismo.euskadi.eus/agenda-turistica-de-euskadi/webtur00-recursostop/es/> | **Prevista (fase 8)** | Grandes citas del año, con coordenadas | **Sin comprobar** | API, JSON, GeoJSON, XML y XLSX | Campos, cobertura de Bilbao y acceso desde Actions, sin comprobar |
 | **Euskalmet** (tiempo) | **Más adelante** | Previsión del tiempo | Por confirmar | API con registro | Exige registro (y una clave que no puede ir en la web) |
 | Agenda deportiva de la Diputación de Bizkaia | **Descartada por ahora** | — | — | — | No hay datos abiertos |
 | Open Data Bizkaia | **Descartada por ahora** | — | — | — | No tiene agenda |
 | Incidencias de tráfico | **Descartada por ahora** | — | — | — | Cubre carreteras, no la ciudad |
 
-Las fuentes previstas y descartadas salen del análisis hecho en el chat. Lo que se ha comprobado en este repositorio son solo las fuentes en uso. Antes de usar una prevista, hay que comprobar su licencia, su formato y su acceso, y anotarlos aquí.
+Las fuentes previstas y descartadas salen del análisis hecho en el chat. Las URLs, los formatos y las licencias de las previstas se anotan tal como se conocen, y lo que no se ha verificado lleva «sin comprobar». Lo que se ha comprobado en este repositorio son solo las fuentes en uso. Antes de usar una prevista, hay que comprobar su licencia, su formato y su acceso, y actualizar esta tabla.
 
 ### 2.1 Con cuánta antelación se conocen los eventos
 
@@ -128,6 +128,9 @@ Open Data del Ayuntamiento de Bilbao, «Agenda Municipal de Bilbao»: <https://w
   - `Bibliotecas`: polígonos de los edificios. Se toma el centroide. Atributos `ID`, `NOMBRE_ES`, `DIRECCION` y `CODIGO_POSTAL`.
   - `CentrosCivicos`: puntos. Atributos `Id` y `Nombre`.
 - **En `lugares.json`:** sus lugares llevan `"fuente": "geobilbao"`, `capa` e `id_geobilbao` en lugar de `osm`. Hoy son 6 de los 77 lugares.
+- **Licencia:**
+  - La cartografía base es CC BY 4.0 (IGN y Ayuntamiento).
+  - Los datos de las capas son probablemente CC BY 3.0 ES, a través de Bilbao Open Data. Está **sin comprobar capa por capa**: hay que confirmarlo antes de publicar datos de una capa en la web.
 - **Capas previstas:** Eventos (fase 7) y las capas prácticas (fases 7 y 8). Hay que confirmar sus nombres y campos con el árbol de capas.
 
 ---
@@ -666,7 +669,7 @@ Prioridad: **A**, lo siguiente que conviene hacer; **B**, importante sin prisa; 
 | **Textos en euskera con `_revisar`** | B | — | Quedan 21 claves en `site/i18n/eu.json`: `app.tagline`, `status.stale`, `status.offline`, `status.cached`, `badge.until`, `date.until`, `slot.started`, `empty.day`, `view.label`, `detail.call`, `detail.imageAlt`, `detail.loadError`, `detail.notFound`, `detail.copyFail`, `estado.aplazado.notice`, `estado.cancelado.notice`, `map.noLocation`, `map.missing.one`, `map.missing.other`, `map.includePermanent`, `map.attribution` |
 | **Recordar el lugar de un evento de KulturKlik** cuando desaparece el evento municipal con el que emparejaba | B | 7 | Hoy el lugar que aporta el XML solo se conserva si el feed municipal entero falla (§4.3). Si el feed responde pero ese evento ya no está (por ejemplo, era de varios días y el XML ya no lo trae), el evento de KulturKlik pierde el lugar |
 | Los 5 eventos tipo **sin ubicación** (Candlelight, «Plot Twist», CVCEPHOTO…) | C | — | No traen lugar en KulturKlik ni nombran ninguno. No hay acción posible salvo un dato nuevo de las fuentes |
-| **Histórico diario de los datos en bruto** | C | 7 | Idea de la revisión inicial, sin hacer. Guardar cada día los XML y las páginas de KulturKlik ayudaría a depurar y a tener fixtures nuevas. Hay que decidir si choca con «sin histórico» (§1), que se refiere a los eventos en la web, y dónde se guarda sin engordar el repositorio |
+| **Histórico diario de los datos en bruto** | C | 7 | Idea de la revisión inicial, sin hacer. Guardar cada día los XML y las páginas de KulturKlik ayudaría a depurar y a tener fixtures nuevas. **Propuesta, pendiente de que la apruebe el usuario:** guardarlos en una rama aparte, `datos-brutos`, que no se publica. Así no engordan `main` ni la web. «Sin histórico» (§1) se refiere a los eventos pasados en la web, así que no choca con ella |
 | **Páginas HTML estáticas** para buscadores y vistas previas al compartir | C | 8 | Sin hacer. Hoy todo es una única página: compartir un evento enseña la vista previa genérica |
 | **`<title>` según la vista** (y el evento abierto) | C | 8 | Sin hacer: `app.js` fija siempre `app.title` |
 | **Calendario `.ics` suscribible** con todos los eventos | C | 8 | Sin hacer: hoy solo hay `.ics` por evento, generado en el cliente. Uno suscribible lo tendría que generar el pipeline |
@@ -679,7 +682,8 @@ Prioridad: **A**, lo siguiente que conviene hacer; **B**, importante sin prisa; 
 **Preguntas abiertas:**
 
 - **Nombre de la web**, ahora que va camino de ser una guía y no solo una agenda (§1).
-- Licencia exacta de GeoBilbao y de las fuentes previstas (§2).
+- Licencia de cada capa de GeoBilbao, del calendario laboral y de la Agenda turística de Euskadi (§2).
+- Si se aprueba la rama `datos-brutos` para el histórico de los datos en bruto (§8).
 - Significado de los códigos de idioma `VI`, `OO` y `VS` de KulturKlik (§2.2).
 
 ---
@@ -827,3 +831,4 @@ Ideas que no están en el plan (§7) ni en los pendientes (§8):
 | 2026-12-12 | La ficha escribía «null» como texto cuando faltaban la descripción, el organizador o los enlaces (`Element.append` convierte `null` en texto). Ya pasaba antes; ahora se filtran las partes vacías. `sw.js` pasa a `VERSION` v6. `build_data.py --help` describe el comportamiento actual cuando falla el feed municipal. En `eu.json`, `note.limited` dice «baliteke beste batzuk egotea» y pierden la marca `_revisar` esa clave, `app.description` y `footer.unofficial` (revisadas por el usuario) |
 | 2026-12-12 | Nueva captura del README (`docs/captura.png`, de las 11:31): 1600 × 725 px y paleta de 256 colores, 310 KB. Mismo contenido (lista de hoy, barra de filtros y mapa), así que el texto alternativo no cambia |
 | 2026-12-12 | Puesta al día de AGENTS.md, CLAUDE.md y SPECS (§1–§11) para retomar el proyecto sin contexto previo. La misión pasa a ser un mapa-guía con tres momentos (Ahora, Estos días, Planificar la visita). §2 recoge el inventario de fuentes (en uso, previstas y descartadas), §7 el plan con las fases 7 y 8, y la nueva §8 los pendientes; los criterios de aceptación pasan a §7.5 y los detalles del API de KulturKlik a §2.2. La verificación estándar pasa a 390, 1024 o 1280 y 1500 px. Encontrado al revisar: la ficha no enlaza `web_url` (anotado en §8) |
+| 2026-12-12 | Fuentes previstas con URL, formato y licencia conocidos (calendario laboral de Euskadi, Lugares de interés turístico de Bilbao, Agenda turística de Euskadi); lo no verificado queda como «sin comprobar». GeoBilbao: cartografía base CC BY 4.0 (IGN y Ayuntamiento) y datos de capa probablemente CC BY 3.0 ES, sin comprobar capa por capa. Los comentarios del código que citaban §7.1.x apuntan ya a la numeración nueva. Histórico de datos en bruto: propuesta de rama aparte `datos-brutos`, sin publicar, pendiente de aprobación |
