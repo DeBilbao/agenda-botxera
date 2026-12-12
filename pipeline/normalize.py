@@ -400,13 +400,13 @@ def extract_phones(text: str) -> list[str]:
     return phones
 
 
-# --- KulturKlik (SPECS §7.1.2) -------------------------------------------------
+# --- KulturKlik (SPECS §2.2) ---------------------------------------------------
 
 # Categorías nuevas de la fase 6 (solo llegan desde KulturKlik). Orden de la interfaz en site/js/filters.js.
 KK_ONLY_CATEGORIES = ("cine", "bertsolarismo", "fiestas", "festival")
 ALL_CATEGORIES = (*CATEGORIES, *KK_ONLY_CATEGORIES, FALLBACK_CATEGORY)
 
-# Tipos de KulturKlik (/eventType) → categoría (SPECS §7.1.4, paso 3)
+# Tipos de KulturKlik (/eventType) → categoría (SPECS §3.4)
 KK_TYPE_CATEGORY: dict[int, str] = {
     1: "musica",           # Concierto
     2: "teatro-danza",     # Teatro

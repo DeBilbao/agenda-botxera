@@ -1,4 +1,4 @@
-"""Descarga de KulturKlik (SPECS §7.1): ventana de fechas, paginación y fixtures reales del 11-12-2026."""
+"""Descarga de KulturKlik (SPECS §2.2): ventana de fechas, paginación y fixtures reales del 11-12-2026."""
 
 import contextlib
 import io

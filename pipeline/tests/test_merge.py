@@ -1,4 +1,4 @@
-"""Fusión XML municipal + KulturKlik (SPECS §7.1, paso 2).
+"""Fusión XML municipal + KulturKlik (SPECS §4).
 
 Fixtures: XML municipal del 10-12-2026 y KulturKlik descargado el 11-12-2026
 (trae diciembre entero, así que con --today 2026-12-10 se solapan).

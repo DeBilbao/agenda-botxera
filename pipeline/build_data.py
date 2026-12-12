@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Genera site/data/agenda.json a partir de KulturKlik y de los feeds del Ayuntamiento de Bilbao.
 
-Uso (SPECS §4.2, §7.1):
+Uso (SPECS §4.2):
   python3 pipeline/build_data.py --es <url|fichero> --eu <url|fichero>
       [--json <url|fichero>] [--json-eu <url|fichero>]
       [--kulturklik api|<directorio>|'']
@@ -88,7 +88,7 @@ KK_SOURCE_INFO = {
     "url": "https://opendata.euskadi.eus/api-culture/?api=culture_events",
     "licencia": "CC BY 4.0",
 }
-# Las imágenes solo se enlazan desde este dominio (excepción de la CSP, SPECS §7.1.4 paso 5)
+# Las imágenes solo se enlazan desde este dominio (excepción de la CSP, SPECS §2.2 y §6)
 KK_IMAGE_PREFIX = "https://opendata.euskadi.eus/"
 
 
@@ -166,7 +166,7 @@ def _description(event: dict, json_extra: dict) -> tuple[str | None, list[dict[s
     return combined or None, links
 
 
-# Campos añadidos en la fase 6 (SPECS §7.1). Los eventos municipales los llevan vacíos.
+# Campos añadidos en la fase 6 (SPECS §4.4). Los eventos municipales los llevan vacíos.
 _EXTRA_FIELDS_DEFAULT = {"estado": None, "precio": None, "entradas_url": None, "web_url": None, "imagenes": []}
 # Los calcula locate_events: varios lugares (sin lugar único) y lugar deducido del texto.
 _PLACE_FLAGS_DEFAULT = {"varios_lugares": False, "lugar_deducido": False}
@@ -305,7 +305,7 @@ def build_kk_event(item: dict, report: Report) -> dict | None:
 
 
 def merge_sources(municipal: list[dict], kk_events: list[dict], report: Report) -> list[dict]:
-    """Fusión (SPECS §7.1.4 paso 2): si un evento del XML empareja, gana KulturKlik y se le añade
+    """Fusión (SPECS §4): si un evento del XML empareja, gana KulturKlik y se le añade
     la ficha municipal; si no, el evento del XML se publica tal cual."""
     matches = match_sources(municipal, kk_events)
     by_id = {e["id"]: e for e in kk_events}

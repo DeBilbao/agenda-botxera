@@ -101,7 +101,7 @@ function links(event) {
       h('li', {}, externalLink(l.url, l.texto || l.url, 'i-external', 'detail__link')))));
 }
 
-// Imagen de KulturKlik (SPECS §7.1.4, paso 5): solo de opendata.euskadi.eus, con carga diferida.
+// Imagen de KulturKlik (SPECS §5.5): solo de opendata.euskadi.eus, con carga diferida.
 // Si no carga, se quita la figura entera para no dejar un hueco roto.
 const IMAGE_ORIGIN = 'https://opendata.euskadi.eus/';
 function image(event) {
