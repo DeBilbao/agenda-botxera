@@ -481,6 +481,46 @@ def split_status(title: str | None) -> tuple[str | None, str | None]:
     return title[match.end():].strip() or None, _STATUS_VALUE[fold(match.group(1))[:5]]
 
 
+# Entradas agotadas: «(AGOTADAS)», «AGOTADO», «SOLD OUT», «(AGORTUTA)». Solo cuenta si la marca va sola
+# (todo el texto, o entre paréntesis o corchetes al principio o al final, o separada por un guion);
+# «(viernes AGOTADAS)» es un pase agotado de varios y no marca el evento.
+_SOLD_OUT = r"(?:agotad[oa]s?|sold[\s-]*out|agortut(?:a|ak))"
+_SOLD_OUT_PATTERNS = (
+    re.compile(r"^\W*" + _SOLD_OUT + r"\W*$", re.IGNORECASE),
+    re.compile(r"^\s*[(\[]\s*¡?" + _SOLD_OUT + r"!?\s*[)\]]\s*", re.IGNORECASE),
+    re.compile(r"\s*[(\[]\s*¡?" + _SOLD_OUT + r"!?\s*[)\]]\s*$", re.IGNORECASE),
+    re.compile(r"^\s*¡?" + _SOLD_OUT + r"!?\s*[-–—:|]\s+", re.IGNORECASE),
+    re.compile(r"\s+[-–—|]\s*¡?" + _SOLD_OUT + r"!?\s*$", re.IGNORECASE),
+)
+
+
+def split_sold_out(text: str | None) -> tuple[str | None, bool]:
+    """Separa la marca de entradas agotadas de un título o un precio: (texto sin la marca, agotado)."""
+    text = clean_text(text)
+    if not text:
+        return None, False
+    for pattern in _SOLD_OUT_PATTERNS:
+        if pattern.search(text):
+            return clean_text(pattern.sub(" ", text, count=1)) or None, True
+    return text, False
+
+
+_STATUS_PRIORITY = ("cancelado", "aplazado", "agotado")
+
+
+def merge_status(*statuses: str | None) -> str | None:
+    """El estado más grave de varios (cancelado > aplazado > agotado), o None."""
+    return next((s for s in _STATUS_PRIORITY if s in statuses), None)
+
+
+def _strip_sold_out(title: str | None, status: str | None) -> tuple[str | None, str | None]:
+    """Marca de agotadas en un título. Un título que es solo la palabra («Sold Out») es un título, no una marca."""
+    stripped, sold_out = split_sold_out(title)
+    if not sold_out or not stripped:
+        return title, status
+    return stripped, merge_status(status, "agotado")
+
+
 _TRAILING_PAREN_RE = re.compile(r"\s*\(([^()]*)\)\s*$")
 
 
@@ -493,12 +533,14 @@ def _is_place_suffix(content: str, place: str | None) -> bool:
 
 
 def clean_kk_title(title: str | None, place: str | None = None) -> tuple[str | None, str | None]:
-    """Título de KulturKlik sin ruido: (título, estado). Estado: aplazado | cancelado | None.
+    """Título de KulturKlik sin ruido: (título, estado). Estado: aplazado | cancelado | agotado | None.
 
-    Quita el prefijo «Entradas» y el sufijo entre paréntesis con la fecha o con
-    el lugar del evento («(10 y 11 de diciembre - Bilbao)», «(Santana 27)»).
+    Quita el prefijo «Entradas», la marca de entradas agotadas y el sufijo entre
+    paréntesis con la fecha o con el lugar del evento («(10 y 11 de diciembre - Bilbao)»,
+    «(Santana 27)»).
     """
     title, status = split_status(title)
+    title, status = _strip_sold_out(title, status)
     if not title:
         return None, status
     title = _TICKETS_RE.sub("", title)
@@ -506,6 +548,8 @@ def clean_kk_title(title: str | None, place: str | None = None) -> tuple[str | N
     suffix = _TRAILING_PAREN_RE.search(title)
     if suffix and suffix.start() > 0 and _is_place_suffix(suffix.group(1), place):
         title = title[:suffix.start()].strip()
+    # La marca también puede quedar al final al quitar el sufijo de fecha: «X (AGOTADAS) (5 de diciembre - Bilbao)»
+    title, status = _strip_sold_out(title, status)
     # Sin clean_title: los títulos de KulturKlik no traen frases pegadas, y separarlas rompería «"…?"»
     return clean_text(title), status
 

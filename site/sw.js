@@ -8,7 +8,7 @@
 // - Teselas de OSM y otros orígenes: no pasan por aquí.
 // Sube VERSION al cambiar la lista SHELL o el formato de los datos.
 
-const VERSION = 'v6'; // v6: precio, entradas, estado e imágenes (fase 6)
+const VERSION = 'v7'; // v7: agotadas, web del evento e imagen decorativa
 const SHELL_CACHE = `agenda-shell-${VERSION}`;
 const DATA_CACHE = 'agenda-data';
 const DATA_PATH = 'data/agenda.json';

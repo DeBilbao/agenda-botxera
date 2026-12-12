@@ -88,6 +88,7 @@ Las fuentes previstas y descartadas salen del análisis hecho en el chat. Las UR
   - **Fechas:** llegan como `2026-12-12T00:00:00Z`. Se lee `AAAA-MM-DD` como **fecha local, sin convertir**.
   - **Títulos:** se quitan el prefijo «Entradas» y los sufijos de fecha y lugar («(10 y 11 de diciembre - Bilbao)»). No pasan por `clean_title`.
   - **Estado:** «(APLAZADO)» / «(ATZERATUTA)» y «(CANCELADO)», «(SUSPENDIDO)» / «(bertan behera)», con mayúsculas variables y como prefijo, se quitan del título y pasan a `estado` (`aplazado` o `cancelado`).
+  - **Entradas agotadas:** «AGOTADAS», «AGOTADO», «SOLD OUT» o «AGORTUTA» en el título o en el precio (`normalize.split_sold_out`). Solo cuenta si la marca va sola: todo el texto, o entre paréntesis o corchetes al principio o al final, o separada por un guion. En ese caso se quita (`15 € (AGOTADAS)` → `15 €`; `Agotadas` → precio `null`) y el estado es `agotado`. Si se refiere a un pase de varios (`27 / 32 € (viernes AGOTADAS)`), el evento no se marca y el precio se queda tal cual. Un título que es solo la palabra («Sold Out») se trata como título. Con varios estados gana el más grave: cancelado > aplazado > agotado.
   - **Horarios:** también «19:30 + 20:30 + 21:30» y texto libre.
   - **Idioma:** el descriptor documenta `es, eu, en, fr, de, bl, na`, pero llegan códigos en mayúsculas. `VI`, `OO` y `VS` **no están documentados** y se publican como `idioma: null`.
   - **Tipos:** 16, mapeados a categorías en `normalize.KK_TYPE_CATEGORY` (§3.4).
@@ -280,7 +281,9 @@ Navegador
 │   ├─ css/  js/  i18n/es.json  i18n/eu.json  icons/  fonts/
 │   ├─ vendor/leaflet/       # Leaflet 1.9.4 copiado en local, sin CDN
 │   └─ data/agenda.json  data/eventos/<id>.json   # generados (se versionan)
-└─ .github/workflows/update.yml   # «Publicar»
+└─ .github/workflows/
+    ├─ update.yml            # «Publicar»: tests y despliegue en cada push a main
+    └─ tests.yml             # «Tests»: tests del pipeline en cada PR
 ```
 
 ### 4.2 CLI del pipeline
@@ -358,7 +361,7 @@ El pipeline escribe primero las fichas, después el índice, y al final borra la
     "gratuito": false,                  // o null
     "idioma": "es",                     // es | eu | bilingue | null
     "organiza": { "es": "…", "eu": "…" },  // o null; en el índice porque se busca en él
-    "estado": null,                     // aplazado | cancelado | null
+    "estado": null,                     // aplazado | cancelado | agotado | null
     "precio": { "es": "10 / 12 €", "eu": "10 / 12 €" }   // o null; texto tal cual
   }]
 }
@@ -433,7 +436,8 @@ Los eventos municipales llevan `estado`, `precio`, `web_url` y `entradas_url` a 
   - Pasos: checkout → Python 3.12 → tests → `upload-pages-artifact` (`site/`) → `deploy-pages`.
   - Permisos: `contents: read`, `pages: write`, `id-token: write`.
   - **No descarga datos.** La versión con descarga programada está en el commit `15a0991`, por si el Ayuntamiento levanta el bloqueo.
-- **No se ejecuta en los PR:** hoy los tests solo corren en el Mac y al publicar (§8).
+- **Tests en los PR: workflow «Tests» (`.github/workflows/tests.yml`).** Se ejecuta en cada `pull_request` contra `main` y pasa los tests del pipeline con Python 3.12, como «Publicar». No despliega nada. Los tests corren, por tanto, en cada PR, en el Mac antes de cada actualización y al publicar.
+- **Protección de `main`:** desde el 12-12-2026, un *ruleset* «Proteger main» impide borrar la rama (*Restrict deletions*) y el force push (*Block force pushes*). No exige PR, para no bloquear los commits de datos de la tarea del Mac.
 - La URL pública está fija en `site/index.html` (`hreflang` y Open Graph). Con un dominio propio hay que cambiarla allí.
 
 ---
@@ -493,7 +497,7 @@ Los eventos municipales llevan `estado`, `precio`, `web_url` y `entradas_url` a 
 - El título, con un máximo de 3 líneas y elipsis.
 - El lugar y el distrito, o «Varios lugares» (icono de ruta), o la marca «Sin ubicación en el mapa».
 - **Etiquetas, en este orden:**
-  - **Aplazado / Cancelado**, la primera y con texto, no solo color: aplazado en colores de aviso, cancelado en rojo lleno;
+  - **Aplazado / Cancelado / Agotadas**, la primera y con texto, no solo color: aplazado en colores de aviso, cancelado en rojo lleno, agotadas con borde y texto en el color del texto;
   - «Gratis»;
   - **precio**, solo si es un importe breve en euros (hasta 14 caracteres, con cifra y «€») y el evento no es gratis;
   - idioma;
@@ -509,18 +513,19 @@ Los eventos municipales llevan `estado`, `precio`, `web_url` y `entradas_url` a 
 
   Si la ficha no llega, aparece un aviso con «Reintentar».
 - **Contenido:**
-  - título, categoría, **aviso de aplazado o cancelado** bajo el título;
+  - título, categoría, etiquetas (con el estado) y **aviso de aplazado o cancelado** bajo el título (agotadas no lleva aviso: lo dicen la etiqueta y el botón);
   - fechas y horario (`hora_texto` íntegro), **precio** (texto tal cual), lugar y dirección, y un minimapa decorativo;
-  - **imagen**: la primera de `imagenes` que empiece por `https://opendata.euskadi.eus/`, entera, con `loading="lazy"` y `referrerpolicy="no-referrer"`. Si no carga, se quita la figura;
+  - **imagen**: la primera de `imagenes` que empiece por `https://opendata.euskadi.eus/`, entera, con `loading="lazy"` y `referrerpolicy="no-referrer"`. Es **decorativa** (`alt=""`): KulturKlik no la describe y el título ya está en la ficha. Si no carga, se quita la figura;
   - descripción, organizador, enlaces y teléfonos.
 - **Acciones:**
-  - **Comprar entradas:** el primer botón y el principal, con `entradas_url` en la lengua de la interfaz o, si falta, la otra. No aparece si el evento está cancelado.
+  - **Comprar entradas:** el primer botón y el principal, con `entradas_url` en la lengua de la interfaz o, si falta, la otra. No aparece si el evento está cancelado. Si está agotado, pasa a «Agotadas · ver en la web» / «Agortuta · ikusi webgunean», con estilo secundario, y «Añadir al calendario» vuelve a ser el principal.
+  - **Web del evento** / «Ekitaldiaren webgunea»: `web_url` (la página del evento en la web de origen: el teatro, la sala, el organizador o la plataforma de venta), justo después de las entradas. Si es la misma URL que la de compra (sin contar el esquema, la barra final ni las mayúsculas del dominio), solo se muestra el botón de entradas. Sin `web_url`, no aparece.
   - **Añadir al calendario:** `.ics` generado en el cliente, con `VTIMEZONE` de Europe/Madrid y `GEO` si hay coordenadas.
     - Un evento de un día con `hora_inicio` se crea con hora. Su duración es `hora_fin` o, si no la hay, 2 h.
     - Si no, se crea un evento de día completo o de un rango de días.
   - **Cómo llegar:** Google Maps en modo ruta, con las coordenadas o con la dirección; `geo:` en Android. No aparece si no hay coordenadas ni dirección.
   - **Compartir:** Web Share API y, si no la hay, «Copiar enlace». Comparte `?lang=xx#/evento/<id>`.
-  - **Ficha oficial** (municipal), **programa** y **llamar** (`tel:`), cuando los hay. `web_url` (la página del evento en la web de origen) se publica, pero la ficha aún no la enlaza (§8).
+  - **Ficha oficial** (municipal), **programa** y **llamar** (`tel:`), cuando los hay.
 
 ### 5.6 Idiomas (es / eu)
 
@@ -662,11 +667,7 @@ Prioridad: **A**, lo siguiente que conviene hacer; **B**, importante sin prisa; 
 | Pendiente | Prioridad | Fase sugerida | Notas |
 |---|---|---|---|
 | Vista **«Próximos días»** | A | 6 (la cierra) | Se dejó para un PR propio: una pestaña más cambia la navegación del móvil y merece su propio diseño |
-| **Entradas agotadas como estado** | A | 6 | Hay un encargo, pero no se implementó: no hay rastro en el código. Marcas en el título: AGOTADAS / AGORTUTA / SOLD OUT. Un pase parcialmente agotado no marca el evento. Botón «Agotadas · ver en la web» en lugar de «Comprar entradas» |
-| **Tests del pipeline en cada PR** | A | — | Hoy solo corren en el Mac (`actualizar.sh`) y al publicar (push a `main`). Necesita un workflow `pull_request` (cambio en la configuración de GitHub: lo decide el usuario) |
-| **La ficha no enlaza `web_url`** | A | 6 | El pipeline publica la página del evento en la web de origen, pero `detail.js` no la muestra. Los eventos que solo están en KulturKlik se quedan sin enlace a su fuente, salvo el de entradas. Encontrado en la puesta al día del 12-12-2026 |
-| **Imagen de la ficha con `alt=""`** (decorativa) | B | 6 | Hoy lleva «Imagen del evento «título»», que repite el título sin aportar nada. Con `alt=""` sobra la clave `detail.imageAlt` |
-| **Textos en euskera con `_revisar`** | B | — | Quedan 21 claves en `site/i18n/eu.json`: `app.tagline`, `status.stale`, `status.offline`, `status.cached`, `badge.until`, `date.until`, `slot.started`, `empty.day`, `view.label`, `detail.call`, `detail.imageAlt`, `detail.loadError`, `detail.notFound`, `detail.copyFail`, `estado.aplazado.notice`, `estado.cancelado.notice`, `map.noLocation`, `map.missing.one`, `map.missing.other`, `map.includePermanent`, `map.attribution` |
+| **Textos en euskera con `_revisar`** | B | — | Quedan 23 claves en `site/i18n/eu.json`: `app.tagline`, `status.stale`, `status.offline`, `status.cached`, `badge.until`, `date.until`, `slot.started`, `empty.day`, `view.label`, `detail.call`, `detail.soldOut`, `detail.web`, `detail.loadError`, `detail.notFound`, `detail.copyFail`, `estado.aplazado.notice`, `estado.cancelado.notice`, `estado.agotado`, `map.noLocation`, `map.missing.one`, `map.missing.other`, `map.includePermanent`, `map.attribution` |
 | **Recordar el lugar de un evento de KulturKlik** cuando desaparece el evento municipal con el que emparejaba | B | 7 | Hoy el lugar que aporta el XML solo se conserva si el feed municipal entero falla (§4.3). Si el feed responde pero ese evento ya no está (por ejemplo, era de varios días y el XML ya no lo trae), el evento de KulturKlik pierde el lugar |
 | Los 5 eventos tipo **sin ubicación** (Candlelight, «Plot Twist», CVCEPHOTO…) | C | — | No traen lugar en KulturKlik ni nombran ninguno. No hay acción posible salvo un dato nuevo de las fuentes |
 | **Histórico diario de los datos en bruto** | C | 7 | Idea de la revisión inicial, sin hacer. Guardar cada día los XML y las páginas de KulturKlik ayudaría a depurar y a tener fixtures nuevas. **Propuesta, pendiente de que la apruebe el usuario:** guardarlos en una rama aparte, `datos-brutos`, que no se publica. Así no engordan `main` ni la web. «Sin histórico» (§1) se refiere a los eventos pasados en la web, así que no choca con ella |
@@ -676,7 +677,6 @@ Prioridad: **A**, lo siguiente que conviene hacer; **B**, importante sin prisa; 
 
 **Para el usuario, fuera del código:**
 
-- **Regla en GitHub** que impida el force push y el borrado de `main`. Hoy `main` no tiene protección ni *rulesets* (comprobado el 12-12-2026).
 - **Solicitud a Open Data Bilbao:** que la agenda municipal incluya eventos futuros, y que se desbloquee el acceso automatizado (GitHub Actions).
 
 **Preguntas abiertas:**
@@ -696,7 +696,7 @@ Prioridad: **A**, lo siguiente que conviene hacer; **B**, importante sin prisa; 
 | **Bloqueo de `bilbao.eus`** a GitHub Actions y a la nube (403) | Descarga desde el Mac. Si el feed municipal falla, se publica con KulturKlik y los eventos municipales de hasta 7 días antes (§4.3). La solicitud a Open Data Bilbao está pendiente (§8) |
 | **Cambios de formato en KulturKlik** (campos, códigos, paginación) | Parseo tolerante, fixtures reales y validación antes de escribir. Si falla la descarga, no se publica y queda la última versión buena. Se pide por páginas de 100 sin depender de un límite. Los códigos desconocidos se publican como `null` |
 | **Cambios de formato en el XML municipal** | Parseo tolerante y tests con fixtures. Respaldo con los datos guardados |
-| **Incidente del 11-12-2026:** el repositorio se borró y se recreó a las 12:59 (hora de Madrid), con la historia reescrita y los commits sin firmar. La numeración de los PR volvió a empezar | Un clon anterior a esa hora no comparte historia con el actual. Para alinearlo, primero se comprueba que no tiene trabajo sin subir (`git status`, `git log origin/main..`, ramas locales) y después se ejecuta `git fetch && git reset --hard origin/main`. La protección de `main` está pendiente (§8) |
+| **Incidente del 11-12-2026:** el repositorio se borró y se recreó a las 12:59 (hora de Madrid), con la historia reescrita y los commits sin firmar. La numeración de los PR volvió a empezar | Un clon anterior a esa hora no comparte historia con el actual. Para alinearlo, primero se comprueba que no tiene trabajo sin subir (`git status`, `git log origin/main..`, ramas locales) y después se ejecuta `git fetch && git reset --hard origin/main`. Desde el 12-12-2026, el *ruleset* «Proteger main» impide borrar `main` y hacer force push sobre ella (§4.6) |
 | Nominatim no resuelve las direcciones municipales | `lugares.json` curado (OSM, GeoBilbao y lugares confirmados) y lista de lugares sin resolver en el log |
 | Un lugar mal deducido o mal ubicado | Reglas estrictas: un único lugar nombrado y nunca en festivales, desfiles ni rutas (§4.5). Mejor sin ubicación que en el sitio equivocado |
 
@@ -832,3 +832,4 @@ Ideas que no están en el plan (§7) ni en los pendientes (§8):
 | 2026-12-12 | Nueva captura del README (`docs/captura.png`, de las 11:31): 1600 × 725 px y paleta de 256 colores, 310 KB. Mismo contenido (lista de hoy, barra de filtros y mapa), así que el texto alternativo no cambia |
 | 2026-12-12 | Puesta al día de AGENTS.md, CLAUDE.md y SPECS (§1–§11) para retomar el proyecto sin contexto previo. La misión pasa a ser un mapa-guía con tres momentos (Ahora, Estos días, Planificar la visita). §2 recoge el inventario de fuentes (en uso, previstas y descartadas), §7 el plan con las fases 7 y 8, y la nueva §8 los pendientes; los criterios de aceptación pasan a §7.5 y los detalles del API de KulturKlik a §2.2. La verificación estándar pasa a 390, 1024 o 1280 y 1500 px. Encontrado al revisar: la ficha no enlaza `web_url` (anotado en §8) |
 | 2026-12-12 | Fuentes previstas con URL, formato y licencia conocidos (calendario laboral de Euskadi, Lugares de interés turístico de Bilbao, Agenda turística de Euskadi); lo no verificado queda como «sin comprobar». GeoBilbao: cartografía base CC BY 4.0 (IGN y Ayuntamiento) y datos de capa probablemente CC BY 3.0 ES, sin comprobar capa por capa. Los comentarios del código que citaban §7.1.x apuntan ya a la numeración nueva. Histórico de datos en bruto: propuesta de rama aparte `datos-brutos`, sin publicar, pendiente de aprobación |
+| 2026-12-12 | **Entradas agotadas** como estado `agotado`: «AGOTADAS», «AGOTADO», «SOLD OUT» o «AGORTUTA» en el título o el precio, solo si la marca va sola (todo el texto, entre paréntesis o corchetes al principio o al final, o tras un guion). Se quita del título y del precio (`15 € (AGOTADAS)` → `15 €`). Un pase agotado de varios (`27 / 32 € (viernes AGOTADAS)`, caso real de las fixtures) no marca el evento y deja el precio tal cual. Un título que es solo la palabra («Sold Out») se conserva. Con varios estados gana el más grave (cancelado > aplazado > agotado). Etiqueta «Agotadas» / «Agortuta» con borde y texto en el color del texto; sin aviso bajo el título. El botón de entradas pasa a «Agotadas · ver en la web», secundario, porque la web de venta puede haber liberado entradas. **Web del evento:** la ficha enlaza `web_url` tras las entradas con el texto «Web del evento» / «Ekitaldiaren webgunea», en lugar de «web del organizador», porque la URL de KulturKlik es a veces la del teatro o la sala, la de una plataforma de venta (Fever, reservaentradas) o un PDF. Si coincide con la de compra (pasa en 111 de los 333 eventos con las dos en las fixtures), solo se muestra el botón de entradas. **Imagen** decorativa (`alt=""`); se quita `detail.imageAlt`. Workflow «Tests» (`tests.yml`) en cada PR contra `main`, con Python 3.12 y sin desplegar. `main` protegida desde hoy con el *ruleset* «Proteger main» (*Restrict deletions* y *Block force pushes*, sin exigir PR para no bloquear la tarea del Mac). `sw.js` pasa a `VERSION` v7 |

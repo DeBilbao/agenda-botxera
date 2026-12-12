@@ -55,7 +55,7 @@ Están documentadas en SPECS §3 y §12. Estas son las que más fácil se rompen
   - los desfiles, recorridos y kalejiras;
   - los programas municipales (categoría `programas` del XML).
 - **Mejor sin ubicación que en el sitio equivocado.** Las coordenadas que se añadan a `lugares.json` deben estar verificadas (en OSM o en GeoBilbao) o confirmadas por el usuario, y anotadas con su origen.
-- **Estado:** «(APLAZADO)» y «(CANCELADO)», y sus formas en euskera, se quitan del título y pasan al campo `estado`.
+- **Estado:** «(APLAZADO)» y «(CANCELADO)», y sus formas en euskera, se quitan del título y pasan al campo `estado`. Las entradas agotadas («AGOTADAS», «SOLD OUT», «AGORTUTA»…) también, pero solo si la marca va sola: «(viernes AGOTADAS)» es un pase de varios y no marca el evento.
 - **Respaldo:**
   - Si falla KulturKlik, no se publica nada y la web sigue con los últimos datos buenos.
   - Si falla el XML municipal, se publica con KulturKlik y con los eventos municipales de la última publicación, si tiene 7 días o menos.

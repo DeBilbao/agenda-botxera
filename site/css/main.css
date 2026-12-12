@@ -985,6 +985,7 @@ body.is-map-mode {
 .badge--status { font-weight: 750; }
 .badge--aplazado { border-color: var(--warn-text); background: var(--warn-bg); color: var(--warn-text); }
 .badge--cancelado { border-color: var(--primary); background: var(--primary); color: var(--primary-contrast); }
+.badge--agotado { border-color: var(--text); color: var(--text); }
 
 /* ---------- Notas y estados ---------- */
 

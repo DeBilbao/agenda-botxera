@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import build_data  # noqa: E402
 from match import match_score, match_sources, same_place, title_score  # noqa: E402
-from normalize import clean_kk_title, kk_free, kk_language, split_status  # noqa: E402
+from normalize import clean_kk_title, kk_free, kk_language, merge_status, split_sold_out, split_status  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 XML_ARGS = ["--es", str(FIXTURES / "AgendaMunicipal.xml"), "--eu", str(FIXTURES / "AgendaMunicipal_eu.xml"),
@@ -27,6 +27,16 @@ MUNICIPALITY_COORDS = [43.256963, -2.923441]
 def run(*args: str) -> int:
     with contextlib.redirect_stderr(io.StringIO()):
         return build_data.main(list(args))
+
+
+def kk_by_id(*ids: str) -> dict[str, dict]:
+    """Eventos en bruto de las fixtures de KulturKlik, por id."""
+    found = {}
+    for path in sorted((FIXTURES / "kulturklik").iterdir()):
+        for item in json.loads(path.read_bytes())["items"]:
+            if item["id"] in ids:
+                found[item["id"]] = item
+    return found
 
 
 def kk_items(*names: str) -> dict[str, dict]:
@@ -79,6 +89,65 @@ class KkTitleTest(unittest.TestCase):
         self.assertIsNone(kk_free(None))
         self.assertEqual([kk_language(c) for c in ("ES", "EU", "bl", "NA", "VI", "OO", "VS", None)],
                          ["es", "eu", "bilingue", None, None, None, None, None])
+
+
+class SoldOutTest(unittest.TestCase):
+    """Entradas agotadas. Los precios son los casos reales de las fixtures de KulturKlik."""
+
+    def test_real_prices(self):
+        cases = {
+            "15 € (AGOTADAS)": ("15 €", True),
+            "15 € (AGORTUTA)": ("15 €", True),
+            "20 € (agotadas)": ("20 €", True),
+            "20 € (agortuta)": ("20 €", True),
+            "59 / 98 € (AGOTADAS)": ("59 / 98 €", True),
+            "Agotadas": (None, True),
+            "AGORTUTA": (None, True),
+            # Un pase agotado de varios: el evento no se marca y el precio queda tal cual
+            "27 / 32 € (viernes AGOTADAS)": ("27 / 32 € (viernes AGOTADAS)", False),
+            "27 / 32 € (ostirala AGORTUTA)": ("27 / 32 € (ostirala AGORTUTA)", False),
+            "10 / 12 €": ("10 / 12 €", False),
+            None: (None, False),
+        }
+        for raw, expected in cases.items():
+            with self.subTest(raw=raw):
+                self.assertEqual(split_sold_out(raw), expected)
+
+    def test_titles(self):
+        cases = {
+            "Soen (SOLD OUT)": ("Soen", "agotado"),
+            "[AGOTADO] Soen": ("Soen", "agotado"),
+            "SOLD OUT - Soen": ("Soen", "agotado"),
+            "Soen - ¡AGOTADAS!": ("Soen", "agotado"),
+            "Entradas Soen (AGOTADAS) (10 de diciembre - Bilbao)": ("Soen", "agotado"),
+            "(APLAZADO) Soen (AGOTADAS)": ("Soen", "aplazado"),  # el estado más grave
+            # Sin marca suelta: no es una marca
+            "Tiempo agotado": ("Tiempo agotado", None),
+            "Agotadas las entradas del viernes": ("Agotadas las entradas del viernes", None),
+            "Sold Out": ("Sold Out", None),  # un título que es solo la palabra
+        }
+        for raw, expected in cases.items():
+            with self.subTest(raw=raw):
+                self.assertEqual(clean_kk_title(raw), expected)
+
+    def test_merge_status(self):
+        self.assertEqual(merge_status("agotado", "cancelado", None), "cancelado")
+        self.assertEqual(merge_status(None, "agotado"), "agotado")
+        self.assertIsNone(merge_status(None, None))
+
+    def test_fixture_events(self):
+        items = kk_by_id("2026110214205584", "2026071313364037", "2025122319500609", "2026042115142915")
+        report = build_data.Report()
+        ibil = build_data.build_kk_event(items["2026110214205584"], report)  # 15 € (AGOTADAS)
+        self.assertEqual((ibil["estado"], ibil["precio"]), ("agotado", {"es": "15 €", "eu": "15 €"}))
+        self.assertIs(ibil["gratuito"], False)
+        mala = build_data.build_kk_event(items["2026071313364037"], report)  # «Agotadas», sin importe
+        self.assertEqual((mala["estado"], mala["precio"]), ("agotado", None))
+        hard = build_data.build_kk_event(items["2025122319500609"], report)  # viernes AGOTADAS
+        self.assertIsNone(hard["estado"])
+        self.assertEqual(hard["precio"]["es"], "27 / 32 € (viernes AGOTADAS)")
+        ruper = build_data.build_kk_event(items["2026042115142915"], report)  # 20 € (agotadas), con prefijo
+        self.assertEqual((ruper["estado"], ruper["precio"]["eu"]), ("agotado", "20 €"))
 
 
 class MatchRulesTest(unittest.TestCase):
