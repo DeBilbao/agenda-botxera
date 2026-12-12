@@ -1,0 +1,27 @@
+# Pasa los tests del pipeline en cada PR contra main (SPECS §4.6). No despliega nada:
+# la publicación la hace «Publicar» (update.yml) al fusionar.
+name: Tests
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Tests del pipeline
+        run: python -m unittest discover -s pipeline/tests -v

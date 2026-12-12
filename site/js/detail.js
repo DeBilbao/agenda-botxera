@@ -67,12 +67,23 @@ function localized(value) {
   return value?.[getLang()] || pick(value);
 }
 
+// Misma página aunque cambien el esquema, la barra final o las mayúsculas del dominio.
+function sameUrl(a, b) {
+  const norm = (url) => url.trim().replace(/^https?:\/\//i, '').replace(/^([^/]+)/, (host) => host.toLowerCase()).replace(/\/+$/, '');
+  return norm(a) === norm(b);
+}
+
 function actions(event) {
   const lang = getLang();
   const tickets = event.estado === 'cancelado' ? null : localized(event.entradas_url);
+  const soldOut = event.estado === 'agotado';
+  // Página del evento en la web de origen, tras las entradas; si es la misma URL que la compra, sobra.
+  const web = localized(event.web_url);
   const items = [
-    tickets ? externalLink(tickets, t('detail.tickets'), 'i-ticket', 'button') : null,
-    h('button', { class: tickets ? 'button button--ghost' : 'button', type: 'button', 'data-action': 'calendar' }, icon('i-calendar-plus', 'icon icon--sm'), h('span', {}, t('detail.calendar'))),
+    tickets && soldOut ? externalLink(tickets, t('detail.soldOut'), 'i-ticket') : null,
+    tickets && !soldOut ? externalLink(tickets, t('detail.tickets'), 'i-ticket', 'button') : null,
+    web && !(tickets && sameUrl(web, tickets)) ? externalLink(web, t('detail.web'), 'i-external') : null,
+    h('button', { class: tickets && !soldOut ? 'button button--ghost' : 'button', type: 'button', 'data-action': 'calendar' }, icon('i-calendar-plus', 'icon icon--sm'), h('span', {}, t('detail.calendar'))),
     h('button', { class: 'button button--ghost', type: 'button', 'data-action': 'share' }, icon('i-share', 'icon icon--sm'), h('span', {}, t('detail.share'))),
   ];
   const directions = directionsUrl(event);
@@ -108,7 +119,8 @@ function image(event) {
   const src = (event.imagenes || []).find((url) => url.startsWith(IMAGE_ORIGIN));
   if (!src) return null;
   const figure = h('figure', { class: 'detail__image' });
-  const img = h('img', { src, alt: t('detail.imageAlt', { titulo: pick(event.titulo) }), loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' });
+  // Decorativa (alt vacío): KulturKlik no describe la imagen y el título ya está en la ficha.
+  const img = h('img', { src, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' });
   img.addEventListener('error', () => figure.remove(), { once: true });
   img.addEventListener('load', () => figure.classList.add('is-loaded'), { once: true });
   figure.append(img);
@@ -116,7 +128,8 @@ function image(event) {
 }
 
 function statusNotice(event) {
-  if (!event.estado) return null;
+  // Agotadas no lleva aviso: ya lo dicen la etiqueta y el botón de entradas.
+  if (!event.estado || event.estado === 'agotado') return null;
   return h('p', { class: `detail__notice detail__notice--${event.estado}`, role: 'note' },
     icon('i-alert', 'icon icon--sm'), h('span', {}, t(`estado.${event.estado}.notice`)));
 }

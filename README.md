@@ -38,7 +38,8 @@ Web estática y bilingüe (castellano / euskera) para decidir rápido **qué hac
 - **«Varios lugares»:** los festivales, programas y desfiles que se reparten por la ciudad lo dicen en vez de aparecer como «sin ubicación».
 - **Ficha de cada evento** con URL propia: imagen del evento, precio, botón para comprar entradas, añadir al calendario (`.ics`), cómo llegar, compartir, llamar y enlace a la ficha oficial.
 - **Precio a la vista:** la tarjeta muestra el precio cuando es un importe breve («15 €», «15 / 18 €»); si no, está en la ficha.
-- **Avisos de «Aplazado» y «Cancelado»** en la tarjeta y en la ficha. Un evento cancelado no muestra el botón de entradas.
+- **Avisos de «Aplazado», «Cancelado» y «Agotadas»** en la tarjeta y en la ficha. Un evento cancelado no muestra el botón de entradas, y en uno agotado el botón lleva a la web de venta para comprobarlo.
+- **Web del evento:** la ficha enlaza la página del evento en la web del teatro, la sala o el organizador.
 - **Bilingüe de verdad:** interfaz, categorías y fechas en castellano y en euskera.
 - **Modo claro y oscuro**, que sigue al sistema y se puede cambiar a mano.
 - **PWA instalable** que funciona sin conexión tras la primera visita.
@@ -142,7 +143,9 @@ Las muestras reales que usan los tests están en `pipeline/tests/fixtures/`: las
 │   └─ data/                 # generado por el pipeline (se versiona):
 │       ├─ agenda.json       #   índice ligero de todos los eventos
 │       └─ eventos/<id>.json #   ficha de cada evento, se lee al abrirla
-└─ .github/workflows/update.yml   # tests + publicación en Pages
+└─ .github/workflows/
+    ├─ update.yml            # «Publicar»: tests + publicación en Pages
+    └─ tests.yml             # «Tests»: tests del pipeline en cada PR
 ```
 
 ## Desarrollo en local
@@ -248,7 +251,7 @@ La versión del workflow con descarga programada dos veces al día está en el h
 
 ## Publicación en GitHub Pages
 
-El workflow [`.github/workflows/update.yml`](.github/workflows/update.yml) («Publicar») pasa los tests y publica `site/` en Pages en cada push a `main`. También se puede lanzar a mano desde **Actions → Publicar → Run workflow**.
+El workflow [`.github/workflows/update.yml`](.github/workflows/update.yml) («Publicar») pasa los tests y publica `site/` en Pages en cada push a `main`. También se puede lanzar a mano desde **Actions → Publicar → Run workflow**. Los PR pasan los tests con el workflow «Tests» ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)), que no publica nada.
 
 ### El repositorio tiene que ser público
 

@@ -51,6 +51,7 @@ from normalize import (  # noqa: E402
     kk_category,
     kk_free,
     kk_language,
+    merge_status,
     observations_html,
     parse_date,
     parse_day_hours,
@@ -59,6 +60,7 @@ from normalize import (  # noqa: E402
     parse_language,
     repair_url,
     sanitize_html,
+    split_sold_out,
     title_from_json,
 )
 from sources import SourceError, parse_json_extras, parse_xml_events, read_source  # noqa: E402
@@ -267,7 +269,9 @@ def build_kk_event(item: dict, report: Report) -> dict | None:
 
     hour_text = clean_text(item.get("openingHoursEs"))
     hour_start, hour_end = parse_hours(hour_text)
-    price_es, price_eu = clean_text(item.get("priceEs")), clean_text(item.get("priceEu"))
+    # «15 € (AGOTADAS)»: la marca pasa al estado. Un pase agotado de varios («viernes AGOTADAS») no.
+    price_es, sold_out_es = split_sold_out(item.get("priceEs"))
+    price_eu, sold_out_eu = split_sold_out(item.get("priceEu"))
     images = [img.get("imageUrl") for img in item.get("images") or [] if isinstance(img, dict)]
 
     return {
@@ -296,7 +300,7 @@ def build_kk_event(item: dict, report: Report) -> dict | None:
         "ficha_url": None,  # se rellena con la ficha municipal si el evento empareja con el XML
         **_PLACE_FLAGS_DEFAULT,
         "fuente": "kulturklik",
-        "estado": status_es or status_eu,
+        "estado": merge_status(status_es, status_eu, "agotado" if sold_out_es or sold_out_eu else None),
         "precio": _bilingual(price_es, price_eu),
         "entradas_url": _bilingual(repair_url(item.get("purchaseUrlEs")), repair_url(item.get("purchaseUrlEu"))),
         "web_url": _bilingual(repair_url(item.get("sourceUrlEs")), repair_url(item.get("sourceUrlEu"))),
@@ -534,7 +538,7 @@ def validate_agenda(agenda: dict) -> list[str]:
         for name in _PLACE_FLAGS_DEFAULT:
             if event.get(name, False) not in (True, False):
                 errors.append(f"{eid}: «{name}» debe ser true o false")
-        if event.get("estado") not in ("aplazado", "cancelado", None):
+        if event.get("estado") not in ("aplazado", "cancelado", "agotado", None):
             errors.append(f"{eid}: estado no válido")
         images = event.get("imagenes")
         if not (isinstance(images, list) and all(isinstance(u, str) and u.startswith(KK_IMAGE_PREFIX) for u in images)):
