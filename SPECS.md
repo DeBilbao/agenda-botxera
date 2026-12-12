@@ -1,61 +1,140 @@
 # SPECS — Agenda Bilbao
 
-> Misión que se encarga al agente. Antes de empezar, lee también `AGENTS.md` (cómo trabajar en este repo).
-> Documento vivo: las decisiones nuevas se añaden en la sección 12, «Registro de decisiones».
+> Qué es el proyecto, cómo está hecho, en qué punto está y qué queda por hacer. Antes de trabajar, lee también `AGENTS.md` (reglas técnicas) y `CLAUDE.md` (cómo se trabaja en el repositorio).
+> Es un documento vivo y describe el estado actual. La historia de cada decisión está en §12, «Registro de decisiones», que es histórico y no se reescribe.
+> Última puesta al día: 12-12-2026.
+
+## Índice
+
+1. [Misión](#1-misión)
+2. [Fuentes de datos](#2-fuentes-de-datos): [2.1 Antelación](#21-con-cuánta-antelación-se-conocen-los-eventos) · [2.2 KulturKlik](#22-kulturklik-open-data-euskadi) · [2.3 Agenda municipal](#23-agenda-municipal-del-ayuntamiento-de-bilbao) · [2.4 GeoBilbao](#24-geobilbao)
+3. [Calidad de los datos](#3-calidad-de-los-datos-qué-viene-y-cómo-normalizarlo)
+4. [Arquitectura](#4-arquitectura): [4.1 Estructura](#41-estructura-del-repositorio) · [4.2 CLI](#42-cli-del-pipeline) · [4.3 Salvaguardas](#43-salvaguardas) · [4.4 Modelo de datos](#44-modelo-de-datos-sitedataagendajson--sitedataeventosidjson) · [4.5 Geocodificación y mapa](#45-geocodificación-y-mapa) · [4.6 Despliegue](#46-despliegue-mac--github-actions--pages)
+5. [Experiencia de usuario](#5-experiencia-de-usuario)
+6. [Requisitos no funcionales](#6-requisitos-no-funcionales)
+7. [Plan del proyecto](#7-plan-del-proyecto): [7.1 Fase 6](#71-fase-6-kulturklik) · [7.2 Fase 7](#72-fase-7-geobilbao-festivos-y-capa-práctica) · [7.3 Fase 8](#73-fase-8-planificar-la-visita) · [7.4 Más adelante](#74-más-adelante) · [7.5 Criterios de aceptación](#75-criterios-de-aceptación-con-las-fixtures)
+8. [Pendientes](#8-pendientes)
+9. [Riesgos conocidos](#9-riesgos-conocidos)
+10. [Ideas sin plan](#10-ideas-sin-plan)
+11. [Glosario](#11-glosario)
+12. [Registro de decisiones](#12-registro-de-decisiones)
 
 ---
 
 ## 1. Misión
 
-Construir una **web estática, bilingüe (castellano / euskera)**, que muestre la agenda cultural de Bilbao de forma atractiva y cómoda en el móvil, la tablet y el ordenador. Desde la fase 6, los datos vienen de KulturKlik (Gobierno Vasco), la fuente principal, y de la agenda municipal del Ayuntamiento, que la complementa (§2, §7.1). Debe servir para **decidir rápidamente qué hacer hoy, mañana o el fin de semana**.
+Una **web estática y bilingüe (castellano / euskera)** que empezó como «la agenda de hoy» y va camino de ser un **mapa-guía de Bilbao**. Sirve para tres momentos:
 
-El foco es la **experiencia de usuario**. Todo lo demás (pipeline, despliegue) está para que la experiencia sea rápida, fiable y esté siempre al día.
+| Momento | Para quién | Qué necesita | Estado |
+|---|---|---|---|
+| **Ahora** | Vecinos y quien está de paso | Qué hay hoy y cerca, a qué hora y dónde | Hecho: «Hoy», mapa, filtros (fases 1–6) |
+| **Estos días** | Quien planea la semana | Mañana, el fin de semana y los próximos días | Hecho en parte: «Mañana» y «Fin de semana» completos gracias a KulturKlik; falta «Próximos días» (§8) |
+| **Planificar la visita** | Quien piensa venir a Bilbao | Grandes citas del año, imprescindibles, rutas, cómo llegar y su propio plan | Pendiente (fase 8, §7.3) |
 
-- **Público:** residentes y visitantes de Bilbao, con un público bilingüe.
-- **Publicación:** GitHub Pages. **No usar Netlify** porque tiene créditos limitados. La actualización diaria iba a hacerla GitHub Actions, pero el Ayuntamiento bloquea sus IPs: los datos se generan en un Mac programado con launchd y Actions solo publica (§4.6, §12).
-- **Fuera de alcance:** histórico de eventos pasados, cuentas de usuario, backend propio, analítica o seguimiento, comentarios y valoraciones.
+El foco es la **experiencia de usuario** en el móvil, la tablet y el ordenador. El pipeline y el despliegue están para que la web sea rápida, fiable y esté al día.
+
+- **Público:** residentes y visitantes de Bilbao, bilingüe. La fase 8 añade inglés y francés.
+- **Publicación:** GitHub Pages (<https://debilbao.github.io/bilbao-agenda/>). **No se usa Netlify** porque tiene créditos limitados. Los datos se generan en un Mac programado con launchd y GitHub Actions solo publica (§4.6).
+- **Fuera de alcance:** histórico de eventos pasados en la web, cuentas de usuario, backend propio, analítica o seguimiento, comentarios y valoraciones.
+- **Pregunta abierta:** el nombre. «Agenda Bilbao» describe la agenda, pero no la guía (§8).
 
 ---
 
 ## 2. Fuentes de datos
 
-> **Desde la fase 6 hay dos fuentes.** La **principal es KulturKlik** (API de Open Data Euskadi, Gobierno Vasco, CC BY 4.0), descrita en §7.1: trae la agenda cultural con un mes de antelación. El **XML del Ayuntamiento**, que se describe en esta sección, la **complementa** con la oferta permanente y los programas municipales, y aporta el enlace a la ficha municipal de los eventos que están en las dos. La web cita las dos fuentes, con su licencia, en el pie y en el mapa.
+Inventario de fuentes. «Acceso» indica desde dónde se puede descargar. El detalle de cada fuente en uso está en los apartados siguientes.
+
+| Fuente | Estado | Qué aporta | Licencia | Formato y acceso | Límites |
+|---|---|---|---|---|---|
+| **KulturKlik** (Open Data Euskadi, Gobierno Vasco) | **En uso, principal** | Agenda cultural de Bilbao (provincia 48, municipio 167) de hoy a 30 días: título, fechas, horario, lugar, precio, entradas, imágenes y descripción ES/EU | CC BY 4.0 | API REST JSON (`api.euskadi.eus`). Accesible desde el Mac y desde GitHub Actions | Coordenadas solo del municipio; códigos de idioma sin documentar; el lugar a veces falta (§2.2) |
+| **Agenda Municipal de Bilbao** (Ayuntamiento, Open Data) | **En uso, complemento** | Oferta permanente, programas municipales y la ficha municipal de los eventos que están también en KulturKlik | CC BY 3.0 ES | XML ES/EU y JSON ES/EU (`www.bilbao.eus`). **Solo desde fuera de la nube:** 403 a GitHub Actions | Solo trae lo activo hoy; ids y fechas EU poco fiables; JSON con error de arrastre (§2.3, §3) |
+| **GeoBilbao** (geoportal del Ayuntamiento), WFS `BilbaoTik_Geobilbao`, capas `Bibliotecas` y `CentrosCivicos` | **En uso, a mano** | Coordenadas de equipamientos municipales para `data/lugares.json` | Por confirmar; el README lo cita en los créditos | WFS 2.0, GeoJSON en EPSG:4326 (`www.geobilbao.eus`). Consultado desde el Mac. Desde Actions, sin probar | No lo descarga el pipeline: se consulta al curar lugares (§2.4) |
+| **OpenStreetMap / Nominatim** | **En uso** | Teselas del mapa y coordenadas de lugares (curadas y caché) | ODbL | Teselas en el navegador. Nominatim desde el pipeline, con caché | 1 petición por segundo y como máximo 30 por ejecución (§4.5) |
+| **GeoBilbao, capa Eventos** («Para hoy» y «Próximamente») | **Prevista (fase 7)** | Eventos municipales futuros, ya geolocalizados | Por confirmar | WFS de GeoBilbao | **Sin comprobar:** campos, fechas y si es la agenda municipal completa (§7.2) |
+| **Calendario de festivos de Euskadi** (Open Data Euskadi) | **Prevista (fase 7)** | Festivos por municipio, para avisar en la agenda | Por confirmar | JSON e iCal | Sin comprobar |
+| **Capas prácticas de GeoBilbao**: aseos, fuentes, bancos, parques, WiFi, aparcamientos, puntos de recarga, zonas de acceso regulado, ruta del autobús turístico, arte urbano | **Prevista (fases 7 y 8)** | Capa práctica del mapa y «Llegar en coche» | Por confirmar | WFS de GeoBilbao | Sin comprobar qué capas existen con esos nombres |
+| **Lugares de interés turístico de Bilbao** | **Prevista (fase 8)** | Imprescindibles: museos y lugares turísticos | Por confirmar | CSV y RDF, actualización trimestral | Sin comprobar |
+| **Agenda turística de Euskadi** | **Prevista (fase 8)** | Grandes citas del año, con coordenadas | Por confirmar | Por confirmar | Sin comprobar |
+| **Euskalmet** (tiempo) | **Más adelante** | Previsión del tiempo | Por confirmar | API con registro | Exige registro (y una clave que no puede ir en la web) |
+| Agenda deportiva de la Diputación de Bizkaia | **Descartada por ahora** | — | — | — | No hay datos abiertos |
+| Open Data Bizkaia | **Descartada por ahora** | — | — | — | No tiene agenda |
+| Incidencias de tráfico | **Descartada por ahora** | — | — | — | Cubre carreteras, no la ciudad |
+
+Las fuentes previstas y descartadas salen del análisis hecho en el chat. Lo que se ha comprobado en este repositorio son solo las fuentes en uso. Antes de usar una prevista, hay que comprobar su licencia, su formato y su acceso, y anotarlos aquí.
+
+### 2.1 Con cuánta antelación se conocen los eventos
+
+- **KulturKlik** publica con antelación (hay meses ya cargados). El pipeline publica **de hoy a 30 días**. Por eso «Hoy», «Mañana» y «Fin de semana» son vistas completas.
+- **El XML municipal solo trae lo que está activo hoy** (`fechaDesde ≤ hoy ≤ fechaHasta`; los parámetros de fecha en la URL no tienen efecto). La mayoría de sus eventos culturales también están en KulturKlik, pero **algunas actividades municipales solo se conocen el mismo día**. El Ayuntamiento, además, añade eventos a lo largo de la mañana: por eso la actualización de las 13:30 se fuerza (§4.6).
+- La web lo dice con una nota discreta en «Mañana» y «Fin de semana» (`note.limited`): «Aquí está todo lo anunciado hasta hoy. Algunas actividades del Ayuntamiento se publican el mismo día, así que puede haber alguna más.»
+- La capa Eventos de GeoBilbao, con «Próximamente», podría cubrir ese hueco (fase 7).
+
+### 2.2 KulturKlik (Open Data Euskadi)
+
+- **Documentación:** <https://opendata.euskadi.eus/api-culture/?api=culture_events>. Descriptor (Swagger 2.0): <https://opendata.euskadi.eus/contenidos/recurso_tecnico/data_apirest/es_def/adjuntos/cultural-events.json>. Catálogo: <https://opendata.euskadi.eus/catalogo/-/kulturklik-agenda-cultural/>.
+- **Base:** `https://api.euskadi.eus/culture/events/v1.0`. Bilbao = provincia `48`, municipio `167`.
+  - Por mes: `/events/byMonth/{AAAA}/{MM}/byMunicipality/48/167?_elements=N&_page=P`. Es lo que usa el pipeline (`pipeline/kulturklik.py`).
+  - Otros: `/events?name=texto&municipalityNoraCode=167`, `/eventType`, `/events/byDate/…`, `/events/upcoming`, `/events/{id}`.
+- **Licencia:** CC BY 4.0, con actualización diaria. Se cita «KulturKlik — Gobierno Vasco» en el pie y en el mapa.
+- **Descarga:**
+  - Se piden los meses que toca la ventana de hoy a 30 días, en páginas de 100, recorriendo `totalPages`. Con `_elements=1000` llegaron 405 eventos en una página, pero el pipeline no depende de ello.
+  - Los eventos que cruzan de mes se deduplican por `id`.
+  - Un fallo en cualquier página aborta la descarga entera: no hay agenda a medias.
+  - **No hay parámetro para elegir campos.** **CORS abierto**, pero el navegador no lo usa (AGENTS regla 5).
+- **Volumen** (11-12-2026): 117 eventos ese día, 405 en diciembre y 198 ya publicados para enero.
+- **Campos útiles:** `nameEs/Eu`, `type` (1–16) con `typeEs/Eu`, `startDate/endDate`, `openingHoursEs/Eu`, `priceEs/Eu`, `purchaseUrlEs/Eu`, `establishmentEs/Eu`, `companyEs/Eu`, `language`, `images[].imageUrl`, `sourceUrlEs/Eu`, `urlEventEs/Eu`, `online`/`urlOnlineEs`, `descriptionEs/Eu`. Una clave ausente se trata como `null`.
+- **Normalización:**
+  - **Coordenadas:** `municipalityLatitude/Longitude` (43.256963, -2.923441) son las del municipio y **nunca** se usan. El lugar se ubica por `establishmentEs` (§4.5).
+  - **Fechas:** llegan como `2026-12-12T00:00:00Z`. Se lee `AAAA-MM-DD` como **fecha local, sin convertir**.
+  - **Títulos:** se quitan el prefijo «Entradas» y los sufijos de fecha y lugar («(10 y 11 de diciembre - Bilbao)»). No pasan por `clean_title`.
+  - **Estado:** «(APLAZADO)» / «(ATZERATUTA)» y «(CANCELADO)», «(SUSPENDIDO)» / «(bertan behera)», con mayúsculas variables y como prefijo, se quitan del título y pasan a `estado` (`aplazado` o `cancelado`).
+  - **Horarios:** también «19:30 + 20:30 + 21:30» y texto libre.
+  - **Idioma:** el descriptor documenta `es, eu, en, fr, de, bl, na`, pero llegan códigos en mayúsculas. `VI`, `OO` y `VS` **no están documentados** y se publican como `idioma: null`.
+  - **Tipos:** 16, mapeados a categorías en `normalize.KK_TYPE_CATEGORY` (§3.4).
+  - **Entradas paraguas** sin lugar («Programa Gaztejazz Bilbon 2026»): categoría `festival`, salvo las de tipo Fiestas.
+  - **Descripciones:** pasan por el saneador (§3.5). Los iframes de YouTube se convierten en un enlace.
+  - **Imágenes:** solo se publican las URLs de `https://opendata.euskadi.eus/`.
+- **Solapamiento con el XML** (muestra del 11-12-2026):
+  - Todos los eventos culturales con fecha del XML estaban en KulturKlik, y separados. Por ejemplo, el ciclo de jazz de la Bilbaina en tres conciertos, o el teatro del Pabellón 6.
+  - Los títulos no siempre coinciden: «Bajo nieve» / «Rojo Nieve».
+  - Solo en el XML: la Red de Caminantes y la oferta permanente (Gabarra Athletic, grúa Carola, funicular…).
+  - La fusión se describe en §4.
+
+### 2.3 Agenda municipal del Ayuntamiento de Bilbao
 
 Open Data del Ayuntamiento de Bilbao, «Agenda Municipal de Bilbao»: <https://www.bilbao.eus/opendata/es/catalogo/dato-agenda-cultural>
 
-- **Licencia:** Creative Commons Reconocimiento 3.0 España. **Es obligatorio citar la fuente** en la web, en el pie de página.
-- **Frecuencia:** diaria.
-- **CORS:** el servidor **no** envía `Access-Control-Allow-Origin`, así que el navegador no puede leer el feed directamente. Por eso se usa el pipeline del apartado 4.
+- **Licencia:** CC BY 3.0 ES, con cita obligatoria. **Frecuencia:** diaria, con altas a lo largo de la mañana.
+- **CORS:** el servidor no envía `Access-Control-Allow-Origin`, y el navegador nunca lee el feed.
+- **Acceso:** devuelve 403 a GitHub Actions en todo el dominio, con cualquier User-Agent (cortafuegos F5 Distributed Cloud, 10-12-2026). No se intenta saltar el bloqueo: se descarga desde el Mac.
 
 | Feed | URL | Uso |
 |---|---|---|
-| XML castellano (**principal**) | `https://www.bilbao.eus/cs/Satellite?c=Page&pageid=3000094681&idioma=es&pagename=Bilbaonet/Page/OD_obtenerAgendaMunicipal&formato=XML` | Fuente de verdad: fechas, horas y estructura |
+| XML castellano | `https://www.bilbao.eus/cs/Satellite?c=Page&pageid=3000094681&idioma=es&pagename=Bilbaonet/Page/OD_obtenerAgendaMunicipal&formato=XML` | Fuente de verdad del lado municipal: fechas, horas y estructura |
 | XML euskera | la misma URL con `idioma=eu` | Textos en euskera |
-| JSON castellano (opcional) | `https://www.bilbao.eus/cs/Satellite?c=Page&cid=1272990237857&pageid=1272990237857&idioma=es&pagename=Bilbaonet/Page/BIO_ListadoEventosAppInfoBilbao&todos=si` | Solo para recuperar formato: los saltos de línea de los títulos (3.3) y el HTML de las observaciones (3.5), **siempre validado contra el XML** |
+| JSON castellano (opcional) | `https://www.bilbao.eus/cs/Satellite?c=Page&cid=1272990237857&pageid=1272990237857&idioma=es&pagename=Bilbaonet/Page/BIO_ListadoEventosAppInfoBilbao&todos=si` | Solo para recuperar formato (los espacios de los títulos, §3.3, y el HTML de las observaciones, §3.5), **siempre validado contra el XML** |
 | JSON euskera (opcional) | la misma URL con `idioma=eu` | Lo mismo para los textos EU. Sus ids coinciden con los del XML EU |
 
-Muestras reales del 10-12-2026, que se usarán como fixtures de los tests:
+**Fixtures** en `pipeline/tests/fixtures/`, guardadas byte a byte:
 
-- `AgendaMunicipal.xml`: XML en castellano, 29 eventos.
-- `AgendaMunicipal_eu.xml`: XML en euskera, 29 eventos.
-- `EventosInfoBilbao.json`: JSON en castellano, 30 eventos.
-- `EventosInfoBilbao_eu.json`: JSON en euskera, 30 eventos.
+- Muestras municipales del 10-12-2026: `AgendaMunicipal.xml` y `AgendaMunicipal_eu.xml` (29 eventos cada uno), y `EventosInfoBilbao.json` y `EventosInfoBilbao_eu.json` (30 eventos cada uno).
+- Páginas de KulturKlik del 11-12-2026 en `kulturklik/`: diciembre en 5 páginas y enero en 2.
 
-Todas están en `pipeline/tests/fixtures/`.
+### 2.4 GeoBilbao
 
-### 2.1 Limitación clave: el feed solo trae lo que está activo hoy
-
-> **Superada en gran parte en la fase 6.** Con KulturKlik, «Mañana» y «Fin de semana» muestran la agenda completa de esos días. La limitación queda solo para las actividades municipales de un día que no están en KulturKlik, que no aparecen hasta ese día. La nota de esas vistas se reescribió en consecuencia (§12, 12-12-2026). Lo que sigue describe la situación antes de la fase 6.
-
-Todos los eventos del feed cumplen `fechaDesde ≤ hoy ≤ fechaHasta`. Se probaron parámetros de fecha en la URL y no tienen ningún efecto. Por tanto:
-
-- **«Hoy»** es la vista completa y fiable.
-- **«Mañana» y «Fin de semana»** solo pueden mostrar los eventos de varios días que **siguen activos** en esas fechas. Los conciertos o charlas de un solo día de mañana **no se conocen hasta mañana**.
-- La interfaz debe ser **honesta**: en esas vistas se muestra una nota breve y amable del tipo «El Ayuntamiento publica cada día la agenda del día. Aquí ves lo que ya sabemos que seguirá en marcha». También se ofrece un acceso a «Siempre disponible».
+- **Servicio:** WFS 2.0 en `https://www.geobilbao.eus/geobilbao/Main?gsservice=ls&gsrequest=WFS&idservice=BilbaoTik_Geobilbao&service=WFS`. `GetFeature` admite `outputFormat=application/json` y `srsName=EPSG:4326` (lon/lat).
+- **Árbol de capas:** `https://www.geobilbao.eus/geobilbao/api/maps/GEOBILBAO_Map?type=layers`.
+- **Capas en uso:**
+  - `Bibliotecas`: polígonos de los edificios. Se toma el centroide. Atributos `ID`, `NOMBRE_ES`, `DIRECCION` y `CODIGO_POSTAL`.
+  - `CentrosCivicos`: puntos. Atributos `Id` y `Nombre`.
+- **En `lugares.json`:** sus lugares llevan `"fuente": "geobilbao"`, `capa` e `id_geobilbao` en lugar de `osm`. Hoy son 6 de los 77 lugares.
+- **Capas previstas:** Eventos (fase 7) y las capas prácticas (fases 7 y 8). Hay que confirmar sus nombres y campos con el árbol de capas.
 
 ---
 
 ## 3. Calidad de los datos: qué viene y cómo normalizarlo
+
+Este apartado describe el **XML municipal**, que es el que más normalización necesita. Lo específico de KulturKlik está en §2.2.
 
 ### 3.1 Campos del XML
 
@@ -67,7 +146,7 @@ Cada `<evento>` trae: `tipo, titulo, direccion, lugar, organiza, fechaDesde, fec
 | `tipo` | 7 valores en ES y sus equivalentes en EU (tabla 3.4) | Se mapea a un `categoria` estable (slug). Un valor desconocido se convierte en `otros` y se registra un aviso en el log |
 | `titulo` | Mezcla euskera y castellano. El XML **pierde los saltos de línea**: `"Kafe Antzokia.Kontzertua"`, `"ChristmasTribute"` | Ver 3.3 |
 | `fechaDesde/Hasta` | **Dos formatos en ES:** `DD-MM-AAAA` y `AAAA-MM-DD HH:MM:SS`. En EU vienen `AAAA-MM-DD` o **corruptas** (`2-01-6--20`) | Las fechas se toman **siempre del feed ES**. Se normalizan a `AAAA-MM-DD`, ignorando la hora de los timestamps (es la hora de alta en el gestor, no la del evento) |
-| `hora` | Texto libre: `21:00`, `20:00/19:00`, `11:00-13:00`, `Día 10, 20:30. Día 11, 19:30/20:30`, `17:00. Larunbatetan / Sábados: 11:30`. Vacía en 8 de 29 | Se conserva `hora_texto` para mostrarlo tal cual. Se extraen `hora_inicio` (el primer `HH:MM`) y `hora_fin` (si hay un rango `HH:MM-HH:MM`). *Deseable:* si aparece el patrón `Día N, HH:MM`, calcular la hora del día que se consulta |
+| `hora` | Texto libre: `21:00`, `20:00/19:00`, `11:00-13:00`, `Día 10, 20:30. Día 11, 19:30/20:30`, `17:00. Larunbatetan / Sábados: 11:30`. Vacía en 8 de 29 | Se conserva `hora_texto` para mostrarlo tal cual. Se extraen `hora_inicio` (el primer `HH:MM`) y `hora_fin` (si hay un rango `HH:MM-HH:MM`). Con el patrón `Día N, HH:MM`, `horas_dia` da las horas de cada día |
 | `lugar` / `direccion` | La dirección postal solo viene a veces. Otras veces repite el nombre del lugar, y 4 eventos no traen ninguno de los dos | Si `direccion == lugar` o no contiene un número ni un CP, se trata como si no hubiera dirección. Ambos campos pueden ser `null` |
 | `distritos` | Vacío en 14 de 29. A veces dice «Bilbao» | El valor «Bilbao» o vacío se convierte en `null`. Si hay coordenadas y `data/lugares.json` aporta distrito, se usa ese |
 | `leyenda/tipo` | «Evento de pago» / «Evento gratuito» (EU: «Saio ordaindua» / …) | `gratuito: true/false/null` |
@@ -78,7 +157,7 @@ Cada `<evento>` trae: `tipo, titulo, direccion, lugar, organiza, fechaDesde, fec
 | `programa` | Solo en 1 evento (un PDF) | `programa_url` o `null` |
 | `parametros` | Siempre trae la URL de la ficha oficial | Se guarda como `ficha_url.es` y `ficha_url.eu` |
 
-**No hay imágenes, precios concretos, coordenadas ni descripciones largas.** El atractivo visual se apoya en el diseño: color e icono por categoría, tipografía y jerarquía. (Esto vale para el XML. Desde la fase 6, KulturKlik aporta precio, entradas e imágenes: §7.1.)
+El XML **no trae imágenes, precios concretos ni coordenadas**. Los eventos que vienen de KulturKlik sí traen precio, entradas e imágenes (§2.2). Para los que solo vienen del XML, el atractivo visual se apoya en el diseño: color e icono por categoría, tipografía y jerarquía.
 
 ### 3.2 Emparejar los eventos ES y EU
 
@@ -99,55 +178,49 @@ Cada `<evento>` trae: `tipo, titulo, direccion, lugar, organiza, fechaDesde, fec
 
 ### 3.4 Categorías
 
-| slug | ES (feed) | EU (feed) |
-|---|---|---|
-| `musica` | Música | Musika |
-| `teatro-danza` | Teatro y Danza | Antzerkia eta Dantza |
-| `exposiciones` | Exposiciones | Erakusketak |
-| `infantiles` | Infantiles | Haurrentzako Ekitaldiak |
-| `cursos-talleres` | Cursos, Becas, Talleres | Ikastaroak, Bekak, Tailerrak |
-| `conferencias` | Jornada, Conferencia, Congreso | Jardunaldia, Hitzaldia eta Kongresua |
-| `programas` | Programas | Programak |
-| `otros` | (cualquier otro valor) | — |
-
-**Fase 6:** categorías que solo llegan desde KulturKlik (mapeo de sus 16 tipos en `normalize.KK_TYPE_CATEGORY`):
-
-| slug | Tipos de KulturKlik | ES | EU |
+| slug | ES (feed municipal) | EU (feed municipal) | Tipos de KulturKlik |
 |---|---|---|---|
-| `cine` | 9 Cine y audiovisuales | Cine | Zinema |
-| `bertsolarismo` | 7 Bertsolarismo | Bertsolarismo | Bertsolaritza |
-| `fiestas` | 16 Fiestas | Fiestas | Jaiak |
-| `festival` | 13 Festival, y las entradas paraguas («Programa …» sin lugar) | Festivales | Jaialdiak |
+| `musica` | Música | Musika | 1 Concierto |
+| `teatro-danza` | Teatro y Danza | Antzerkia eta Dantza | 2 Teatro, 4 Danza |
+| `cine` | — | — | 9 Cine y audiovisuales |
+| `exposiciones` | Exposiciones | Erakusketak | 3 Exposición |
+| `infantiles` | Infantiles | Haurrentzako Ekitaldiak | 14 Actividad infantil |
+| `festival` | — | — | 13 Festival, y las entradas paraguas («Programa …» sin lugar) |
+| `fiestas` | — | — | 16 Fiestas |
+| `cursos-talleres` | Cursos, Becas, Talleres | Ikastaroak, Bekak, Tailerrak | 11 Formación |
+| `conferencias` | Jornada, Conferencia, Congreso | Jardunaldia, Hitzaldia eta Kongresua | 5 Presentación, 6 Conferencia, 10 Eventos/jornadas |
+| `bertsolarismo` | — | — | 7 Bertsolarismo |
+| `programas` | Programas | Programak | — |
+| `otros` | (cualquier otro valor) | — | 8 Feria, 12 Concurso, 15 Otro |
 
-El resto: 1 → `musica`; 2 y 4 → `teatro-danza`; 3 → `exposiciones`; 5, 6 y 10 → `conferencias`; 11 → `cursos-talleres`; 14 → `infantiles`; 8 (Feria), 12 (Concurso) y 15 (Otro) → `otros`. `programas` solo llega desde el XML.
-
-Cada categoría tiene un color y un icono propios, definidos en el frontend. Los colores deben pasar el contraste AA en modo claro y en modo oscuro.
+El mapeo de KulturKlik está en `normalize.KK_TYPE_CATEGORY`. Cada categoría tiene un color y un icono propios, definidos en el frontend, que pasan el contraste AA en modo claro y en modo oscuro. `test_categories.py` comprueba que cada categoría del pipeline tiene chip, color, icono y textos.
 
 ### 3.5 Descripciones (HTML)
 
-**Observaciones.** El XML las trae sin etiquetas y el JSON las trae en HTML, pero con el error de «arrastre» (un evento sin descripción hereda la del anterior). Regla:
+**Observaciones del XML.** El XML las trae sin etiquetas y el JSON las trae en HTML, pero con el error de «arrastre» (un evento sin descripción hereda la del anterior). Regla:
 
 - Si el texto del JSON, sin etiquetas ni espacios, es **idéntico** al texto del XML, se usa el HTML del JSON.
 - Si no, el texto del XML se divide en párrafos por las frases pegadas.
 - Si el XML no trae observaciones, no hay observaciones, aunque el JSON traiga algo. Así el arrastre no puede colarse.
 
-La descripción final es: observaciones + `info`.
+La descripción municipal es: observaciones + `info`. La de KulturKlik es `descriptionEs/Eu`.
 
-El HTML se limpia **en el pipeline** con la librería estándar de Python (`html.parser`):
+Todo el HTML se limpia **en el pipeline** con la librería estándar de Python (`html.parser`):
 
-- **Lista de etiquetas permitidas:** `p, ul, ol, li, br, strong, em, a[href]`. `span.negrita` se convierte en `strong`. Cualquier otra etiqueta se quita y se conserva su texto.
+- **Lista de etiquetas permitidas:** `p, ul, ol, li, br, strong, em, a[href]`. `span.negrita` se convierte en `strong`. Cualquier otra etiqueta se quita y se conserva su texto. Los iframes de YouTube se convierten en un enlace.
 - **Enlaces:**
   - Solo se admiten los esquemas `http`, `https`, `tel` y `mailto`.
   - Las URLs rotas `https://www.bilbao.eushttp://…` se reparan: se toma la última URL que contengan.
   - Todos los enlaces llevan `target="_blank" rel="noopener noreferrer"`.
 - Se quitan los párrafos vacíos y los `&nbsp;` sueltos, y se decodifican las entidades.
 - El texto suelto fuera de párrafos o listas se envuelve en `<p>`.
-- Se extraen las listas `enlaces` (url y texto, **por idioma**, porque las URLs cambian: `idioma=c` / `idioma=e`) y `telefonos[]` (patrones españoles: `94 401 00 10`, `944204354`, `010`) para poder mostrar botones de acción.
+- Se extraen las listas `enlaces` (url y texto, **por idioma**, porque las URLs cambian: `idioma=c` / `idioma=e`) y `telefonos[]` (patrones españoles: `94 401 00 10`, `944204354`, `010`) para mostrar botones de acción.
 
 ### 3.6 Duplicados y eventos permanentes
 
 - **Deduplicación:** se considera duplicado el mismo título normalizado con el mismo lugar y las mismas fechas. Se conserva el primero.
-- **Permanente:** un evento es `permanente: true` si `fin - inicio > 30 días`. La constante es configurable. Estos eventos se muestran en la sección **«Siempre disponible / Beti eskura»** y **no** en las listas de Hoy, Mañana o Fin de semana, aunque sí se pueden filtrar y aparecen en el mapa si se activan.
+- **Permanente:** un evento es `permanente: true` si `fin - inicio > 30 días`. Estos eventos se muestran en **«Siempre disponible / Beti eskura»** y **no** en Hoy, Mañana o Fin de semana, aunque sí se pueden filtrar y aparecen en el mapa si se activan.
+- **Terminados:** el pipeline descarta los eventos con `fin < hoy`, y el cliente también los oculta.
 
 ---
 
@@ -156,153 +229,209 @@ El HTML se limpia **en el pipeline** con la librería estándar de Python (`html
 ```
 Mac siempre encendido (launchd: scripts/programar-macos.sh → scripts/actualizar.sh)
   └─ pipeline Python (solo librería estándar)
-       descarga KulturKlik (API, de hoy a 30 días) + XML ES + XML EU (+ JSON para formato)
-       → normaliza → empareja ES/EU → fusiona XML y KulturKlik → ubica (con caché) → valida
-       → escribe site/data/agenda.json (índice) + site/data/eventos/<id>.json (fichas)
-       → commit y push a main
-GitHub Actions (en cada push a main)
+       descarga KulturKlik (API, de hoy a 30 días) + XML ES + XML EU (+ JSON ES/EU para formato)
+       → normaliza → empareja ES/EU → fusiona XML y KulturKlik
+       → ubica (lugares.json → caché → Nominatim), «varios lugares» y lugar deducido → valida
+       → escribe site/data/eventos/<id>.json (fichas) + site/data/agenda.json (índice)
+       → commit de site/data y data/geocache.json, y push a main
+GitHub Actions «Publicar» (en cada push a main)
   └─ tests → despliega site/ en GitHub Pages
 Navegador
   └─ site/ estático (HTML + CSS + JS vanilla, módulos ES, sin paso de build)
-       lee data/agenda.json → filtra y pinta → Leaflet para el mapa; las fichas, al abrirlas
+       lee data/agenda.json → filtra y pinta → Leaflet para el mapa; cada ficha, al abrirla
 ```
 
-El diseño original, con GitHub Actions descargando los datos a diario, se cambió porque el Ayuntamiento bloquea sus IPs (§4.6, §12).
+**Fusión** (`build_data.merge_sources`):
+
+- Cada evento del XML se compara con los de KulturKlik. Primero se empareja por fecha, hora y lugar, y después por el parecido del título. Los umbrales y casos están en §12, 11-12-2026, paso 2.
+- **Si empareja**, gana KulturKlik: el evento recibe la `ficha_url` municipal y, si le faltan, la dirección, el lugar y el distrito del XML. El evento del XML deja de publicarse.
+- Un evento agrupado del XML puede emparejar con varios de KulturKlik.
+- **Si no empareja**, el evento del XML se publica tal cual, con `fuente: "ayuntamiento"`.
+- El log lista los emparejados (los débiles, con ⚠️) y los no emparejados.
 
 ### 4.1 Estructura del repositorio
 
 ```
 /
-├─ AGENTS.md  SPECS.md  README.md  LICENSE
+├─ AGENTS.md  CLAUDE.md  SPECS.md  README.md  LICENSE
+├─ docs/captura.png          # captura del README
 ├─ pipeline/
-│   ├─ build_data.py        # CLI de entrada
-│   ├─ normalize.py         # fechas, horas, títulos, HTML, categorías
-│   ├─ match.py             # emparejamiento ES/EU
-│   ├─ geocode.py           # lugares.json → caché → Nominatim
+│   ├─ build_data.py         # CLI: descarga, fusión, ubicación, validación y escritura
+│   ├─ sources.py            # lectura de URL o fichero, parseo del XML y del JSON municipal
+│   ├─ kulturklik.py         # descarga y normalización de KulturKlik
+│   ├─ normalize.py          # fechas, horas, títulos, HTML, categorías, desfiles y rutas
+│   ├─ match.py              # emparejamiento ES/EU y XML ↔ KulturKlik
+│   ├─ geocode.py            # lugares.json → caché → Nominatim; lugar deducido
 │   └─ tests/
-│       ├─ fixtures/        # aquí se mueven los 3 ficheros de muestra
-│       └─ test_*.py        # unittest
+│       ├─ fixtures/         # muestras reales, byte a byte (kulturklik/ incluida)
+│       └─ test_*.py         # unittest
 ├─ data/
-│   ├─ lugares.json         # curado a mano: alias → nombre, coords, distrito
-│   └─ geocache.json        # caché automática de Nominatim (se versiona)
-├─ site/                    # lo que se publica en GitHub Pages
-│   ├─ index.html
-│   ├─ css/  js/  i18n/es.json  i18n/eu.json  icons/
-│   ├─ vendor/leaflet/      # Leaflet copiado en local, sin CDN
-│   ├─ manifest.webmanifest  sw.js
-│   └─ data/agenda.json     # generado (se versiona)
-└─ .github/workflows/update.yml
+│   ├─ lugares.json          # curado: alias → nombre, coords, distrito y origen (osm, geobilbao, usuario)
+│   └─ geocache.json         # caché automática de Nominatim (se versiona)
+├─ scripts/
+│   ├─ actualizar.sh         # regenera, hace commit y push de los datos
+│   ├─ actualizar.command    # doble clic en macOS
+│   └─ programar-macos.sh    # instala, prueba o quita la tarea de launchd
+├─ site/                     # lo que se publica en GitHub Pages
+│   ├─ index.html  manifest.webmanifest  sw.js
+│   ├─ css/  js/  i18n/es.json  i18n/eu.json  icons/  fonts/
+│   ├─ vendor/leaflet/       # Leaflet 1.9.4 copiado en local, sin CDN
+│   └─ data/agenda.json  data/eventos/<id>.json   # generados (se versionan)
+└─ .github/workflows/update.yml   # «Publicar»
 ```
 
 ### 4.2 CLI del pipeline
 
 ```
 python3 pipeline/build_data.py \
-  --es  <url|fichero> --eu <url|fichero> [--json <url|fichero>] [--json-eu <url|fichero>] \
-  [--kulturklik api|<directorio>|''] \
+  [--es <url|fichero>] [--eu <url|fichero>] [--json <url|fichero>] [--json-eu <url|fichero>] \
+  [--kulturklik api|<directorio>|''] [--lugares data/lugares.json] [--geocache data/geocache.json] \
   --out site/data/agenda.json [--offline] [--today AAAA-MM-DD]
 ```
 
-- `--kulturklik` (fase 6): `api` (por defecto) descarga el API; un directorio lee las páginas en bruto (`kulturklik-AAAA-MM-pN.json`); `''` omite KulturKlik y publica solo el XML municipal.
-
-- Sin argumentos, usa las URLs reales de los cuatro feeds. Con `--json ''` o `--json-eu ''` se omite esa fuente.
-- `--offline` no hace peticiones de geocodificación: usa solo `lugares.json` y la caché.
+- Sin argumentos de fuente, usa las URLs reales de los cuatro feeds municipales y el API de KulturKlik. Con `--json ''` o `--json-eu ''` se omite esa fuente.
+- `--kulturklik`:
+  - `api` (por defecto) descarga el API;
+  - un directorio lee las páginas en bruto (`kulturklik-AAAA-MM-pN.json`);
+  - `''` omite KulturKlik.
+- `--offline` no hace peticiones de geocodificación: usa solo `lugares.json` y la caché. La tarea del Mac **no** lo usa.
 - `--today` fija la fecha de referencia para los tests. Por defecto se usa la fecha de hoy en **Europe/Madrid**.
-- Antes de parsear, **se recortan los espacios y saltos iniciales**: un feed llegó con líneas en blanco antes de `<?xml`. El parseo debe ser tolerante a errores.
+- Antes de parsear se recortan los espacios y saltos iniciales: un feed llegó con líneas en blanco antes de `<?xml`. El parseo tolera errores.
 
 ### 4.3 Salvaguardas
 
-- Si el XML ES falla, no parsea o trae 0 eventos, **no se sobrescribe** `agenda.json`, el job falla y la web sigue mostrando los últimos datos buenos.
-- Si el XML EU o el JSON fallan, se publica igualmente con aviso.
-- El log del workflow (`$GITHUB_STEP_SUMMARY`) resume: número de eventos, eventos sin pareja EU, lugares sin coordenadas y categorías desconocidas.
-- Cada feed se pide **una sola vez por ejecución**, con timeout y hasta 2 reintentos con espera. No se debe saturar el servidor municipal.
+- **Si falla KulturKlik** (cualquier página), no se escribe nada y se sale con código 1. La web sigue con los últimos datos buenos.
+- **Si falla el XML ES**, o trae 0 eventos, se publica igualmente:
+  - con KulturKlik y con los eventos municipales de la última publicación que siguen vigentes, si esa publicación tiene 7 días o menos;
+  - si no, solo con KulturKlik.
+
+  Los eventos de KulturKlik conservan la ficha, el lugar y el distrito que les había añadido el XML. La raíz guarda la fecha de esos datos municipales en `fecha_ayuntamiento`. `actualizar.sh` vuelve a intentarlo, aunque ya se haya publicado hoy, si esa fecha no es la de hoy.
+- **Si fallan el XML EU o el JSON**, se publica con aviso.
+- **Validación** antes de escribir: categorías conocidas, fechas `AAAA-MM-DD`, campos del modelo (§4.4).
+- **Peticiones:** cada feed o página se pide una sola vez por ejecución, con timeout y hasta 2 reintentos con espera.
+- **Log de cada ejecución:** número de eventos, emparejados y no emparejados, lugares sin coordenadas, lugares deducidos, eventos de varios lugares, categorías desconocidas y avisos. En el Mac va a `~/Library/Logs/bilbao-agenda.log`.
+- **Tests:** `actualizar.sh` los pasa antes de regenerar, y «Publicar» antes de desplegar.
 
 ### 4.4 Modelo de datos (`site/data/agenda.json` + `site/data/eventos/<id>.json`)
 
-**Desde la fase 6 (versión 2), la salida se parte en dos:**
+La salida (formato **versión 2**) se parte en dos:
 
-- `agenda.json` es el **índice**: la raíz y, por evento, todo salvo los campos de la ficha. Es lo que usan la lista, los filtros, el mapa y la búsqueda.
-- `eventos/<id>.json` es la **ficha** de cada evento: `id` + `descripcion_html`, `enlaces`, `telefonos`, `programa_url`, `ficha_url`, `web_url`, `entradas_url` e `imagenes`. La web la pide al abrir el detalle.
+- **`agenda.json` es el índice:** la raíz y, por evento, todo salvo los campos de la ficha. Es lo que usan la lista, los filtros, el mapa y la búsqueda.
+- **`eventos/<id>.json` es la ficha** de cada evento: `id` + `descripcion_html`, `enlaces`, `telefonos`, `programa_url`, `ficha_url`, `web_url`, `entradas_url` e `imagenes`. La web la pide al abrir el detalle.
 
-El pipeline escribe primero las fichas, después el índice y al final borra las fichas que sobran (`build_data.write_agenda`); `build_data.load_agenda` reconstruye el modelo completo que se describe a continuación.
+El pipeline escribe primero las fichas, después el índice, y al final borra las fichas que sobran (`build_data.write_agenda`). `build_data.load_agenda` reconstruye el modelo completo.
 
 ```jsonc
+// agenda.json (índice)
 {
-  "version": 1,
-  "generado": "2026-12-10T06:31:00+01:00",
-  "fecha_feed": "2026-12-10",
-  "fuente": {
-    "nombre": "Ayuntamiento de Bilbao — Open Data",
-    "url": "https://www.bilbao.eus/opendata/es/catalogo/dato-agenda-cultural",
-    "licencia": "CC BY 3.0 ES"
-  },
+  "version": 2,
+  "generado": "2026-12-12T13:30:32+01:00",
+  "fecha_feed": "2026-12-12",           // fecha de la publicación
+  "fecha_ayuntamiento": "2026-12-12",   // fecha del XML municipal usado (§4.3), o null
+  "fuente":  { "nombre": "Ayuntamiento de Bilbao — Open Data", "url": "…", "licencia": "CC BY 3.0 ES" },  // del formato 1; el frontend no la lee
+  "fuentes": [
+    { "nombre": "Kulturklik — Gobierno Vasco", "url": "https://opendata.euskadi.eus/api-culture/?api=culture_events", "licencia": "CC BY 4.0" },
+    { "nombre": "Ayuntamiento de Bilbao — Open Data", "url": "https://www.bilbao.eus/opendata/es/catalogo/dato-agenda-cultural", "licencia": "CC BY 3.0 ES" }
+  ],
   "eventos": [{
-    "id": "1279251721325",
-    "id_eu": "1279251721850",
-    "categoria": "musica",
-    "titulo":      { "es": "…", "eu": "…" },
-    "lugar":       { "es": "Santana 27", "eu": "Santana 27" },        // o null
-    "direccion":   { "es": "Calle Telleria 27 48004 Bilbao", "eu": "Kalea Telleria 27 48004 Bilbao" }, // o null
+    "id": "1279251721325",              // id de KulturKlik o id ES del XML
+    "id_eu": "1279251721850",           // solo XML; o null
+    "fuente": "kulturklik",             // kulturklik | ayuntamiento
+    "categoria": "musica",              // §3.4
+    "titulo":    { "es": "…", "eu": "…" },
+    "lugar":     { "es": "Santana 27", "eu": "Santana 27" },                // o null
+    "direccion": { "es": "Calle Telleria 27 48004 Bilbao", "eu": "…" },     // o null
     "distrito": null,
-    "coords": [43.2563, -2.9100],                                     // o null
+    "coords": [43.2563, -2.9100],       // o null; nunca las del municipio
+    "varios_lugares": false,            // festival, desfile o programa sin lugar único
+    "lugar_deducido": false,            // el lugar sale del título o la descripción
     "inicio": "2026-12-10",
     "fin": "2026-12-10",
     "permanente": false,
-    "hora_texto": "21:00",                                            // o null
-    "hora_inicio": "21:00",                                           // o null
+    "hora_texto": "21:00",              // o null
+    "hora_inicio": "21:00",             // o null
     "hora_fin": null,
-    "horas_dia": null,                                                // o {"2026-12-10": ["20:30"], "2026-12-11": ["19:30", "20:30"]}
-    "gratuito": false,                                                // o null
-    "idioma": "es",                                                   // es | eu | bilingue | null
-    "descripcion_html": { "es": "<p>…</p>", "eu": "<p>…</p>" },       // o null
-    "enlaces": { "es": [{ "url": "https://…", "texto": "…" }], "eu": [ … ] },
-    "telefonos": ["944010010"],
-    "organiza": { "es": "…", "eu": "…" },                             // o null
-    "programa_url": null,
-    "ficha_url": { "es": "https://www.bilbao.eus/…", "eu": "https://www.bilbao.eus/…" },
-    // Fase 6 (§7.1). Los eventos municipales los llevan a null / [].
-    "fuente": "kulturklik",                                           // kulturklik | ayuntamiento
-    "estado": null,                                                   // aplazado | cancelado | null
-    "precio":       { "es": "10 / 12 €", "eu": "10 / 12 €" },         // o null; texto tal cual
-    "entradas_url": { "es": "https://…", "eu": "https://…" },         // o null
-    "web_url":      { "es": "https://…", "eu": "https://…" },         // o null; página del evento en la web de origen
-    "imagenes": ["https://opendata.euskadi.eus/…"],                   // solo de ese dominio
-    "varios_lugares": false,                                          // programa o actividad itinerante, sin lugar único (§12)
-    "lugar_deducido": false                                           // el lugar sale del título o la descripción (§12)
+    "horas_dia": null,                  // o {"2026-12-10": ["20:30"], "2026-12-11": ["19:30", "20:30"]}
+    "gratuito": false,                  // o null
+    "idioma": "es",                     // es | eu | bilingue | null
+    "organiza": { "es": "…", "eu": "…" },  // o null; en el índice porque se busca en él
+    "estado": null,                     // aplazado | cancelado | null
+    "precio": { "es": "10 / 12 €", "eu": "10 / 12 €" }   // o null; texto tal cual
   }]
+}
+
+// eventos/<id>.json (ficha)
+{
+  "id": "1279251721325",
+  "descripcion_html": { "es": "<p>…</p>", "eu": "<p>…</p>" },   // o null; ya saneado
+  "enlaces": { "es": [{ "url": "https://…", "texto": "…" }], "eu": [ … ] },
+  "telefonos": ["944010010"],
+  "programa_url": null,
+  "ficha_url":    { "es": "https://www.bilbao.eus/…", "eu": "…" },  // o null; ficha municipal
+  "web_url":      { "es": "https://…", "eu": "…" },                 // o null; página del evento en la web de origen
+  "entradas_url": { "es": "https://…", "eu": "…" },                 // o null; compra de entradas
+  "imagenes": ["https://opendata.euskadi.eus/…"]                     // solo de ese dominio; o []
 }
 ```
 
-Con KulturKlik, la raíz añade `"fuentes": [ {KulturKlik}, {Ayuntamiento} ]`. `fuente` se mantiene mientras el frontend la necesite.
-La raíz lleva también `"fecha_ayuntamiento"`: la fecha del XML municipal usado. Es la de hoy; si hoy el feed no ha respondido, la de la publicación cuyos eventos municipales se reutilizan; o `null` si no hay eventos municipales.
+Los eventos municipales llevan `estado`, `precio`, `web_url` y `entradas_url` a `null` e `imagenes` a `[]`. El cliente también acepta el formato 1 (todo en `agenda.json`), por si hay uno guardado sin conexión.
 
 ### 4.5 Geocodificación y mapa
 
 - **Orden de búsqueda:**
-  1. `data/lugares.json`: lugares curados, con alias por nombre o dirección en ES y EU.
+  1. `data/lugares.json`: lugares curados, con alias por nombre o dirección en ES y EU. Hoy tiene 77.
   2. `data/geocache.json`.
   3. Nominatim (OpenStreetMap).
-- **Semilla:** el agente crea `lugares.json` con los lugares de las fixtures (Itsasmuseum, Guggenheim, Bellas Artes, Arriaga, Kafe Antzokia, Bilborock, Euskal Museoa, Bidebarrieta, Funicular de Artxanda, Ayuntamiento, etc.). Las coordenadas se verifican una por una.
-- **Política de uso de Nominatim:**
-  - Como máximo 1 petición por segundo.
-  - `User-Agent` identificativo del proyecto (nombre de la app y URL del repositorio), **sin datos personales**.
-  - Las respuestas se guardan en caché y se versionan.
-  - Se hace una consulta por dirección nueva y nunca se repite una que ya está en caché.
-- **Validación:** solo se aceptan resultados dentro del recuadro de Bilbao (lat 43.21–43.30, lon -3.02–-2.87). Si no, `coords: null`.
-- Las direcciones municipales vienen en formato «Muelle Sota Ramon de la 1 48011 Bilbao» y Nominatim las resuelve mal. Hay que probar primero con el CP y, si falla, dejar el lugar sin resolver para curarlo en `lugares.json`.
-- **Mapa:** Leaflet (en `vendor/`) con teselas OSM y la atribución obligatoria, que también cita las dos fuentes de datos (abreviadas, porque en el modo mapa del móvil no se ve el pie). Los eventos que comparten coordenadas se agrupan en un único marcador con una lista. Los eventos sin coordenadas aparecen en la lista con la marca «Sin ubicación en el mapa».
+- **Origen de cada lugar en `lugares.json`:**
+  - `osm`: elemento de OpenStreetMap verificado. Son 70.
+  - `"fuente": "geobilbao"`, con `capa` e `id_geobilbao`. Son 6.
+  - `"confirmado_por": "usuario"`: tres lugares que el usuario conoce, con coordenadas de OSM.
+  - `coords: null`: pendiente de curar. No se consulta a Nominatim. Hoy queda uno, la parroquia Birjinetxe de Txurdinaga.
+- **Campos opcionales de `lugares.json`:** `nombre_eu` (se usa si el lugar se deduce) y `"deducir": false` (el lugar cuenta para ver si hay varios, pero nunca se elige: el Ayuntamiento y El Arenal).
+- **Lugar deducido:** a un evento de KulturKlik sin lugar se le asigna el de `lugares.json` que nombren su título o su descripción, en ES o EU, como palabras completas, **si nombran exactamente uno**.
+  - Si un alias está dentro de otro más largo, solo cuenta el largo.
+  - No se deduce en los eventos de varios lugares ni en las rutas.
+  - Se recalcula en cada ejecución.
+- **«Varios lugares»:** solo en eventos sin lugar ni dirección, cuando son festival, desfile, recorrido o kalejira, o programa municipal. No es un fallo de los datos y no cuenta como «sin ubicación».
+- **Nominatim:**
+  - Como máximo 1 petición por segundo y 30 por ejecución.
+  - `User-Agent` del proyecto (`AgendaBilbao/1.0 (+https://github.com/DeBilbao/bilbao-agenda)`), **sin datos personales**.
+  - Se prueba la dirección con CP y, si falla, una variante con las partículas recolocadas. Se exige el mismo CP.
+  - Las respuestas, también las fallidas, se guardan en caché y se versionan.
+- **Validación:** solo se aceptan coordenadas dentro del recuadro de Bilbao (lat 43.21–43.30, lon -3.02–-2.87).
+- **Mapa:**
+  - Leaflet 1.9.4 (en `vendor/`), con teselas OSM. Se carga solo al mostrar un mapa.
+  - La atribución cita OSM y las dos fuentes de datos, abreviadas, porque en el modo mapa del móvil no se ve el pie.
+  - En modo oscuro, las teselas se oscurecen con un filtro CSS.
+  - **Agrupación:** los eventos con **exactamente las mismas coordenadas** (las del mismo lugar curado) se agrupan en un único marcador, con el número de eventos y una lista en la ventana emergente. **No hay agrupación por cercanía** (*clustering*): dos lugares a pocos metros salen como marcadores distintos y pueden solaparse al alejar el zoom.
+  - Los eventos sin coordenadas aparecen en la lista con la marca «Sin ubicación en el mapa», y el mapa avisa de cuántos son. Los de «varios lugares» llevan su propio icono y no cuentan en ese aviso.
 
-### 4.6 Despliegue (GitHub Actions + Pages)
+### 4.6 Despliegue (Mac + GitHub Actions + Pages)
 
-> **Desfasado.** El `schedule` y el paso de build de datos se quitaron el 10-12-2026, porque el Ayuntamiento devuelve 403 a GitHub Actions. Hoy `update.yml` («Publicar») solo pasa los tests y publica `site/` en cada push a `main`, y los datos se generan en un Mac con `scripts/programar-macos.sh` (§12). Lo que sigue es el diseño original.
+- **Datos: tarea programada en un Mac siempre encendido.**
+  - `scripts/programar-macos.sh` instala el LaunchAgent `io.github.debilbao.bilbao-agenda`, que ejecuta `scripts/actualizar.sh` todos los días:
+    - a las **7:30** y a las **10:30**, sin forzar (la segunda es un reintento);
+    - a las **13:30**, con `--forzar`.
 
-- **`update.yml`:**
-  - `schedule` dos veces al día (`30 4 * * *` y `30 10 * * *`, en UTC). Hay dos ejecuciones porque el cron de GitHub puede retrasarse y el Ayuntamiento actualiza a lo largo de la mañana.
-  - También `workflow_dispatch` y `push` a `main`.
-- **Pasos:** checkout → Python 3.12 → tests → build de datos → commit de `site/data/agenda.json` y `data/geocache.json` si han cambiado (autor `github-actions[bot]`) → `actions/upload-pages-artifact` (carpeta `site/`) → `actions/deploy-pages`.
-- **Permisos mínimos:** `contents: write`, `pages: write`, `id-token: write`.
-- El commit diario mantiene el repositorio activo. GitHub desactiva los cron de los repos públicos tras 60 días sin actividad.
-- El `README.md` debe incluir una **guía paso a paso para el usuario**: crear el repo, activar Pages con la fuente «GitHub Actions», lanzar la primera ejecución y, opcionalmente, configurar un dominio propio.
+    Como launchd no admite argumentos distintos por hora, el envoltorio `--ejecutar` añade `--forzar` desde las 13:30 (hora del Mac).
+  - Se ejecuta desde un clon dedicado, `~/Servicios/bilbao-agenda` (fuera de las carpetas protegidas de macOS), en `main` y con la identidad de git local. Antes de instalar, comprueba que el push funciona sin terminal.
+  - `--probar` la lanza ahora y enseña el registro. `--quitar` la desinstala.
+  - El registro está en `~/Library/Logs/bilbao-agenda.log`, recortado a 5000 líneas.
+- **`actualizar.sh`:**
+  1. Hace `git pull`.
+  2. Pasa los tests.
+  3. Si `fecha_feed` ya es hoy y los datos municipales también, no hace nada, salvo con `--forzar`.
+  4. Regenera los datos.
+  5. Hace commit de `site/data/` (con `git add -A`, para incluir las fichas nuevas y las borradas) y de `data/geocache.json`, y hace push a `main`.
+
+  También se puede lanzar a mano desde cualquier ordenador, o con doble clic en `actualizar.command`.
+- **Publicación: workflow «Publicar» (`.github/workflows/update.yml`).**
+  - Se ejecuta en cada push a `main` y con `workflow_dispatch`.
+  - Pasos: checkout → Python 3.12 → tests → `upload-pages-artifact` (`site/`) → `deploy-pages`.
+  - Permisos: `contents: read`, `pages: write`, `id-token: write`.
+  - **No descarga datos.** La versión con descarga programada está en el commit `15a0991`, por si el Ayuntamiento levanta el bloqueo.
+- **No se ejecuta en los PR:** hoy los tests solo corren en el Mac y al publicar (§8).
+- La URL pública está fija en `site/index.html` (`hreflang` y Open Graph). Con un dominio propio hay que cambiarla allí.
 
 ---
 
@@ -312,81 +441,111 @@ La raíz lleva también `"fecha_ayuntamiento"`: la fecha del XML municipal usado
 
 1. **En 5 segundos sé qué puedo hacer hoy.** La vista inicial es «Hoy», ordenada por hora.
 2. **Mobile-first.** Se usa con una mano y los objetivos táctiles miden al menos 44×44 px.
-3. **Rápida.** La información aparece casi al instante, incluso con 4G flojo.
-4. **Honesta.** Se muestra cuándo se actualizaron los datos y qué limitaciones tienen (2.1).
-5. **Bilingüe de verdad.** Castellano y euskera tienen el mismo nivel. Ninguno es una traducción de segunda.
+3. **Rápida.** La información aparece casi al instante, incluso con 4G flojo: el índice es ligero y las fichas se piden al abrirlas.
+4. **Honesta.** Se muestra cuándo se actualizaron los datos y qué limitaciones tienen (§2.1). Un evento sin ubicación lo dice; uno de varios lugares, también.
+5. **Bilingüe de verdad.** Castellano y euskera tienen el mismo nivel.
 
 ### 5.2 Navegación y vistas
 
 - **Pestañas de tiempo:**
   - **Hoy / Gaur**
   - **Mañana / Bihar**
-  - **Fin de semana / Asteburua**: el próximo sábado y domingo. Si hoy es sábado o domingo, el fin de semana en curso.
-  - **Siempre disponible / Beti eskura**
+  - **Fin de semana / Asteburua**: el próximo sábado y domingo. Si hoy es sábado o domingo, el fin de semana en curso. Se agrupa por día.
+  - **Siempre disponible / Beti eskura**: se agrupa por categoría.
+  - **Próximos días** está pendiente (§8).
 - En el **móvil**, las pestañas van en una barra inferior fija. En **tablet y escritorio**, van en la cabecera.
-- **Lista / Mapa:** en móvil y tablet vertical hay un conmutador. A partir de 1024 px, la vista es **dividida**: lista a la izquierda y mapa a la derecha, sincronizados (al pasar el ratón o seleccionar en uno, se resalta en el otro).
-- **Agrupación en «Hoy»:**
-  - Franjas «Por la mañana» (antes de 14:00), «Por la tarde» (14:00–20:00), «Por la noche» (desde 20:00) y «Todo el día / horario variable».
-  - Los eventos de un solo pase cuya hora ya ha pasado van a un grupo plegado, «Ya empezados», al final.
-  - Hay que evitar la palabra «mañana» suelta para la franja horaria, porque se confunde con la pestaña «Mañana».
+- **Lista / Mapa:** en el móvil y en la tablet vertical hay un conmutador. A partir de 1024 px la vista es **dividida**: lista a la izquierda y mapa a la derecha, sincronizados.
+- **«Hoy», en este orden:**
+  1. Las franjas: «Por la mañana» (antes de 14:00), «Por la tarde» (14:00–20:00), «Por la noche» (desde 20:00) y «Todo el día / horario variable».
+  2. **«Exposiciones»**, en su propia sección y ordenadas por fecha de fin.
+  3. «Ya empezados»: grupo plegado con los eventos de horas exactas cuyo último pase ya ha pasado.
+
+  En «Mañana» y «Fin de semana» las exposiciones van en las franjas. Hay que evitar la palabra «mañana» suelta para la franja horaria, porque se confunde con la pestaña.
 - Los eventos de varios días que no son permanentes aparecen cada día con la etiqueta «Hasta el 30 dic».
+- **Nota de «Mañana» y «Fin de semana»:** la de §2.1, discreta y sin icono.
 
 ### 5.3 Filtros y búsqueda
 
-- **Chips** de categoría (selección múltiple), **Gratis**, **Idioma** (castellano / euskera / bilingüe) y **Distrito** (solo si hay datos).
-  - En móvil: una fila de chips con desplazamiento horizontal y un botón «Filtros» que abre una hoja inferior.
-  - En escritorio: una barra lateral o barra de filtros.
-- **Búsqueda** de texto sobre título, lugar y descripción. No distingue mayúsculas ni acentos, se actualiza mientras se escribe (con debounce) y busca en el idioma activo y también en el otro.
+- **Chips** de categoría (selección múltiple), **Gratis**, **Idioma** (castellano / euskera / bilingüe) y **Distrito** (solo si hay datos). Cada chip muestra cuántos eventos quedan con el resto de filtros.
+- **Fila rápida de chips** (móvil, tablet y de 1024 a 1439 px):
+  - **Orden por utilidad** (`QUICK_ORDER` en `filters.js`): Gratis, Música, Teatro y danza, Cine, Exposiciones, Infantiles, Festivales, Fiestas, Cursos y talleres, Conferencias, Bertsolarismo, Programas, Otros. Se pinta en ese orden en el DOM, para que el tabulador siga el orden visual.
+  - En el móvil se ocultan las categorías sin eventos. El botón «Filtros» abre el panel completo, que sigue el orden de `CATEGORIES`.
+- **Distribución según el ancho:**
+  - **Móvil y tablet:** fila de chips con desplazamiento horizontal y hoja inferior de filtros.
+  - **De 1024 a 1439 px:** **barra de filtros a lo ancho**, fija bajo la cabecera, que ocupa lista y mapa (ancho con `100cqw`). Lleva el buscador y los chips en una sola fila.
+    - La fila **se arrastra con el ratón** (`js/dragscroll.js`): a partir de 6 px es un arrastre y se anula el clic. La rueda vertical la desplaza en horizontal.
+    - Hay un degradado solo en el lado por el que queda contenido.
+    - `app.js` mide la cabecera y la barra (`--topbar-h`, `--filterbar-h`) con `ResizeObserver`.
+  - **Desde 1440 px:** panel lateral de filtros, sin fila de chips.
+- **Búsqueda:**
+  - Busca en título, lugar, dirección, organizador y distrito, en las dos lenguas. Las descripciones no se buscan, porque están en las fichas.
+  - No distingue mayúsculas ni acentos y se actualiza mientras se escribe (con debounce).
 - Se muestra el contador de resultados y un botón «Borrar filtros».
-- **Estado en la URL** (query y hash): idioma, vista, filtros, búsqueda y evento abierto. Así cualquier vista se puede compartir y funciona el botón «atrás».
+- **Estado en la URL** (query y hash): idioma, vista, modo, filtros, búsqueda y evento abierto. Las pestañas y la ficha añaden una entrada al historial; los filtros y la búsqueda la sustituyen.
 
 ### 5.4 Tarjeta de evento
 
 - Una franja o acento con el color de la categoría y su icono.
 - La **hora destacada**, o «Horario variable» si no hay hora.
 - El título, con un máximo de 3 líneas y elipsis.
-- El lugar y el distrito.
-- Insignias: «Gratis», idioma, «Hasta el …».
+- El lugar y el distrito, o «Varios lugares» (icono de ruta), o la marca «Sin ubicación en el mapa».
+- **Etiquetas, en este orden:**
+  - **Aplazado / Cancelado**, la primera y con texto, no solo color: aplazado en colores de aviso, cancelado en rojo lleno;
+  - «Gratis»;
+  - **precio**, solo si es un importe breve en euros (hasta 14 caracteres, con cifra y «€») y el evento no es gratis;
+  - idioma;
+  - «Hasta el …».
 - Toda la tarjeta se puede pulsar y se maneja también con el teclado.
 
 ### 5.5 Ficha de detalle
 
-- En móvil se abre como **hoja inferior o pantalla completa**; en escritorio, como panel lateral o diálogo. Tiene URL propia (`#/evento/<id>`).
-- **Contenido:** título completo, categoría, fechas y horario (`hora_texto` íntegro), lugar y dirección, minimapa, descripción, organizador, enlaces y teléfonos.
+- En el móvil se abre como hoja inferior o pantalla completa; en escritorio, como panel lateral. Tiene URL propia (`#/evento/<id>`).
+- **Se pinta en dos tiempos:**
+  1. Al abrirla, con los datos del índice.
+  2. Al llegar `eventos/<id>.json`, se rellenan las acciones, la imagen, la descripción, el organizador y los enlaces, y se devuelve el foco donde estaba.
+
+  Si la ficha no llega, aparece un aviso con «Reintentar».
+- **Contenido:**
+  - título, categoría, **aviso de aplazado o cancelado** bajo el título;
+  - fechas y horario (`hora_texto` íntegro), **precio** (texto tal cual), lugar y dirección, y un minimapa decorativo;
+  - **imagen**: la primera de `imagenes` que empiece por `https://opendata.euskadi.eus/`, entera, con `loading="lazy"` y `referrerpolicy="no-referrer"`. Si no carga, se quita la figura;
+  - descripción, organizador, enlaces y teléfonos.
 - **Acciones:**
-  - **Añadir al calendario:** genera un `.ics` en el cliente, con `TZID=Europe/Madrid`.
-    - Si el evento es de un día y tiene `hora_inicio`, se crea un evento con hora. Su duración es `hora_fin` o, si no la hay, 2 h.
+  - **Comprar entradas:** el primer botón y el principal, con `entradas_url` en la lengua de la interfaz o, si falta, la otra. No aparece si el evento está cancelado.
+  - **Añadir al calendario:** `.ics` generado en el cliente, con `VTIMEZONE` de Europe/Madrid y `GEO` si hay coordenadas.
+    - Un evento de un día con `hora_inicio` se crea con hora. Su duración es `hora_fin` o, si no la hay, 2 h.
     - Si no, se crea un evento de día completo o de un rango de días.
-    - `hora_texto` va en la descripción, y la URL de la ficha oficial también.
-  - **Cómo llegar:** enlace a OpenStreetMap o Google Maps con las coordenadas o la dirección. Usa `geo:` en Android si es posible.
-  - **Compartir:** Web Share API y, como alternativa, «Copiar enlace».
-  - **Ficha oficial:** enlace a `ficha_url` en el idioma activo.
-  - **Llamar:** `tel:` si hay teléfono.
+  - **Cómo llegar:** Google Maps en modo ruta, con las coordenadas o con la dirección; `geo:` en Android. No aparece si no hay coordenadas ni dirección.
+  - **Compartir:** Web Share API y, si no la hay, «Copiar enlace». Comparte `?lang=xx#/evento/<id>`.
+  - **Ficha oficial** (municipal), **programa** y **llamar** (`tel:`), cuando los hay. `web_url` (la página del evento en la web de origen) se publica, pero la ficha aún no la enlaza (§8).
 
 ### 5.6 Idiomas (es / eu)
 
 - Selector visible en la cabecera: «ES | EU».
 - **Elección inicial:** `?lang=`, después `localStorage`, después `navigator.languages` (si aparece `eu`, euskera) y, por defecto, `es`.
 - Se actualiza `<html lang>`.
-- Todos los textos de la interfaz están en `site/i18n/es.json` y `site/i18n/eu.json`. **No hay textos escritos directamente en el código.**
+- Todos los textos de la interfaz están en `site/i18n/es.json` y `site/i18n/eu.json`.
 - Los contenidos usan el campo del idioma activo y, si falta, el del otro idioma.
-- **Fechas:** no se confía solo en `Intl` para el euskera, porque algunos navegadores no traen esos datos. Se incluyen tablas propias de días y meses en euskera, con el formato natural «abenduaren 10a, osteguna».
-- Las traducciones al euskera las debe revisar un hablante. El agente marca con `"_revisar": true` las que no tenga claras.
+- **Fechas en euskera:** con tablas propias de días y meses, porque algunos navegadores no traen esos datos en `Intl`. Formato natural: «abenduaren 10a, osteguna».
+- Los textos en euskera sin validar llevan `"_revisar": true` hasta que el usuario los revise. La lista de los que quedan está en §8.
 
 ### 5.7 Estados
 
 - **Carga:** esqueletos (skeleton) sin saltos de maquetación.
-- **Vacío:** un mensaje amable y adaptado a la situación («No hay nada con estos filtros», con un botón para quitarlos; o, en Mañana o Fin de semana, la nota de 2.1).
-- **Error al cargar:** si hay datos cacheados por el service worker, se muestran con un aviso.
-- **Sin conexión:** aviso discreto con la fecha de los datos.
-- **Datos antiguos:** si `fecha_feed` es anterior a hoy, aviso «Datos del 9 dic.». Además, los eventos con `fin < hoy` se ocultan siempre en el cliente.
+- **Vacío:** un mensaje amable y adaptado a la situación, como «No hay nada con estos filtros», con un botón para quitarlos.
+- **Error al cargar:** si hay datos guardados por el service worker, se muestran con un aviso.
+- **Sin conexión:** aviso discreto con la fecha de los datos. Solo se ven las fichas ya abiertas.
+- **Datos antiguos:** si `fecha_feed` es anterior a hoy, aviso «Datos del 9 dic.». Los eventos con `fin < hoy` se ocultan siempre.
 
 ### 5.8 Diseño visual
 
-- Identidad propia, moderna y cálida, con guiños a Bilbao: ría, verde, gris piedra.
-- **No se usan el escudo, el logo ni la marca del Ayuntamiento**, para no dar a entender que es una web oficial. En el pie se indica «Datos: Ayuntamiento de Bilbao — Open Data (CC BY 3.0 ES). Web no oficial».
+- **Estilo «botxero»:** rojo La Salve `#C0141B` como color principal (oscuro `#FF7A70`), fondo gris neutro y rojo oscuro `#8F0F14` para títulos de sección y «gratis». No hay verde dominante. El detalle está en §12, 10-12-2026.
+- **Tipografía:** Big Shoulders Display 800 (OFL), alojada en `site/fonts/`, para la marca, los títulos de sección y las horas. El resto usa las fuentes del sistema. **Nada de Google Fonts ni CDNs.**
+- **Logo** propio (el botxo en un círculo) y skyline de la ría como dibujo propio.
+- **No se usan el escudo, el logo ni la marca del Ayuntamiento ni del Gobierno Vasco.**
+- **Pie:** «Datos: Ayuntamiento de Bilbao — Open Data (CC BY 3.0 ES) · KulturKlik — Gobierno Vasco (CC BY 4.0)», con enlace a cada catálogo y a cada licencia, y el aviso «Web no oficial, sin relación con el Ayuntamiento de Bilbao ni con el Gobierno Vasco».
+- **Mapa:** atribución con OSM y las dos fuentes abreviadas (§4.5).
 - **Modo oscuro:** sigue `prefers-color-scheme` y tiene un conmutador manual que se recuerda.
-- **Tipografía:** fuentes del sistema, o una fuente libre alojada en el propio sitio. **Nada de Google Fonts ni CDNs.**
 - Se respeta `prefers-reduced-motion`.
 
 ---
@@ -395,116 +554,133 @@ La raíz lleva también `"fecha_ayuntamiento"`: la fecha del XML municipal usado
 
 | Ámbito | Objetivo |
 |---|---|
-| Rendimiento | Lighthouse móvil ≥ 90 en Performance. JS propio < 60 KB comprimido (sin contar Leaflet). El mapa se carga de forma diferida (*lazy*). CLS < 0.1 |
-| Accesibilidad | WCAG 2.2 AA. Lighthouse Accessibility ≥ 95. Se puede manejar entero con teclado, el foco es visible, los diálogos tienen roles ARIA correctos, el color nunca es el único indicador y la lista es alternativa al mapa |
+| Rendimiento | Lighthouse móvil ≥ 90 en Performance. JS propio < 60 KB comprimido (sin contar Leaflet). Mapa en diferido (*lazy*). CLS < 0.1. Índice ligero (unos 30 KB con gzip) y fichas bajo demanda |
+| Accesibilidad | WCAG 2.2 AA. Lighthouse Accessibility ≥ 95. Se maneja entero con teclado, el foco es visible, los diálogos tienen roles ARIA correctos, el color nunca es el único indicador y la lista es alternativa al mapa |
 | Navegadores | Las dos últimas versiones de Chrome, Firefox, Safari y Edge, más Safari iOS 16+ y Chrome Android |
-| Responsive | Se prueba a 360, 768, 1024 y 1440 px de ancho, en vertical y en horizontal |
-| PWA | `manifest` con iconos e instalable. El service worker guarda en caché la estructura de la app (*cache-first*) y pide `agenda.json` a la red primero (*network-first*), usando la caché como respaldo |
+| Responsive | Se comprueba a 390, 1024 o 1280 y 1500 px (CLAUDE.md). Puntos de corte: 1024 px (vista dividida y barra de filtros) y 1440 px (panel lateral de filtros) |
+| PWA | `manifest` con iconos e instalable. El service worker sirve la estructura de la app desde la caché y la revalida en segundo plano. `agenda.json` y las fichas van primero a la red, con la caché como respaldo. Al cambiar la lista de ficheros sube `VERSION` en `sw.js` (hoy, v6) |
 | Privacidad | Sin cookies, analítica ni recursos de terceros, salvo las teselas OSM, las imágenes de KulturKlik (solo de `opendata.euskadi.eus`, al abrir una ficha y con `referrerpolicy="no-referrer"`) y los enlaces que abre el usuario |
-| SEO / compartir | `<title>`, `description`, Open Graph e `hreflang` es/eu |
-| Seguridad | La única inserción de HTML es `descripcion_html`, ya saneado en el pipeline. Hay CSP vía `<meta>` lo más estricta posible |
+| SEO / compartir | `<title>`, `description`, Open Graph e `hreflang` es/eu. El `<title>` no cambia según la vista y no hay páginas por evento (§8) |
+| Seguridad | La única inserción de HTML es `descripcion_html`, ya saneado en el pipeline. CSP vía `<meta>`, lo más estricta posible: `img-src` admite solo el propio sitio, las teselas de OSM y `https://opendata.euskadi.eus` |
 
 ---
 
-## 7. Fases y entregables
+## 7. Plan del proyecto
 
-Al terminar cada fase, el agente **para, resume lo hecho y espera el OK** antes de seguir.
+Cada encargo va en su rama y su PR (CLAUDE.md). Al cerrar una fase se resume lo hecho y se espera el OK del usuario.
 
-1. **Pipeline de datos**
-   - Mover las fixtures a `pipeline/tests/fixtures/`.
-   - Implementar la normalización (apartado 3), el emparejamiento ES/EU y la salida `agenda.json`.
-   - Tests con `unittest` que cubran: los dos formatos de fecha, todas las variantes de `hora` de las fixtures, el emparejamiento, el saneado de HTML con reparación de URLs, la deduplicación y los permanentes.
-2. **Frontend básico:** estructura, vistas de tiempo, tarjetas, ficha de detalle, filtros y búsqueda, i18n es/eu y estado en la URL.
-3. **Mapa:** `lugares.json` semilla, geocodificación con caché, vista de mapa y vista dividida en escritorio.
-4. **Extras de UX:** `.ics`, compartir, cómo llegar, modo oscuro, PWA y estados vacíos, de error y sin conexión.
-5. **Publicación:** workflow de Actions, guía en `README.md` para activar GitHub Pages y primera ejecución acompañada con el usuario.
-6. **KulturKlik como fuente principal:** API de Open Data Euskadi para la agenda cultural, con el XML municipal como complemento. Detalle en §7.1. Rama `fase-6-kulturklik`.
+Hasta el 11-12-2026, las fases 1 a 4 fueron commits directos, y la 5 y la 6 se fusionaron con PR del repositorio original. Al recrearlo (§9), la numeración de los PR volvió a empezar y esos PR ya no existen en GitHub, así que la referencia es el commit. «PR #n» se refiere siempre a los del repositorio actual.
 
-### 7.1 Fase 6: KulturKlik (Open Data Euskadi)
+| Fase | Estado | Referencia | Qué es / criterio de cierre |
+|---|---|---|---|
+| 1. Pipeline de datos | **Hecha** | `b664f32` | Normalización del XML, emparejamiento ES/EU y `agenda.json`, con tests sobre las fixtures |
+| 2. Frontend básico | **Hecha** | `1fac08d` | Vistas de tiempo, tarjetas, ficha, filtros, búsqueda, i18n y estado en la URL |
+| 3. Mapa | **Hecha** | `96ebb9c` | `lugares.json`, geocodificación con caché, mapa y vista dividida |
+| 4. Extras de UX | **Hecha** | `4a441fa` | `.ics`, compartir, cómo llegar, modo oscuro, PWA y estados |
+| 5. Publicación | **Hecha** | `15a0991`, `c82bec6`; bloqueo: `87e8a23` | GitHub Pages; por el bloqueo del Ayuntamiento, datos desde el Mac; estilo «botxero» (`05ee628`) |
+| 6. KulturKlik | **Hecha, salvo «Próximos días»** | `5379948`, `ce7e588`, `6d8c980`; PR #1–#7 | KulturKlik como fuente principal, fusión, categorías nuevas, índice y fichas, precio, entradas, estado, imágenes y actualización programada (§7.1) |
+| 7. GeoBilbao, festivos y capa práctica | **Pendiente** | — | §7.2 |
+| 8. Planificar la visita | **Pendiente** | — | §7.3 |
 
-**Objetivo:** superar la limitación de §2.1. KulturKlik publica la agenda cultural con antelación (meses), así que «Mañana», «Fin de semana» y «Próximos días» pasan a ser vistas completas. El XML del Ayuntamiento sigue aportando lo que KulturKlik no tiene: la oferta permanente y los programas municipales.
+### 7.1 Fase 6: KulturKlik
 
-#### 7.1.1 El API
+**Objetivo:** convertir KulturKlik en la fuente principal para que «Mañana», «Fin de semana» y «Próximos días» sean vistas completas. El XML municipal se queda como complemento. Fuente en §2.2; fusión en §4.
 
-- **Documentación:** <https://opendata.euskadi.eus/api-culture/?api=culture_events>. Descriptor (Swagger 2.0): <https://opendata.euskadi.eus/contenidos/recurso_tecnico/data_apirest/es_def/adjuntos/cultural-events.json>.
-- **Base:** `https://api.euskadi.eus/culture/events/v1.0`. Bilbao = provincia `48`, municipio `167`.
-  - Por mes: `/events/byMonth/{AAAA}/{MM}/byMunicipality/48/167?_elements=N&_page=P`.
-  - Por título: `/events?name=texto&municipalityNoraCode=167`.
-  - Catálogo de tipos: `/eventType`. También existen `/events/byDate/…`, `/events/upcoming` y `/events/{id}`.
-- **Licencia:** CC BY 4.0. Actualización diaria. Se cita «Kulturklik — Gobierno Vasco» en el pie, junto a la fuente municipal.
-- **Paginación** (comprobado el 11-12-2026): `_elements` vale 20 por defecto y no tiene un límite documentado. Con `_elements=1000` devolvió los 405 eventos de diciembre en una sola página (2,1 MB). La respuesta trae `totalItems`, `totalPages` y `currentPage`. El pipeline pide páginas de 100 y recorre `totalPages`, para no depender de un límite que puede cambiar.
-- **No hay parámetro para elegir campos.** Cada evento llega completo.
-- **CORS abierto** (`Access-Control-Allow-Origin: *`). No cambia la arquitectura: el navegador solo lee `agenda.json` (§4, AGENTS regla 5).
-- **Volumen en Bilbao:** 117 eventos el 11-12-2026, 405 en diciembre y 198 ya publicados para enero.
+| Paso | Estado | Referencia |
+|---|---|---|
+| 1. Descarga de KulturKlik, con paginación, de hoy a 30 días y con fixtures reales | Hecho | `9468749` |
+| 2. Fusión con el XML municipal | Hecho | `af4ec87` |
+| 3. Mapeo de los 16 tipos a categorías, con colores e iconos AA | Hecho | `e3ee374` |
+| 4. Frontend, 1.ª tanda: índice y fichas bajo demanda | Hecho | `06701df` |
+| 4. Frontend, 2.ª tanda: precio, entradas, aplazado o cancelado, exposiciones en «Hoy» y nota de §2.1 reescrita | Hecho | PR #5 y #6 |
+| 4. Frontend: vista **«Próximos días»** | **Pendiente** | §8 |
+| 5. Imágenes desde `opendata.euskadi.eus` (CSP, carga diferida) | Hecho | PR #6 |
+| 6. Prueba de acceso desde GitHub Actions | Hecho: Actions llega a `api.euskadi.eus`, y el workflow temporal se retiró (PR #2) | §12, 11-12-2026 |
+| Fuera del plan: feed municipal caído, lugares de KulturKlik, barra de filtros, tarea del Mac, «varios lugares», lugar deducido, lugares confirmados y créditos | Hecho | `ce7e588`, `6d8c980`, PR #1, #3, #4 y #5 |
 
-#### 7.1.2 Campos y normalización
+**Criterio de cierre:** falta «Próximos días». Aunque Actions llega a KulturKlik, todo se sigue descargando desde el Mac: la variante «Actions descarga KulturKlik y el Mac aporta el XML en bruto» no se ha implementado, porque el Mac tiene que descargar igualmente el XML.
 
-- **Útiles:** `nameEs/Eu`, `type` (1–16) con `typeEs/Eu`, `startDate/endDate`, `openingHoursEs/Eu`, `priceEs/Eu`, `purchaseUrlEs/Eu`, `establishmentEs/Eu`, `companyEs/Eu`, `language`, `images[].imageUrl`, `sourceUrlEs/Eu`, `urlEventEs/Eu`, `online`/`urlOnlineEs`, `descriptionEs/Eu`.
-- **Campos opcionales:** no todos los eventos traen todas las claves (`language`, `online` o `companyEs` pueden faltar). Una clave ausente se trata como `null`.
-- **Coordenadas:** `municipalityLatitude/Longitude` (43.256963, -2.923441) son las **del municipio**. **Nunca** se usan como ubicación de un evento. El lugar se geocodifica por `establishmentEs` con `lugares.json` (ampliando alias) y, como respaldo, con Nominatim (§4.5).
-- **Fechas:** llegan a medianoche UTC (`2026-12-12T00:00:00Z`). Se lee la parte `AAAA-MM-DD` como fecha local, **sin convertir de zona** (convertirla a Europe/Madrid no cambia el día, pero hacerlo al revés lo adelantaría).
-- **Títulos con ruido:**
-  - El prefijo «Entradas» se quita.
-  - Los sufijos de fecha y lugar («(10 y 11 de diciembre - Bilbao)») se quitan.
-  - Las marcas «(APLAZADO)» y «(CANCELADO)» se convierten en un campo `estado` y se muestran como aviso. En las fixtures llegan **como prefijo**, con mayúsculas variables y con su propia forma en euskera: «(APLAZADO) Entradas Álex Fernández (10 de diciembre - Bilbao)» / «(ATZERATUTA) Álex Fernández (abenduak 10 - Bilbao)», «(cancelado) CAMIN…» / «(bertan behera) CAMIN…».
-- **Horarios nuevos:** «19:30 + 20:30 + 21:30», «12:30 + 17:00» y texto libre. Amplían el parseo de `hora` (§3).
-- **Idioma:** el descriptor documenta `es, eu, en, fr, de, bl (bilingüe), na (ninguno)`, pero el feed trae otros códigos en mayúsculas. En diciembre de 2026: ES 115, NA 97, EU 61, sin clave 59, VI 49, EN 10, OO 6, VS 6, FR 2. **`VI`, `OO` y `VS` no están documentados.** Se publican como `idioma: null` hasta averiguar qué significan (no se mapean por intuición).
-- **Tipos:** el catálogo tiene 16. Diciembre usa 13 de ellos: 5 (Presentación), 10 (Eventos/jornadas) y 14 (Actividad infantil) no aparecen. El mapeo a categorías (incluidas las nuevas `cine`, `bertsolarismo`, `fiestas` y `festival`) se decide en el paso 3.
-- **Entradas paraguas** sin lugar («Programa Gaztejazz Bilbon 2026», «Programa Mendi Film Festival 2026»): se tratan como festival, no como un evento suelto.
-- **Descripciones:** pueden traer iframes de YouTube y clases de Facebook. Pasan por el saneador actual (§3.5). Los iframes de YouTube se convierten en un enlace al vídeo.
+### 7.2 Fase 7: GeoBilbao, festivos y capa práctica
 
-#### 7.1.3 Solapamiento con el XML municipal (muestra del 11-12-2026)
+1. **Primero, investigar la capa Eventos de GeoBilbao** («Para hoy» y «Próximamente»):
+   - qué campos trae y en qué formato vienen las fechas y las horas;
+   - si es la agenda municipal completa o solo una parte;
+   - si trae ids o enlaces que permitan emparejarla con el XML y con KulturKlik;
+   - si es accesible desde GitHub Actions.
 
-- **Todos los eventos culturales con fecha del XML están en KulturKlik**, y además **separados**:
-  - El jazz de la Bilbaina, en JAZZON Aretoa: Víctor de Diego (día 10), Thalatha (11) y Edu Cabello (12).
-  - El teatro del Pabellón 6: Compasión, Rojo Nieve y Nork in Dark?
-  - Campos Elíseos: Álex Fernández (que figura APLAZADO), Bublé Christmas Tribute y Aquí hay match.
-  - También The Book of Mormon y Uhinak.
-- **Los títulos no siempre coinciden:** «Bajo nieve» en el XML es «Rojo Nieve» en KulturKlik, y «Nork in dak?» es «NORK IN DARK?». Por eso se empareja primero por fecha + hora + lugar y después por el parecido del título. **Un evento agrupado del XML puede emparejar con varios de KulturKlik.**
-- **Solo en el XML:** la Red de Caminantes y la oferta permanente (Gabarra Athletic, ERAIN, grúa Carola, funicular, Scape Room, ALEA, Euskararen Interpretazio Zentroa…).
+   Con eso se decide si **sustituye** al XML municipal (que solo trae lo de hoy y está bloqueado para la nube) o lo **complementa**. Se anota en §12 antes de implementar.
+2. **Festivos de Euskadi** por municipio: aviso en la agenda («Festivo en Bilbao») y, si hace falta, en «Próximos días».
+3. **Capa práctica** del mapa con capas de GeoBilbao: aseos, fuentes, bancos, parques y WiFi, desactivada por defecto y con su leyenda.
 
-#### 7.1.4 Plan por pasos
+**Criterio de cierre:** decisión documentada sobre la capa Eventos; festivos visibles; capa práctica activable sin cargar el mapa por defecto.
 
-Cada paso es pequeño, va con tests, y al cerrarlo el agente **para para que el usuario lo revise**. Se empieza por el 6 y el 1.
+### 7.3 Fase 8: Planificar la visita
 
-1. **Descarga de KulturKlik** (módulo nuevo en `pipeline/`):
-   - Pide el mes actual y el siguiente, con paginación.
-   - Alcance: de hoy a 30 días.
-   - Fixtures reales en `pipeline/tests/fixtures/`, guardadas byte a byte.
-   - Cada URL se pide una sola vez por ejecución, con timeout y reintentos (§4.3).
-2. **Fusión:**
-   - Si un evento del XML empareja, gana KulturKlik y se añade el enlace a la ficha municipal.
-   - Si no empareja, se publica tal cual.
-   - El log lista los emparejados y los no emparejados.
-3. **Categorías:** mapeo de los 16 tipos (nuevas: `cine`, `bertsolarismo`, `fiestas`, `festival`), con color e icono que pasen AA.
-4. **Frontend:**
-   - Las exposiciones salen de la línea de tiempo de «Hoy».
-   - Vista «Próximos días». *(Pendiente: se deja para un PR propio, decisión del usuario del 12-12-2026.)*
-   - Precio y botón de entradas.
-   - Aviso de aplazado o cancelado.
-   - Se reescribe la nota de «solo se publica lo de hoy» (§2.1).
-   - `agenda.json` se parte en un índice ligero y fichas que se cargan bajo demanda.
-5. **Imágenes:** hotlink desde `opendata.euskadi.eus`, como excepción documentada a la regla 5 de AGENTS.md. Se añade a `img-src` de la CSP y se cargan de forma diferida (`loading="lazy"`). No se muestra ninguna imagen que no venga en la fuente.
-6. **Prueba de acceso desde GitHub Actions:** workflow temporal en esta rama para comprobar si los runners llegan a `api.euskadi.eus` (el Ayuntamiento los bloquea, §12).
-   - **Si llegan:** Actions descarga KulturKlik a diario. `actualizar.sh` sigue trayendo el XML municipal y guarda la copia en bruto en el repo, para que Actions pueda recombinar las dos fuentes.
-   - **Si no llegan:** todo se descarga desde `actualizar.sh`, como hoy.
+- **Grandes citas del año:** desde la Agenda turística de Euskadi.
+- **Imprescindibles:** lugares turísticos, museos y arte urbano (Lugares de interés turístico de Bilbao y la capa de arte urbano de GeoBilbao).
+- **Rutas:** la ruta del autobús turístico.
+- **Llegar en coche:** zona de acceso regulado, aparcamientos y puntos de recarga.
+- **«Mi plan»:** favoritos sin cuenta (`localStorage`), exportables a `.ics`.
+- **Interfaz en inglés y francés.** Los contenidos seguirán en castellano y euskera, porque las fuentes no traen otros idiomas.
+- **Agrupación de puntos en el mapa**, si hace falta. Hoy solo se agrupan los eventos con las mismas coordenadas exactas (§4.5). Con lugares turísticos y capas prácticas habrá muchos puntos cercanos, y quizá haga falta agrupar por cercanía sin dependencias nuevas, o pedir permiso para un plugin.
+
+**Criterio de cierre:** por definir al empezar la fase.
+
+### 7.4 Más adelante
+
+- **El tiempo** (Euskalmet). Exige registro, y la clave no puede ir en la web: habría que descargarlo desde el Mac.
+- **Rutas temáticas propias.**
+
+### 7.5 Criterios de aceptación con las fixtures
+
+Son de las fases 1 a 5 y siguen vigentes. Los marcados con (T) los comprueban los tests del pipeline.
+
+- (T) Con las fixtures municipales y `--today 2026-12-10`, el pipeline produce 29 eventos municipales sin duplicados, todos con categoría conocida y fechas `AAAA-MM-DD`.
+- (T) El evento «EUSKAL MUSEOA. Ra Asensi» **no** tiene la descripción de Gabongune, porque el error de arrastre no se reproduce.
+- (T) `Kafe Antzokia.Kontzertua` aparece como `Kafe Antzokia. Kontzertua` o sin el prefijo del lugar.
+- (T) El enlace `https://www.bilbao.eushttp://www.bilbao.net/...` sale reparado.
+- (T) Los eventos de 2026-01-01 a 2026-12-31 son permanentes: aparecen en «Siempre disponible» y no en «Hoy».
+- Al cambiar a EU, la interfaz, las categorías, las leyendas y los títulos que tienen versión EU se muestran en euskera.
+- Con KulturKlik, «Mañana» muestra la agenda completa del día siguiente y la nota de §2.1.
+- Todos los eventos con un lugar curado o una dirección postal válida salen en el mapa. Los que no tienen ubicación están marcados, y los de varios lugares lo dicen.
+- El `.ics` de un concierto a las 21:00 se importa bien en Google Calendar y en Apple Calendar.
+- Lighthouse móvil: Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 95, SEO ≥ 90.
+- La web funciona sin conexión tras la primera visita.
+- «Publicar» se ejecuta de principio a fin en GitHub y publica en Pages. Si falla KulturKlik, la web anterior sigue en pie.
+
+La marca (T) se ha puesto según los nombres de los tests. La última pasada completa de Lighthouse y de la importación del `.ics` no consta en el repositorio.
 
 ---
 
-## 8. Criterios de aceptación
+## 8. Pendientes
 
-- [ ] Con las fixtures y `--today 2026-12-10`, el pipeline produce 29 eventos sin duplicados, todos con categoría conocida y fechas `AAAA-MM-DD`.
-- [ ] El evento «EUSKAL MUSEOA. Ra Asensi» **no** tiene la descripción de Gabongune, porque el error de arrastre no se reproduce.
-- [ ] `Kafe Antzokia.Kontzertua` aparece como `Kafe Antzokia. Kontzertua` o sin el prefijo del lugar.
-- [ ] El enlace `https://www.bilbao.eushttp://www.bilbao.net/...` sale reparado.
-- [ ] Los eventos de 2026-01-01 a 2026-12-31 aparecen en «Siempre disponible» y no en «Hoy».
-- [ ] Al cambiar a EU, la interfaz, las categorías, las leyendas y los títulos que tienen versión EU se muestran en euskera.
-- [ ] «Mañana» muestra solo los eventos que siguen activos el 11-12 y enseña la nota explicativa. (Criterio de antes de la fase 6, solo con el XML. Con KulturKlik, «Mañana» muestra la agenda completa del día siguiente.)
-- [ ] Todos los eventos con dirección postal válida en las fixtures salen en el mapa. Los que no tienen ubicación están marcados.
-- [ ] El `.ics` de un concierto a las 21:00 se importa correctamente en Google Calendar y en Apple Calendar.
-- [ ] Lighthouse móvil: Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 95, SEO ≥ 90.
-- [ ] La web funciona sin conexión tras la primera visita.
-- [ ] El workflow se ejecuta de principio a fin en GitHub y publica en Pages. Si el feed ES falla, la web anterior sigue en pie.
+Prioridad: **A**, lo siguiente que conviene hacer; **B**, importante sin prisa; **C**, cuando haya ocasión.
+
+| Pendiente | Prioridad | Fase sugerida | Notas |
+|---|---|---|---|
+| Vista **«Próximos días»** | A | 6 (la cierra) | Se dejó para un PR propio: una pestaña más cambia la navegación del móvil y merece su propio diseño |
+| **Entradas agotadas como estado** | A | 6 | Hay un encargo, pero no se implementó: no hay rastro en el código. Marcas en el título: AGOTADAS / AGORTUTA / SOLD OUT. Un pase parcialmente agotado no marca el evento. Botón «Agotadas · ver en la web» en lugar de «Comprar entradas» |
+| **Tests del pipeline en cada PR** | A | — | Hoy solo corren en el Mac (`actualizar.sh`) y al publicar (push a `main`). Necesita un workflow `pull_request` (cambio en la configuración de GitHub: lo decide el usuario) |
+| **La ficha no enlaza `web_url`** | A | 6 | El pipeline publica la página del evento en la web de origen, pero `detail.js` no la muestra. Los eventos que solo están en KulturKlik se quedan sin enlace a su fuente, salvo el de entradas. Encontrado en la puesta al día del 12-12-2026 |
+| **Imagen de la ficha con `alt=""`** (decorativa) | B | 6 | Hoy lleva «Imagen del evento «título»», que repite el título sin aportar nada. Con `alt=""` sobra la clave `detail.imageAlt` |
+| **Textos en euskera con `_revisar`** | B | — | Quedan 21 claves en `site/i18n/eu.json`: `app.tagline`, `status.stale`, `status.offline`, `status.cached`, `badge.until`, `date.until`, `slot.started`, `empty.day`, `view.label`, `detail.call`, `detail.imageAlt`, `detail.loadError`, `detail.notFound`, `detail.copyFail`, `estado.aplazado.notice`, `estado.cancelado.notice`, `map.noLocation`, `map.missing.one`, `map.missing.other`, `map.includePermanent`, `map.attribution` |
+| **Recordar el lugar de un evento de KulturKlik** cuando desaparece el evento municipal con el que emparejaba | B | 7 | Hoy el lugar que aporta el XML solo se conserva si el feed municipal entero falla (§4.3). Si el feed responde pero ese evento ya no está (por ejemplo, era de varios días y el XML ya no lo trae), el evento de KulturKlik pierde el lugar |
+| Los 5 eventos tipo **sin ubicación** (Candlelight, «Plot Twist», CVCEPHOTO…) | C | — | No traen lugar en KulturKlik ni nombran ninguno. No hay acción posible salvo un dato nuevo de las fuentes |
+| **Histórico diario de los datos en bruto** | C | 7 | Idea de la revisión inicial, sin hacer. Guardar cada día los XML y las páginas de KulturKlik ayudaría a depurar y a tener fixtures nuevas. Hay que decidir si choca con «sin histórico» (§1), que se refiere a los eventos en la web, y dónde se guarda sin engordar el repositorio |
+| **Páginas HTML estáticas** para buscadores y vistas previas al compartir | C | 8 | Sin hacer. Hoy todo es una única página: compartir un evento enseña la vista previa genérica |
+| **`<title>` según la vista** (y el evento abierto) | C | 8 | Sin hacer: `app.js` fija siempre `app.title` |
+| **Calendario `.ics` suscribible** con todos los eventos | C | 8 | Sin hacer: hoy solo hay `.ics` por evento, generado en el cliente. Uno suscribible lo tendría que generar el pipeline |
+
+**Para el usuario, fuera del código:**
+
+- **Regla en GitHub** que impida el force push y el borrado de `main`. Hoy `main` no tiene protección ni *rulesets* (comprobado el 12-12-2026).
+- **Solicitud a Open Data Bilbao:** que la agenda municipal incluya eventos futuros, y que se desbloquee el acceso automatizado (GitHub Actions).
+
+**Preguntas abiertas:**
+
+- **Nombre de la web**, ahora que va camino de ser una guía y no solo una agenda (§1).
+- Licencia exacta de GeoBilbao y de las fuentes previstas (§2).
+- Significado de los códigos de idioma `VI`, `OO` y `VS` de KulturKlik (§2.2).
 
 ---
 
@@ -512,31 +688,48 @@ Cada paso es pequeño, va con tests, y al cerrarlo el agente **para para que el 
 
 | Riesgo | Mitigación |
 |---|---|
-| El Ayuntamiento cambia el formato | Parseo tolerante, tests con fixtures, el job falla sin publicar y se avisa en el log |
-| Feed vacío un día | No se sobrescribe y se mantiene el último `agenda.json` bueno |
-| Mañana y Fin de semana se quedan escasos | Resuelto con KulturKlik (fase 6). Queda una nota breve para las actividades municipales que se publican el mismo día (2.1) |
-| Nominatim no resuelve las direcciones municipales | `lugares.json` curado y lista de lugares sin resolver en el log |
-| GitHub desactiva el cron | El commit diario mantiene la actividad. En el README se explica cómo reactivarlo |
+| **Dependencia del Mac encendido.** Si está apagado, sin red o con la sesión cerrada, los datos no se actualizan | La web sigue con los últimos datos y avisa de su fecha (§5.7). Los reintentos de las 10:30 y las 13:30 recogen las pasadas perdidas. `actualizar.sh` se puede lanzar a mano desde otro ordenador. Hoy no hay ningún aviso automático si no se actualiza |
+| **Bloqueo de `bilbao.eus`** a GitHub Actions y a la nube (403) | Descarga desde el Mac. Si el feed municipal falla, se publica con KulturKlik y los eventos municipales de hasta 7 días antes (§4.3). La solicitud a Open Data Bilbao está pendiente (§8) |
+| **Cambios de formato en KulturKlik** (campos, códigos, paginación) | Parseo tolerante, fixtures reales y validación antes de escribir. Si falla la descarga, no se publica y queda la última versión buena. Se pide por páginas de 100 sin depender de un límite. Los códigos desconocidos se publican como `null` |
+| **Cambios de formato en el XML municipal** | Parseo tolerante y tests con fixtures. Respaldo con los datos guardados |
+| **Incidente del 11-12-2026:** el repositorio se borró y se recreó a las 12:59 (hora de Madrid), con la historia reescrita y los commits sin firmar. La numeración de los PR volvió a empezar | Un clon anterior a esa hora no comparte historia con el actual. Para alinearlo, primero se comprueba que no tiene trabajo sin subir (`git status`, `git log origin/main..`, ramas locales) y después se ejecuta `git fetch && git reset --hard origin/main`. La protección de `main` está pendiente (§8) |
+| Nominatim no resuelve las direcciones municipales | `lugares.json` curado (OSM, GeoBilbao y lugares confirmados) y lista de lugares sin resolver en el log |
+| Un lugar mal deducido o mal ubicado | Reglas estrictas: un único lugar nombrado y nunca en festivales, desfiles ni rutas (§4.5). Mejor sin ubicación que en el sitio equivocado |
 
 ---
 
-## 10. Ideas para más adelante (no implementar ahora)
+## 10. Ideas sin plan
 
-- Favoritos guardados en `localStorage`.
+Ideas que no están en el plan (§7) ni en los pendientes (§8):
+
 - Filtro «cerca de mí» con la geolocalización del navegador.
-- Separar automáticamente los títulos que agrupan varios eventos («… / …»).
+- Separar automáticamente los títulos del XML que agrupan varios eventos («… / …»).
 
 ---
 
 ## 11. Glosario
 
+- **KulturKlik:** agenda cultural de Euskadi del Gobierno Vasco, publicada en Open Data Euskadi. Es la fuente principal.
 - **Feed:** cada uno de los ficheros XML o JSON que publica el Ayuntamiento. Por extensión, también las páginas del API de KulturKlik.
-- **Permanente:** evento que dura más de 30 días.
+- **Fusión:** combinación de KulturKlik y el XML municipal. Si un evento está en los dos, gana KulturKlik y conserva la ficha municipal.
+- **Índice y ficha:** `agenda.json`, con lo necesario para la lista y el mapa, y `eventos/<id>.json`, con el detalle, que se pide al abrir el evento.
+- **Permanente:** evento que dura más de 30 días. Va en «Siempre disponible».
+- **Varios lugares:** evento sin un lugar único (festival, desfile o programa municipal). No es un fallo de los datos.
+- **Lugar deducido:** lugar asignado porque el título o la descripción nombran exactamente un lugar conocido.
+- **GeoBilbao:** geoportal del Ayuntamiento, con capas WFS.
+- **Tarea programada / tarea del Mac:** el LaunchAgent que regenera y publica los datos (§4.6).
 - **Fixture:** fichero de muestra real que se usa en los tests.
 
 ---
 
 ## 12. Registro de decisiones
+
+> Registro histórico: se añaden filas y no se reescriben. Las filas anteriores a la puesta al día del 12-12-2026 citan la numeración antigua de este documento:
+> - el antiguo §2.1 («el feed solo trae lo de hoy») es el actual §2.1, reescrito;
+> - los antiguos §7.1.1 a §7.1.3 (API, campos y solapamiento de KulturKlik) están ahora en §2.2;
+> - el antiguo §7.1.4 («Plan por pasos») es la tabla de §7.1;
+> - el antiguo §8 («Criterios de aceptación») es §7.5;
+> - «AGENTS.md regla 5» sigue siendo la regla 5.
 
 | Fecha | Decisión |
 |---|---|
@@ -633,3 +826,4 @@ Cada paso es pequeño, va con tests, y al cerrarlo el agente **para para que el 
 | 2026-12-12 | **Exposiciones en «Hoy».** Salen de las franjas y van en su propia sección, «Exposiciones» / «Erakusketak», tras las franjas y antes de «Ya empezados», ordenadas por fecha de fin (decisión del usuario). En «Mañana» y «Fin de semana» no cambia nada |
 | 2026-12-12 | La ficha escribía «null» como texto cuando faltaban la descripción, el organizador o los enlaces (`Element.append` convierte `null` en texto). Ya pasaba antes; ahora se filtran las partes vacías. `sw.js` pasa a `VERSION` v6. `build_data.py --help` describe el comportamiento actual cuando falla el feed municipal. En `eu.json`, `note.limited` dice «baliteke beste batzuk egotea» y pierden la marca `_revisar` esa clave, `app.description` y `footer.unofficial` (revisadas por el usuario) |
 | 2026-12-12 | Nueva captura del README (`docs/captura.png`, de las 11:31): 1600 × 725 px y paleta de 256 colores, 310 KB. Mismo contenido (lista de hoy, barra de filtros y mapa), así que el texto alternativo no cambia |
+| 2026-12-12 | Puesta al día de AGENTS.md, CLAUDE.md y SPECS (§1–§11) para retomar el proyecto sin contexto previo. La misión pasa a ser un mapa-guía con tres momentos (Ahora, Estos días, Planificar la visita). §2 recoge el inventario de fuentes (en uso, previstas y descartadas), §7 el plan con las fases 7 y 8, y la nueva §8 los pendientes; los criterios de aceptación pasan a §7.5 y los detalles del API de KulturKlik a §2.2. La verificación estándar pasa a 390, 1024 o 1280 y 1500 px. Encontrado al revisar: la ficha no enlaza `web_url` (anotado en §8) |

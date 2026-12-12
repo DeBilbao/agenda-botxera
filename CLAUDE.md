@@ -1,56 +1,72 @@
 # CLAUDE.md
 
-Las instrucciones del proyecto están en `AGENTS.md`, que se importa aquí y es la **única fuente de verdad**. La misión completa está en `SPECS.md`.
+Las reglas técnicas del proyecto están en `AGENTS.md`, que se importa aquí. Qué es el proyecto, en qué estado está y qué queda por hacer está en `SPECS.md` (plan en §7, pendientes en §8, decisiones en §12).
 
 @AGENTS.md
 
 ---
 
-## Específico de Claude Code
+## Cómo trabaja Claude Code en este repositorio
 
-Lo que sigue complementa `AGENTS.md`; no lo sustituye. Si cambia una convención general del proyecto, edita **`AGENTS.md`** (así sirve también a otros agentes), no este archivo.
+Esto complementa `AGENTS.md`. Si cambia una regla técnica general, edita `AGENTS.md`, no este archivo.
 
-### Al empezar cada sesión
+### Reparto del trabajo
 
-1. Ejecuta `git pull`: el proyecto se trabaja desde varios ordenadores.
+- El análisis, la búsqueda de fuentes y el diseño se hacen **en el chat de Claude**, que entrega **encargos** (normalmente, una lista pegada).
+- Claude Code **implementa los encargos** en este repositorio. No hay cambios de código fuera de este circuito.
+- Si un encargo choca con el código, con el historial de git o con SPECS, **dilo antes de implementarlo**. La fuente de verdad es el repositorio, no el encargo.
+
+### Antes de empezar
+
+1. Cambia a `main` y haz `git pull`. La tarea programada del Mac hace commits de datos en `main` varias veces al día.
 2. Comprueba la identidad de git **del repositorio**. En un clon nuevo, configúrala antes del primer commit:
    ```bash
    git config user.name "DeBilbao"
    git config user.email "33664199+DeBilbao@users.noreply.github.com"
    ```
-   **No uses nunca la identidad global** (es de trabajo y el repositorio es público).
-3. Mira en `SPECS.md` §7 y §12 en qué fase estamos y qué se ha decidido.
+   **No uses nunca la identidad global**: es de trabajo y el repositorio es público.
+3. Lee SPECS §7 (plan), §8 (pendientes) y las últimas filas de §12.
+4. `~/Servicios/bilbao-agenda` es el clon de la tarea programada del Mac. **No se trabaja en él.**
 
-### Flujo de trabajo con git
+### Flujo de git
 
-- **Una rama por fase:** `fase-1-pipeline`, `fase-2-frontend`, `fase-3-mapa`, `fase-4-ux`, `fase-5-publicacion`. Los arreglos pequeños fuera de fase van en `fix/<tema>`.
-- Haz commits pequeños y con sentido. **Mensajes en castellano**, en imperativo («Añade parseo de fechas del feed ES»), con el cuerpo explicando el porqué cuando no sea obvio.
-- Antes de cada commit, los tests tienen que pasar.
-- **Push:** solo cuando el usuario lo pida, o al cerrar una fase después de que dé el OK. Proponlo explícitamente al terminar cada sesión para que el trabajo quede sincronizado.
-- **El merge a `main` lo decide el usuario.** Puedes abrir el PR con `gh pr create` si te lo pide, pero no lo fusiones tú.
-- Nunca uses `push --force` sobre `main` sin permiso explícito.
+- **Una rama por encargo:** `fase-N-<tema>`, `fix/<tema>` o `docs/<tema>`, creada desde `main` actualizado.
+- Commits pequeños, con el **mensaje en castellano** y en imperativo («Añade el precio a la tarjeta»), y con un cuerpo que explique el porqué cuando no sea obvio. Los tests pasan antes de cada commit.
+- **No hagas commit de `site/data/`** en las ramas: los datos los regenera y publica la tarea programada. Si necesitas regenerarlos para probar, hazlo en otra carpeta.
+- Al terminar: push de la rama y **PR con descripción** (`gh pr create`).
+- **Nunca fusiones.** Fusiona el usuario, con `gh pr merge <n> --merge --delete-branch`.
+- **Nunca hagas push directo ni `push --force` a `main`.**
+- **Conflictos en SPECS §12 entre PRs:** se resuelven en la rama del PR que se fusione en segundo lugar. Fusiona `main` en esa rama (no hagas rebase), conserva las filas de los dos lados en orden de fecha y haz push.
+
+### Verificación estándar
+
+- **Pipeline:** `python3 -m unittest discover -s pipeline/tests -v`.
+- **Web:** sírvela con `python3 -m http.server 8000 -d site`, en segundo plano, y al terminar detén solo ese proceso. Revísala con un navegador:
+  - a **390 px**, a **1024 o 1280 px** y a **1500 px**;
+  - en **ES y EU**, en modo **claro y oscuro**;
+  - manejándola con el teclado;
+  - con la **consola limpia**.
+- **Estados que no salgan en los datos del día** (cancelado, sin imagen, feed caído…): pruébalos en una copia aparte de `site/`, con los datos retocados, sin tocar `site/data/`.
+- Si no hay navegador disponible, dilo y deja al usuario una lista breve de lo que tiene que comprobar a mano.
+- Informa de los resultados tal cual: qué funciona, qué falla y qué no se ha podido comprobar.
+
+### Textos y decisiones
+
+- Los textos nuevos en euskera llevan `"_revisar": true` hasta que el usuario los valide (formato en `AGENTS.md`).
+- Cada decisión que no estaba en SPECS se anota en SPECS §12 **en el mismo commit**. §12 es histórico: se añaden filas, no se reescriben.
 
 ### Entorno
 
-- Se trabaja en **WSL** sobre `/mnt/c/...` y también en otros ordenadores. Usa rutas relativas al repositorio, nunca rutas absolutas de una máquina concreta.
-- `.gitattributes` normaliza los saltos de línea a LF, excepto en las fixtures, que se guardan byte a byte con sus `\r\n` originales. **No las reformatees ni las "arregles":** el pipeline tiene que tolerarlas tal como llegan del Ayuntamiento.
-- Usa `python3`. No crees entornos virtuales: el pipeline solo usa la librería estándar.
-- Para servir la web en local, usa `python3 -m http.server 8000 -d site` en segundo plano. Al terminar, detén solo ese proceso.
-
-### Verificación
-
-- Pipeline: `python3 -m unittest discover -s pipeline/tests -v`.
-- Web:
-  - Si hay un navegador disponible como herramienta, úsalo para comprobar la interfaz a 360, 768 y 1440 px, en ES y en EU, en modo claro y en modo oscuro, y revisa la consola.
-  - Si no hay navegador, dilo claramente y deja al usuario una lista breve de lo que tiene que comprobar a mano.
-- Informa de los resultados tal cual: qué funciona, qué falla y qué no se ha podido comprobar.
+- Hoy se trabaja en macOS. Antes se trabajó también en WSL. Usa rutas relativas al repositorio, nunca rutas absolutas de una máquina.
+- Los ficheros que el usuario envía en el chat **no llegan solos al ordenador**. Búscalos en `~/Downloads` y en `~/Pictures/Capturas de pantalla`.
+- `.gitattributes` normaliza los saltos de línea a LF, salvo en las fixtures y en Leaflet, que se guardan byte a byte. **No reformatees las fixtures.**
+- Usa `python3`, sin entornos virtuales.
 
 ### Comunicación
 
 - Responde al usuario en **castellano**.
-- Al cerrar cada fase:
+- Al terminar un encargo:
   1. Resume lo hecho.
-  2. Indica qué criterios de SPECS §8 se cumplen.
-  3. Indica qué queda pendiente o qué dudas hay.
-  4. Espera el OK antes de pasar a la siguiente fase.
-- Si tomas una decisión que no estaba en SPECS, anótala en SPECS §12 en el mismo commit.
+  2. Indica qué se ha verificado.
+  3. Indica qué no coincidía con el encargo.
+  4. Indica qué queda abierto.

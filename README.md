@@ -72,7 +72,7 @@ Los datos se descargan desde un ordenador y no desde GitHub Actions porque el se
 
 ## Los datos y sus límites
 
-La web junta dos fuentes abiertas. El pie de la web y el mapa citan las dos con su licencia. El detalle completo está en [`SPECS.md`](SPECS.md) §2, §3 y §7.1.
+La web junta dos fuentes abiertas. El pie de la web y el mapa citan las dos con su licencia. El detalle completo está en [`SPECS.md`](SPECS.md) §2, §3 y §4.
 
 ### KulturKlik (Gobierno Vasco)
 
@@ -296,16 +296,16 @@ Para cambios de código:
 - **Nada de terceros en tiempo de ejecución:** sin CDNs, Google Fonts, analítica ni cookies. Las excepciones son las teselas de OpenStreetMap y las imágenes de KulturKlik.
 - Los textos de la interfaz van solo en `site/i18n/*.json`, nunca en el código.
 - Las fechas se calculan siempre en Europe/Madrid.
-- Una rama por cambio (`fix/<tema>`), commits en castellano y en imperativo, y los tests tienen que pasar antes de cada commit.
+- Una rama por cambio (`fase-N-<tema>`, `fix/<tema>` o `docs/<tema>`) y un PR que fusiona el usuario; commits en castellano y en imperativo, y los tests tienen que pasar antes de cada commit.
 - Si tomas una decisión que no estaba en SPECS, anótala en el registro de decisiones (SPECS §12).
 
 ## Documentación del proyecto
 
 | Documento | Para qué sirve |
 |---|---|
-| [`SPECS.md`](SPECS.md) | Misión, datos, arquitectura, UX, fases, criterios de aceptación y **registro de decisiones** (§12) |
-| [`AGENTS.md`](AGENTS.md) | Instrucciones y convenciones para cualquier agente de IA (y útiles para personas) |
-| [`CLAUDE.md`](CLAUDE.md) | Complemento específico para Claude Code: flujo de git y verificación |
+| [`SPECS.md`](SPECS.md) | Misión, fuentes, arquitectura, UX, plan por fases, pendientes y **registro de decisiones** (§12) |
+| [`AGENTS.md`](AGENTS.md) | Reglas técnicas para cualquier agente de IA (y útiles para personas): arquitectura, reglas de datos, acceso a las fuentes y actualización |
+| [`CLAUDE.md`](CLAUDE.md) | Cómo trabaja Claude Code en el repositorio: encargos, flujo de git y verificación |
 
 ### Historia del proyecto
 
@@ -323,6 +323,8 @@ El proyecto se ha desarrollado con agentes de IA siguiendo esas instrucciones:
 5. **Cierre de la fase 6:** precio, entradas, avisos de aplazado o cancelado, imágenes de KulturKlik y sección propia para las exposiciones en «Hoy».
 
 El registro detallado de cada decisión está en [`SPECS.md`](SPECS.md) §12.
+
+**Qué viene ahora:** el [plan por fases](SPECS.md#7-plan-del-proyecto) y la [lista de pendientes](SPECS.md#8-pendientes) están en `SPECS.md`.
 
 ## Créditos y licencias
 
