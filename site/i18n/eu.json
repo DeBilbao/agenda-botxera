@@ -1,7 +1,7 @@
 {
-  "app.name": "Bilboko Agenda",
+  "app.name": "Agenda Botxera",
   "app.tagline": {"texto": "Zer egin gaur botxoan", "_revisar": true},
-  "app.title": "Bilboko Agenda — Zer egin gaur Bilbon",
+  "app.title": "Agenda Botxera — Zer egin gaur Bilbon",
   "app.description": "Bilboko kultur agenda: zer egin gaur, bihar eta asteburuan. KulturKlik-en (Eusko Jaurlaritza) eta Bilboko Udalaren datu irekiak. Web ez-ofiziala.",
   "app.skip": "Joan ekitaldien zerrendara",
 
@@ -135,6 +135,7 @@
   "status.offline": {"texto": "Konexiorik gabe. Datuen data: {fecha}.", "_revisar": true},
   "status.cached": {"texto": "Ezin izan dira datuak eguneratu. Gordetako datuak erakusten dira (data: {fecha}).", "_revisar": true},
 
+  "footer.tagline": { "texto": "Zer egin gaur Bilbon", "_revisar": true },
   "footer.data": "Datuak:",
   "footer.source": "Bilboko Udala — Open Data",
   "footer.license": "CC BY 3.0 ES",

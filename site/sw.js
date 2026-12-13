@@ -8,7 +8,7 @@
 // - Teselas de OSM y otros orígenes: no pasan por aquí.
 // Sube VERSION al cambiar la lista SHELL o el formato de los datos.
 
-const VERSION = 'v7'; // v7: agotadas, web del evento e imagen decorativa
+const VERSION = 'v8'; // v8: nombre «Agenda Botxera»
 const SHELL_CACHE = `agenda-shell-${VERSION}`;
 const DATA_CACHE = 'agenda-data';
 const DATA_PATH = 'data/agenda.json';
@@ -39,8 +39,11 @@ const SHELL = [
   'icons/icon-192.png',
 ];
 
+// cache: 'reload' salta la caché HTTP del navegador: si no, una versión nueva podría
+// guardar ficheros de la anterior (p. ej. un index.html nuevo con un es.json viejo).
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
+  const requests = SHELL.map((path) => new Request(path, { cache: 'reload' }));
+  event.waitUntil(caches.open(SHELL_CACHE).then((cache) => cache.addAll(requests)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {

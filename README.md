@@ -1,10 +1,10 @@
-# Agenda Bilbao
+# Agenda Botxera
 
 Web estática y bilingüe (castellano / euskera) para decidir rápido **qué hacer hoy, mañana o el fin de semana en Bilbao**. Reúne la agenda cultural de **KulturKlik** (Open Data Euskadi, del Gobierno Vasco), que publica los eventos con un mes de antelación, y la **agenda municipal del Ayuntamiento de Bilbao** (Open Data), que aporta la oferta permanente y los programas municipales. Se usa cómodamente en el móvil, la tablet y el ordenador.
 
 **Web:** <https://debilbao.github.io/bilbao-agenda/>
 
-[![Agenda Bilbao en el ordenador: lista de eventos de hoy a la izquierda, barra de filtros arriba y mapa de Bilbao con los eventos a la derecha](docs/captura.png)](https://debilbao.github.io/bilbao-agenda/)
+[![Agenda Botxera en el ordenador: lista de eventos de hoy a la izquierda, barra de filtros arriba y mapa de Bilbao con los eventos a la derecha](docs/captura.png)](https://debilbao.github.io/bilbao-agenda/)
 
 > Web no oficial, sin relación con el Ayuntamiento de Bilbao ni con el Gobierno Vasco. Datos: [KulturKlik — Gobierno Vasco](https://opendata.euskadi.eus/catalogo/-/kulturklik-agenda-cultural/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es)) y [Ayuntamiento de Bilbao — Open Data](https://www.bilbao.eus/opendata/es/catalogo/dato-agenda-cultural) ([CC BY 3.0 ES](https://creativecommons.org/licenses/by/3.0/es/)).
 
