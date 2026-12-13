@@ -158,21 +158,24 @@ Solo hace falta **Python ≥ 3.11** y un navegador. No hay dependencias que inst
 # Tests del pipeline
 python3 -m unittest discover -s pipeline/tests -v
 
-# Generar los datos a partir de las fixtures (sin red)
+# Generar los datos a partir de las fixtures (sin red), en una carpeta aparte
 python3 pipeline/build_data.py \
   --es pipeline/tests/fixtures/AgendaMunicipal.xml \
   --eu pipeline/tests/fixtures/AgendaMunicipal_eu.xml \
   --json pipeline/tests/fixtures/EventosInfoBilbao.json \
   --json-eu pipeline/tests/fixtures/EventosInfoBilbao_eu.json \
   --kulturklik pipeline/tests/fixtures/kulturklik \
-  --out site/data/agenda.json --offline --today 2026-12-10
+  --geobilbao pipeline/tests/fixtures/geobilbao/Eventos.json \
+  --out /tmp/agenda-prueba/agenda.json --offline --today 2026-12-10
 
 # Generar los datos con las fuentes reales (una petición por feed o página; úsalo con moderación)
-python3 pipeline/build_data.py --out site/data/agenda.json --offline
+python3 pipeline/build_data.py --out /tmp/agenda-prueba/agenda.json --offline
 
 # Servir la web
 python3 -m http.server 8000 -d site   # → http://localhost:8000
 ```
+
+Los ejemplos escriben en una carpeta aparte para no tocar `site/data/`: los datos publicados los genera la tarea del Mac con `scripts/actualizar.sh`.
 
 Opciones del pipeline (`python3 pipeline/build_data.py --help`):
 
@@ -181,6 +184,7 @@ Opciones del pipeline (`python3 pipeline/build_data.py --help`):
 | `--es`, `--eu` | XML en castellano y en euskera (URL o fichero). Por defecto, los feeds reales |
 | `--json`, `--json-eu` | JSON para recuperar formato. `''` para omitirlos |
 | `--kulturklik` | `api` (por defecto), una carpeta con las páginas guardadas, o `''` para omitirlo |
+| `--geobilbao` | La capa Eventos de GeoBilbao (SPECS §2.4). Por defecto, el WFS; un fichero lee una descarga guardada; `''` omite el paso. Solo se usa si hay KulturKlik |
 | `--out` | Fichero de salida (por defecto `site/data/agenda.json`) |
 | `--offline` | No consulta Nominatim: usa solo `lugares.json` y la caché |
 | `--today` | Fecha de referencia `AAAA-MM-DD` (por defecto, hoy en Europe/Madrid) |

@@ -18,6 +18,7 @@ CATEGORIES: dict[str, tuple[str, str]] = {
     "cursos-talleres": ("Cursos, Becas, Talleres", "Ikastaroak, Bekak, Tailerrak"),
     "conferencias": ("Jornada, Conferencia, Congreso", "Jardunaldia, Hitzaldia eta Kongresua"),
     "programas": ("Programas", "Programak"),
+    "cine": ("Cine", "Zinema"),
 }
 FALLBACK_CATEGORY = "otros"
 
@@ -402,8 +403,9 @@ def extract_phones(text: str) -> list[str]:
 
 # --- KulturKlik (SPECS §2.2) ---------------------------------------------------
 
-# Categorías nuevas de la fase 6 (solo llegan desde KulturKlik). Orden de la interfaz en site/js/filters.js.
-KK_ONLY_CATEGORIES = ("cine", "bertsolarismo", "fiestas", "festival")
+# Categorías nuevas de la fase 6 (solo llegan desde KulturKlik; «cine» llega ya también del feed
+# municipal y está en CATEGORIES). Orden de la interfaz en site/js/filters.js.
+KK_ONLY_CATEGORIES = ("bertsolarismo", "fiestas", "festival")
 ALL_CATEGORIES = (*CATEGORIES, *KK_ONLY_CATEGORIES, FALLBACK_CATEGORY)
 
 # Tipos de KulturKlik (/eventType) → categoría (SPECS §3.4)
