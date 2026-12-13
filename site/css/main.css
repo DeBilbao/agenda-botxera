@@ -826,7 +826,7 @@ body.is-map-mode {
 
 .section__title {
   position: sticky;
-  top: 3.5rem;
+  top: var(--topbar-h, 3.5rem);
   z-index: 5;
   padding: 0.5rem 0;
   background: var(--bg);
@@ -1384,7 +1384,7 @@ dialog::backdrop { background: var(--backdrop); }
   .tab__long { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
   .tab__short { display: none; }
 
-  .section__title { top: 4rem; }
+  .section__title { top: var(--topbar-h, 4rem); }
 
   .cards { grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); }
 
@@ -1430,9 +1430,9 @@ dialog::backdrop { background: var(--backdrop); }
 
   .map-panel {
     position: sticky;
-    top: 4rem;
+    top: var(--topbar-h, 4rem);
     align-self: start;
-    height: calc(100vh - 4rem);
+    height: calc(100vh - var(--topbar-h, 4rem));
     padding: 1.25rem 0 1.5rem;
   }
 
@@ -1508,9 +1508,9 @@ dialog::backdrop { background: var(--backdrop); }
   .sidebar {
     display: block;
     position: sticky;
-    top: 4rem;
+    top: var(--topbar-h, 4rem);
     align-self: start;
-    max-height: calc(100vh - 4rem);
+    max-height: calc(100vh - var(--topbar-h, 4rem));
     overflow-y: auto;
     padding: 1.25rem 0.25rem 2rem;
   }
