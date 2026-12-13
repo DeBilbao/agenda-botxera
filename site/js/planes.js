@@ -1,10 +1,10 @@
 // Pestaña «Planes» (SPECS §5.2): planes para cualquier día, de planes/planes.json (SPECS §4.4).
 // Hoy solo hay paseos (el Anillo Verde y sus dos etapas); `tipo` deja sitio para más.
 
-import { h, icon, clear } from './dom.js';
-import { t, pick, getLang } from './i18n.js';
-import { directionsUrl, externalLink } from './detail.js';
-import { distanceToRoute, formatDistance } from './geo.js';
+import { h, icon, clear } from './dom.js?v=19';
+import { t, pick, getLang } from './i18n.js?v=19';
+import { directionsUrl, externalLink } from './detail.js?v=19';
+import { distanceToRoute, formatDistance } from './geo.js?v=19';
 
 export const PLAN_TYPES = ['paseo'];
 const TYPE_ICON = { paseo: 'i-planes' };
@@ -15,7 +15,7 @@ let loading = null;
 // Se pide una vez, al entrar en la vista o abrir un plan; si falla, se puede reintentar.
 export function loadPlans() {
   if (!loading) {
-    loading = fetch('planes/planes.json')
+    loading = fetch('planes/planes.json?v=19')
       .then((res) => {
         if (!res.ok) throw new Error(`planes.json: ${res.status}`);
         return res.json();
@@ -143,7 +143,7 @@ function actions(plan) {
 
 async function routeMap(container, plan, plans) {
   try {
-    const { renderRouteMap } = await import('./map.js');
+    const { renderRouteMap } = await import('./map.js?v=19');
     await renderRouteMap(container, plan, stagesOf(plan, plans));
   } catch (error) {
     console.warn(error);

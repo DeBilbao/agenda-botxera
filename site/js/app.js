@@ -1,23 +1,23 @@
 // Punto de entrada: carga datos e idioma, conecta eventos y pinta.
 
-import { detectLang, loadLang, t, plural, pick, LANGS } from './i18n.js';
-import { madridNow, madridParts, formatLong, formatShort } from './dates.js';
-import { readState, writeState, clearFilters, VIEWS } from './state.js';
+import { detectLang, loadLang, t, plural, pick, LANGS } from './i18n.js?v=19';
+import { madridNow, madridParts, formatLong, formatShort } from './dates.js?v=19';
+import { readState, writeState, clearFilters, VIEWS } from './state.js?v=19';
 import {
   prepareEvents, buildView, categoryCounts, districts, viewCandidates, matches,
-} from './filters.js';
+} from './filters.js?v=19';
 import {
   renderList, renderError, renderResults, renderFilterPanel, renderQuickFilters, syncFilterControls, NEAR_DEFAULT,
-} from './render.js';
-import { geolocationAvailable, createLocator } from './locate.js';
-import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js';
-import { renderDetail, fillDetail } from './detail.js';
+} from './render.js?v=19';
+import { geolocationAvailable, createLocator } from './locate.js?v=19';
+import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=19';
+import { renderDetail, fillDetail } from './detail.js?v=19';
 import {
   loadPlans, visiblePlans, drawnPlans, stagesOf, renderPlanList, renderPlanLoading, renderPlanFilters, renderPlanDetail,
-} from './planes.js';
-import { h } from './dom.js';
-import { buildIcs, icsFilename, downloadIcs } from './ics.js';
-import { enableDragScroll, trackHeight } from './dragscroll.js';
+} from './planes.js?v=19';
+import { h } from './dom.js?v=19';
+import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=19';
+import { enableDragScroll, trackHeight } from './dragscroll.js?v=19';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -320,7 +320,7 @@ function highlightCards(ids) {
 
 function ensureMap() {
   if (!mapLoading) {
-    mapLoading = import('./map.js')
+    mapLoading = import('./map.js?v=19')
       .then((module) => module.createMainMap(els.map, { onHighlight: highlightCards, onLocate: geoOn ? toggleLocate : null }))
       .then((ctl) => {
         mapCtl = ctl;
@@ -634,8 +634,7 @@ function goToView(vista) {
 
 async function setLang(lang) {
   if (!LANGS.includes(lang) || lang === state.lang) return;
-  await loadLang(lang);
-  state = { ...state, lang };
+  state = { ...state, lang: await loadLang(lang) };
   writeState(state);
   renderStaticTexts();
   if (data) renderFilterUIs();
@@ -785,7 +784,7 @@ function bindEvents() {
     state = { ...next, lang };
     const langChanged = lang !== document.documentElement.lang;
     if (langChanged) {
-      await loadLang(lang);
+      state.lang = await loadLang(lang);
       renderStaticTexts();
       if (data) renderFilterUIs();
       mapCtl?.relabel();
@@ -826,16 +825,23 @@ async function start(pending = loadData()) {
 }
 
 async function init() {
-  const pending = loadData();
-  pending.catch(() => {}); // el error se trata en start()
-  state = { ...state, lang: detectLang(state.lang) };
-  await loadLang(state.lang);
-  writeState(state);
-  renderStaticTexts();
-  syncThemeControls();
-  bindEvents();
-  render();
-  await start(pending);
+  try {
+    const pending = loadData();
+    pending.catch(() => {}); // el error se trata en start()
+    state = { ...state, lang: detectLang(state.lang) };
+    state.lang = await loadLang(state.lang);
+    writeState(state);
+    renderStaticTexts();
+    // boot.js espera esta marca: sin ella a los 8 s, enseña el aviso de arranque fallido.
+    document.documentElement.dataset.ready = '1';
+    syncThemeControls();
+    bindEvents();
+    render();
+    await start(pending);
+  } catch (error) {
+    console.error(error);
+    window.dispatchEvent(new CustomEvent('agenda:boot-error', { detail: error }));
+  }
 }
 
 init();
