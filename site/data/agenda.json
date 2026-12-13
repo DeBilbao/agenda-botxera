@@ -1,8 +1,8 @@
 {
  "version": 2,
- "generado": "2026-12-12T20:30:26+01:00",
- "fecha_feed": "2026-12-12",
- "fecha_ayuntamiento": "2026-12-12",
+ "generado": "2026-12-13T07:30:32+01:00",
+ "fecha_feed": "2026-12-13",
+ "fecha_ayuntamiento": "2026-12-13",
  "fuente": {
   "nombre": "Ayuntamiento de Bilbao — Open Data",
   "url": "https://www.bilbao.eus/opendata/es/catalogo/dato-agenda-cultural",
@@ -50,43 +50,6 @@
    "precio": {
     "es": "Gratis (con invitación)",
     "eu": "Doan (gonbidapenarekin)"
-   }
-  },
-  {
-   "id": "2026120311545361",
-   "id_eu": null,
-   "categoria": "otros",
-   "titulo": {
-    "es": "Talleres infantiles: \"ADORNOS NAVIDEÑOS DE FIELTRO\"",
-    "eu": "Haurrentzako tailerrak: \"GABONETAKO FELTROZKO APAINGARRIAK\""
-   },
-   "lugar": {
-    "es": "La Esperanza / Zazpikale (equipamiento infantil y juvenil)",
-    "eu": "Esperantza / Zazpikale (haur eta gazteentzako ekipamendua)"
-   },
-   "direccion": null,
-   "distrito": "Ibaiondo",
-   "coords": [
-    43.26045,
-    -2.92218
-   ],
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "10:30",
-   "hora_inicio": "10:30",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": "eu",
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "Gratis (inscripción)",
-    "eu": "Doan (izen-ematea)"
    }
   },
   {
@@ -414,86 +377,6 @@
    "precio": {
     "es": "Gratis (inscripción)",
     "eu": "Doan (izen-ematea)"
-   }
-  },
-  {
-   "id": "2026120311371559",
-   "id_eu": null,
-   "categoria": "teatro-danza",
-   "titulo": {
-    "es": "Cuentacuentos: \"IPUINEN ETXEA\"",
-    "eu": "Ipuin-kontaketa: \"IPUINEN ETXEA\""
-   },
-   "lugar": {
-    "es": "Biblioteca de Bilbao (Begoña)",
-    "eu": "Bilboko Liburutegia (Begoña)"
-   },
-   "direccion": null,
-   "distrito": "Begoña",
-   "coords": [
-    43.24986,
-    -2.90806
-   ],
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "11:30",
-   "hora_inicio": "11:30",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": "eu",
-   "organiza": {
-    "es": "Lur Usabiaga",
-    "eu": "Lur Usabiaga"
-   },
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "Gratis (inscripción en la biblioteca)",
-    "eu": "Doan (izen-ematea liburutegian)"
-   }
-  },
-  {
-   "id": "2026120311374758",
-   "id_eu": null,
-   "categoria": "teatro-danza",
-   "titulo": {
-    "es": "Cuentacuentos: \"Olentzero, Mari Domingi eta Euskal Ipuinak\"",
-    "eu": "Ipuin-kontaketa: \"Olentzero, Mari Domingi eta Euskal Ipuinak\""
-   },
-   "lugar": {
-    "es": "Biblioteca de Bilbao (Deusto)",
-    "eu": "Bilboko Liburutegia (Deusto)"
-   },
-   "direccion": null,
-   "distrito": "Deusto",
-   "coords": [
-    43.2723,
-    -2.95052
-   ],
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "11:30",
-   "hora_inicio": "11:30",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": "eu",
-   "organiza": {
-    "es": "Ainhoa Etxebarria",
-    "eu": "Ainhoa Etxebarria"
-   },
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "Gratis (inscripción en la biblioteca)",
-    "eu": "Doan (izen-ematea liburutegian)"
    }
   },
   {
@@ -1064,83 +947,6 @@
    }
   },
   {
-   "id": "2026110307400277",
-   "id_eu": null,
-   "categoria": "teatro-danza",
-   "titulo": {
-    "es": "IPUIN TXIKI",
-    "eu": "IPUIN TXIKI"
-   },
-   "lugar": {
-    "es": "AZ Azkuna Zentroa",
-    "eu": "AZ Azkuna Zentroa"
-   },
-   "direccion": null,
-   "distrito": "Abando",
-   "coords": [
-    43.25969,
-    -2.93712
-   ],
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "12:00",
-   "hora_inicio": "12:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": null,
-   "organiza": {
-    "es": "12:00",
-    "eu": "12:00"
-   },
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "Gratis",
-    "eu": "Doan"
-   }
-  },
-  {
-   "id": "2026120314210844",
-   "id_eu": null,
-   "categoria": "cine",
-   "titulo": {
-    "es": "Zinetxiki 2026: Sesión Inaugural",
-    "eu": "Zinetxiki 2026: Inaugurazio emanaldia"
-   },
-   "lugar": {
-    "es": "Museo de Bellas Artes de Bilbao",
-    "eu": "Bilboko Arte Eder Museoa"
-   },
-   "direccion": null,
-   "distrito": "Abando",
-   "coords": [
-    43.26546,
-    -2.9381
-   ],
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "12:00 / 17:00",
-   "hora_inicio": "12:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": false,
-   "idioma": null,
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "3,5€ general / 2€ amigos",
-    "eu": "3,5€ general / 2€ amigos"
-   }
-  },
-  {
    "id": "2026072114335059",
    "id_eu": null,
    "categoria": "teatro-danza",
@@ -1400,43 +1206,6 @@
    "precio": {
     "es": "10 €",
     "eu": "10 €"
-   }
-  },
-  {
-   "id": "2026081913151248",
-   "id_eu": null,
-   "categoria": "conferencias",
-   "titulo": {
-    "es": "Presentación de libro: \"Mi medio pomelo\" (Elisabeth Candina Laka)",
-    "eu": "Liburu-aurkezpena: \"Mi medio pomelo\" (Elisabeth Candina Laka)"
-   },
-   "lugar": {
-    "es": "La Sinsorga, kulturgune feminista",
-    "eu": "La Sinsorga, kulturgune feminista"
-   },
-   "direccion": null,
-   "distrito": "Ibaiondo",
-   "coords": [
-    43.2596,
-    -2.92196
-   ],
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "13:00",
-   "hora_inicio": "13:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": "es",
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "Gratis",
-    "eu": "Doan"
    }
   },
   {
@@ -1838,80 +1607,6 @@
    "precio": {
     "es": "26,50 / 37 €",
     "eu": "26,50 / 37 €"
-   }
-  },
-  {
-   "id": "2026120314190712",
-   "id_eu": null,
-   "categoria": "cine",
-   "titulo": {
-    "es": "zinetxiki 2026: Sesión Especial Zinekin",
-    "eu": "zinetxiki 2026: Zinekin emanaldi Berezia"
-   },
-   "lugar": {
-    "es": "Institut français de Bilbao",
-    "eu": "Institut français de Bilbao"
-   },
-   "direccion": null,
-   "distrito": "Uribarri",
-   "coords": [
-    43.26714,
-    -2.92685
-   ],
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "17:00",
-   "hora_inicio": "17:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": false,
-   "idioma": null,
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": true,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "3,5€ general / 2€ amigos",
-    "eu": "3,5 €orokorra/2 €lagunak"
-   }
-  },
-  {
-   "id": "2026120911553436",
-   "id_eu": null,
-   "categoria": "cine",
-   "titulo": {
-    "es": "Zinetxiki 2026: Sesión Especial Zinekin",
-    "eu": "Zinetxiki 2026: Zinekin saio berezia (Arte Ederren Museoa)"
-   },
-   "lugar": {
-    "es": "Museo de Bellas Artes de Bilbao",
-    "eu": "Bilboko Arte Eder Museoa"
-   },
-   "direccion": null,
-   "distrito": "Abando",
-   "coords": [
-    43.26546,
-    -2.9381
-   ],
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "17:00",
-   "hora_inicio": "17:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": false,
-   "idioma": null,
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "3,50 € general / 2 € amigos",
-    "eu": "3,50 € orokorra / 2 € lagunak"
    }
   },
   {
@@ -2694,43 +2389,6 @@
     "es": "BETI JAI ALAI DANTZARI TALDEA",
     "eu": "BETI JAI ALAI DANTZARI TALDEA"
    },
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": null
-  },
-  {
-   "id": "2026100109120718",
-   "id_eu": null,
-   "categoria": "musica",
-   "titulo": {
-    "es": "Kuraia 2026-2027: Synchresis & Paula Palencia",
-    "eu": "Kuraia 2026-2027: Synchresis & Paula Palencia"
-   },
-   "lugar": {
-    "es": "Museo Guggenheim Bilbao",
-    "eu": "Guggenheim Bilbao Museoa"
-   },
-   "direccion": {
-    "es": "Avenida Abandoibarra 2 48009 Bilbao",
-    "eu": "Etorbidea Abandoibarra 2 48009 Bilbao"
-   },
-   "distrito": "Abando",
-   "coords": [
-    43.26843,
-    -2.93406
-   ],
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "18:00",
-   "hora_inicio": "18:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": null,
-   "idioma": null,
-   "organiza": null,
    "varios_lugares": false,
    "lugar_deducido": false,
    "fuente": "kulturklik",
@@ -4042,37 +3700,6 @@
    }
   },
   {
-   "id": "2026040709293290",
-   "id_eu": null,
-   "categoria": "musica",
-   "titulo": {
-    "es": "CANDLELIGHT Bilbao: \"Tributo a Queen y The Beatles\"",
-    "eu": "CANDLELIGHT Bilbo: \"Tributo a Queen y The Beatles\""
-   },
-   "lugar": null,
-   "direccion": null,
-   "distrito": null,
-   "coords": null,
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "19:00",
-   "hora_inicio": "19:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": false,
-   "idioma": null,
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "16 / 32 €",
-    "eu": "16 / 32 €"
-   }
-  },
-  {
    "id": "2026120112022888",
    "id_eu": null,
    "categoria": "teatro-danza",
@@ -4351,46 +3978,6 @@
    }
   },
   {
-   "id": "2026093014053167",
-   "id_eu": null,
-   "categoria": "cine",
-   "titulo": {
-    "es": "Klasikoak 2026: \"Voldtekt (Violación)\"",
-    "eu": "Klasikoak 2026: \"Voldtekt (Violación)\""
-   },
-   "lugar": {
-    "es": "Museo de Bellas Artes de Bilbao",
-    "eu": "Bilboko Arte Eder Museoa"
-   },
-   "direccion": {
-    "es": "Plaza Museo 2 48009 Bilbao",
-    "eu": "Plaza Museo 2 48009 Bilbao"
-   },
-   "distrito": "Abando",
-   "coords": [
-    43.26546,
-    -2.9381
-   ],
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "19:00",
-   "hora_inicio": "19:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": false,
-   "idioma": null,
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "3,50 €",
-    "eu": "3,50 €"
-   }
-  },
-  {
    "id": "2026113014050361",
    "id_eu": null,
    "categoria": "musica",
@@ -4500,43 +4087,6 @@
     "es": "25 / 30 €",
     "eu": "25 / 30 €"
    }
-  },
-  {
-   "id": "1279251804737",
-   "id_eu": "1279251806111",
-   "categoria": "teatro-danza",
-   "titulo": {
-    "es": "Mentalismo. Guillermo Ruiz.",
-    "eu": "Mentalismo. Guillermo Ruiz."
-   },
-   "lugar": {
-    "es": "Sala Kontainer. Jon Arróspide, 11",
-    "eu": "Sala Kontainer. Jon Arróspide, 11"
-   },
-   "direccion": {
-    "es": "Sala Kontainer. Jon Arróspide, 11",
-    "eu": "Sala Kontainer. Jon Arróspide, 11"
-   },
-   "distrito": "Deusto",
-   "coords": [
-    43.26847,
-    -2.95232
-   ],
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "19:00",
-   "hora_inicio": "19:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": false,
-   "idioma": "es",
-   "organiza": null,
-   "estado": null,
-   "precio": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "ayuntamiento"
   },
   {
    "id": "2026120110511509",
@@ -4792,46 +4342,6 @@
    "precio": null
   },
   {
-   "id": "2026121014280759",
-   "id_eu": null,
-   "categoria": "teatro-danza",
-   "titulo": {
-    "es": "Reunión de Danza 2026: \"Algún día tendré que marcha\" + \"Trembling Frequencies\" + \"Gritar en la grieta\" + \"360\"",
-    "eu": "Reunión de Danza 2026: \"Algún día tendré que marcha\" + \"Trembling Frequencies\" + \"Gritar en la grieta\" + \"360\""
-   },
-   "lugar": {
-    "es": "La Fundición",
-    "eu": "La Fundición"
-   },
-   "direccion": {
-    "es": "Calle Macia Francesc 1 48014 Bilbao",
-    "eu": "Kalea Macia Francesc 1 48014 Bilbao"
-   },
-   "distrito": "Deusto",
-   "coords": [
-    43.26965,
-    -2.94266
-   ],
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "19:00",
-   "hora_inicio": "19:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": false,
-   "idioma": null,
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "15 €",
-    "eu": "15 €"
-   }
-  },
-  {
    "id": "2026111912545624",
    "id_eu": null,
    "categoria": "teatro-danza",
@@ -4906,6 +4416,43 @@
    "precio": {
     "es": "35 / 47 €",
     "eu": "35 / 47 €"
+   }
+  },
+  {
+   "id": "2026060914400895",
+   "id_eu": null,
+   "categoria": "teatro-danza",
+   "titulo": {
+    "es": "\"Elkarrekin berriz\" (estreno)",
+    "eu": "\"Elkarrekin berriz\" (estreinaldia)"
+   },
+   "lugar": {
+    "es": "Teatro Arriaga",
+    "eu": "Arriaga Antzokia"
+   },
+   "direccion": null,
+   "distrito": "Ibaiondo",
+   "coords": [
+    43.25947,
+    -2.92501
+   ],
+   "inicio": "2027-01-12",
+   "fin": "2027-01-12",
+   "permanente": false,
+   "hora_texto": "19:30",
+   "hora_inicio": "19:30",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": "eu",
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "18 €",
+    "eu": "18 €"
    }
   },
   {
@@ -5023,43 +4570,6 @@
    }
   },
   {
-   "id": "2026120112054066",
-   "id_eu": null,
-   "categoria": "teatro-danza",
-   "titulo": {
-    "es": "Ciclo Emergentes 2026: \"NORK IN DARK?\"",
-    "eu": "Emergenteak Zikloa 2026: \"NORK IN DARK?\""
-   },
-   "lugar": {
-    "es": "Sede de la Compañía Joven Pabellón 6",
-    "eu": "Pabellón 6 Gazte Konpainiaren egoitza"
-   },
-   "direccion": null,
-   "distrito": "Deusto",
-   "coords": [
-    43.26733,
-    -2.96045
-   ],
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "19:30",
-   "hora_inicio": "19:30",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": false,
-   "idioma": null,
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "12 €",
-    "eu": "12 €"
-   }
-  },
-  {
    "id": "2026112610450357",
    "id_eu": null,
    "categoria": "musica",
@@ -5126,43 +4636,6 @@
     "es": "15 / 16,50 €",
     "eu": "15 / 16,50 €"
    }
-  },
-  {
-   "id": "1279251810683",
-   "id_eu": "1279251810968",
-   "categoria": "teatro-danza",
-   "titulo": {
-    "es": "Euskal Museoa. Klaustroa. Erromeria. Euskal dantzak. Aiko Taldea. 18 eta 30 urte bitarteko gazteentzako, dohainik. Gainontzekoek, 3 €.",
-    "eu": "Euskal Museoa. Klaustroa. Erromeria. Euskal dantzak. Aiko Taldea. 18 eta 30 urte bitarteko gazteentzako, dohainik. Gainontzekoek, 3 €."
-   },
-   "lugar": {
-    "es": "Museo Vasco",
-    "eu": "Museo Vasco"
-   },
-   "direccion": {
-    "es": "Plaza Unamuno Miguel 4 48006 Bilbao",
-    "eu": "Plaza Unamuno Miguel 4 48006 Bilbao"
-   },
-   "distrito": "Ibaiondo",
-   "coords": [
-    43.25803,
-    -2.92185
-   ],
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "19:30",
-   "hora_inicio": "19:30",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": false,
-   "idioma": "eu",
-   "organiza": null,
-   "estado": null,
-   "precio": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "ayuntamiento"
   },
   {
    "id": "2026120914542935",
@@ -5535,46 +5008,6 @@
    }
   },
   {
-   "id": "2026110612234239",
-   "id_eu": null,
-   "categoria": "teatro-danza",
-   "titulo": {
-    "es": "\"3 en impro\"",
-    "eu": "\"3 en impro\""
-   },
-   "lugar": {
-    "es": "Teatro Campos Elíseos",
-    "eu": "Campos Elíseos Antzokia"
-   },
-   "direccion": null,
-   "distrito": "Abando",
-   "coords": [
-    43.25958,
-    -2.93152
-   ],
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "20:00",
-   "hora_inicio": "20:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": false,
-   "idioma": "es",
-   "organiza": {
-    "es": "Impro Impar",
-    "eu": "Impro Impar"
-   },
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "17 €",
-    "eu": "17 €"
-   }
-  },
-  {
    "id": "2026092810190716",
    "id_eu": null,
    "categoria": "musica",
@@ -5915,43 +5348,6 @@
    }
   },
   {
-   "id": "2026120215091313",
-   "id_eu": null,
-   "categoria": "musica",
-   "titulo": {
-    "es": "EDU CABELLO QUARTET: \"El Bosque\"",
-    "eu": "EDU CABELLO QUARTET: \"El Bosque\""
-   },
-   "lugar": {
-    "es": "JAZZON Aretoa",
-    "eu": "JAZZON Aretoa"
-   },
-   "direccion": null,
-   "distrito": "Ibaiondo",
-   "coords": [
-    43.25383,
-    -2.92291
-   ],
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "20:00",
-   "hora_inicio": "20:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": false,
-   "idioma": null,
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "20 / 22 €",
-    "eu": "20 / 22 €"
-   }
-  },
-  {
    "id": "2026111613070456",
    "id_eu": null,
    "categoria": "musica",
@@ -5986,83 +5382,6 @@
    "precio": {
     "es": "10 / 12 €",
     "eu": "10 / 12 €"
-   }
-  },
-  {
-   "id": "2026103013321814",
-   "id_eu": null,
-   "categoria": "musica",
-   "titulo": {
-    "es": "Estopatí - Tributo a Estopa",
-    "eu": "Estopatí (Estopa taldeari omenaldia)"
-   },
-   "lugar": {
-    "es": "D8 Sorkuntza Faktoria",
-    "eu": "D8 Sorkuntza Faktoria"
-   },
-   "direccion": null,
-   "distrito": "Basurto - Zorroza",
-   "coords": [
-    43.27408,
-    -2.97443
-   ],
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "20:00",
-   "hora_inicio": "20:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": false,
-   "idioma": "es",
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "15 / 18 €",
-    "eu": "15 / 18 €"
-   }
-  },
-  {
-   "id": "2026110613210874",
-   "id_eu": null,
-   "categoria": "musica",
-   "titulo": {
-    "es": "FRAKTURE + Barba Kore H x C + Zaborra",
-    "eu": "FRAKTURE + Barba Kore H x C + Zaborra"
-   },
-   "lugar": {
-    "es": "Santana 27 - Fever",
-    "eu": "Santana 27 - Fever"
-   },
-   "direccion": {
-    "es": "Calle Telleria 27 48004 Bilbao",
-    "eu": "Kalea Telleria 27 48004 Bilbao"
-   },
-   "distrito": "Begoña",
-   "coords": [
-    43.25026,
-    -2.89994
-   ],
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "20:00",
-   "hora_inicio": "20:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": false,
-   "idioma": null,
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "12 €",
-    "eu": "12 €"
    }
   },
   {
@@ -6174,46 +5493,6 @@
    "precio": {
     "es": "16 / 18 €",
     "eu": "16 / 18 €"
-   }
-  },
-  {
-   "id": "2026060815031113",
-   "id_eu": null,
-   "categoria": "musica",
-   "titulo": {
-    "es": "KE NO FALTE",
-    "eu": "KE NO FALTE"
-   },
-   "lugar": {
-    "es": "Santana 27 - Fever",
-    "eu": "Santana 27 - Fever"
-   },
-   "direccion": {
-    "es": "Calle Telleria 27 48004 Bilbao",
-    "eu": "Kalea Telleria 27 48004 Bilbao"
-   },
-   "distrito": "Begoña",
-   "coords": [
-    43.25026,
-    -2.89994
-   ],
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "20:00",
-   "hora_inicio": "20:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": false,
-   "idioma": "es",
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "25 / 30 €",
-    "eu": "25 / 30 €"
    }
   },
   {
@@ -6723,43 +6002,6 @@
    }
   },
   {
-   "id": "2026110211052558",
-   "id_eu": null,
-   "categoria": "musica",
-   "titulo": {
-    "es": "Xerach",
-    "eu": "Xerach"
-   },
-   "lugar": {
-    "es": "La Sinsorga, kulturgune feminista",
-    "eu": "La Sinsorga, kulturgune feminista"
-   },
-   "direccion": null,
-   "distrito": "Ibaiondo",
-   "coords": [
-    43.2596,
-    -2.92196
-   ],
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "20:00",
-   "hora_inicio": "20:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": false,
-   "idioma": "es",
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "10 €",
-    "eu": "10 €"
-   }
-  },
-  {
    "id": "2026112610363743",
    "id_eu": null,
    "categoria": "musica",
@@ -7010,43 +6252,6 @@
    }
   },
   {
-   "id": "2026112610263488",
-   "id_eu": null,
-   "categoria": "musica",
-   "titulo": {
-    "es": "Conciertos Corales de Navidad 2026: IUBILO BILBAO ABESBATZA + AKELARRE ABESBATZA",
-    "eu": "Gabonetako Abesbatza Kontzertuak 2026: IUBILO BILBAO ABESBATZA + AKELARRE ABESBATZA"
-   },
-   "lugar": {
-    "es": "Otxarkoaga. Los Santos Justo y Pastor parrokia",
-    "eu": "Otxarkoaga. Los Santos Justo y Pastor parrokia"
-   },
-   "direccion": null,
-   "distrito": "Otxarkoaga - Txurdinaga",
-   "coords": [
-    43.25982,
-    -2.90021
-   ],
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "20:30",
-   "hora_inicio": "20:30",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": null,
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "Gratis",
-    "eu": "Doan"
-   }
-  },
-  {
    "id": "2026101511502880",
    "id_eu": null,
    "categoria": "teatro-danza",
@@ -7195,43 +6400,6 @@
    "precio": {
     "es": "37 / 44 €",
     "eu": "37 / 44 €"
-   }
-  },
-  {
-   "id": "2025110512233873",
-   "id_eu": null,
-   "categoria": "musica",
-   "titulo": {
-    "es": "Sergio Dalma",
-    "eu": "Sergio Dalma"
-   },
-   "lugar": {
-    "es": "Bilbao Arena - Miribilla",
-    "eu": "Bilbao Arena - Miribilla"
-   },
-   "direccion": null,
-   "distrito": "Ibaiondo",
-   "coords": [
-    43.25222,
-    -2.92604
-   ],
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "20:30",
-   "hora_inicio": "20:30",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": false,
-   "idioma": "es",
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "50 / 79 €",
-    "eu": "50 / 79 €"
    }
   },
   {
@@ -7396,37 +6564,6 @@
    }
   },
   {
-   "id": "2026040709065563",
-   "id_eu": null,
-   "categoria": "musica",
-   "titulo": {
-    "es": "CANDLELIGHT Bilbao: \"Tributo a Hans Zimmer\"",
-    "eu": "CANDLELIGHT Bilbo: \"Tributo a Hans Zimmer\""
-   },
-   "lugar": null,
-   "direccion": null,
-   "distrito": null,
-   "coords": null,
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "21:00",
-   "hora_inicio": "21:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": false,
-   "idioma": null,
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "15,50 / 30,50 €",
-    "eu": "15,50 / 30,50 €"
-   }
-  },
-  {
    "id": "2026083113140932",
    "id_eu": null,
    "categoria": "musica",
@@ -7501,46 +6638,6 @@
    }
   },
   {
-   "id": "2026041615020757",
-   "id_eu": null,
-   "categoria": "teatro-danza",
-   "titulo": {
-    "es": "Navidad 2026-2027 en Euskalduna: \"Forever - The Best Show about the King of Pop\"",
-    "eu": "2026-2027ko Gabonak Euskaldunan: \"Forever - The Best Show about the King of Pop\""
-   },
-   "lugar": {
-    "es": "Palacio Euskalduna",
-    "eu": "Euskalduna Jauregia"
-   },
-   "direccion": {
-    "es": "Avenida Abandoibarra 4 48011 Bilbao",
-    "eu": "Etorbidea Abandoibarra 4 48011 Bilbao"
-   },
-   "distrito": "Abando",
-   "coords": [
-    43.26703,
-    -2.94428
-   ],
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "21:00",
-   "hora_inicio": "21:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": false,
-   "idioma": null,
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "40 / 69 €",
-    "eu": "40 / 69 €"
-   }
-  },
-  {
    "id": "2026111613091057",
    "id_eu": null,
    "categoria": "musica",
@@ -7612,46 +6709,6 @@
    "precio": {
     "es": "35 €",
     "eu": "35 €"
-   }
-  },
-  {
-   "id": "2026111613021803",
-   "id_eu": null,
-   "categoria": "musica",
-   "titulo": {
-    "es": "HEAD HOLES + THE HOT DOGS",
-    "eu": "HEAD HOLES + THE HOT DOGS"
-   },
-   "lugar": {
-    "es": "Bilborock",
-    "eu": "Bilborock"
-   },
-   "direccion": {
-    "es": "Muelle Merced de la 1 48003 Bilbao",
-    "eu": "Kaia Mesedeetako 1 48003 Bilbao"
-   },
-   "distrito": "Ibaiondo",
-   "coords": [
-    43.25715,
-    -2.9276
-   ],
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "21:15",
-   "hora_inicio": "21:15",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": false,
-   "idioma": null,
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "12 €",
-    "eu": "12 €"
    }
   },
   {
@@ -7911,46 +6968,6 @@
    }
   },
   {
-   "id": "2026112609273546",
-   "id_eu": null,
-   "categoria": "musica",
-   "titulo": {
-    "es": "Art & Music: MAREN",
-    "eu": "Art & Music: MAREN"
-   },
-   "lugar": {
-    "es": "Museo Guggenheim Bilbao",
-    "eu": "Guggenheim Bilbao Museoa"
-   },
-   "direccion": {
-    "es": "Avenida Abandoibarra 2 48009 Bilbao",
-    "eu": "Etorbidea Abandoibarra 2 48009 Bilbao"
-   },
-   "distrito": "Abando",
-   "coords": [
-    43.26843,
-    -2.93406
-   ],
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "22:00",
-   "hora_inicio": "22:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": false,
-   "idioma": "eu",
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "30 €",
-    "eu": "30 €"
-   }
-  },
-  {
    "id": "2026093009473888",
    "id_eu": null,
    "categoria": "musica",
@@ -8022,46 +7039,6 @@
    "precio": {
     "es": "20 / 22 €",
     "eu": "20 / 22 €"
-   }
-  },
-  {
-   "id": "2026021013213913",
-   "id_eu": null,
-   "categoria": "musica",
-   "titulo": {
-    "es": "ROX7 EXPERIENCE (Tributo a Roxette)",
-    "eu": "ROX7 EXPERIENCE (Roxette-ri omenaldia)"
-   },
-   "lugar": {
-    "es": "Bilboko Kafe Antzokia",
-    "eu": "Bilboko Kafe Antzokia"
-   },
-   "direccion": {
-    "es": "Calle San Vicente 2 48001 Bilbao",
-    "eu": "Kalea Done Bikendi 2 48001 Bilbao"
-   },
-   "distrito": "Abando",
-   "coords": [
-    43.26377,
-    -2.92781
-   ],
-   "inicio": "2026-12-12",
-   "fin": "2026-12-12",
-   "permanente": false,
-   "hora_texto": "22:00",
-   "hora_inicio": "22:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": false,
-   "idioma": null,
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "15 / 18 €",
-    "eu": "15 / 18 €"
    }
   },
   {
@@ -8309,40 +7286,6 @@
    ],
    "inicio": "2026-12-04",
    "fin": "2027-01-03",
-   "permanente": false,
-   "hora_texto": null,
-   "hora_inicio": null,
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": null,
-   "idioma": null,
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": null
-  },
-  {
-   "id": "2026120209492780",
-   "id_eu": null,
-   "categoria": "festival",
-   "titulo": {
-    "es": "BIG - Bilbao International Games Conference 2026",
-    "eu": "BIG - Bilbao International Games Conference 2026"
-   },
-   "lugar": {
-    "es": "Palacio Euskalduna",
-    "eu": "Euskalduna Jauregia"
-   },
-   "direccion": null,
-   "distrito": "Abando",
-   "coords": [
-    43.26703,
-    -2.94428
-   ],
-   "inicio": "2026-12-11",
-   "fin": "2026-12-12",
    "permanente": false,
    "hora_texto": null,
    "hora_inicio": null,
@@ -11887,37 +10830,6 @@
    "fin": "2027-01-05",
    "permanente": true,
    "hora_texto": null,
-   "hora_inicio": null,
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": null,
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "Gratis",
-    "eu": "Doan"
-   }
-  },
-  {
-   "id": "2026101413494129",
-   "id_eu": null,
-   "categoria": "exposiciones",
-   "titulo": {
-    "es": "FOKU 2026: \"Finissage\", exposición de Amaia Urra",
-    "eu": "FOKU 2026: \"Finissage\", Amaia Urraren erakusketa"
-   },
-   "lugar": null,
-   "direccion": null,
-   "distrito": null,
-   "coords": null,
-   "inicio": "2026-10-17",
-   "fin": "2026-12-12",
-   "permanente": true,
-   "hora_texto": "Concertar visita en: info@tractora.coop",
    "hora_inicio": null,
    "hora_fin": null,
    "horas_dia": null,
