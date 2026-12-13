@@ -132,6 +132,8 @@ python3 -m http.server 8000 -d site   # → http://localhost:8000
   - `textContent` por defecto. `innerHTML` solo para `descripcion_html`, que ya llega saneado.
   - No pases `null` a `Element.append`, porque lo escribe como texto.
 - **Service worker:** al cambiar la lista de ficheros o el comportamiento de la caché, sube `VERSION` en `site/sw.js`.
+- **URL versionadas:** todas las URL de JS, CSS y JSON de la app llevan `?v=<número de VERSION>` (`VERSION = 'v19'` → `?v=19`): `index.html`, cada `import` de `site/js/`, `i18n.js`, `planes.js`, Leaflet en `map.js` y `SHELL`. Al subir `VERSION`, cámbialo en todas partes: `pipeline/tests/test_versions.py` lo exige. Los datos (`data/`) no se versionan.
+- **`site/js/boot.js`:** script clásico que enseña un aviso si la app no arranca. Es la única excepción a la regla de i18n: sus textos van en el propio fichero, en castellano y euskera.
 - **CSS:** mobile-first, custom properties para los colores de las categorías y los temas claro y oscuro, unidades relativas y `:focus-visible`.
 - **Fechas:** se calculan siempre en la zona **Europe/Madrid**, tanto en el pipeline como en el cliente, salvo las de KulturKlik, que se leen sin convertir.
 - **Python:** funciones puras en `normalize.py` y `match.py`, fáciles de testear, con type hints.

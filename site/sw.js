@@ -9,7 +9,9 @@
 // Sube VERSION al cambiar la lista SHELL o el formato de los datos, y al volver a importar
 // planes/planes.json (pipeline/tools/importar_anillo_verde.py), que va en la caché de la app.
 
-const VERSION = 'v18'; // v18: «Dónde estoy», «Cerca de mí» y botón EUS
+// Al subirla, cambia también el ?v= de todas las URL de JS, CSS y JSON de la app
+// (index.html, los import de js/, i18n.js, planes.js, map.js y SHELL): lo vigila test_versions.py.
+const VERSION = 'v19'; // v19: URL versionadas y aviso de arranque fallido (boot.js)
 const SHELL_CACHE = `agenda-shell-${VERSION}`;
 const DATA_CACHE = 'agenda-data';
 const DATA_PATH = 'data/agenda.json';
@@ -19,25 +21,26 @@ const SHELL = [
   './',
   'index.html',
   'manifest.webmanifest',
-  'css/main.css',
-  'js/theme-init.js',
-  'js/app.js',
-  'js/dates.js',
-  'js/detail.js',
-  'js/dom.js',
-  'js/dragscroll.js',
-  'js/filters.js',
-  'js/i18n.js',
-  'js/ics.js',
-  'js/map.js',
-  'js/geo.js',
-  'js/locate.js',
-  'js/planes.js',
-  'js/render.js',
-  'js/state.js',
-  'i18n/es.json',
-  'i18n/eu.json',
-  'planes/planes.json',
+  'css/main.css?v=19',
+  'js/theme-init.js?v=19',
+  'js/boot.js?v=19',
+  'js/app.js?v=19',
+  'js/dates.js?v=19',
+  'js/detail.js?v=19',
+  'js/dom.js?v=19',
+  'js/dragscroll.js?v=19',
+  'js/filters.js?v=19',
+  'js/i18n.js?v=19',
+  'js/ics.js?v=19',
+  'js/map.js?v=19',
+  'js/geo.js?v=19',
+  'js/locate.js?v=19',
+  'js/planes.js?v=19',
+  'js/render.js?v=19',
+  'js/state.js?v=19',
+  'i18n/es.json?v=19',
+  'i18n/eu.json?v=19',
+  'planes/planes.json?v=19',
   'icons/sprite.svg',
   'fonts/big-shoulders-display-800-latin.woff2',
   'icons/favicon.svg',
@@ -95,7 +98,8 @@ async function networkFirstData(event, request, cacheKey) {
 async function cacheFirst(event, request, cacheKey = request) {
   const cache = await caches.open(SHELL_CACHE);
   const cached = await cache.match(cacheKey, { ignoreSearch: request.mode === 'navigate' });
-  const refresh = fetch(request).then((response) => {
+  // no-cache: revalida con el servidor, para no guardar aquí una copia vieja de la caché HTTP.
+  const refresh = fetch(request, { cache: 'no-cache' }).then((response) => {
     if (response.ok && response.type === 'basic') cache.put(cacheKey, response.clone());
     return response;
   });

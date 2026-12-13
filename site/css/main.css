@@ -1637,3 +1637,17 @@ dialog::backdrop { background: var(--backdrop); }
   .is-planes .layout { grid-template-columns: minmax(24rem, 30rem) 1fr; }
   .is-planes .quickbar { display: flex; }
 }
+
+/* Aviso de arranque fallido (js/boot.js) */
+.boot-error__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.25rem;
+  max-width: 100%;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.boot-error__list code { overflow-wrap: anywhere; }

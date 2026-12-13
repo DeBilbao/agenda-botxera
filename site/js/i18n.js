@@ -17,15 +17,29 @@ export function detectLang(urlLang) {
   return 'es';
 }
 
-export async function loadLang(lang) {
+async function fetchDict(lang) {
   if (!dicts[lang]) {
-    const res = await fetch(`i18n/${lang}.json`);
+    const res = await fetch(`i18n/${lang}.json?v=19`);
     if (!res.ok) throw new Error(`i18n ${lang}: ${res.status}`);
     dicts[lang] = await res.json();
   }
+}
+
+// Devuelve el idioma cargado. Si falla uno que no es es, se usa es, pero sin guardarlo como
+// preferencia: el fallo puede ser pasajero.
+export async function loadLang(lang) {
+  try {
+    await fetchDict(lang);
+  } catch (error) {
+    if (lang === 'es') throw error;
+    console.warn(error);
+    await fetchDict('es');
+    current = 'es';
+    return 'es';
+  }
   current = lang;
   try { localStorage.setItem(STORAGE_KEY, lang); } catch { /* sin persistencia */ }
-  return dicts[lang];
+  return lang;
 }
 
 export function getLang() {
