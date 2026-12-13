@@ -2,9 +2,9 @@
 
 Web estática y bilingüe (castellano / euskera) para decidir rápido **qué hacer hoy, mañana o el fin de semana en Bilbao**. Reúne la agenda cultural de **KulturKlik** (Open Data Euskadi, del Gobierno Vasco), que publica los eventos con un mes de antelación, y la **agenda municipal del Ayuntamiento de Bilbao** (Open Data), que aporta la oferta permanente y los programas municipales. Se usa cómodamente en el móvil, la tablet y el ordenador.
 
-**Web:** <https://debilbao.github.io/bilbao-agenda/>
+**Web:** <https://debilbao.github.io/agenda-botxera/>
 
-[![Agenda Botxera en el ordenador: lista de eventos de hoy a la izquierda, barra de filtros arriba y mapa de Bilbao con los eventos a la derecha](docs/captura.png)](https://debilbao.github.io/bilbao-agenda/)
+[![Agenda Botxera en el ordenador: lista de eventos de hoy a la izquierda, barra de filtros arriba y mapa de Bilbao con los eventos a la derecha](docs/captura.png)](https://debilbao.github.io/agenda-botxera/)
 
 > Web no oficial, sin relación con el Ayuntamiento de Bilbao ni con el Gobierno Vasco. Datos: [KulturKlik — Gobierno Vasco](https://opendata.euskadi.eus/catalogo/-/kulturklik-agenda-cultural/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es)) y [Ayuntamiento de Bilbao — Open Data](https://www.bilbao.eus/opendata/es/catalogo/dato-agenda-cultural) ([CC BY 3.0 ES](https://creativecommons.org/licenses/by/3.0/es/)).
 
@@ -218,7 +218,7 @@ Hay una sola tarea: como launchd no admite argumentos distintos por hora, el scr
 Se ejecuta desde un **clon dedicado** solo a esto, que no se usa para desarrollar. Tiene que estar fuera de Documentos, Escritorio, Descargas e iCloud, porque launchd no puede leer esas carpetas:
 
 ```bash
-git clone https://github.com/DeBilbao/bilbao-agenda.git ~/Servicios/bilbao-agenda
+git clone https://github.com/DeBilbao/agenda-botxera.git ~/Servicios/bilbao-agenda
 cd ~/Servicios/bilbao-agenda
 git config user.name "DeBilbao"
 git config user.email "33664199+DeBilbao@users.noreply.github.com"
@@ -270,14 +270,23 @@ En una cuenta gratuita de GitHub, Pages solo funciona con repositorios **públic
 
 ### Si se renombra el repositorio
 
-La URL de Pages depende del nombre del repo (`https://<usuario>.github.io/<repo>/`) y **no se redirige**: la antigua da 404. El repo se llamó antes `bilbao-agenda-claude`; al renombrarlo hubo que:
+La URL de Pages depende del nombre del repo (`https://<usuario>.github.io/<repo>/`) y **no se redirige**: la antigua da 404. El repo se llamó `bilbao-agenda-claude` y luego `bilbao-agenda` (web en `https://debilbao.github.io/bilbao-agenda/`); hoy es `agenda-botxera`. El último cambio se hizo así:
 
-1. Renombrarlo en **Settings → General → Repository name** (y pulsar **Rename**).
-2. Actualizar las URLs del paso 4 de la guía anterior y publicar.
-3. Cambiar el remoto en cada clon: `git remote set-url origin https://github.com/DeBilbao/bilbao-agenda.git`.
-4. Reinstalar la PWA o los accesos directos que apuntaban a la URL antigua.
+1. **Preparar el PR** con las URLs nuevas (paso 4 de la guía anterior, más README, SPECS y AGENTS), `VERSION` del service worker subida y, en `site/js/app.js`, la baja del service worker del ámbito viejo: si no, quien vuelva a la dirección antigua sigue viendo la app vieja desde la caché, con los datos congelados, en vez de un 404. Se puede preparar antes de renombrar: GitHub redirige los push del nombre viejo al nuevo.
+2. **Renombrar**, lejos de las horas de la tarea del Mac (7:30, 10:30 y 13:30): **Settings → General → Repository name** → **Rename**. Desde ese momento la URL antigua da 404 y la web se sirve en la nueva, con los enlaces internos viejos hasta fusionar el PR.
+3. **Cambiar el remoto** en cada clon (el de trabajo y `~/Servicios/bilbao-agenda`), y también en OpenCode y en la configuración del proyecto de Claude:
+   ```bash
+   git remote set-url origin https://github.com/DeBilbao/agenda-botxera.git
+   git ls-remote origin main
+   ```
+4. **Fusionar el PR** (`gh pr merge <n> --merge --delete-branch --repo DeBilbao/agenda-botxera`) y hacer `git switch main && git pull --ff-only`.
+5. **Comprobar** que **Settings → Pages** sigue en «GitHub Actions», que «Publicar» termina en verde y que la web nueva funciona, también en Safari y en el iPhone.
+6. **Tarea del Mac:** no hace falta reinstalarla (la carpeta, la etiqueta del LaunchAgent y el registro no cambian). Para comprobarla: `~/Servicios/bilbao-agenda/scripts/programar-macos.sh --probar`.
+7. **Avisar** a quien usaba la dirección vieja. El idioma y el tema se conservan (mismo origen y mismas claves de `localStorage`), pero quien instaló la app en la pantalla de inicio tiene que borrarla y volver a añadirla desde la dirección nueva.
 
-Ojo: si el nombre nuevo coincide con el **antiguo nombre de otro repo** tuyo, GitHub redirige a ese otro repo hasta que el renombrado se completa. Antes de hacer push, comprueba que `git ls-remote origin` muestra tu `main`.
+Ojo:
+- Si el nombre nuevo coincide con el **antiguo nombre de otro repo** tuyo, GitHub redirige a ese otro repo hasta que el renombrado se completa. Antes de hacer push, comprueba que `git ls-remote origin` muestra tu `main`.
+- Si algún día se crea un repositorio con un **nombre viejo** (`bilbao-agenda`, por ejemplo), GitHub deja de redirigir ese nombre al repo renombrado. Antes, cambia los remotos de todos los clones.
 
 ### Dominio propio (opcional)
 

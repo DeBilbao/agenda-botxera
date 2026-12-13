@@ -571,5 +571,12 @@ init();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch((error) => console.warn('Service worker:', error));
+    // La web se publicaba en /bilbao-agenda/. Aquel service worker sigue sirviendo la app vieja
+    // desde su caché aunque la dirección dé 404, así que se da de baja (solo ese ámbito).
+    navigator.serviceWorker.getRegistrations()
+      .then((registrations) => registrations
+        .filter((registration) => registration.scope.endsWith('/bilbao-agenda/'))
+        .forEach((registration) => registration.unregister()))
+      .catch(() => {});
   });
 }

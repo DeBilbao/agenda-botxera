@@ -26,7 +26,7 @@ cd "$ROOT"
 DATA_DIR=site/data            # índice (agenda.json) + fichas (eventos/<id>.json)
 DATA=$DATA_DIR/agenda.json
 CACHE=data/geocache.json
-SITE_URL="https://debilbao.github.io/bilbao-agenda/"
+SITE_URL="https://debilbao.github.io/agenda-botxera/"
 
 say() { printf '\n▶ %s\n' "$*"; }
 fail() { printf '\n✖ %s\n' "$*" >&2; exit 1; }
