@@ -6,7 +6,7 @@
 import { h, icon, clear } from './dom.js';
 import { t, pick, getLang } from './i18n.js';
 import { formatLong, formatShort, capitalize } from './dates.js';
-import { badges } from './render.js';
+import { badges, distanceTag } from './render.js';
 
 // El minimapa se carga aparte para no traer Leaflet si no hace falta.
 async function miniMap(container, event) {
@@ -37,7 +37,7 @@ function row(label, ...content) {
   return [h('dt', {}, label), h('dd', {}, content)];
 }
 
-function place(event) {
+function place(event, distance) {
   const lugar = pick(event.lugar);
   const direccion = pick(event.direccion);
   if (event.varios_lugares && !lugar && !direccion) return h('span', {}, t('place.various'));
@@ -46,6 +46,7 @@ function place(event) {
     lugar ? h('span', { class: 'detail__strong' }, lugar) : null,
     direccion && direccion !== lugar ? h('span', {}, direccion) : null,
     event.distrito ? h('span', { class: 'muted' }, event.distrito) : null,
+    distance != null ? h('span', {}, distanceTag(distance)) : null,
   ];
 }
 
@@ -174,7 +175,8 @@ export function fillDetail(container, event, details) {
   if (focused) more.querySelector(`[data-action="${focused}"]`)?.focus();
 }
 
-export function renderDetail(container, event, details) {
+// `distance`: metros hasta la persona (con «Dónde estoy» o «Cerca de mí»), o null.
+export function renderDetail(container, event, details, distance = null) {
   clear(container);
   const close = h('button', { class: 'icon-button detail__close', type: 'button', 'data-action': 'close-detail', 'aria-label': t('detail.close') }, icon('i-close'));
 
@@ -200,7 +202,7 @@ export function renderDetail(container, event, details) {
         row(t('detail.when'), dates(event)),
         row(t('detail.schedule'), event.hora_texto || h('span', { class: 'muted' }, t('time.variable'))),
         pick(event.precio) ? row(t('detail.price'), pick(event.precio)) : null,
-        row(t('detail.where'), place(event))),
+        row(t('detail.where'), place(event, distance))),
       mapBox,
       h('div', { class: 'detail__more' }),
     ),

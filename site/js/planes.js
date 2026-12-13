@@ -4,6 +4,7 @@
 import { h, icon, clear } from './dom.js';
 import { t, pick, getLang } from './i18n.js';
 import { directionsUrl, externalLink } from './detail.js';
+import { distanceToRoute, formatDistance } from './geo.js';
 
 export const PLAN_TYPES = ['paseo'];
 const TYPE_ICON = { paseo: 'i-planes' };
@@ -60,7 +61,16 @@ export function summary(plan) {
 
 // ---------- Lista ----------
 
-function card(plan) {
+// Texto con la distancia en negrita donde va {d} («Recorrido a **600 m**»).
+function withDistance(key, meters) {
+  const [before, after = ''] = t(key, { d: '\u0000' }).split('\u0000');
+  return [before, h('strong', { class: 'distance' }, formatDistance(meters)), after];
+}
+
+// `pos`: posición de la persona ([lat, lon]) o null. Con ella, distancia al punto más cercano
+// del recorrido; no filtra ni reordena.
+function card(plan, pos) {
+  const near = pos ? distanceToRoute(pos, plan.trazado) : null;
   return h('li', { class: 'card card--plan', 'data-cat': plan.tipo, 'data-id': plan.id },
     h('p', { class: 'card__lead', 'aria-hidden': 'true' }, icon(TYPE_ICON[plan.tipo], 'icon card__lead-icon')),
     h('div', { class: 'card__body' },
@@ -69,14 +79,16 @@ function card(plan) {
         h('a', { class: 'card__link', href: `#/plan/${plan.id}`, 'data-plan': plan.id }, pick(plan.titulo))),
       h('p', { class: 'card__summary' }, summary(plan)),
       h('p', { class: 'card__place' }, icon('i-pin', 'icon icon--sm'), h('span', {}, t('plan.startAt', { lugar: pick(plan.salida.nombre) }))),
+      near != null ? h('p', { class: 'card__place' }, icon('i-locate', 'icon icon--sm'),
+        h('span', {}, withDistance('plan.near', near))) : null,
     ),
   );
 }
 
-export function renderPlanList(container, plans) {
+export function renderPlanList(container, plans, pos = null) {
   clear(container);
   container.removeAttribute('aria-busy');
-  container.append(h('ul', { class: 'cards', role: 'list' }, plans.map(card)));
+  container.append(h('ul', { class: 'cards', role: 'list' }, plans.map((plan) => card(plan, pos))));
 }
 
 export function renderPlanLoading(container) {

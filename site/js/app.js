@@ -7,8 +7,10 @@ import {
   prepareEvents, buildView, categoryCounts, districts, viewCandidates, matches,
 } from './filters.js';
 import {
-  renderList, renderError, renderResults, renderFilterPanel, renderQuickFilters, syncFilterControls,
+  renderList, renderError, renderResults, renderFilterPanel, renderQuickFilters, syncFilterControls, NEAR_DEFAULT,
 } from './render.js';
+import { geolocationAvailable, createLocator } from './locate.js';
+import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js';
 import { renderDetail, fillDetail } from './detail.js';
 import {
   loadPlans, visiblePlans, drawnPlans, stagesOf, renderPlanList, renderPlanLoading, renderPlanFilters, renderPlanDetail,
@@ -63,6 +65,16 @@ let dataFromCache = false;
 
 // Última forma de interactuar: 'pointer' (ratón o dedo) o 'keyboard'. No se usa click,
 // porque Intro sobre un botón también lo genera.
+// «Dónde estoy» y «Cerca de mí» (SPECS §4.5, §5.3). Todo en memoria: ni URL ni localStorage.
+// Solo se ofrecen con Geolocation y contexto seguro (HTTPS o localhost).
+const geoOn = geolocationAvailable();
+const RECALC_M = 100; // la lista solo se recalcula si la posición se mueve más que esto
+let you = null; // última lectura: { pos: [lat, lon], accuracy }
+let anchor = null; // posición con la que se calcularon la lista y las distancias
+let nearRadius = 0; // 0 = «Cerca de mí» apagado
+let locateBusy = false;
+let pendingCenter = false; // centrar el mapa una vez, al activar
+
 let lastInput = 'pointer';
 document.addEventListener('pointerdown', () => { lastInput = 'pointer'; }, true);
 document.addEventListener('keydown', () => { lastInput = 'keyboard'; }, true);
@@ -118,7 +130,104 @@ function viewKey(s) {
 }
 
 function activeFilterCount() {
-  return state.cats.length + state.idiomas.length + state.distritos.length + (state.gratis ? 1 : 0);
+  return state.cats.length + state.idiomas.length + state.distritos.length + (state.gratis ? 1 : 0) + (nearParam() ? 1 : 0);
+}
+
+// ---------- «Dónde estoy» y «Cerca de mí» ----------
+
+const anchorInArea = () => Boolean(anchor && inBilbaoArea(anchor));
+
+// Filtro «Cerca de mí»: con radio, posición conocida en Bilbao y fuera de «Planes».
+function nearParam() {
+  return nearRadius && anchorInArea() && state.vista !== 'planes' ? { pos: anchor, radius: nearRadius } : null;
+}
+
+// Distancia a un evento con coordenadas, si se conoce la posición (en Bilbao).
+function distanceTo(event) {
+  return anchorInArea() && event?.coords ? distanceMeters(anchor, event.coords) : null;
+}
+
+function youForMap() {
+  return you ? { pos: you.pos, accuracy: you.accuracy, radius: nearParam() ? nearRadius : 0 } : null;
+}
+
+// Punto en el mapa (sin repintar la lista) y, la primera vez tras activar, centrado.
+function syncYouOnMap() {
+  if (!mapCtl || els.mapPanel.hidden) return;
+  const center = pendingCenter && Boolean(you);
+  if (center) pendingCenter = false;
+  mapCtl.setYou(youForMap(), { center });
+}
+
+const locator = geoOn ? createLocator({
+  onBusy(busy) {
+    locateBusy = busy;
+    mapCtl?.setLocateState({ pressed: locator.active, busy });
+    if (data) render();
+  },
+  onPosition({ pos, accuracy, first }) {
+    you = { pos, accuracy };
+    const inArea = inBilbaoArea(pos);
+    if (first) {
+      // Fuera de Bilbao: punto, pero sin centrar ni filtrar.
+      if (!inArea) {
+        toast(t('locate.outside'));
+        nearRadius = 0;
+      } else if (accuracy > 1000) {
+        toast(t('locate.imprecise', { d: formatDistance(accuracy) }));
+      }
+      pendingCenter = inArea;
+    }
+    if (!anchor || distanceMeters(anchor, pos) > RECALC_M) {
+      anchor = pos;
+      render();
+      if (els.detail.open && state.evento) syncDetail();
+    } else {
+      syncYouOnMap();
+    }
+  },
+  onError(code) {
+    forgetPosition();
+    toast(t(code === 1 ? 'locate.denied' : 'locate.unavailable'));
+    render();
+  },
+}) : null;
+
+function forgetPosition() {
+  you = null;
+  anchor = null;
+  nearRadius = 0;
+  pendingCenter = false;
+  mapCtl?.setYou(null);
+  mapCtl?.setLocateState({ pressed: false, busy: false });
+}
+
+function startLocate() {
+  if (!locator || locator.active) return;
+  locator.start();
+  mapCtl?.setLocateState({ pressed: true, busy: locateBusy });
+}
+
+// Pulsar «Dónde estoy»: enciende o apaga (y con él «Cerca de mí», que se queda sin posición).
+function toggleLocate() {
+  if (locator?.active) {
+    locator.stop();
+    forgetPosition();
+    render();
+  } else {
+    startLocate();
+  }
+}
+
+// Radio de «Cerca de mí» (0 = apagado). Activarlo pide la ubicación si hace falta.
+function setNear(radius) {
+  nearRadius = radius;
+  if (radius && you && !inBilbaoArea(you.pos)) {
+    toast(t('locate.outside'));
+    nearRadius = 0;
+  }
+  if (nearRadius) startLocate();
+  render();
 }
 
 function render() {
@@ -133,10 +242,10 @@ function render() {
   }
   renderStatus(now.date);
   if (!data) return;
-  const view = buildView(events, state, now.date, now.time, state.lang);
-  renderList(els.list, view, state);
-  renderResults(els.results, view.total, state);
-  syncFilterControls(document, state, categoryCounts(view.candidates, state));
+  const view = buildView(events, state, now.date, now.time, state.lang, nearParam());
+  renderList(els.list, view, state, anchorInArea() ? distanceTo : null);
+  renderResults(els.results, view.total, state, Boolean(view.near));
+  syncFilterControls(document, state, categoryCounts(view.candidates, state, view.near), { radius: nearRadius, busy: locateBusy && nearRadius > 0 });
   quickRow?.updateFades();
   const active = activeFilterCount();
   els.filtersBadge.textContent = active || '';
@@ -168,7 +277,7 @@ function renderPlanes() {
     syncMap();
     return;
   }
-  renderPlanList(els.list, visiblePlans(plans, state));
+  renderPlanList(els.list, visiblePlans(plans, state), anchorInArea() ? anchor : null);
   renderPlanFilters(els.planFilters, plans, state);
   syncMap();
 }
@@ -212,8 +321,12 @@ function highlightCards(ids) {
 function ensureMap() {
   if (!mapLoading) {
     mapLoading = import('./map.js')
-      .then((module) => module.createMainMap(els.map, { onHighlight: highlightCards }))
-      .then((ctl) => { mapCtl = ctl; return ctl; })
+      .then((module) => module.createMainMap(els.map, { onHighlight: highlightCards, onLocate: geoOn ? toggleLocate : null }))
+      .then((ctl) => {
+        mapCtl = ctl;
+        ctl.setLocateState({ pressed: Boolean(locator?.active), busy: locateBusy });
+        return ctl;
+      })
       .catch((error) => {
         console.error(error);
         mapLoading = null;
@@ -254,6 +367,7 @@ function syncMap() {
         // Con un enlace directo, la ficha se abre antes de que el mapa esté listo.
         if (state.plan && els.detail.open) ctl.highlightRoute(state.plan, { fit: true });
       }
+      syncYouOnMap();
     });
     return;
   }
@@ -268,15 +382,17 @@ function syncMap() {
     ctl.invalidate();
     ctl.setMode('eventos');
     ctl.showRoutes(null);
+    ctl.setYou(youForMap()); // antes de update(): con «Cerca de mí» encuadra el círculo
     ctl.update(mapItems.filter((e) => e.coords));
+    syncYouOnMap();
   });
 }
 
 function renderFilterUIs() {
   const districtList = districts(events);
-  renderFilterPanel(els.sidebar, districtList);
-  renderFilterPanel(els.sheetPanel, districtList);
-  renderQuickFilters(els.quick);
+  renderFilterPanel(els.sidebar, districtList, { geo: geoOn });
+  renderFilterPanel(els.sheetPanel, districtList, { geo: geoOn });
+  renderQuickFilters(els.quick, { geo: geoOn });
 }
 
 // ---------- Ficha de detalle ----------
@@ -370,7 +486,7 @@ function syncDetail() {
   lastDetail = { kind: 'event', id: state.evento };
   if (!data) return;
   const event = findEvent(state.evento);
-  renderDetail(els.detailBody, event, event ? details.get(event.id) : undefined);
+  renderDetail(els.detailBody, event, event ? details.get(event.id) : undefined, distanceTo(event));
   const opened = !els.detail.open;
   if (opened) els.detail.showModal();
   focusDialogStart(els.detail, { opened });
@@ -570,9 +686,14 @@ function bindEvents() {
       setLang(target.dataset.lang);
     } else if (target.dataset.action === 'clear-filters') {
       els.search.value = '';
+      nearRadius = 0; // apaga «Cerca de mí»; el punto de «Dónde estoy» se queda
       update(clearFilters(state));
       // El botón desaparece al repintar: el foco pasa a la lista.
       if (!els.sheet.open) els.list.focus();
+    } else if (target.dataset.action === 'near-toggle') {
+      setNear(nearRadius ? 0 : NEAR_DEFAULT);
+    } else if (target.dataset.action === 'near-widen') {
+      setNear(Number(target.value));
     } else if (target.dataset.action === 'calendar') {
       addToCalendar(currentEvent());
     } else if (target.dataset.action === 'share') {
@@ -604,6 +725,7 @@ function bindEvents() {
 
   document.addEventListener('change', (event) => {
     if (event.target.matches('input[data-filter]')) onFilterChange(event.target);
+    if (event.target.matches('input[data-near]')) setNear(Number(event.target.value));
     if (event.target.matches('[data-map-perm]')) update({ perm: event.target.checked });
   });
 

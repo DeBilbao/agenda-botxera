@@ -34,6 +34,7 @@
   --cat-festival: #60245a;  /* ciruela */
   --cat-paseo: #33691e;     /* verde monte: «Planes» */
   --cat-paseo-2: #689f38;   /* segundo tono, para la otra etapa en el mapa (3:1) */
+  --you: #1a73e8;           /* «Dónde estoy»: azul propio, ninguna categoría es de este tono */
 
   --radius: 0.75rem;
   --radius-sm: 0.5rem;
@@ -86,6 +87,7 @@
     --cat-festival: #f25fe3;
     --cat-paseo: #9ccc65;
     --cat-paseo-2: #dcedc8;
+    --you: #5c9dff;
   }
 }
 
@@ -121,6 +123,7 @@
   --cat-festival: #f25fe3;
   --cat-paseo: #9ccc65;
   --cat-paseo-2: #dcedc8;
+  --you: #5c9dff;
 }
 
 [data-cat="musica"] { --cat: var(--cat-musica); }
@@ -590,6 +593,19 @@ html { -webkit-tap-highlight-color: transparent; }
 }
 
 .chips--scroll .chip--empty { display: none; }
+
+/* «Cerca de mí»: botón con aspecto de chip (puede pedir permiso, por eso no es casilla) */
+button.chip { font: inherit; font-size: 0.9375rem; font-weight: 500; }
+.chip--near { --chip-color: var(--you); }
+.chip--near[aria-pressed="true"] {
+  border-color: var(--chip-color);
+  background: color-mix(in srgb, var(--chip-color) 14%, var(--surface));
+  box-shadow: inset 0 0 0 1px var(--chip-color);
+  font-weight: 650;
+}
+
+.distance { font-weight: 700; color: var(--text); white-space: nowrap; }
+.filter-group__note { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.8125rem; }
 .filter-panel .chip--empty { opacity: 0.6; }
 
 .filters-button {
@@ -764,6 +780,37 @@ html { -webkit-tap-highlight-color: transparent; }
   transition: opacity 0.15s, stroke-width 0.15s;
 }
 .leaflet-overlay-pane .route--b { stroke: var(--cat-paseo-2); }
+
+/* «Dónde estoy»: punto, precisión y radio de «Cerca de mí» (no interactivos) */
+.leaflet-overlay-pane .you-dot { fill: var(--you); fill-opacity: 1; stroke: #fff; stroke-width: 3; }
+.leaflet-overlay-pane .you-accuracy { fill: var(--you); fill-opacity: 0.12; stroke: var(--you); stroke-opacity: 0.35; stroke-width: 1; }
+.leaflet-overlay-pane .you-radius { fill: var(--you); fill-opacity: 0.04; stroke: var(--you); stroke-width: 2; stroke-dasharray: 6 6; }
+
+/* Control «Dónde estoy», debajo del zoom y del mismo tamaño */
+.locate-button {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.locate-button:hover { background: var(--surface-2); }
+.locate-button[aria-pressed="true"] { color: var(--you); }
+.locate-button__icon { width: 1.375rem; height: 1.375rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .locate-button[aria-busy="true"] .locate-button__icon,
+  .chip--near[aria-busy="true"] .icon { animation: locating 1.2s ease-in-out infinite; }
+}
+
+@keyframes locating {
+  50% { opacity: 0.35; transform: scale(0.85); }
+}
 .leaflet-overlay-pane .route--hl { stroke-width: 8; }
 .leaflet-overlay-pane .route--dim { opacity: 0.35; }
 
