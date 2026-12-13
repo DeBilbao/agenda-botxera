@@ -103,16 +103,40 @@ function routeLine(L, plan, index, extra = {}) {
   });
 }
 
+// Control «Dónde estoy»: un botón en una .leaflet-bar, debajo del zoom.
+function locateControl(L, onClick) {
+  const Control = L.Control.extend({
+    options: { position: 'topleft' },
+    onAdd() {
+      const bar = h('div', { class: 'leaflet-bar leaflet-control locate-control' });
+      const button = h('button', { class: 'locate-button', type: 'button', 'aria-pressed': 'false', 'aria-label': t('locate.button'), title: t('locate.button') },
+        icon('i-locate', 'icon locate-button__icon'));
+      button.addEventListener('click', onClick);
+      bar.append(button);
+      L.DomEvent.disableClickPropagation(bar);
+      L.DomEvent.disableScrollPropagation(bar);
+      this.button = button;
+      return bar;
+    },
+  });
+  return new Control();
+}
+
 /**
  * Mapa principal. `onHighlight(ids)` se llama al pasar el ratón o el foco por un marcador.
+ * `onLocate()`: se ha pulsado «Dónde estoy» (si no se pasa, el control no se pinta).
  */
-export async function createMainMap(container, { onHighlight }) {
+export async function createMainMap(container, { onHighlight, onLocate = null }) {
   const L = await loadLeaflet();
   const map = L.map(container, { zoomControl: true, attributionControl: true }).setView(BILBAO, 13);
   map.attributionControl.setPrefix(false);
   let currentAttribution = attribution();
   map.attributionControl.addAttribution(currentAttribution);
   tileLayer(L).addTo(map);
+  const locate = onLocate ? locateControl(L, onLocate).addTo(map) : null;
+  // Punto de la persona, precisión y radio de «Cerca de mí»: no interactivos (no reciben foco).
+  const youLayer = L.layerGroup().addTo(map);
+  let radiusCircle = null;
   const layer = L.layerGroup().addTo(map);
   let markers = new Map(); // id de evento → marcador
   let lastKey = '';
@@ -144,9 +168,40 @@ export async function createMainMap(container, { onHighlight }) {
       for (const id of ids) markers.set(id, marker);
       bounds.push(group[0].coords);
     }
-    if (bounds.length === 1) map.setView(bounds[0], 16);
+    // Con «Cerca de mí», se encuadra el círculo del radio, no solo los marcadores.
+    if (radiusCircle) map.fitBounds(radiusCircle.getBounds(), { padding: [16, 16] });
+    else if (bounds.length === 1) map.setView(bounds[0], 16);
     else if (bounds.length) map.fitBounds(bounds, { padding: [32, 32], maxZoom: 16 });
     else map.setView(BILBAO, 13);
+  }
+
+  // ---------- «Dónde estoy» ----------
+  // `you` = { pos, accuracy, radius } o null. El mapa no persigue a la persona: solo se centra
+  // cuando se pide (`center`), una vez al activar.
+  function setYou(you, { center = false } = {}) {
+    youLayer.clearLayers();
+    radiusCircle = null;
+    if (!you) return;
+    if (you.radius) {
+      radiusCircle = L.circle(you.pos, { radius: you.radius, className: 'you-radius', interactive: false }).addTo(youLayer);
+    }
+    // Con más de 1 km de error, el círculo taparía media ciudad.
+    if (you.accuracy && you.accuracy <= 1000) {
+      L.circle(you.pos, { radius: you.accuracy, className: 'you-accuracy', interactive: false }).addTo(youLayer);
+    }
+    L.circleMarker(you.pos, { radius: 8, className: 'you-dot', interactive: false }).addTo(youLayer);
+    if (center) {
+      if (radiusCircle) map.fitBounds(radiusCircle.getBounds(), { padding: [16, 16] });
+      else map.setView(you.pos, 16);
+    }
+  }
+
+  function setLocateState({ pressed, busy }) {
+    const button = locate?.button;
+    if (!button) return;
+    button.setAttribute('aria-pressed', String(pressed));
+    if (busy) button.setAttribute('aria-busy', 'true');
+    else button.removeAttribute('aria-busy');
   }
 
   let highlighted = null;
@@ -237,6 +292,10 @@ export async function createMainMap(container, { onHighlight }) {
 
   // Tras cambiar de idioma: atribución y títulos de los marcadores.
   function relabel() {
+    if (locate?.button) {
+      locate.button.setAttribute('aria-label', t('locate.button'));
+      locate.button.title = t('locate.button');
+    }
     map.attributionControl.removeAttribution(currentAttribution);
     currentAttribution = mode === 'planes' ? planAttribution(PLAN_SOURCE) : attribution();
     map.attributionControl.addAttribution(currentAttribution);
@@ -251,6 +310,8 @@ export async function createMainMap(container, { onHighlight }) {
     setMode,
     showRoutes,
     highlightRoute,
+    setYou,
+    setLocateState,
     invalidate: () => map.invalidateSize(),
   };
 }

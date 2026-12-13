@@ -36,6 +36,7 @@ Web estática y bilingüe (castellano / euskera) para decidir rápido **qué hac
 - **Barra de filtros cómoda en cualquier pantalla:** en el ordenador, los chips de categoría se arrastran con el ratón o se desplazan con la rueda.
 - **Planes para cualquier día:** la pestaña «Planes» reúne paseos, hoy el **Anillo Verde de Bilbao (GR 228)** completo y en dos etapas, con su trazado en el mapa, distancia, desnivel, cómo llegar a la salida y el GPX oficial.
 - **Mapa** con Leaflet y OpenStreetMap. A partir de 1024 px, lista y mapa se ven a la vez y están sincronizados.
+- **«Dónde estoy» y «Cerca de mí»:** el punto azul en el mapa y un filtro de 500 m, 1 km o 2 km que pone primero lo que empieza en la próxima hora y, a igual hora, lo más cercano. La ubicación se pide solo al pulsar y se calcula en el navegador: no se guarda ni se envía.
 - **«Varios lugares»:** los festivales, programas y desfiles que se reparten por la ciudad lo dicen en vez de aparecer como «sin ubicación».
 - **Ficha de cada evento** con URL propia: imagen del evento, precio, botón para comprar entradas, añadir al calendario (`.ics`), cómo llegar, compartir, llamar y enlace a la ficha oficial.
 - **Precio a la vista:** la tarjeta muestra el precio cuando es un importe breve («15 €», «15 / 18 €»); si no, está en la ficha.

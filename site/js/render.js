@@ -5,6 +5,10 @@ import { t, plural, pick } from './i18n.js';
 import { formatLong, formatUntil, capitalize } from './dates.js';
 import { CATEGORIES, QUICK_ORDER, EVENT_LANGS, dayTimes } from './filters.js';
 import { hasFilters } from './state.js';
+import { formatDistance } from './geo.js';
+
+export const NEAR_RADII = [500, 1000, 2000];
+export const NEAR_DEFAULT = 1000;
 
 // ---------- Tarjeta ----------
 
@@ -38,7 +42,12 @@ export function badges(event, day, { withPrice = true } = {}) {
   return items.length ? h('ul', { class: 'badges' }, items) : null;
 }
 
-function placeLine(event) {
+// Distancia al final de la línea del lugar: «Teatro Arriaga · Ibaiondo · 350 m».
+export function distanceTag(meters) {
+  return [h('span', { class: 'sr-only' }, `${t('near.distanceSr')} `), h('strong', { class: 'distance' }, formatDistance(meters))];
+}
+
+function placeLine(event, distance) {
   // Programas e itinerantes: no tienen un lugar único y no es un fallo de los datos.
   if (event.varios_lugares && !event.lugar) {
     return h('p', { class: 'card__place' }, icon('i-route', 'icon icon--sm'), h('span', {}, t('place.various')));
@@ -48,18 +57,19 @@ function placeLine(event) {
   if (!parts.length) {
     return h('p', { class: 'card__place' }, icon('i-pin-off', 'icon icon--sm'), noMap);
   }
+  const meters = event.coords && distance ? distance(event) : null;
   return h('p', { class: 'card__place' }, icon(event.coords ? 'i-pin' : 'i-pin-off', 'icon icon--sm'),
-    h('span', {}, parts.join(' · '), noMap ? [' · ', noMap] : null));
+    h('span', {}, parts.join(' · '), noMap ? [' · ', noMap] : null, meters != null ? [' · ', distanceTag(meters)] : null));
 }
 
-function card(event, day) {
+function card(event, day, distance) {
   return h('li', { class: 'card', 'data-cat': event.categoria, 'data-id': event.id, 'data-estado': event.estado || null },
     cardTime(event, day),
     h('div', { class: 'card__body' },
       h('p', { class: 'card__cat' }, icon(`cat-${event.categoria}`, 'icon icon--sm'), t(`cat.${event.categoria}`)),
       h('h3', { class: 'card__title' },
         h('a', { class: 'card__link', href: `#/evento/${event.id}`, 'data-event': event.id }, pick(event.titulo))),
-      placeLine(event),
+      placeLine(event, distance),
       badges(event, day),
     ),
   );
@@ -72,8 +82,8 @@ function sectionTitle(section) {
   return t(section.titleKey);
 }
 
-function renderSection(section) {
-  const list = h('ul', { class: 'cards', role: 'list' }, section.items.map((e) => card(e, section.day)));
+function renderSection(section, distance) {
+  const list = h('ul', { class: 'cards', role: 'list' }, section.items.map((e) => card(e, section.day, distance)));
   if (section.collapsed) {
     return h('details', { class: 'section section--started' },
       h('summary', { class: 'section__summary' },
@@ -85,7 +95,9 @@ function renderSection(section) {
     h('h2', { class: 'section__title' }, sectionTitle(section)), list);
 }
 
-function note(state) {
+function note(state, view) {
+  // «Cerca de mí»: línea recta y cuántos se quedan fuera por no tener ubicación (con 0, solo lo primero).
+  if (view.near) return h('p', { class: 'note note--plain' }, plural('near.note', view.excluded));
   if (state.vista === 'manana' || state.vista === 'finde') {
     return h('p', { class: 'note note--plain' }, t('note.limited'));
   }
@@ -95,7 +107,15 @@ function note(state) {
   return null;
 }
 
-function emptyState(state) {
+function emptyState(state, view) {
+  if (view.near) {
+    const radius = view.near.radius;
+    const wider = NEAR_RADII[NEAR_RADII.length - 1];
+    return h('div', { class: 'empty' },
+      h('p', {}, t('near.empty', { d: formatDistance(radius) })),
+      radius < wider ? h('button', { class: 'button', type: 'button', 'data-action': 'near-widen', value: wider }, t('near.widen', { d: formatDistance(wider) })) : null,
+      hasFilters(state) ? h('button', { class: 'button button--ghost', type: 'button', 'data-action': 'clear-filters' }, t('empty.filters.action')) : null);
+  }
   if (hasFilters(state)) {
     return h('div', { class: 'empty' },
       h('p', {}, t('empty.filters')),
@@ -104,15 +124,16 @@ function emptyState(state) {
   return h('div', { class: 'empty' }, h('p', {}, t(state.vista === 'hoy' ? 'empty.today' : 'empty.day')));
 }
 
-export function renderList(container, view, state) {
+// `distance(event)`: metros hasta la persona, o null si no se conoce su posición.
+export function renderList(container, view, state, distance = null) {
   clear(container);
   container.removeAttribute('aria-busy');
-  container.append(...[note(state)].filter(Boolean));
+  container.append(...[note(state, view)].filter(Boolean));
   if (!view.total) {
-    container.append(emptyState(state));
+    container.append(emptyState(state, view));
     return;
   }
-  container.append(...view.sections.map(renderSection));
+  container.append(...view.sections.map((section) => renderSection(section, distance)));
 }
 
 export function renderError(container, onRetry, messageKey = 'error.load') {
@@ -125,10 +146,10 @@ export function renderError(container, onRetry, messageKey = 'error.load') {
 
 // ---------- Barra de resultados y estado de los datos ----------
 
-export function renderResults(el, total, state) {
+export function renderResults(el, total, state, nearActive = false) {
   clear(el);
   el.append(h('p', { class: 'results__count', 'aria-live': 'polite' }, plural('results', total)));
-  if (hasFilters(state)) {
+  if (hasFilters(state) || nearActive) {
     el.append(h('button', { class: 'link-button', type: 'button', 'data-action': 'clear-filters' }, t('filters.clear')));
   }
 }
@@ -147,10 +168,23 @@ function group(legend, chips) {
   return h('fieldset', { class: 'filter-group' }, h('legend', { class: 'filter-group__legend' }, legend), h('div', { class: 'chips chips--wrap' }, chips));
 }
 
+// «Cerca de mí» en el panel: No · 500 m · 1 km · 2 km. Radios, con un nombre propio por panel
+// (la barra lateral y la hoja están a la vez en la página).
+function nearGroup(name) {
+  const options = [0, ...NEAR_RADII].map((radius) => h('label', { class: 'chip chip--near' },
+    h('input', { class: 'chip__input', type: 'radio', name, value: radius, 'data-near': '' }),
+    h('span', {}, radius ? formatDistance(radius) : t('near.off'))));
+  return h('fieldset', { class: 'filter-group' },
+    h('legend', { class: 'filter-group__legend' }, t('near.title')),
+    h('div', { class: 'chips chips--wrap' }, options),
+    h('p', { class: 'filter-group__note' }, t('near.privacy')));
+}
+
 // Panel completo (barra lateral en escritorio y hoja inferior en móvil).
-export function renderFilterPanel(container, districtList) {
+export function renderFilterPanel(container, districtList, { geo = false } = {}) {
   clear(container);
   container.append(
+    geo ? nearGroup(`near-${container.id}`) : null,
     group(t('filters.category'), CATEGORIES.map((c) => chip({ name: 'cat', value: c, cat: c, label: t(`cat.${c}`), iconName: `cat-${c}`, count: true }))),
     group(t('filters.price'), [chip({ name: 'gratis', value: '1', label: t('filters.free') })]),
     group(t('filters.language'), EVENT_LANGS.map((l) => chip({ name: 'idioma', value: l, label: t(`idioma.${l}`) }))),
@@ -159,16 +193,27 @@ export function renderFilterPanel(container, districtList) {
 }
 
 // Fila de chips rápida (móvil y tablet).
-export function renderQuickFilters(container) {
+// El chip «Cerca de mí» es un botón (puede pedir permiso), no una casilla.
+export function renderQuickFilters(container, { geo = false } = {}) {
   clear(container);
   container.append(
+    geo ? h('button', { class: 'chip chip--near', type: 'button', 'data-action': 'near-toggle', 'aria-pressed': 'false' },
+      icon('i-locate', 'icon icon--sm'), h('span', { class: 'chip__label' }, t('near.chip'))) : null,
     chip({ name: 'gratis', value: '1', label: t('filters.free') }),
     ...QUICK_ORDER.map((c) => chip({ name: 'cat', value: c, cat: c, label: t(`cat.${c}`), iconName: `cat-${c}`, count: true })),
   );
 }
 
 // Sincroniza todos los controles de filtro con el estado sin repintarlos.
-export function syncFilterControls(root, state, counts) {
+// `near` = { radius, busy }: radio elegido (0 = apagado) y si se está buscando la posición.
+export function syncFilterControls(root, state, counts, near = { radius: 0, busy: false }) {
+  for (const input of root.querySelectorAll('input[data-near]')) input.checked = Number(input.value) === near.radius;
+  for (const button of root.querySelectorAll('[data-action="near-toggle"]')) {
+    button.setAttribute('aria-pressed', String(near.radius > 0));
+    if (near.busy) button.setAttribute('aria-busy', 'true');
+    else button.removeAttribute('aria-busy');
+    button.querySelector('.chip__label').textContent = near.radius ? t('near.chipRadius', { d: formatDistance(near.radius) }) : t('near.chip');
+  }
   const selected = { cat: state.cats, idioma: state.idiomas, distrito: state.distritos, gratis: state.gratis ? ['1'] : [], tipo: state.tipos };
   for (const input of root.querySelectorAll('input[data-filter]')) {
     input.checked = selected[input.dataset.filter].includes(input.value);

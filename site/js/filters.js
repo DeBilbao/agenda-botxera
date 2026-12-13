@@ -1,6 +1,7 @@
 // Selección de eventos por vista, filtros, búsqueda y agrupación (SPECS §5.2–5.3).
 
 import { addDays, weekendDays } from './dates.js';
+import { distanceMeters } from './geo.js';
 
 export const CATEGORIES = [
   'musica', 'teatro-danza', 'cine', 'exposiciones', 'festival', 'fiestas', 'bertsolarismo',
@@ -76,16 +77,43 @@ function slotOf(times) {
 
 const isActiveOn = (event, day) => event.inicio <= day && day <= event.fin;
 
-function sortKey(event, day, lang) {
-  const { times } = dayTimes(event, day);
-  return [times[0] || '99:99', fold(event.titulo?.[lang] || event.titulo?.es)];
+const byTitle = (lang) => (a, b) => fold(a.titulo?.[lang] || a.titulo?.es).localeCompare(fold(b.titulo?.[lang] || b.titulo?.es));
+
+// Por hora y, a igual hora, por título o, con «Cerca de mí» (`dist`), por distancia.
+function sortByTime(events, day, lang, dist = null) {
+  const tie = dist ? (a, b) => dist(a) - dist(b) : byTitle(lang);
+  return events
+    .map((e) => [dayTimes(e, day).times[0] || '99:99', e])
+    .sort(([ta, a], [tb, b]) => (ta === tb ? tie(a, b) : ta < tb ? -1 : 1))
+    .map(([, e]) => e);
 }
 
-function sortByTime(events, day, lang) {
-  return events
-    .map((e) => [sortKey(e, day, lang), e])
-    .sort(([a], [b]) => (a[0] === b[0] ? a[1].localeCompare(b[1]) : a[0] < b[0] ? -1 : 1))
-    .map(([, e]) => e);
+// «Cerca de mí»: solo cuenta lo que tiene coordenadas propias (no «Varios lugares»).
+const locatable = (event) => Boolean(event.coords) && !event.varios_lugares;
+
+// Distancia de cada evento a `near.pos`, calculada una vez.
+function distanceFn(near) {
+  const cache = new Map();
+  return (event) => {
+    if (!cache.has(event)) cache.set(event, locatable(event) ? distanceMeters(near.pos, event.coords) : Infinity);
+    return cache.get(event);
+  };
+}
+
+function addMinutes(time, minutes) {
+  const [h, m] = time.split(':').map(Number);
+  const total = Math.min(h * 60 + m + minutes, 24 * 60 - 1);
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+}
+
+// «Ahora o en la próxima hora»: un pase exacto entre ahora y dentro de 60 minutos, o en curso
+// (con hora de fin y ya empezado).
+function startsSoon(event, day, now) {
+  const { times, exact } = dayTimes(event, day);
+  if (!exact || !times.length) return false;
+  const limit = addMinutes(now, 60);
+  if (times.some((time) => time >= now && time <= limit)) return true;
+  return Boolean(event.hora_fin && !event.horas_dia && times[0] <= now && now < pad(event.hora_fin));
 }
 
 // Fechas de referencia de cada vista.
@@ -104,7 +132,9 @@ export function viewCandidates(events, vista, today) {
   return alive.filter((e) => !e.permanente && days.some((d) => isActiveOn(e, d)));
 }
 
-export function matches(event, state, { ignoreCats = false } = {}) {
+// `near` = { pos, radius, dist }: «Cerca de mí» (en memoria, no forma parte de `state`).
+export function matches(event, state, { ignoreCats = false, near = null } = {}) {
+  if (near && (!locatable(event) || near.dist(event) > near.radius)) return false;
   if (!ignoreCats && state.cats.length && !state.cats.includes(event.categoria)) return false;
   if (state.gratis && event.gratuito !== true) return false;
   if (state.idiomas.length && !state.idiomas.includes(event.idioma)) return false;
@@ -114,10 +144,10 @@ export function matches(event, state, { ignoreCats = false } = {}) {
 }
 
 // Cuántos eventos de cada categoría quedan con el resto de filtros aplicados.
-export function categoryCounts(candidates, state) {
+export function categoryCounts(candidates, state, near = null) {
   const counts = Object.fromEntries(CATEGORIES.map((c) => [c, 0]));
   for (const e of candidates) {
-    if (matches(e, state, { ignoreCats: true })) counts[e.categoria] = (counts[e.categoria] || 0) + 1;
+    if (matches(e, state, { ignoreCats: true, near })) counts[e.categoria] = (counts[e.categoria] || 0) + 1;
   }
   return counts;
 }
@@ -128,9 +158,9 @@ export function districts(events) {
 
 const SLOT_ORDER = ['morning', 'afternoon', 'night', 'variable'];
 
-function groupBySlot(events, day, lang) {
+function groupBySlot(events, day, lang, dist = null) {
   const sections = SLOT_ORDER.map((slot) => ({ key: slot, titleKey: `slot.${slot}`, day, items: [] }));
-  for (const e of sortByTime(events, day, lang)) {
+  for (const e of sortByTime(events, day, lang, dist)) {
     sections[SLOT_ORDER.indexOf(slotOf(dayTimes(e, day).times))].items.push(e);
   }
   return sections.filter((s) => s.items.length);
@@ -138,14 +168,32 @@ function groupBySlot(events, day, lang) {
 
 /**
  * Secciones de la lista para la vista activa.
- * Devuelve { sections: [{ key, titleKey?, day?, items, collapsed? }], total }.
+ * Devuelve { sections: [{ key, titleKey?, day?, items, collapsed? }], total, candidates, near, excluded }.
+ *
+ * `near` = { pos, radius } activa «Cerca de mí» (SPECS §5.2): solo lo que está a menos de
+ * `radius` metros y, en «Hoy», sin lo ya pasado y con «Ahora o en la próxima hora» delante.
+ * Primero lo que empieza antes; a igual hora, lo más cercano. Sin `near`, nada cambia.
  */
-export function buildView(events, state, today, now, lang) {
+export function buildView(events, state, today, now, lang, near = null) {
   const candidates = viewCandidates(events, state.vista, today);
-  const filtered = candidates.filter((e) => matches(e, state));
+  if (near) near = { ...near, dist: distanceFn(near) };
+  const filtered = candidates.filter((e) => matches(e, state, { near }));
+  // Lo que «Cerca de mí» deja fuera por no tener ubicación (para la nota de la lista).
+  const excluded = near ? candidates.filter((e) => !locatable(e) && matches(e, state)).length : 0;
+  const dist = near?.dist ?? null;
+  const byDistance = (a, b) => dist(a) - dist(b);
   let sections;
 
-  if (state.vista === 'hoy') {
+  if (state.vista === 'hoy' && near) {
+    const exhibitions = filtered.filter((e) => e.categoria === 'exposiciones');
+    const pending = filtered.filter((e) => e.categoria !== 'exposiciones' && !hasStarted(e, today, now));
+    const soon = pending.filter((e) => startsSoon(e, today, now)).sort(byDistance);
+    sections = groupBySlot(pending.filter((e) => !soon.includes(e)), today, lang, dist);
+    if (soon.length) sections.unshift({ key: 'soon', titleKey: 'slot.soon', day: today, items: soon });
+    if (exhibitions.length) {
+      sections.push({ key: 'exhibitions', titleKey: 'slot.exhibitions', day: today, items: [...exhibitions].sort(byDistance) });
+    }
+  } else if (state.vista === 'hoy') {
     // Las exposiciones no tienen pase: van en su propia sección, tras las franjas (SPECS §5.2).
     const exhibitions = filtered.filter((e) => e.categoria === 'exposiciones');
     const rest = filtered.filter((e) => e.categoria !== 'exposiciones');
@@ -161,10 +209,10 @@ export function buildView(events, state, today, now, lang) {
     }
   } else if (state.vista === 'manana') {
     const [day] = viewDays('manana', today);
-    sections = groupBySlot(filtered, day, lang);
+    sections = groupBySlot(filtered, day, lang, dist);
   } else if (state.vista === 'finde') {
     sections = viewDays('finde', today)
-      .map((day) => ({ key: day, dayTitle: day, day, items: sortByTime(filtered.filter((e) => isActiveOn(e, day)), day, lang) }))
+      .map((day) => ({ key: day, dayTitle: day, day, items: sortByTime(filtered.filter((e) => isActiveOn(e, day)), day, lang, dist) }))
       .filter((s) => s.items.length);
   } else {
     sections = CATEGORIES.map((cat) => ({
@@ -173,9 +221,11 @@ export function buildView(events, state, today, now, lang) {
       day: today,
       items: filtered
         .filter((e) => e.categoria === cat)
-        .sort((a, b) => fold(a.titulo?.[lang]).localeCompare(fold(b.titulo?.[lang]))),
+        .sort(dist ? byDistance : (a, b) => fold(a.titulo?.[lang]).localeCompare(fold(b.titulo?.[lang]))),
     })).filter((s) => s.items.length);
   }
 
-  return { sections, total: filtered.length, candidates };
+  // En «Hoy» con «Cerca de mí», lo ya pasado no se pinta ni se cuenta.
+  const total = near && state.vista === 'hoy' ? sections.reduce((n, s) => n + s.items.length, 0) : filtered.length;
+  return { sections, total, candidates, near, excluded };
 }

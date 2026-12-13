@@ -9,7 +9,7 @@
 // Sube VERSION al cambiar la lista SHELL o el formato de los datos, y al volver a importar
 // planes/planes.json (pipeline/tools/importar_anillo_verde.py), que va en la caché de la app.
 
-const VERSION = 'v17'; // v17: con puntero, al abrir la ficha el foco va al título, no a la X (Safari)
+const VERSION = 'v18'; // v18: «Dónde estoy», «Cerca de mí» y botón EUS
 const SHELL_CACHE = `agenda-shell-${VERSION}`;
 const DATA_CACHE = 'agenda-data';
 const DATA_PATH = 'data/agenda.json';
@@ -30,6 +30,8 @@ const SHELL = [
   'js/i18n.js',
   'js/ics.js',
   'js/map.js',
+  'js/geo.js',
+  'js/locate.js',
   'js/planes.js',
   'js/render.js',
   'js/state.js',
