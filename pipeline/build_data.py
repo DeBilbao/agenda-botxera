@@ -49,6 +49,7 @@ from normalize import (  # noqa: E402
     fold,
     html_to_text,
     is_parade_title,
+    is_program_title,
     is_route_title,
     kk_category,
     kk_free,
@@ -440,7 +441,8 @@ def locate_events(events: list[dict], geocoder: Geocoder, report: Report,
     """Lugar y coordenadas de cada evento (SPECS §4.5).
 
     Un evento de KulturKlik sin lugar toma el lugar curado que nombre su título o su
-    descripción, si nombran exactamente uno (y queda marcado como deducido). Si sigue sin
+    descripción, si nombran exactamente uno (y queda marcado como deducido). Si no, y es un
+    programa o una temporada (`is_program_title`), es de «Varios lugares». Si sigue sin
     lugar, se busca en la capa Eventos de GeoBilbao (place_from_geobilbao).
     """
     for event in events:
@@ -452,6 +454,9 @@ def locate_events(events: list[dict], geocoder: Geocoder, report: Report,
                 event["lugar"] = _bilingual(place["nombre"], place.get("nombre_eu") or place["nombre"])
                 event["lugar_deducido"] = True
                 report.deduced.append((event["titulo"]["es"] if event["titulo"] else event["id"], place["nombre"]))
+            elif not event["direccion"] and any(is_program_title(t) for t in (event["titulo"] or {}).values()):
+                # Programa o temporada sin lugar y sin un único lugar en el texto: se reparte por la ciudad
+                event["varios_lugares"] = True
         event["coords"], event["distrito"] = geocoder.locate(event)
     if permits is not None:
         place_from_geobilbao(events, permits, report)

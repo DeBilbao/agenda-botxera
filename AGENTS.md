@@ -51,11 +51,12 @@ Están documentadas en SPECS §3 y §12. Estas son las que más fácil se rompen
 - **JSON municipal:** nunca se usa sin validarlo contra el XML, porque arrastra la descripción del evento anterior. Solo sirve para recuperar formato.
 - **Lugar deducido** (`lugar_deducido`): a un evento de KulturKlik sin lugar se le asigna el de `lugares.json` que nombren su título o su descripción, **solo si nombran exactamente uno**.
   - Nunca se eligen los lugares con `"deducir": false`: el Ayuntamiento y El Arenal.
-  - Nunca se deduce en festivales, desfiles, recorridos, kalejiras ni rutas, porque su texto nombra sitios de paso.
+  - Nunca se deduce en festivales, desfiles, recorridos, kalejiras ni rutas, porque su texto nombra sitios de paso. Excepción: la «Ruta de los Belenes», donde cada entrada es un solo belén.
 - **«Varios lugares»** (`varios_lugares`): solo en eventos **sin lugar ni dirección**, y en estos casos:
   - los de categoría festival;
   - los desfiles, recorridos y kalejiras;
   - los programas municipales (categoría `programas` del XML).
+  - los de KulturKlik con «programa», «egitaraua», «temporada», «denboraldia» o «Expodistrito» en cualquier posición del título, si el texto no nombra exactamente un lugar conocido.
 - **Lugar de GeoBilbao:** a un evento corto de KulturKlik que sigue sin lugar se le da el espacio, el centroide y, a veces, la hora del permiso de la capa Eventos de GeoBilbao, solo con mismo día, hora compatible y dos palabras del título en común. Un espacio → lugar deducido; espacios distintos en días distintos → «Varios lugares»; a la vez → sin ubicación (SPECS §4.5). **De la capa no se publica nunca nada más:** ni el solicitante (puede ser una persona), ni el expediente, ni el nombre del permiso.
 - **Mejor sin ubicación que en el sitio equivocado.** Las coordenadas que se añadan a `lugares.json` deben estar verificadas (en OSM o en GeoBilbao) o confirmadas por el usuario, y anotadas con su origen.
 - **Estado:** «(APLAZADO)» y «(CANCELADO)», y sus formas en euskera, se quitan del título y pasan al campo `estado`. Las entradas agotadas («AGOTADAS», «SOLD OUT», «AGORTUTA»…) también, pero solo si la marca va sola: «(viernes AGOTADAS)» es un pase de varios y no marca el evento.

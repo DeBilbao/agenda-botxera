@@ -703,6 +703,67 @@
       "osm": "way/298482555",
       "confirmado_por": "usuario",
       "nota": "Nominatim/OSM (2026-12-12): iglesia «Santos Justo y Pastor». OSM le pone la dirección Zizeruena 2; la plaza Kepa Enbeita «Urretxindorra» 1, que da el usuario, está al lado (la parada de esa plaza queda a unos 40 m). Lugar confirmado por el usuario"
+    },
+    {
+      "id": "sc-gallery",
+      "nombre": "SC Gallery",
+      "alias": ["SC Gallery"],
+      "coords": [43.2634, -2.94089],
+      "distrito": "Abando",
+      "osm": "relation/7118067",
+      "nota": "Nominatim/OSM (2026-12-13): edificio de Estrauntza 7, 48011 (Indautxu), su nuevo espacio según la descripción de KulturKlik («INTRODUCING 01 & 02»). La galería tenía otro espacio antes: si una exposición vuelve a él, revisar"
+    },
+    {
+      "id": "sala-ondare",
+      "nombre": "Sala Ondare",
+      "nombre_eu": "Ondare Aretoa",
+      "alias": ["Sala Ondare", "Ondare Aretoa"],
+      "coords": [43.26342, -2.94337],
+      "distrito": "Abando",
+      "osm": "node/5056379528",
+      "confirmado_por": "usuario",
+      "nota": "Dirección dada por el usuario: María Díaz de Haro 11, 48013 (fuente: bizkaia.eus/es/espacios). Nominatim/OSM (2026-12-13): nodo del portal 11 de esa calle; la sala no está en OSM como elemento propio"
+    },
+    {
+      "id": "casa-misericordia",
+      "nombre": "Residencia Casa Misericordia",
+      "nombre_eu": "Erruki-etxea",
+      "alias": ["Casa Misericordia", "Residencia Casa Misericordia", "Casa de Misericordia", "Erruki-etxea", "Errukietxea"],
+      "coords": [43.26504, -2.94752],
+      "distrito": "Basurto - Zorroza",
+      "osm": "way/108502416",
+      "nota": "Nominatim/OSM (2026-12-13): edificio «Errukietxea» (wikidata Q20056503). La descripción de KulturKlik da Avda. Sabino Arana 2: ese portal (node/5056377081) queda a 36 m del centro del edificio"
+    },
+    {
+      "id": "iglesia-encarnacion-atxuri",
+      "nombre": "Iglesia de la Encarnación (Atxuri)",
+      "nombre_eu": "Gizakundearen eliza (Atxuri)",
+      "alias": ["Iglesia de la Encarnación", "Encarnación de Atxuri", "La Encarnación de Atxuri", "Enkarnazio eliza", "Atxuriko Gizakundea", "Atxuriko Enkarnazioa"],
+      "coords": [43.25357, -2.92049],
+      "distrito": "Ibaiondo",
+      "osm": "way/165888796",
+      "nota": "Nominatim/OSM (2026-12-13): «Enkarnazio eliza / Iglesia de la Encarnación» (wikidata Q8350475), Enkarnazio plazatxoa, 48006"
+    },
+    {
+      "id": "museo-nacionalismo-vasco",
+      "nombre": "Museo del Nacionalismo Vasco",
+      "nombre_eu": "Euskal Abertzaletasunaren Museoa",
+      "alias": ["Museo del Nacionalismo Vasco", "Euskal Abertzaletasunaren Museoa", "Abertzaletasunaren Museoa"],
+      "coords": [43.26317, -2.9277],
+      "distrito": "Abando",
+      "osm": "node/5052041762",
+      "confirmado_por": "usuario",
+      "nota": "Dirección confirmada por el usuario (2026-12-13): Ibáñez de Bilbao 16, 48001. El museo no está en OSM como elemento propio: Nominatim/OSM (2026-12-13), nodo del portal 16 de Ibañez de Bilbao kalea"
+    },
+    {
+      "id": "uribitarte40",
+      "nombre": "Sala URIBITARTE40 (BilbaoArte)",
+      "nombre_eu": "URIBITARTE40 erakusketa aretoa (BilbaoArte)",
+      "alias": ["Sala de exposiciones \"URIBITARTE40\" (BilbaoArte)", "\"URIBITARTE40\" erakusketa aretoa (BilbaoArte)", "URIBITARTE40", "Sala URIBITARTE40"],
+      "coords": null,
+      "distrito": "Abando",
+      "confirmado_por": "usuario",
+      "nota": "Dirección confirmada por el usuario (2026-12-13): Paseo de Uribitarte 40, 48009. Sin coordenadas: ni la sala ni el portal 40 están en OSM (Nominatim, 2026-12-13, solo da la calle) ni en la capa Edificios_Publicos de GeoBilbao. Pendiente de un punto verificado"
     }
   ]
 }
