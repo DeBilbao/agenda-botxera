@@ -298,6 +298,7 @@ Navegador
 │   ├─ match.py              # emparejamiento ES/EU y XML ↔ KulturKlik
 │   ├─ geocode.py            # lugares.json → caché → Nominatim; lugar deducido
 │   ├─ geobilbao.py          # capa Eventos de GeoBilbao: lugar y hora de eventos de KulturKlik sin lugar
+│   ├─ health.py             # comprueba que la web publicada tiene los datos de hoy (workflow «Comprobar datos publicados»)
 │   ├─ tools/
 │   │   └─ clasificar_geobilbao.py  # clasificación de la capa Eventos; no la usa el pipeline (base de «En la calle»)
 │   └─ tests/
@@ -317,7 +318,8 @@ Navegador
 │   └─ data/agenda.json  data/eventos/<id>.json   # generados (se versionan)
 └─ .github/workflows/
     ├─ update.yml            # «Publicar»: tests y despliegue en cada push a main
-    └─ tests.yml             # «Tests»: tests del pipeline en cada PR
+    ├─ tests.yml             # «Tests»: tests del pipeline en cada PR
+    └─ salud.yml             # «Comprobar datos publicados»: dos veces al día, avisa si la web está desfasada
 ```
 
 ### 4.2 CLI del pipeline
@@ -480,6 +482,14 @@ Los eventos municipales llevan `estado`, `precio`, `web_url` y `entradas_url` a 
   - Permisos: `contents: read`, `pages: write`, `id-token: write`.
   - **No descarga datos.** La versión con descarga programada está en el commit `15a0991`, por si el Ayuntamiento levanta el bloqueo.
 - **Tests en los PR: workflow «Tests» (`.github/workflows/tests.yml`).** Se ejecuta en cada `pull_request` contra `main` y pasa los tests del pipeline con Python 3.12, como «Publicar». No despliega nada. Los tests corren, por tanto, en cada PR, en el Mac antes de cada actualización y al publicar.
+- **Alerta de datos caducados: workflow «Comprobar datos publicados» (`.github/workflows/salud.yml`).**
+  - Lee el `data/agenda.json` **publicado en Pages** (no el del repositorio) con `pipeline/health.py`, así que también detecta que «Publicar» o Pages han fallado. Añade `?t=<marca de tiempo>` para saltarse la caché de unos 10 minutos de Pages.
+  - Se ejecuta dos veces al día (cron en UTC, en el minuto 17) y con `workflow_dispatch`, que admite otra `url` para probarlo:
+    - **mañana**, 10:17 UTC (11:17 en invierno, 12:17 en verano), después del reintento de las 10:30: exige que `fecha_feed` sea de hoy;
+    - **tarde**, 14:17 UTC (15:17 o 16:17), después de la pasada forzada de las 13:30: desde las 14:15 de Madrid exige además que `generado` sea de hoy a las 13:30 o más tarde. La pasada forzada siempre hace commit, porque `generado` cambia en cada ejecución.
+  - También es error que no haya eventos o que falten `fecha_feed` o `generado`. Que `fecha_ayuntamiento` no sea de hoy solo da un aviso, porque la caída del feed municipal está prevista (§4.3).
+  - **El aviso es el email de GitHub** cuando falla un workflow programado: le llega a quien modificó el cron por última vez. Los errores y avisos salen también como anotaciones del workflow, con un resumen de los datos publicados.
+  - Permisos: `contents: read`. Sin secretos.
 - **Protección de `main`:** desde el 12-12-2026, un *ruleset* «Proteger main» impide borrar la rama (*Restrict deletions*) y el force push (*Block force pushes*). No exige PR, para no bloquear los commits de datos de la tarea del Mac.
 - La URL pública está fija en `site/index.html` (`hreflang` y Open Graph). Con un dominio propio hay que cambiarla allí.
 
@@ -711,7 +721,6 @@ Prioridad: **A**, lo siguiente que conviene hacer; **B**, importante sin prisa; 
 | Pendiente | Prioridad | Fase sugerida | Notas |
 |---|---|---|---|
 | Vista **«Próximos días»** | A | 6 (la cierra) | Se dejó para un PR propio: una pestaña más cambia la navegación del móvil y merece su propio diseño |
-| **Alerta de datos caducados** | A | — | El 13-12-2026 la web estuvo unas 10 horas con los datos de las 7:30 (KulturKlik daba 404) y nadie se enteró. La idea es un workflow programado cada día hacia las 11:00 (hora de Madrid) que lea el `data/agenda.json` publicado en Pages y falle si `fecha_feed` no es la de hoy. GitHub avisa por email cuando un workflow falla. No necesita dependencias nuevas. Opcional: una notificación de macOS cuando `actualizar.sh` termina con error |
 | **Textos en euskera con `_revisar`** | B | — | Quedan 24 claves en `site/i18n/eu.json`: `app.tagline`, `footer.tagline`, `status.stale`, `status.offline`, `status.cached`, `badge.until`, `date.until`, `slot.started`, `empty.day`, `view.label`, `detail.call`, `detail.soldOut`, `detail.web`, `detail.loadError`, `detail.notFound`, `detail.copyFail`, `estado.aplazado.notice`, `estado.cancelado.notice`, `estado.agotado`, `map.noLocation`, `map.missing.one`, `map.missing.other`, `map.includePermanent`, `map.attribution` |
 | **Recordar el lugar de un evento de KulturKlik** cuando desaparece el evento municipal con el que emparejaba | B | 7 | Hoy el lugar que aporta el XML solo se conserva si el feed municipal entero falla (§4.3). Si el feed responde pero ese evento ya no está (por ejemplo, era de varios días y el XML ya no lo trae), el evento de KulturKlik pierde el lugar |
 | **Capa «En la calle»** con los actos de la capa Eventos de GeoBilbao que no están en KulturKlik ni en el XML (vía 3) | B | 7 | **A la espera de confirmar la licencia** de la capa (§2.4). Lo que se sabe: el 13-12-2026 eran 52 títulos nuevos (87 registros) de 108, como los Olentzeros de barrio, Bilbao Altxatuz o los mercados del Arenal. Hay que filtrar los no eventos con `pipeline/tools/clasificar_geobilbao.py` (la regla `clasificar()`), quitar lo que ya está en KulturKlik o en el XML, juntar los registros de un mismo acto y hacer legibles los títulos en mayúsculas. No hay euskera, descripción, enlace, precio ni categoría, y el solicitante no se publica nunca. Encajaría como sección discreta o solo en el mapa |
@@ -726,6 +735,7 @@ Prioridad: **A**, lo siguiente que conviene hacer; **B**, importante sin prisa; 
 | **Iframes de YouTube → enlace** | C | — | SPECS §2.2 y §3.5 lo prometen, pero el saneador los quita. O se implementa con un test, o se quita la promesa |
 | **Objetivos táctiles de 44 px** en los botones de idioma y en Lista/Mapa | C | — | Hoy miden 40 px de alto (`min-height: 2.5rem`), y §5 pide 44 × 44 |
 | **`<h1>` en la página** | C | — | No hay ninguno. Detalle de accesibilidad |
+| **Aviso local en el Mac** si `actualizar.sh` termina con error | C | — | Una notificación de macOS (por ejemplo, con `osascript`) al fallar la tarea. Complementa la alerta de datos caducados (§4.6), que avisa por email horas después |
 
 **Para el usuario, fuera del código:**
 
@@ -901,3 +911,4 @@ Ideas que no están en el plan (§7) ni en los pendientes (§8):
 | 2026-12-13 | **`agenda-botxera` en todo.** Pasan al nombre nuevo la documentación, la carpeta del Mac (`~/Servicios/agenda-botxera`), la etiqueta del LaunchAgent (`io.github.debilbao.agenda-botxera`), el registro (`~/Library/Logs/agenda-botxera.log`) y las claves de `localStorage` (`agenda-botxera:lang` y `:theme`). `theme-init.js` migra las claves viejas, para no perder el idioma ni el tema, y `programar-macos.sh` quita la tarea vieja y junta los registros al reinstalar. **Excepción:** el `UID` de los `.ics` sigue siendo `<id>@agenda-bilbao`, porque cambiarlo duplicaría los eventos en los calendarios de quien los vuelva a añadir. Las migraciones se pueden quitar en marzo de 2027 (§8). Sustituye a lo que «no cambiaba» en la fila anterior. Service worker a v15 |
 | 2026-12-13 | **KulturKlik, sin nuestro User-Agent.** Desde el 13-12-2026 la tarea del Mac fallaba con un 404 de `api.euskadi.eus`: probado con `curl` sobre la página de diciembre, la API responde 200 al User-Agent por defecto de curl y al de urllib (`Python-urllib/3.12`), y 404 a cualquiera que nos identifique (`AgendaBotxera/1.0` con o sin URL, el antiguo con `bilbao-agenda` o uno tipo `Mozilla/5.0 (compatible; agenda-botxera…)`). Es un cambio de la API, no del nombre. `kulturklik.api_reader()` llama a `read_source(..., user_agent=None)` y la petición va con el User-Agent de urllib. Nominatim (su política exige identificarse), `www.bilbao.eus` y GeoBilbao mantienen el nuestro. Si la API vuelve a aceptarlo, se puede restaurar |
 | 2026-12-13 | **Auditoría externa** con un segundo modelo (DeepSeek, vía OpenCode), contrastada con `main` (f463ca8) y con SPECS. Se arregla lo cierto y sencillo: **«Cine»/«Zinema» pasa a ser categoría municipal** (el feed la trae ya y acababa en `otros`), y la **fixture de GeoBilbao pierde `Solicitante` y `Expediente`**, que no se usan y no deben estar en un repositorio público. No cambian: los **teléfonos** se siguen extrayendo (son contactos públicos del organizador); **`clean_address`** conserva las direcciones con número aunque repitan el lugar, y se corrige SPECS §3.1 para decirlo; el límite de GeoBilbao es «7 días naturales o menos» y el código ya lo cumple (solo se aclara el docstring); el recuento de **75 lugares con `osm`** (§4.5) es correcto. **Lighthouse y axe** siguen siendo revisión manual, sin añadirlos a CI, para no meter dependencias. Los siguientes pasos van a §8 (alerta de datos caducados, eventos «permanentes», iframes de YouTube, objetivos táctiles de 44 px y `<h1>`) |
+| 2026-12-13 | **Alerta de datos caducados.** El 13-12-2026 la pasada de las 13:30 falló (KulturKlik daba 404) y la web siguió unas 10 horas y media con los datos de las 7:30 sin que nadie se enterase: el error solo estaba en el registro del Mac. Nuevo workflow «Comprobar datos publicados» (`salud.yml`, con `pipeline/health.py`) con **dos comprobaciones**: hacia las 11:17 (12:17 en verano), `fecha_feed` tiene que ser de hoy; hacia las 15:17 (16:17 en verano), además, `generado` tiene que ser de hoy a las 13:30 o más tarde. Una sola comprobación por la mañana no habría detectado el fallo del 13-12. Se lee la **web publicada**, no el repositorio, para detectar también fallos de «Publicar» o de Pages. El feed municipal caído (`fecha_ayuntamiento` de otro día) solo da aviso, porque está previsto (§4.3). El aviso es el **email de GitHub** por el fallo de un workflow programado. Sale de §8; queda allí, como C, el aviso local en el Mac |

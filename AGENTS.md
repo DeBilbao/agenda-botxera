@@ -22,6 +22,7 @@ pipeline/ (Python, solo librería estándar)
         │  commit y push a main
         ▼
 GitHub Actions «Publicar» (cada push a main): tests → site/ a GitHub Pages
+        │  (dos veces al día, «Comprobar datos publicados» avisa por email si la web está desfasada)
         ▼
 Navegador: site/ estático (HTML, CSS y JS vanilla, módulos ES, sin build) + Leaflet
 ```
@@ -82,6 +83,7 @@ Como el XML municipal solo se puede descargar desde fuera de la nube, **todo se 
   - **13:30**, con `--forzar`, para recoger lo que el Ayuntamiento añade por la mañana.
 - **Clon dedicado** en `~/Servicios/agenda-botxera`, en `main` y con la identidad de git local. **No se trabaja en él.**
 - **Registro** en `~/Library/Logs/agenda-botxera.log`, recortado a 5000 líneas.
+- **Alerta:** el workflow «Comprobar datos publicados» (`.github/workflows/salud.yml`) lee el `agenda.json` publicado en Pages hacia las 11:17 y las 15:17 (una hora más tarde en verano) y falla si no tiene los datos de hoy o, por la tarde, los de la pasada de las 13:30. GitHub avisa del fallo por email (SPECS §4.6).
 - **Opciones:** `scripts/programar-macos.sh --probar` la lanza ahora y enseña el registro; `--quitar` la desinstala.
 - `actualizar.sh` pasa los tests, regenera los datos, hace commit de `site/data/` y `data/geocache.json` y hace push a `main`. Ese push dispara «Publicar».
 

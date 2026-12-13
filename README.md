@@ -128,6 +128,7 @@ Las muestras reales que usan los tests están en `pipeline/tests/fixtures/`: las
 │   ├─ match.py              # emparejamiento ES/EU y XML/KulturKlik
 │   ├─ geocode.py            # lugares.json → caché → Nominatim
 │   ├─ geobilbao.py          # lugar de eventos sin lugar, desde la capa Eventos de GeoBilbao
+│   ├─ health.py             # comprueba que la web publicada tiene los datos de hoy
 │   ├─ tools/                # herramientas de exploración (no las usa el pipeline)
 │   └─ tests/                # unittest + fixtures reales
 ├─ data/
@@ -147,7 +148,8 @@ Las muestras reales que usan los tests están en `pipeline/tests/fixtures/`: las
 │       └─ eventos/<id>.json #   ficha de cada evento, se lee al abrirla
 └─ .github/workflows/
     ├─ update.yml            # «Publicar»: tests + publicación en Pages
-    └─ tests.yml             # «Tests»: tests del pipeline en cada PR
+    ├─ tests.yml             # «Tests»: tests del pipeline en cada PR
+    └─ salud.yml             # «Comprobar datos publicados»: avisa si la web está desfasada
 ```
 
 ## Desarrollo en local
@@ -258,6 +260,8 @@ La versión del workflow con descarga programada dos veces al día está en el h
 ## Publicación en GitHub Pages
 
 El workflow [`.github/workflows/update.yml`](.github/workflows/update.yml) («Publicar») pasa los tests y publica `site/` en Pages en cada push a `main`. También se puede lanzar a mano desde **Actions → Publicar → Run workflow**. Los PR pasan los tests con el workflow «Tests» ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)), que no publica nada.
+
+Dos veces al día, el workflow «Comprobar datos publicados» ([`.github/workflows/salud.yml`](.github/workflows/salud.yml)) lee el `agenda.json` publicado y falla si no tiene los datos que tocan; GitHub avisa del fallo por email. Para probarlo a mano: `gh workflow run salud.yml` (o con `-f url=<otro agenda.json>`).
 
 ### El repositorio tiene que ser público
 
