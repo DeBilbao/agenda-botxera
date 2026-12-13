@@ -121,6 +121,7 @@ class FrontendCoherenceTest(unittest.TestCase):
         # El segundo tono solo dibuja la otra etapa en el mapa: 3:1 como elemento gráfico.
         css = (SITE / "css" / "main.css").read_text(encoding="utf-8")
         self.assertIn('[data-cat="paseo"] { --cat: var(--cat-paseo); }', css)
+        self.assertIn('[data-cat="imprescindible"] { --cat: var(--cat-imprescindible); }', css)
         for mode, selector in (("claro", ":root {"), ("oscuro", ':root[data-theme="dark"] {'), ("oscuro automático", ':root:not([data-theme="light"]) {')):
             tokens = css_block(css, selector)
             surface = tokens["--surface"]
@@ -128,6 +129,9 @@ class FrontendCoherenceTest(unittest.TestCase):
                 self.assertGreaterEqual(contrast(tokens["--cat-paseo"], surface), 4.5)
                 self.assertGreaterEqual(contrast(tokens["--cat-paseo"], mix(tokens["--cat-paseo"], surface, 0.14)), 3)
                 self.assertGreaterEqual(contrast(tokens["--cat-paseo-2"], surface), 3)
+                # Imprescindibles: texto de la categoría, chip y marcador, como el de paseo.
+                self.assertGreaterEqual(contrast(tokens["--cat-imprescindible"], surface), 4.5)
+                self.assertGreaterEqual(contrast(tokens["--cat-imprescindible"], mix(tokens["--cat-imprescindible"], surface, 0.14)), 3)
 
     def test_automatic_and_manual_dark_mode_match(self):
         css = (SITE / "css" / "main.css").read_text(encoding="utf-8")

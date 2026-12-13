@@ -1,23 +1,23 @@
 // Punto de entrada: carga datos e idioma, conecta eventos y pinta.
 
-import { detectLang, loadLang, t, plural, pick, LANGS } from './i18n.js?v=19';
-import { madridNow, madridParts, formatLong, formatShort } from './dates.js?v=19';
-import { readState, writeState, clearFilters, VIEWS } from './state.js?v=19';
+import { detectLang, loadLang, t, plural, pick, LANGS } from './i18n.js?v=20';
+import { madridNow, madridParts, formatLong, formatShort } from './dates.js?v=20';
+import { readState, writeState, clearFilters, VIEWS } from './state.js?v=20';
 import {
   prepareEvents, buildView, categoryCounts, districts, viewCandidates, matches,
-} from './filters.js?v=19';
+} from './filters.js?v=20';
 import {
   renderList, renderError, renderResults, renderFilterPanel, renderQuickFilters, syncFilterControls, NEAR_DEFAULT,
-} from './render.js?v=19';
-import { geolocationAvailable, createLocator } from './locate.js?v=19';
-import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=19';
-import { renderDetail, fillDetail } from './detail.js?v=19';
+} from './render.js?v=20';
+import { geolocationAvailable, createLocator } from './locate.js?v=20';
+import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=20';
+import { renderDetail, fillDetail } from './detail.js?v=20';
 import {
   loadPlans, visiblePlans, drawnPlans, stagesOf, renderPlanList, renderPlanLoading, renderPlanFilters, renderPlanDetail,
-} from './planes.js?v=19';
-import { h } from './dom.js?v=19';
-import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=19';
-import { enableDragScroll, trackHeight } from './dragscroll.js?v=19';
+} from './planes.js?v=20';
+import { h } from './dom.js?v=20';
+import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=20';
+import { enableDragScroll, trackHeight } from './dragscroll.js?v=20';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -181,7 +181,7 @@ const locator = geoOn ? createLocator({
     if (!anchor || distanceMeters(anchor, pos) > RECALC_M) {
       anchor = pos;
       render();
-      if (els.detail.open && state.evento) syncDetail();
+      if (els.detail.open && (state.evento || state.plan)) syncDetail();
     } else {
       syncYouOnMap();
     }
@@ -320,7 +320,7 @@ function highlightCards(ids) {
 
 function ensureMap() {
   if (!mapLoading) {
-    mapLoading = import('./map.js?v=19')
+    mapLoading = import('./map.js?v=20')
       .then((module) => module.createMainMap(els.map, { onHighlight: highlightCards, onLocate: geoOn ? toggleLocate : null }))
       .then((ctl) => {
         mapCtl = ctl;
@@ -360,7 +360,8 @@ function syncMap() {
       ctl.update([]);
       ctl.setMode('planes');
       if (plans) {
-        ctl.showRoutes(drawnPlans(plans), {
+        // Solo los tipos marcados en los chips (sin marcar, todos), como la lista.
+        ctl.showRoutes(drawnPlans(visiblePlans(plans, state)), {
           parts: (id) => { const plan = findPlan(id); return plan ? stagesOf(plan, plans).map((p) => p.id) : []; },
           onOpen: openPlan,
         });
@@ -462,7 +463,7 @@ function syncPlanDetail() {
     if (!plansFailed) return; // se abre cuando lleguen los planes
   }
   const plan = findPlan(state.plan);
-  renderPlanDetail(els.detailBody, plan, plans);
+  renderPlanDetail(els.detailBody, plan, plans, anchorInArea() ? anchor : null);
   const opened = !els.detail.open;
   if (opened) els.detail.showModal();
   focusDialogStart(els.detail, { opened });
