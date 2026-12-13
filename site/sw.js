@@ -8,7 +8,7 @@
 // - Teselas de OSM y otros orígenes: no pasan por aquí.
 // Sube VERSION al cambiar la lista SHELL o el formato de los datos.
 
-const VERSION = 'v10'; // v10: títulos de sección bajo la cabecera
+const VERSION = 'v11'; // v11: foco solo con teclado y margen sobre la barra de pestañas
 const SHELL_CACHE = `agenda-shell-${VERSION}`;
 const DATA_CACHE = 'agenda-data';
 const DATA_PATH = 'data/agenda.json';
