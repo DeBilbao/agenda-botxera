@@ -23,15 +23,19 @@ class SourceError(Exception):
     """El feed no se ha podido descargar o interpretar."""
 
 
-def read_source(location: str, *, sleep=time.sleep) -> bytes:
-    """Lee una URL (con reintentos) o un fichero local y devuelve los bytes."""
+def read_source(location: str, *, sleep=time.sleep, user_agent: str | None = USER_AGENT) -> bytes:
+    """Lee una URL (con reintentos) o un fichero local y devuelve los bytes.
+
+    Con user_agent=None la petición va sin esa cabecera y urllib pone la suya.
+    """
     if not re.match(r"^https?://", location, re.IGNORECASE):
         try:
             return Path(location).read_bytes()
         except OSError as exc:
             raise SourceError(f"No se puede leer {location}: {exc}") from exc
 
-    request = urllib.request.Request(location, headers={"User-Agent": USER_AGENT})
+    headers = {"User-Agent": user_agent} if user_agent is not None else {}
+    request = urllib.request.Request(location, headers=headers)
     last_error: Exception | None = None
     for attempt in range(len(RETRY_WAITS_S) + 1):
         try:

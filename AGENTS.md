@@ -38,7 +38,7 @@ El detalle está en SPECS §2 (fuentes), §3 (normalización) y §4 (arquitectur
    - las teselas de OpenStreetMap;
    - las imágenes de los eventos de KulturKlik, solo desde `https://opendata.euskadi.eus`.
 6. **No te hagas pasar por nadie.** No uses el escudo, el logo ni la marca del Ayuntamiento de Bilbao ni del Gobierno Vasco. Cita siempre las dos fuentes con su licencia (KulturKlik, CC BY 4.0; Ayuntamiento, CC BY 3.0 ES) e indica «Web no oficial».
-7. **Sé respetuoso con los servicios externos.** Pide cada feed o página una sola vez por ejecución. Con Nominatim, como máximo 1 petición por segundo y siempre con caché. Usa un `User-Agent` con el nombre del proyecto y la URL del repositorio, **nunca datos personales** (ni emails ni nombres).
+7. **Sé respetuoso con los servicios externos.** Pide cada feed o página una sola vez por ejecución. Con Nominatim, como máximo 1 petición por segundo y siempre con caché. Usa un `User-Agent` con el nombre del proyecto y la URL del repositorio, **nunca datos personales** (ni emails ni nombres). Excepción: a la API de KulturKlik no se le envía, porque la rechaza (SPECS §12, 13-12-2026).
 8. **No hagas push a `main`, no publiques y no cambies la configuración de GitHub** sin que el usuario lo pida expresamente. No hagas commit de secretos.
 
 ## Reglas de datos aprendidas
@@ -69,7 +69,7 @@ Están documentadas en SPECS §3 y §12. Estas son las que más fácil se rompen
 | Fuente | Desde el Mac | Desde GitHub Actions |
 |---|---|---|
 | XML y JSON de `www.bilbao.eus` | Sí | **No**: 403 en todo el dominio, con cualquier User-Agent (cortafuegos del Ayuntamiento, 10-12-2026) |
-| API de KulturKlik (`api.euskadi.eus`) e imágenes (`opendata.euskadi.eus`) | Sí | **Sí**: HTTP 200, comprobado el 11-12-2026 con un workflow temporal que ya se ha retirado |
+| API de KulturKlik (`api.euskadi.eus`) e imágenes (`opendata.euskadi.eus`) | Sí. Sin nuestro User-Agent: con él, la API responde 404 desde el 13-12-2026 | **Sí**: HTTP 200, comprobado el 11-12-2026 con un workflow temporal que ya se ha retirado |
 | GeoBilbao WFS (`www.geobilbao.eus`) | Sí | **Sí**: HTTP 200, comprobado el 13-12-2026 con un paso temporal ya retirado. El pipeline descarga la capa Eventos (`OyS_UsoEspacioPublico`) en cada ejecución; las demás capas se consultan a mano para curar `lugares.json` |
 | Nominatim | Sí: con caché y como máximo 30 peticiones por ejecución | No se usa |
 
