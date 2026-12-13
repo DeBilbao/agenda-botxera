@@ -66,7 +66,7 @@ Están documentadas en SPECS §3 y §12. Estas son las que más fácil se rompen
 |---|---|---|
 | XML y JSON de `www.bilbao.eus` | Sí | **No**: 403 en todo el dominio, con cualquier User-Agent (cortafuegos del Ayuntamiento, 10-12-2026) |
 | API de KulturKlik (`api.euskadi.eus`) e imágenes (`opendata.euskadi.eus`) | Sí | **Sí**: HTTP 200, comprobado el 11-12-2026 con un workflow temporal que ya se ha retirado |
-| GeoBilbao WFS (`www.geobilbao.eus`) | Sí | Sin comprobar. No lo usa el pipeline: se consultó a mano para curar `lugares.json` |
+| GeoBilbao WFS (`www.geobilbao.eus`) | Sí | **Sí**: HTTP 200, comprobado el 13-12-2026 con un paso temporal ya retirado. No lo usa el pipeline: se consultó a mano para curar `lugares.json` |
 | Nominatim | Sí: con caché y como máximo 30 peticiones por ejecución | No se usa |
 
 Como el XML municipal solo se puede descargar desde fuera de la nube, **todo se descarga desde el Mac**.

@@ -25,15 +25,3 @@ jobs:
 
       - name: Tests del pipeline
         run: python -m unittest discover -s pipeline/tests -v
-
-      # TEMPORAL (rama fase-7-geobilbao-eventos): ¿responde GeoBilbao a Actions? Se quita en el siguiente commit.
-      - name: Prueba de acceso a GeoBilbao (temporal)
-        continue-on-error: true
-        run: |
-          UA="AgendaBilbao/1.0 (+https://github.com/DeBilbao/bilbao-agenda)"
-          B="https://www.geobilbao.eus/geobilbao/Main?gsservice=ls&gsrequest=WFS&service=WFS&version=2.0.0"
-          curl -s -A "$UA" -o eventos.json -w "Eventos: HTTP %{http_code}, %{content_type}, %{size_download} bytes\n" \
-            "$B&idservice=OyS_UsoEspacioPublico&request=GetFeature&typeNames=OyS_UsoEspacioPublico:Eventos&outputFormat=application/json&srsName=EPSG:4326&count=2"
-          head -c 300 eventos.json; echo
-          sleep 1
-          curl -s -A "$UA" -o /dev/null -w "BilbaoTik_Geobilbao: HTTP %{http_code}\n" "$B&idservice=BilbaoTik_Geobilbao&request=GetCapabilities"
