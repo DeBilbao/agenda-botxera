@@ -32,6 +32,8 @@
   --cat-bertsolarismo: #4e6024; /* oliva */
   --cat-fiestas: #7b730a;   /* dorado */
   --cat-festival: #60245a;  /* ciruela */
+  --cat-paseo: #33691e;     /* verde monte: «Planes» */
+  --cat-paseo-2: #689f38;   /* segundo tono, para la otra etapa en el mapa (3:1) */
 
   --radius: 0.75rem;
   --radius-sm: 0.5rem;
@@ -82,6 +84,8 @@
     --cat-bertsolarismo: #d5e3b5;
     --cat-fiestas: #f2e85f;
     --cat-festival: #f25fe3;
+    --cat-paseo: #9ccc65;
+    --cat-paseo-2: #dcedc8;
   }
 }
 
@@ -115,6 +119,8 @@
   --cat-bertsolarismo: #d5e3b5;
   --cat-fiestas: #f2e85f;
   --cat-festival: #f25fe3;
+  --cat-paseo: #9ccc65;
+  --cat-paseo-2: #dcedc8;
 }
 
 [data-cat="musica"] { --cat: var(--cat-musica); }
@@ -129,6 +135,7 @@
 [data-cat="bertsolarismo"] { --cat: var(--cat-bertsolarismo); }
 [data-cat="fiestas"] { --cat: var(--cat-fiestas); }
 [data-cat="festival"] { --cat: var(--cat-festival); }
+[data-cat="paseo"] { --cat: var(--cat-paseo); }
 
 /* ---------- Base ---------- */
 
@@ -391,7 +398,7 @@ html { -webkit-tap-highlight-color: transparent; }
   inset: auto 0 0 0;
   z-index: 30;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   height: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
   padding-bottom: env(safe-area-inset-bottom, 0px);
   background: var(--surface);
@@ -749,6 +756,17 @@ html { -webkit-tap-highlight-color: transparent; }
 .leaflet-marker-icon:focus-visible { outline: none; }
 .leaflet-marker-icon:focus-visible .marker { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--focus); }
 
+/* Recorridos de «Planes»: dos tonos del color de paseo, con un halo para separarlos del mapa */
+.leaflet-overlay-pane .route {
+  fill: none;
+  stroke: var(--cat-paseo);
+  filter: drop-shadow(0 0 1.5px var(--surface));
+  transition: opacity 0.15s, stroke-width 0.15s;
+}
+.leaflet-overlay-pane .route--b { stroke: var(--cat-paseo-2); }
+.leaflet-overlay-pane .route--hl { stroke-width: 8; }
+.leaflet-overlay-pane .route--dim { opacity: 0.35; }
+
 .leaflet-container { font: inherit; background: var(--surface-2); }
 .leaflet-container a { color: var(--primary); }
 
@@ -830,6 +848,15 @@ body.is-map-mode {
   min-height: 0;
   padding: 0 var(--space) 0.75rem;
 }
+
+/* «Planes»: sin buscador, filtros de eventos, contador ni nota de datos del día.
+   Los filtros de eventos se quedan en el estado y vuelven al cambiar de pestaña. */
+.is-planes .search,
+.is-planes #quick-filters,
+.is-planes .filters-button,
+.is-planes .sidebar,
+.is-planes .results,
+.is-planes .status { display: none; }
 
 /* ---------- Lista ---------- */
 
@@ -936,6 +963,20 @@ body.is-map-mode {
 }
 
 .card__body { display: grid; gap: 0.25rem; min-width: 0; }
+
+/* Tarjeta de un plan: icono del tipo en lugar de la hora */
+.card__lead {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--cat) 14%, var(--surface));
+  color: var(--cat);
+}
+.card__lead-icon { width: 1.5rem; height: 1.5rem; }
+.card__summary { font-size: 0.9375rem; font-weight: 600; }
 
 .card__cat {
   display: inline-flex;
@@ -1232,6 +1273,10 @@ dialog::backdrop { background: var(--backdrop); }
 
 .detail__section { display: grid; gap: 0.5rem; }
 
+.detail__map--route { height: 14rem; }
+.detail__source { color: var(--muted); font-size: 0.8125rem; }
+.detail__source a { color: inherit; }
+
 .detail__heading {
   font-size: 0.8125rem;
   font-weight: 750;
@@ -1422,9 +1467,17 @@ dialog::backdrop { background: var(--backdrop); }
   .tab__long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .tab__short { display: inline; }
   .topbar__inner { gap: 0.5rem; }
-  .brand__name { font-size: 1.375rem; }
-  .tab { padding-inline: 0.625rem; }
+  /* Cinco pestañas (fase 8): nombre y rellenos más estrechos para que quepan con el idioma */
+  .brand__name { font-size: 1.25rem; }
+  .tabs { gap: 0; }
+  .tab { gap: 0.25rem; padding-inline: 0.25rem; }
   .theme-toggle { flex: none; }
+}
+
+/* Cinco pestañas con su texto largo: hasta 1200 px, rellenos más estrechos (fase 8). */
+@media (min-width: 64em) and (max-width: 74.99em) {
+  .topbar__inner { gap: 1rem; }
+  .tab { padding-inline: 0.5rem; }
 }
 
 /* ---------- Escritorio (≥ 64em / 1024 px) ---------- */
@@ -1529,4 +1582,7 @@ dialog::backdrop { background: var(--backdrop); }
   }
 
   .sidebar__title { font-size: 1.125rem; margin-bottom: 1rem; }
+
+  .is-planes .layout { grid-template-columns: minmax(24rem, 30rem) 1fr; }
+  .is-planes .quickbar { display: flex; }
 }

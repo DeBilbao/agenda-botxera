@@ -34,6 +34,7 @@ Web estática y bilingüe (castellano / euskera) para decidir rápido **qué hac
 - **Eventos con antelación:** «Mañana» y «Fin de semana» muestran la agenda completa de esos días, porque KulturKlik publica los eventos con hasta un mes de adelanto.
 - **Filtros y búsqueda:** categorías (música, teatro y danza, cine, exposiciones, festivales, bertsolarismo…), gratis, idioma del evento y distrito. La búsqueda no distingue mayúsculas ni acentos y mira en los dos idiomas.
 - **Barra de filtros cómoda en cualquier pantalla:** en el ordenador, los chips de categoría se arrastran con el ratón o se desplazan con la rueda.
+- **Planes para cualquier día:** la pestaña «Planes» reúne paseos, hoy el **Anillo Verde de Bilbao (GR 228)** completo y en dos etapas, con su trazado en el mapa, distancia, desnivel, cómo llegar a la salida y el GPX oficial.
 - **Mapa** con Leaflet y OpenStreetMap. A partir de 1024 px, lista y mapa se ven a la vez y están sincronizados.
 - **«Varios lugares»:** los festivales, programas y desfiles que se reparten por la ciudad lo dicen en vez de aparecer como «sin ubicación».
 - **Ficha de cada evento** con URL propia: imagen del evento, precio, botón para comprar entradas, añadir al calendario (`.ics`), cómo llegar, compartir, llamar y enlace a la ficha oficial.
@@ -74,6 +75,8 @@ Los datos se descargan desde un ordenador y no desde GitHub Actions porque el se
 ## Los datos y sus límites
 
 La web junta dos fuentes abiertas. El pie de la web y el mapa citan las dos con su licencia. El detalle completo está en [`SPECS.md`](SPECS.md) §2, §3 y §4.
+
+La pestaña «Planes» usa una tercera fuente, el **Anillo Verde de Bilbao (GR 228)** del Ayuntamiento (GPX y fichas en datos.gob.es, CC BY 3.0 ES). Se importa una vez, a mano, con `pipeline/tools/importar_anillo_verde.py`, porque sus datos son de 2020 y no cambian.
 
 ### KulturKlik (Gobierno Vasco)
 
@@ -129,7 +132,7 @@ Las muestras reales que usan los tests están en `pipeline/tests/fixtures/`: las
 │   ├─ geocode.py            # lugares.json → caché → Nominatim
 │   ├─ geobilbao.py          # lugar de eventos sin lugar, desde la capa Eventos de GeoBilbao
 │   ├─ health.py             # comprueba que la web publicada tiene los datos de hoy
-│   ├─ tools/                # herramientas de exploración (no las usa el pipeline)
+│   ├─ tools/                # exploración e importaciones a mano (no las usa el pipeline): Anillo Verde
 │   └─ tests/                # unittest + fixtures reales
 ├─ data/
 │   ├─ lugares.json          # lugares curados a mano (OSM y GeoBilbao)
@@ -139,10 +142,12 @@ Las muestras reales que usan los tests están en `pipeline/tests/fixtures/`: las
 │   ├─ actualizar.command    # lo mismo con doble clic en macOS
 │   └─ programar-macos.sh    # la programa en un Mac (launchd)
 ├─ docs/captura.png          # captura del README (no se publica)
+├─ docs/informes/            # informes de fuentes de datos
 ├─ site/                     # lo que se publica en GitHub Pages
 │   ├─ index.html  manifest.webmanifest  sw.js
 │   ├─ css/  js/  i18n/  icons/  fonts/
 │   ├─ vendor/leaflet/       # Leaflet 1.9.4 copiado en local
+│   ├─ planes/planes.json    # pestaña «Planes» (Anillo Verde), importado una vez
 │   └─ data/                 # generado por el pipeline (se versiona):
 │       ├─ agenda.json       #   índice ligero de todos los eventos
 │       └─ eventos/<id>.json #   ficha de cada evento, se lee al abrirla
@@ -374,6 +379,7 @@ El registro detallado de cada decisión está en [`SPECS.md`](SPECS.md) §12.
   - [KulturKlik — Gobierno Vasco](https://opendata.euskadi.eus/catalogo/-/kulturklik-agenda-cultural/) (Open Data Euskadi), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es).
   - [Ayuntamiento de Bilbao — Open Data](https://www.bilbao.eus/opendata/es/catalogo/dato-agenda-cultural), [CC BY 3.0 ES](https://creativecommons.org/licenses/by/3.0/es/).
   - La web cita las dos fuentes en el pie y en el mapa.
+- **Paseos (pestaña «Planes»):** [Anillo Verde de Bilbao (GR 228)](https://datos.gob.es/es/catalogo/l01480209-anillo-verde-de-bilbao), del Ayuntamiento de Bilbao — Open Data, [CC BY 3.0 ES](https://creativecommons.org/licenses/by/3.0/es/): trazados GPX y descripciones, importados una vez. La ficha de cada paseo y el mapa de la pestaña lo citan.
 - **Mapa:** © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Geocodificación con [Nominatim](https://nominatim.org/), con caché y como máximo una petición por segundo.
 - **Coordenadas de equipamientos municipales:** [GeoBilbao](https://www.geobilbao.eus), el geoportal del Ayuntamiento de Bilbao (capas de bibliotecas y centros municipales), anotadas lugar por lugar en `data/lugares.json`. Su capa Eventos (permisos de uso de la vía pública) ubica algunos eventos de KulturKlik que llegan sin lugar: de ella solo se toman el espacio, sus coordenadas y la hora.
 - **[Leaflet](https://leafletjs.com) 1.9.4:** licencia BSD-2-Clause, en `site/vendor/leaflet/LICENSE`.

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1" creator="sintetico">
+  <trk>
+    <name>Tramo A</name>
+    <trkseg>
+      <trkpt lat="43.260000" lon="-2.930000"><ele>10.0</ele></trkpt>
+      <trkpt lat="43.261000" lon="-2.930000"><ele>12.0</ele></trkpt>
+      <trkpt lat="43.262000" lon="-2.930000"><ele>40.0</ele></trkpt>
+    </trkseg>
+  </trk>
+  <trk>
+    <name>Tramo B</name>
+    <trkseg>
+      <trkpt lat="43.262000" lon="-2.930000"><ele>40.0</ele></trkpt>
+      <trkpt lat="43.262000" lon="-2.920000"><ele>35.0</ele></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

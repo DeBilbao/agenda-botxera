@@ -1,10 +1,12 @@
 // Estado de la interfaz, reflejado en la URL (SPECS §5.3):
 //   ?lang=eu&vista=finde&cat=musica,teatro-danza&gratis=1&idioma=eu&distrito=Deusto&q=jazz&modo=mapa&perm=1#/evento/123
 // modo=mapa: mapa en lugar de lista (móvil y tablet). perm=1: el mapa incluye «Siempre disponible».
+// Planes: ?vista=planes&tipo=paseo#/plan/anillo-verde (tipo: chips de tipo de plan).
 // Las vistas y la ficha añaden una entrada al historial; los filtros y la búsqueda la sustituyen.
 
-export const VIEWS = ['hoy', 'manana', 'finde', 'siempre'];
+export const VIEWS = ['hoy', 'manana', 'finde', 'siempre', 'planes'];
 const EVENT_HASH = /^#\/evento\/([\w-]+)$/;
+const PLAN_HASH = /^#\/plan\/([\w-]+)$/;
 
 function splitList(value) {
   return value ? value.split(',').map((x) => x.trim()).filter(Boolean) : [];
@@ -14,6 +16,7 @@ export function readState(location = window.location) {
   const params = new URLSearchParams(location.search);
   const vista = params.get('vista');
   const match = EVENT_HASH.exec(location.hash);
+  const planMatch = PLAN_HASH.exec(location.hash);
   return {
     lang: params.get('lang'),
     vista: VIEWS.includes(vista) ? vista : 'hoy',
@@ -25,6 +28,8 @@ export function readState(location = window.location) {
     modo: params.get('modo') === 'mapa' ? 'mapa' : 'lista',
     perm: params.get('perm') === '1',
     evento: match ? match[1] : null,
+    plan: planMatch ? planMatch[1] : null,
+    tipos: splitList(params.get('tipo')),
     ahora: params.get('ahora'),
   };
 }
@@ -40,9 +45,10 @@ export function stateToUrl(state) {
   if (state.q.trim()) params.set('q', state.q.trim());
   if (state.modo === 'mapa') params.set('modo', 'mapa');
   if (state.perm) params.set('perm', '1');
+  if (state.tipos?.length) params.set('tipo', state.tipos.join(','));
   if (state.ahora) params.set('ahora', state.ahora);
   const query = params.toString().replace(/%2C/g, ',');
-  const hash = state.evento ? `#/evento/${state.evento}` : '';
+  const hash = state.evento ? `#/evento/${state.evento}` : state.plan ? `#/plan/${state.plan}` : '';
   return `${window.location.pathname}${query ? `?${query}` : ''}${hash}`;
 }
 

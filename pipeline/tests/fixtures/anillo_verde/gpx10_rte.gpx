@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx xmlns="http://www.topografix.com/GPX/1/0" version="1.0" creator="sintetico">
+  <rte>
+    <name>Ruta</name>
+    <rtept lat="43.250000" lon="-2.900000"><ele>5</ele></rtept>
+    <rtept lat="43.251000" lon="-2.901000"><ele>6</ele></rtept>
+    <rtept lat="43.252000" lon="-2.902000"><ele>7</ele></rtept>
+  </rte>
+</gpx>

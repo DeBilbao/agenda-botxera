@@ -10,6 +10,9 @@ import {
   renderList, renderError, renderResults, renderFilterPanel, renderQuickFilters, syncFilterControls,
 } from './render.js';
 import { renderDetail, fillDetail } from './detail.js';
+import {
+  loadPlans, visiblePlans, drawnPlans, stagesOf, renderPlanList, renderPlanLoading, renderPlanFilters, renderPlanDetail,
+} from './planes.js';
 import { h } from './dom.js';
 import { buildIcs, icsFilename, downloadIcs } from './ics.js';
 import { enableDragScroll, trackHeight } from './dragscroll.js';
@@ -23,6 +26,7 @@ const els = {
   search: $('#search'),
   searchClear: $('#search-clear'),
   quick: $('#quick-filters'),
+  planFilters: $('#plan-filters'),
   sidebar: $('#filter-panel'),
   sheet: $('#filters-sheet'),
   sheetPanel: $('#filters-sheet-panel'),
@@ -48,7 +52,10 @@ let state = readState();
 let data = null;
 let events = [];
 let detailPushed = false;
-let lastDetailId = null;
+let lastDetail = null; // { kind: 'event' | 'plan', id }
+let plans = null; // planes/planes.json, al entrar en «Planes»
+let plansFailed = false;
+let plansPending = null;
 let mapItems = [];
 let mapCtl = null;
 let mapLoading = null;
@@ -107,7 +114,7 @@ function renderTabs() {
 }
 
 function viewKey(s) {
-  return JSON.stringify([s.vista, s.cats, s.gratis, s.idiomas, s.distritos, s.q, s.ahora, s.modo, s.perm]);
+  return JSON.stringify([s.vista, s.cats, s.gratis, s.idiomas, s.distritos, s.q, s.ahora, s.modo, s.perm, s.tipos]);
 }
 
 function activeFilterCount() {
@@ -117,6 +124,13 @@ function activeFilterCount() {
 function render() {
   const now = madridNow(state.ahora);
   renderTabs();
+  const planes = state.vista === 'planes';
+  document.body.classList.toggle('is-planes', planes);
+  els.planFilters.hidden = !planes;
+  if (planes) {
+    renderPlanes();
+    return;
+  }
   renderStatus(now.date);
   if (!data) return;
   const view = buildView(events, state, now.date, now.time, state.lang);
@@ -132,6 +146,50 @@ function render() {
   els.searchClear.hidden = !els.search.value;
   mapItems = mapEvents(view, now.date);
   syncMap();
+}
+
+// ---------- Planes ----------
+
+// Los filtros de eventos (cat, q…) se quedan en el estado y no se aplican aquí.
+function renderPlanes() {
+  els.status.replaceChildren();
+  mapItems = [];
+  if (!plans) {
+    ensurePlans();
+    if (plansFailed) {
+      renderError(els.list, () => {
+        plansFailed = false;
+        render();
+      }, 'plan.loadError');
+    } else {
+      renderPlanLoading(els.list);
+    }
+    els.planFilters.replaceChildren();
+    syncMap();
+    return;
+  }
+  renderPlanList(els.list, visiblePlans(plans, state));
+  renderPlanFilters(els.planFilters, plans, state);
+  syncMap();
+}
+
+function ensurePlans() {
+  if (plans || plansPending || plansFailed) return;
+  plansPending = loadPlans()
+    .then((list) => { plans = list; })
+    .catch((error) => {
+      console.error(error);
+      plansFailed = true;
+    })
+    .finally(() => {
+      plansPending = null;
+      if (state.vista === 'planes') render();
+      if (state.plan) syncDetail();
+    });
+}
+
+function findPlan(id) {
+  return plans?.find((p) => p.id === id) || null;
 }
 
 // ---------- Mapa ----------
@@ -175,10 +233,30 @@ function syncMap() {
   for (const button of document.querySelectorAll('[data-mode]')) {
     if (button.closest('.view-toggle')) button.setAttribute('aria-pressed', String(button.dataset.mode === (mapMode ? 'mapa' : 'lista')));
   }
-  if (!showMap || !data) return;
+  const planes = state.vista === 'planes';
+  if (!showMap || (!data && !planes)) return; // «Planes» no depende de la agenda
 
-  els.mapPerm.hidden = state.vista === 'siempre';
+  els.mapPanel.setAttribute('aria-label', t(planes ? 'plan.mapLabel' : 'map.label'));
+  els.mapPerm.hidden = state.vista === 'siempre' || planes;
   els.mapPermInput.checked = state.perm;
+  if (planes) {
+    els.mapNote.replaceChildren();
+    ensureMap().then((ctl) => {
+      if (!ctl) return;
+      ctl.invalidate();
+      ctl.update([]);
+      ctl.setMode('planes');
+      if (plans) {
+        ctl.showRoutes(drawnPlans(plans), {
+          parts: (id) => { const plan = findPlan(id); return plan ? stagesOf(plan, plans).map((p) => p.id) : []; },
+          onOpen: openPlan,
+        });
+        // Con un enlace directo, la ficha se abre antes de que el mapa esté listo.
+        if (state.plan && els.detail.open) ctl.highlightRoute(state.plan, { fit: true });
+      }
+    });
+    return;
+  }
   // Los de «Varios lugares» no cuentan: no les falta nada.
   const missing = mapItems.filter((e) => !e.coords && !e.varios_lugares).length;
   els.mapNote.replaceChildren(missing ? plural('map.missing', missing) : '');
@@ -188,6 +266,8 @@ function syncMap() {
   ensureMap().then((ctl) => {
     if (!ctl) return;
     ctl.invalidate();
+    ctl.setMode('eventos');
+    ctl.showRoutes(null);
     ctl.update(mapItems.filter((e) => e.coords));
   });
 }
@@ -206,13 +286,14 @@ function renderFilterUIs() {
 // tarjeta aunque el foco lo mueva el código, y ni focusVisible: false ni ocultarlo con :has()
 // lo evitan. La lista (.list:focus) no se dibuja con recuadro en ningún navegador.
 function restoreFocus() {
-  const id = lastDetailId;
-  lastDetailId = null;
+  const last = lastDetail;
+  lastDetail = null;
   if (lastInput === 'pointer') {
     els.list.focus({ preventScroll: true });
     return;
   }
-  const link = id && document.querySelector(`.card__link[data-event="${CSS.escape(id)}"]`);
+  const attr = last?.kind === 'plan' ? 'data-plan' : 'data-event';
+  const link = last && document.querySelector(`.card__link[${attr}="${CSS.escape(last.id)}"]`);
   (link || els.list).focus({ preventScroll: Boolean(link) });
 }
 
@@ -244,15 +325,33 @@ async function loadDetail(event) {
   if (els.detail.open && findEvent(state.evento)?.id === event.id) fillDetail(els.detailBody, event, detail);
 }
 
+function syncPlanDetail() {
+  lastDetail = { kind: 'plan', id: state.plan };
+  if (!plans) {
+    ensurePlans();
+    if (!plansFailed) return; // se abre cuando lleguen los planes
+  }
+  const plan = findPlan(state.plan);
+  renderPlanDetail(els.detailBody, plan, plans);
+  if (!els.detail.open) els.detail.showModal();
+  els.detailBody.scrollTop = 0;
+  if (plan) mapCtl?.highlightRoute(plan.id, { fit: true });
+}
+
 function syncDetail() {
-  if (!state.evento) {
+  if (!state.evento && !state.plan) {
     if (els.detail.open) {
       els.detail.close();
+      if (lastDetail?.kind === 'plan') mapCtl?.highlightRoute(null);
       restoreFocus();
     }
     return;
   }
-  lastDetailId = state.evento;
+  if (state.plan) {
+    syncPlanDetail();
+    return;
+  }
+  lastDetail = { kind: 'event', id: state.evento };
   if (!data) return;
   const event = findEvent(state.evento);
   renderDetail(els.detailBody, event, event ? details.get(event.id) : undefined);
@@ -262,7 +361,14 @@ function syncDetail() {
 }
 
 function openDetail(id) {
-  state = { ...state, evento: id };
+  state = { ...state, evento: id, plan: null };
+  writeState(state, { push: true });
+  detailPushed = true;
+  syncDetail();
+}
+
+function openPlan(id) {
+  state = { ...state, plan: id, evento: null };
   writeState(state, { push: true });
   detailPushed = true;
   syncDetail();
@@ -274,7 +380,7 @@ function closeDetail() {
     history.back();
     return;
   }
-  state = { ...state, evento: null };
+  state = { ...state, evento: null, plan: null };
   writeState(state);
   syncDetail();
 }
@@ -321,12 +427,23 @@ function addToCalendar(event) {
   downloadIcs(buildIcs(event, { title, location, description, url: ficha }), icsFilename(title));
 }
 
-async function shareEvent(event) {
-  if (!event) return;
-  const url = eventUrl(event);
+function planUrl(plan) {
+  const url = new URL(window.location.pathname, window.location.origin);
+  url.searchParams.set('lang', state.lang);
+  url.searchParams.set('vista', 'planes');
+  url.hash = `#/plan/${plan.id}`;
+  return url.href;
+}
+
+// Evento o plan abierto.
+async function share() {
+  const plan = state.plan ? findPlan(state.plan) : null;
+  const item = plan || currentEvent();
+  if (!item) return;
+  const url = plan ? planUrl(plan) : eventUrl(item);
   if (navigator.share) {
     try {
-      await navigator.share({ title: pick(event.titulo), url });
+      await navigator.share({ title: pick(item.titulo), url });
       return;
     } catch (error) {
       if (error.name === 'AbortError') return;
@@ -377,7 +494,7 @@ function update(patch, { push = false } = {}) {
 
 function goToView(vista) {
   if (!VIEWS.includes(vista)) return;
-  update({ vista, evento: null }, { push: true });
+  update({ vista, evento: null, plan: null }, { push: true });
   window.scrollTo({ top: 0 });
 }
 
@@ -406,7 +523,7 @@ function onFilterChange(input) {
     update({ gratis: input.checked });
     return;
   }
-  const key = { cat: 'cats', idioma: 'idiomas', distrito: 'distritos' }[filter];
+  const key = { cat: 'cats', idioma: 'idiomas', distrito: 'distritos', tipo: 'tipos' }[filter];
   const values = new Set(state[key]);
   if (input.checked) values.add(input.value);
   else values.delete(input.value);
@@ -422,6 +539,9 @@ function bindEvents() {
     if (target.dataset.event) {
       event.preventDefault();
       openDetail(target.dataset.event);
+    } else if (target.dataset.plan) {
+      event.preventDefault();
+      openPlan(target.dataset.plan);
     } else if (target.dataset.view) {
       event.preventDefault();
       goToView(target.dataset.view);
@@ -438,7 +558,10 @@ function bindEvents() {
     } else if (target.dataset.action === 'calendar') {
       addToCalendar(currentEvent());
     } else if (target.dataset.action === 'share') {
-      shareEvent(currentEvent());
+      share();
+    } else if (target.dataset.action === 'retry-plans') {
+      plansFailed = false;
+      ensurePlans();
     } else if (target.dataset.action === 'toggle-theme') {
       toggleTheme();
     } else if (target.dataset.action === 'retry-detail') {
@@ -466,11 +589,19 @@ function bindEvents() {
   });
 
   // Lista ↔ mapa: resaltar el marcador de la tarjeta bajo el ratón o con el foco.
+  // En «Planes», el recorrido (el completo resalta sus dos etapas).
   const cardId = (event) => event.target.closest?.('.card')?.dataset.id || null;
-  els.list.addEventListener('pointerover', (event) => mapCtl?.highlight(cardId(event)));
-  els.list.addEventListener('pointerleave', () => mapCtl?.highlight(null));
-  els.list.addEventListener('focusin', (event) => mapCtl?.highlight(cardId(event)));
-  els.list.addEventListener('focusout', () => mapCtl?.highlight(null));
+  const highlightOnMap = (id) => {
+    if (state.vista === 'planes') {
+      if (!els.detail.open) mapCtl?.highlightRoute?.(id);
+    } else {
+      mapCtl?.highlight(id);
+    }
+  };
+  els.list.addEventListener('pointerover', (event) => highlightOnMap(cardId(event)));
+  els.list.addEventListener('pointerleave', () => highlightOnMap(null));
+  els.list.addEventListener('focusin', (event) => highlightOnMap(cardId(event)));
+  els.list.addEventListener('focusout', () => highlightOnMap(null));
   splitLayout.addEventListener('change', syncMap);
   quickRow = enableDragScroll(els.quick, { isActive: () => filterBar.matches });
   trackHeight($('.topbar'), '--topbar-h');
@@ -508,7 +639,7 @@ function bindEvents() {
   window.addEventListener('popstate', async () => {
     const next = readState();
     const lang = next.lang && next.lang !== state.lang ? next.lang : state.lang;
-    if (!next.evento) detailPushed = false;
+    if (!next.evento && !next.plan) detailPushed = false;
     const prev = state;
     state = { ...next, lang };
     const langChanged = lang !== document.documentElement.lang;

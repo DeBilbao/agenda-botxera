@@ -115,11 +115,11 @@ export function renderList(container, view, state) {
   container.append(...view.sections.map(renderSection));
 }
 
-export function renderError(container, onRetry) {
+export function renderError(container, onRetry, messageKey = 'error.load') {
   clear(container);
   container.removeAttribute('aria-busy');
   container.append(h('div', { class: 'empty empty--error', role: 'alert' },
-    h('p', {}, t('error.load')),
+    h('p', {}, t(messageKey)),
     h('button', { class: 'button', type: 'button', onclick: onRetry }, t('error.retry'))));
 }
 
@@ -169,7 +169,7 @@ export function renderQuickFilters(container) {
 
 // Sincroniza todos los controles de filtro con el estado sin repintarlos.
 export function syncFilterControls(root, state, counts) {
-  const selected = { cat: state.cats, idioma: state.idiomas, distrito: state.distritos, gratis: state.gratis ? ['1'] : [] };
+  const selected = { cat: state.cats, idioma: state.idiomas, distrito: state.distritos, gratis: state.gratis ? ['1'] : [], tipo: state.tipos };
   for (const input of root.querySelectorAll('input[data-filter]')) {
     input.checked = selected[input.dataset.filter].includes(input.value);
   }
