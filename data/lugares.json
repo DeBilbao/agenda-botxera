@@ -743,6 +743,27 @@
       "distrito": "Ibaiondo",
       "osm": "way/165888796",
       "nota": "Nominatim/OSM (2026-12-13): «Enkarnazio eliza / Iglesia de la Encarnación» (wikidata Q8350475), Enkarnazio plazatxoa, 48006"
+    },
+    {
+      "id": "museo-nacionalismo-vasco",
+      "nombre": "Museo del Nacionalismo Vasco",
+      "nombre_eu": "Euskal Abertzaletasunaren Museoa",
+      "alias": ["Museo del Nacionalismo Vasco", "Euskal Abertzaletasunaren Museoa", "Abertzaletasunaren Museoa"],
+      "coords": [43.26317, -2.9277],
+      "distrito": "Abando",
+      "osm": "node/5052041762",
+      "confirmado_por": "usuario",
+      "nota": "Dirección confirmada por el usuario (2026-12-13): Ibáñez de Bilbao 16, 48001. El museo no está en OSM como elemento propio: Nominatim/OSM (2026-12-13), nodo del portal 16 de Ibañez de Bilbao kalea"
+    },
+    {
+      "id": "uribitarte40",
+      "nombre": "Sala URIBITARTE40 (BilbaoArte)",
+      "nombre_eu": "URIBITARTE40 erakusketa aretoa (BilbaoArte)",
+      "alias": ["Sala de exposiciones \"URIBITARTE40\" (BilbaoArte)", "\"URIBITARTE40\" erakusketa aretoa (BilbaoArte)", "URIBITARTE40", "Sala URIBITARTE40"],
+      "coords": null,
+      "distrito": "Abando",
+      "confirmado_por": "usuario",
+      "nota": "Dirección confirmada por el usuario (2026-12-13): Paseo de Uribitarte 40, 48009. Sin coordenadas: ni la sala ni el portal 40 están en OSM (Nominatim, 2026-12-13, solo da la calle) ni en la capa Edificios_Publicos de GeoBilbao. Pendiente de un punto verificado"
     }
   ]
 }

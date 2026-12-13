@@ -251,5 +251,46 @@ class NativityRouteTest(unittest.TestCase):
         self.assertIsNone(e["lugar"])
 
 
+
+class ConfirmedPlacesTest(unittest.TestCase):
+    """Lugares con dirección confirmada por el usuario (13-12-2026), con el lugares.json real."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.places = load_places(Path(__file__).resolve().parents[2] / "data" / "lugares.json")
+
+    def locate_real(self, e):
+        geocoder = Geocoder(places=self.places, cache={}, offline=True)
+        build_data.locate_events([e], geocoder, build_data.Report())
+        return geocoder
+
+    def test_museo_nacionalismo_vasco(self):
+        # Texto exacto de KulturKlik, en ES y EU
+        e = event("1", "Exposición semitemporal", lugar="Museo del Nacionalismo Vasco", categoria="exposiciones")
+        e["lugar"]["eu"] = "Euskal Abertzaletasunaren Museoa"
+        self.locate_real(e)
+        self.assertEqual(e["coords"], [43.26317, -2.9277])
+        # Deducido del texto
+        deduced = event("2", "Visita guiada", "<p>En el Museo del Nacionalismo Vasco, a las 18:00.</p>", categoria="otros")
+        self.locate_real(deduced)
+        self.assertEqual((deduced["lugar"], deduced["lugar_deducido"]),
+                         ({"es": "Museo del Nacionalismo Vasco", "eu": "Euskal Abertzaletasunaren Museoa"}, True))
+
+    def test_uribitarte40(self):
+        # Texto exacto de KulturKlik: el lugar se reconoce, pero aún no tiene coordenadas
+        e = event("1", "Registros personales", lugar='Sala de exposiciones "URIBITARTE40" (BilbaoArte)',
+                  categoria="exposiciones")
+        geocoder = self.locate_real(e)
+        self.assertIsNone(e["coords"])
+        # Sale en el log entre los lugares sin coordenadas (y no se pregunta a Nominatim)
+        self.assertEqual(geocoder.unresolved, ['Sala de exposiciones "URIBITARTE40" (BilbaoArte)'])
+        self.assertEqual(geocoder.requests, 0)
+        # Deducido del texto: se elige el lugar (exactamente uno), sin coordenadas
+        deduced = event("2", "Charla de clausura", "<p>En la sala URIBITARTE40.</p>", categoria="otros")
+        self.locate_real(deduced)
+        self.assertEqual((deduced["lugar"]["es"], deduced["lugar_deducido"], deduced["coords"]),
+                         ("Sala URIBITARTE40 (BilbaoArte)", True, None))
+
+
 if __name__ == "__main__":
     unittest.main()
