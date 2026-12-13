@@ -297,6 +297,20 @@ function restoreFocus() {
   (link || els.list).focus({ preventScroll: Boolean(link) });
 }
 
+// Al abrir un diálogo, showModal() da el foco a su primer botón (la X) y Safari lo pinta como
+// :focus-visible aunque se haya abierto con el ratón o el dedo. Como en restoreFocus(), en vez de
+// pelear con el contorno se elige el destino: con puntero, el título (tabindex="-1", sin
+// contorno); con teclado, la X, con su anillo. Si la ficha se repinta abierta y el foco se ha
+// quedado fuera (el contenido se ha sustituido), se recoloca igual.
+function focusDialogStart(dialog, { opened }) {
+  if (!opened && dialog.contains(document.activeElement)) return;
+  if (lastInput === 'pointer') {
+    dialog.querySelector('#detail-title, #filters-sheet-title')?.focus({ preventScroll: true });
+  } else if (!opened) {
+    dialog.querySelector('.detail__close')?.focus({ preventScroll: true });
+  }
+}
+
 // ---------- Fichas (data/eventos/<id>.json) ----------
 
 const details = new Map(); // id → ficha ya descargada
@@ -333,7 +347,9 @@ function syncPlanDetail() {
   }
   const plan = findPlan(state.plan);
   renderPlanDetail(els.detailBody, plan, plans);
-  if (!els.detail.open) els.detail.showModal();
+  const opened = !els.detail.open;
+  if (opened) els.detail.showModal();
+  focusDialogStart(els.detail, { opened });
   els.detailBody.scrollTop = 0;
   if (plan) mapCtl?.highlightRoute(plan.id, { fit: true });
 }
@@ -355,7 +371,9 @@ function syncDetail() {
   if (!data) return;
   const event = findEvent(state.evento);
   renderDetail(els.detailBody, event, event ? details.get(event.id) : undefined);
-  if (!els.detail.open) els.detail.showModal();
+  const opened = !els.detail.open;
+  if (opened) els.detail.showModal();
+  focusDialogStart(els.detail, { opened });
   els.detailBody.scrollTop = 0;
   if (event && !details.has(event.id)) loadDetail(event);
 }
@@ -574,6 +592,7 @@ function bindEvents() {
       closeDetail();
     } else if (target.dataset.action === 'open-filters') {
       els.sheet.showModal();
+      focusDialogStart(els.sheet, { opened: true });
     } else if (target.dataset.action === 'close-filters') {
       els.sheet.close();
     } else if (target.dataset.action === 'clear-search') {

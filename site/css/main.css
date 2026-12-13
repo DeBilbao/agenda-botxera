@@ -1201,6 +1201,9 @@ dialog::backdrop { background: var(--backdrop); }
   padding: 1.25rem var(--space) 2.5rem;
 }
 
+/* Destino del foco al abrir la ficha con puntero (no se dibuja; ver focusDialogStart en app.js) */
+.detail__title:focus { outline: none; }
+
 .detail__title {
   font-size: 1.5rem;
   line-height: 1.25;
@@ -1323,6 +1326,7 @@ dialog::backdrop { background: var(--backdrop); }
 
 .sheet__header { border-bottom: 1px solid var(--border); }
 .sheet__title { font-size: 1.125rem; }
+.sheet__title:focus { outline: none; } /* como .detail__title:focus */
 
 .sheet__footer {
   padding: 0.75rem var(--space) calc(0.75rem + env(safe-area-inset-bottom, 0px));
