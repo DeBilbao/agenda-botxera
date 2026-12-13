@@ -1,0 +1,40 @@
+# Comprueba que la web publicada tiene los datos que tocan (SPECS §4.6). Lee el
+# agenda.json de Pages, no el del repositorio. Si falla, GitHub manda un email a quien
+# modificó por última vez el cron: es el aviso de que la tarea del Mac no ha publicado.
+name: Comprobar datos publicados
+
+on:
+  schedule:
+    # Los cron de GitHub van en UTC y no siguen el cambio de hora de Madrid:
+    # - 10:17 UTC = 11:17 en invierno y 12:17 en verano: después del reintento de las 10:30.
+    #   Exige que fecha_feed sea de hoy.
+    # - 14:17 UTC = 15:17 en invierno y 16:17 en verano: después de la pasada forzada de las 13:30.
+    #   Exige además que «generado» sea de hoy a las 13:30 o más tarde.
+    # Qué se exige lo decide pipeline/health.py según la hora de Madrid, no el cron.
+    # Minuto 17 y no en punto: a en punto GitHub retrasa o pierde más ejecuciones.
+    - cron: "17 10 * * *"
+    - cron: "17 14 * * *"
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "agenda.json que se comprueba"
+        required: false
+        default: "https://debilbao.github.io/agenda-botxera/data/agenda.json"
+
+permissions:
+  contents: read
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Comprobar los datos publicados
+        env:
+          URL: ${{ inputs.url }}
+        run: python pipeline/health.py ${URL:+--url "$URL"}
