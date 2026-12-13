@@ -103,20 +103,25 @@ def haversine_m(a: Point, b: Point) -> float:
 
 
 def parse_rdf(raw: bytes) -> dict[str, dict]:
-    """Lugares del RDF por su nombre en castellano (sin espacios sobrantes)."""
+    """Lugares del RDF por su nombre en castellano (sin espacios sobrantes): coordenadas (WGS84) y,
+    tal como vienen, nombre en euskera, dirección y tipo (para el editor de la selección)."""
     root = ET.fromstring(raw)
     nodes = {d.get(f"{RDF}about"): d for d in root.findall(f"{RDF}Description")}
     places: dict[str, dict] = {}
     for about, node in nodes.items():
         if not about or not about.startswith("place/"):
             continue
-        names, coords_ref = {}, None
+        names, coords_ref, address, types = {}, None, "", []
         for child in node:
             tag = child.tag.rsplit("}", 1)[-1]
             if tag == "name" and child.text:
                 names[child.get(XML_LANG)] = child.text.strip()
             elif tag == "utmCoordinates":
                 coords_ref = child.get(f"{RDF}resource")
+            elif tag == "address" and child.text:
+                address = child.text.strip()
+            elif tag == "type":
+                types.append((child.get(f"{RDF}resource") or "").rsplit("#", 1)[-1])
         coords_node = nodes.get(coords_ref)
         if "es" not in names or coords_node is None:
             raise ImportError_(f"{about}: sin nombre en castellano o sin coordenadas")
@@ -125,7 +130,7 @@ def parse_rdf(raw: bytes) -> dict[str, dict]:
         lat, lon = ed50_utm_to_wgs84(values["northing"], values["easting"])
         if names["es"] in places:
             raise ImportError_(f"Nombre repetido en el RDF: {names['es']}")
-        places[names["es"]] = {"coords": (lat, lon)}
+        places[names["es"]] = {"coords": (lat, lon), "eu": names.get("eu", ""), "direccion": address, "tipo": "/".join(types)}
     return places
 
 

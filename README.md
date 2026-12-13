@@ -77,7 +77,7 @@ Los datos se descargan desde un ordenador y no desde GitHub Actions porque el se
 
 La web junta dos fuentes abiertas. El pie de la web y el mapa citan las dos con su licencia. El detalle completo está en [`SPECS.md`](SPECS.md) §2, §3 y §4.
 
-La pestaña «Planes» usa una tercera fuente, el **Anillo Verde de Bilbao (GR 228)** del Ayuntamiento (GPX y fichas en datos.gob.es, CC BY 3.0 ES). Se importa una vez, a mano, con `pipeline/tools/importar_anillo_verde.py`, porque sus datos son de 2020 y no cambian. Los **Imprescindibles** salen de **Lugares de interés turístico** del Ayuntamiento (RDF, CC BY 3.0 ES): una selección de 40 lugares curada a mano en `data/imprescindibles.json` e importada con `pipeline/tools/importar_imprescindibles.py`.
+La pestaña «Planes» usa una tercera fuente, el **Anillo Verde de Bilbao (GR 228)** del Ayuntamiento (GPX y fichas en datos.gob.es, CC BY 3.0 ES). Se importa una vez, a mano, con `pipeline/tools/importar_anillo_verde.py`, porque sus datos son de 2020 y no cambian. Los **Imprescindibles** salen de **Lugares de interés turístico** del Ayuntamiento (RDF, CC BY 3.0 ES): una selección de 40 lugares curada a mano en `data/imprescindibles.json` e importada con `pipeline/tools/importar_imprescindibles.py`. Para cambiar la selección hay un formulario local: `python3 pipeline/tools/editar_imprescindibles.py` abre `http://127.0.0.1:8765/`.
 
 ### KulturKlik (Gobierno Vasco)
 

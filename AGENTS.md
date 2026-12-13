@@ -120,6 +120,9 @@ python3 pipeline/tools/importar_anillo_verde.py
 # Volver a importar los Imprescindibles tras cambiar data/imprescindibles.json (después, subir VERSION)
 python3 pipeline/tools/importar_imprescindibles.py
 
+# Editar data/imprescindibles.json con un formulario (http://127.0.0.1:8765/; guarda e importa)
+python3 pipeline/tools/editar_imprescindibles.py   # --rdf FICHERO para no descargar el RDF
+
 # Actualizar los datos publicados a mano (normalmente lo hace la tarea del Mac)
 scripts/actualizar.sh            # no hace nada si ya se actualizó hoy; --forzar para repetir
 
