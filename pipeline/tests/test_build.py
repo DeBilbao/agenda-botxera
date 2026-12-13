@@ -24,6 +24,8 @@ def run(*args: str) -> int:
     # Sin red: si el test no indica otra cosa, solo el XML municipal (KulturKlik se prueba en test_merge.py)
     if "--kulturklik" not in args:
         args += ("--kulturklik", "")
+    if "--geobilbao" not in args:  # los tests no salen a la red
+        args += ("--geobilbao", "")
     with contextlib.redirect_stderr(io.StringIO()):
         return build_data.main(list(args))
 

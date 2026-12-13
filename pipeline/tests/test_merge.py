@@ -25,6 +25,8 @@ MUNICIPALITY_COORDS = [43.256963, -2.923441]
 
 
 def run(*args: str) -> int:
+    if "--geobilbao" not in args:  # los tests no salen a la red
+        args += ("--geobilbao", "")
     with contextlib.redirect_stderr(io.StringIO()):
         return build_data.main(list(args))
 

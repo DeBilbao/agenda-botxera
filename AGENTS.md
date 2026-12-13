@@ -11,11 +11,13 @@ Una web estática y bilingüe (castellano / euskera) con la agenda cultural de B
 ```
 KulturKlik (API de Open Data Euskadi; fuente principal, de hoy a 30 días)
 XML Agenda Municipal ES/EU (+ JSON para formato; complemento: permanentes y programas)
+Capa Eventos de GeoBilbao (permisos de uso de la vía pública; solo para ubicar)
         │  descarga desde un Mac (launchd → scripts/actualizar.sh)
         ▼
 pipeline/ (Python, solo librería estándar)
   normaliza → empareja ES/EU → fusiona XML y KulturKlik
   → ubica: data/lugares.json (OSM, GeoBilbao, confirmados por el usuario) → caché → Nominatim
+  → eventos de KulturKlik sin lugar: lugar deducido del texto → capa Eventos de GeoBilbao
   → valida → site/data/agenda.json (índice) + site/data/eventos/<id>.json (fichas)
         │  commit y push a main
         ▼
@@ -54,6 +56,7 @@ Están documentadas en SPECS §3 y §12. Estas son las que más fácil se rompen
   - los de categoría festival;
   - los desfiles, recorridos y kalejiras;
   - los programas municipales (categoría `programas` del XML).
+- **Lugar de GeoBilbao:** a un evento corto de KulturKlik que sigue sin lugar se le da el espacio, el centroide y, a veces, la hora del permiso de la capa Eventos de GeoBilbao, solo con mismo día, hora compatible y dos palabras del título en común. Un espacio → lugar deducido; espacios distintos en días distintos → «Varios lugares»; a la vez → sin ubicación (SPECS §4.5). **De la capa no se publica nunca nada más:** ni el solicitante (puede ser una persona), ni el expediente, ni el nombre del permiso.
 - **Mejor sin ubicación que en el sitio equivocado.** Las coordenadas que se añadan a `lugares.json` deben estar verificadas (en OSM o en GeoBilbao) o confirmadas por el usuario, y anotadas con su origen.
 - **Estado:** «(APLAZADO)» y «(CANCELADO)», y sus formas en euskera, se quitan del título y pasan al campo `estado`. Las entradas agotadas («AGOTADAS», «SOLD OUT», «AGORTUTA»…) también, pero solo si la marca va sola: «(viernes AGOTADAS)» es un pase de varios y no marca el evento.
 - **Respaldo:**
@@ -66,7 +69,7 @@ Están documentadas en SPECS §3 y §12. Estas son las que más fácil se rompen
 |---|---|---|
 | XML y JSON de `www.bilbao.eus` | Sí | **No**: 403 en todo el dominio, con cualquier User-Agent (cortafuegos del Ayuntamiento, 10-12-2026) |
 | API de KulturKlik (`api.euskadi.eus`) e imágenes (`opendata.euskadi.eus`) | Sí | **Sí**: HTTP 200, comprobado el 11-12-2026 con un workflow temporal que ya se ha retirado |
-| GeoBilbao WFS (`www.geobilbao.eus`) | Sí | **Sí**: HTTP 200, comprobado el 13-12-2026 con un paso temporal ya retirado. No lo usa el pipeline: se consultó a mano para curar `lugares.json` |
+| GeoBilbao WFS (`www.geobilbao.eus`) | Sí | **Sí**: HTTP 200, comprobado el 13-12-2026 con un paso temporal ya retirado. El pipeline descarga la capa Eventos (`OyS_UsoEspacioPublico`) en cada ejecución; las demás capas se consultan a mano para curar `lugares.json` |
 | Nominatim | Sí: con caché y como máximo 30 peticiones por ejecución | No se usa |
 
 Como el XML municipal solo se puede descargar desde fuera de la nube, **todo se descarga desde el Mac**.
@@ -100,6 +103,7 @@ python3 pipeline/build_data.py \
   --json pipeline/tests/fixtures/EventosInfoBilbao.json \
   --json-eu pipeline/tests/fixtures/EventosInfoBilbao_eu.json \
   --kulturklik pipeline/tests/fixtures/kulturklik \
+  --geobilbao pipeline/tests/fixtures/geobilbao/Eventos.json \
   --out /tmp/agenda-prueba/agenda.json --offline --today 2026-12-10
 
 # Generar los datos con las fuentes reales (una petición por feed o página; con moderación)
