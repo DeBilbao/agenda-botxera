@@ -1,7 +1,7 @@
 {
-  "app.name": "Agenda Bilbao",
+  "app.name": "Agenda Botxera",
   "app.tagline": "Qué hacer hoy en el botxo",
-  "app.title": "Agenda Bilbao — Qué hacer hoy en Bilbao",
+  "app.title": "Agenda Botxera — Qué hacer hoy en Bilbao",
   "app.description": "Agenda cultural de Bilbao: qué hacer hoy, mañana y el fin de semana. Datos abiertos de KulturKlik (Gobierno Vasco) y del Ayuntamiento de Bilbao. Web no oficial.",
   "app.skip": "Saltar a la lista de eventos",
 
@@ -135,6 +135,7 @@
   "status.offline": "Sin conexión. Datos del {fecha}.",
   "status.cached": "No se han podido actualizar los datos. Se muestran los guardados del {fecha}.",
 
+  "footer.tagline": "Qué hacer hoy en Bilbao",
   "footer.data": "Datos:",
   "footer.source": "Ayuntamiento de Bilbao — Open Data",
   "footer.license": "CC BY 3.0 ES",

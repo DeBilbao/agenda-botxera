@@ -683,7 +683,7 @@ def _write_summary(report: Report, ok: bool) -> None:
     status = "❌ No publicado"
     if ok:
         status = "✅ Publicado" + (" (sin el feed municipal de hoy)" if report.total_es == 0 else "")
-    lines = ["## Agenda Bilbao — datos", "", status, "", *report.lines()]
+    lines = ["## Agenda Botxera — datos", "", status, "", *report.lines()]
     print("\n".join(lines), file=sys.stderr)
     summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary_path:

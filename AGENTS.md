@@ -1,4 +1,4 @@
-# AGENTS.md — Agenda Bilbao
+# AGENTS.md — Agenda Botxera
 
 Instrucciones técnicas para cualquier agente de IA que trabaje en este repositorio, y útiles también para personas. **Qué es el proyecto, su estado y lo que queda por hacer están en [`SPECS.md`](SPECS.md)**: plan en §7, pendientes en §8 y registro de decisiones en §12.
 

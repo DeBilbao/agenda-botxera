@@ -89,7 +89,7 @@ export function buildIcs(event, texts, now = new Date()) {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Agenda Bilbao//ES',
+    'PRODID:-//Agenda Botxera//ES',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
   ];

@@ -1,4 +1,4 @@
-/* Agenda Bilbao — estilos mobile-first (SPECS §5.8, §6) */
+/* Agenda Botxera — estilos mobile-first (SPECS §5.8, §6) */
 
 /* ---------- Tokens ---------- */
 
@@ -1069,6 +1069,10 @@ body.is-map-mode {
 .footer a { color: inherit; }
 .footer a[rel~="license"] { white-space: nowrap; }
 
+/* Nombre y lema: una línea discreta sobre las fuentes */
+.footer__brand { margin-bottom: 0.5rem; }
+.footer__brand strong { color: var(--text); font-weight: 700; }
+
 .footer__sky { display: none; }
 
 /* ---------- Diálogos ---------- */
@@ -1313,6 +1317,8 @@ dialog::backdrop { background: var(--backdrop); }
     text-align: left;
   }
 
+  .footer__brand { margin-bottom: 0; }
+
   .footer__sky {
     display: block;
     width: 100%;
@@ -1419,7 +1425,10 @@ dialog::backdrop { background: var(--backdrop); }
   }
 
   .footer p { padding-bottom: 1.25rem; }
-  .footer__sky { margin: 0; }
+  .footer__sky { margin: 0; grid-column: 1; grid-row: 1 / span 2; }
+  .footer p { grid-column: 2; }
+  .footer .footer__brand { padding-bottom: 0; align-self: end; }
+  .footer { row-gap: 0.5rem; }
 }
 
 /* Barra de filtros (1024–1439 px): buscador y chips en una sola fila, fija bajo la
