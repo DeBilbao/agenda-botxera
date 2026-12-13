@@ -148,7 +148,10 @@ def fetch_events(today: date, read_page: PageReader, days: int = WINDOW_DAYS) ->
 
 def api_reader(*, sleep=None) -> PageReader:
     kwargs = {"sleep": sleep} if sleep else {}
-    return lambda year, month, page: read_source(month_url(year, month, page), **kwargs)
+    # Desde el 13-12-2026, api.euskadi.eus responde 404 a cualquier User-Agent que nos identifique
+    # (y 200 al de urllib por defecto). Por eso aquí no se envía USER_AGENT. Nominatim sí lo
+    # necesita (su política lo exige).
+    return lambda year, month, page: read_source(month_url(year, month, page), user_agent=None, **kwargs)
 
 
 def directory_reader(directory: Path) -> PageReader:

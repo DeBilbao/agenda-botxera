@@ -17,7 +17,8 @@ from kulturklik import (  # noqa: E402
     MAX_PAGES, directory_reader, event_dates, fetch_events, in_window, month_url,
     months_in_window, page_filename, parse_page,
 )
-from sources import SourceError  # noqa: E402
+import sources  # noqa: E402
+from sources import USER_AGENT, SourceError  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "kulturklik"
 TODAY = date(2026, 12, 11)
@@ -189,6 +190,45 @@ class CliTest(unittest.TestCase):
                 contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(kulturklik.main(["--out-dir", tmp, "--today", "2026-12-11"]), 1)
             self.assertEqual(list(Path(tmp).iterdir()), [])
+
+
+class FakeResponse:
+    def __init__(self, body):
+        self.body = body
+
+    def read(self):
+        return self.body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+class UserAgentTest(unittest.TestCase):
+    """Sin red: se captura la petición que llegaría a urlopen."""
+
+    def capture(self, call):
+        requests = []
+
+        def fake_urlopen(request, timeout=None):
+            requests.append(request)
+            return FakeResponse(page([]))
+
+        with mock.patch.object(sources.urllib.request, "urlopen", fake_urlopen):
+            call()
+        self.assertEqual(len(requests), 1)
+        return requests[0]
+
+    def test_kulturklik_goes_without_our_user_agent(self):
+        request = self.capture(lambda: kulturklik.api_reader()(2026, 12, 1))
+        self.assertEqual(request.full_url, month_url(2026, 12, 1))
+        self.assertIsNone(request.get_header("User-agent"))
+
+    def test_other_sources_send_our_user_agent(self):
+        request = self.capture(lambda: sources.read_source("https://www.bilbao.eus/agenda.xml"))
+        self.assertEqual(request.get_header("User-agent"), USER_AGENT)
 
 
 if __name__ == "__main__":
