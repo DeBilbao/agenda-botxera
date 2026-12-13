@@ -212,7 +212,7 @@ def _explains(event: dict, permit: Permit) -> bool:
 
 
 def eligible(event: dict) -> bool:
-    """Eventos que pueden tomar lugar de GeoBilbao: cortos (MAX_EVENT_DAYS como mucho)."""
+    """Eventos cortos: 7 días naturales o menos (fin − inicio < MAX_EVENT_DAYS)."""
     span = date.fromisoformat(event["fin"]) - date.fromisoformat(event["inicio"])
     return span.days < MAX_EVENT_DAYS
 

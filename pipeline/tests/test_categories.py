@@ -9,7 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import build_data  # noqa: E402
-from normalize import ALL_CATEGORIES, KK_TYPE_CATEGORY, kk_category  # noqa: E402
+from normalize import ALL_CATEGORIES, KK_TYPE_CATEGORY, category_slug, kk_category  # noqa: E402
 
 SITE = Path(__file__).resolve().parents[2] / "site"
 
@@ -70,6 +70,17 @@ class KkCategoryTest(unittest.TestCase):
             "id": "1", "categoria": "inventada", "titulo": {"es": "a", "eu": "a"}, "enlaces": {"es": [], "eu": []},
             "inicio": "2026-12-10", "fin": "2026-12-10", "fuente": "kulturklik", "imagenes": []}]}
         self.assertTrue(any("categoría desconocida" in e for e in build_data.validate_agenda(agenda)))
+
+
+class MunicipalCategoryTest(unittest.TestCase):
+    def test_cine_from_the_municipal_feed(self):
+        # El feed municipal trae «Cine» / «Zinema» desde el 13-12-2026
+        self.assertEqual(category_slug("Cine"), "cine")
+        self.assertEqual(category_slug("Zinema"), "cine")
+
+    def test_categories_are_not_repeated(self):
+        self.assertEqual(ALL_CATEGORIES.count("cine"), 1)
+        self.assertEqual(len(ALL_CATEGORIES), len(set(ALL_CATEGORIES)))
 
 
 class FrontendCoherenceTest(unittest.TestCase):
