@@ -434,10 +434,24 @@ def is_umbrella_title(title: str | None) -> bool:
     return bool(_UMBRELLA_RE.match(title or ""))
 
 
+# Programas, temporadas y ciclos repartidos por la ciudad, con la palabra en cualquier posición
+# («Bilbao Gabonak 2026-2027: Programa Navidad en Bilbao», «… temporada 2026-2027», «Expodistrito 2026»).
+# Sin lugar, son de «Varios lugares» si el texto no nombra exactamente un lugar conocido (SPECS §4.5).
+_PROGRAM_RE = re.compile(r"\b(programa|egitaraua|temporada|denboraldi\w*|expodistrito)\b", re.IGNORECASE)
+
+
+def is_program_title(title: str | None) -> bool:
+    """Programa, temporada o ciclo («Expodistrito»), en cualquier posición del título."""
+    return bool(_PROGRAM_RE.search(title or ""))
+
+
 # Desfiles y recorridos: el evento se mueve por la ciudad («Desfile Olentzero … (recorrido y recepción)»).
 _PARADE_RE = re.compile(r"\b(desfile\w*|recorridos?|kalejira\w*)\b", re.IGNORECASE)
 # Rutas: cada entrada puede ser una parada con su propio lugar («Ruta de los Belenes: La Encarnación»).
 _ROUTE_RE = re.compile(r"\b(rutas?|ibilbide\w*)\b", re.IGNORECASE)
+# Excepción: cada entrada de la «Ruta de los Belenes» es un solo belén, en un solo sitio
+# («Ruta de los Belenes por Bilbao 2026/27: La Encarnación de Atxuri», «Bilboko Jaiotzen Ibilbidea: …»).
+_NATIVITY_ROUTE_RE = re.compile(r"\bruta\s+de\s+los\s+belenes\b|\bjaiotzen\s+ibilbide\w*", re.IGNORECASE)
 
 
 def is_parade_title(title: str | None) -> bool:
@@ -447,7 +461,9 @@ def is_parade_title(title: str | None) -> bool:
 
 def is_route_title(title: str | None) -> bool:
     """Desfile, recorrido o ruta: no se deduce su lugar del texto, que nombra sitios de paso."""
-    return is_parade_title(title) or bool(_ROUTE_RE.search(title or ""))
+    if is_parade_title(title):
+        return True
+    return bool(_ROUTE_RE.search(title or "")) and not _NATIVITY_ROUTE_RE.search(title or "")
 
 
 def kk_category(type_code: int | None, title: str | None, place: str | None) -> str:

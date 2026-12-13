@@ -9,6 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import build_data  # noqa: E402
+import normalize  # noqa: E402
 from geocode import Geocoder, load_places  # noqa: E402
 
 PLACES = {
@@ -132,8 +133,7 @@ class DeducedPlaceTest(unittest.TestCase):
     def test_no_deduction_for_parades_and_routes(self):
         parade = event("1", "Desfile Olentzero y Mari Domingi 2026 en Bilbao (recorrido y recepción)",
                        "<p>Recepción en Bilborock.</p>", categoria="otros")
-        route = event("2", "Ruta de los Belenes: La Encarnación de Atxuri", "<p>Antes, en Bilborock.</p>",
-                      categoria="otros")
+        route = event("2", "Ruta guiada por el Casco Viejo", "<p>Antes, en Bilborock.</p>", categoria="otros")
         report = locate(parade, route)
         self.assertEqual((parade["lugar"], parade["varios_lugares"]), (None, True))
         self.assertEqual((route["lugar"], route["varios_lugares"], route["coords"]), (None, False, None))
@@ -175,6 +175,80 @@ class ValidationAndSavedTest(unittest.TestCase):
             saved = build_data.saved_municipal(out, build_data.date(2026, 12, 13), build_data.Report())
         self.assertIsNone(saved.extras["k1"]["lugar"])
         self.assertEqual(saved.extras["k2"]["lugar"]["es"], "Bilborock")
+
+
+class ProgramRuleTest(unittest.TestCase):
+    """Programas y temporadas sin lugar: «Varios lugares», con la palabra en cualquier posición (SPECS §4.5)."""
+
+    def test_title_rule(self):
+        for title in ("Bilbao Gabonak 2026-2027: Programa Navidad en Bilbao",
+                      "Kultur Gabonak 2026-2027 - Programa cultural de Navidad en Bilbao",
+                      "Banda Municipal de Txistularis de Bilbao: temporada 2026-2027",
+                      "Bilboko Udal Txistulari Banda: 2026-2027 denboraldia",
+                      "Expodistrito 2026 (septiembre-diciembre)", "Gizazinea 2026: egitaraua"):
+            self.assertTrue(normalize.is_program_title(title), title)
+        for title in ("Programación de Navidad", "Concierto de Navidad en la Sala BBK", "Reprogramado", None):
+            self.assertFalse(normalize.is_program_title(title), title)
+
+    def test_programs_without_place_are_multi_venue(self):
+        cases = [
+            event("1", "Bilbao Gabonak 2026-2027: Programa Navidad en Bilbao", "<p>Luces en todos los barrios.</p>",
+                  categoria="otros"),
+            # La descripción nombra dos lugares: no se deduce ninguno
+            event("2", "Banda Municipal de Txistularis de Bilbao: temporada 2026-2027",
+                  "<p>Conciertos en Bilborock y en el Instituto Francés.</p>", categoria="otros"),
+            event("3", "Expodistrito 2026 (septiembre-diciembre)", categoria="otros"),
+        ]
+        report = locate(*cases)
+        for e in cases:
+            self.assertEqual((e["lugar"], e["coords"], e["varios_lugares"]), (None, None, True), e["titulo"]["es"])
+        self.assertEqual(report.multi_venue, 3)
+
+    def test_one_place_in_text_wins(self):
+        # Una temporada que nombra un solo lugar conocido se ubica allí, no en «Varios lugares»
+        e = event("1", "Bilborock: temporada 2026-2027", "<p>Conciertos de otoño.</p>", categoria="musica")
+        locate(e)
+        self.assertEqual((e["lugar"]["es"], e["varios_lugares"], e["lugar_deducido"]), ("Bilborock", False, True))
+
+    def test_not_applied(self):
+        with_place = event("1", "Programa Gizazinea 2026", lugar="Bilborock", categoria="festival")
+        with_address = event("2", "Temporada de visitas", direccion="Plaza Ernesto Erkoreka 1", categoria="otros")
+        municipal = event("3", "Programa de visitas", fuente="ayuntamiento", categoria="otros")
+        plain = event("4", "Concierto de Navidad", categoria="musica")
+        locate(with_place, with_address, municipal, plain)
+        for e in (with_place, with_address, municipal, plain):
+            self.assertFalse(e["varios_lugares"], e["titulo"]["es"])
+
+
+class NativityRouteTest(unittest.TestCase):
+    """«Ruta de los Belenes»: cada entrada es un solo belén, así que sí se deduce su lugar (SPECS §4.5)."""
+
+    def test_title_rule(self):
+        for title in ("Ruta de los Belenes por Bilbao 2026/27: La Encarnación de Atxuri",
+                      "RUTA de los BELENES por BILBAO 2026/27 en la Casa Misericordia",
+                      "2026/27 Bilboko Jaiotzen Ibilbidea: Atxuriko Gizakundea",
+                      "JAIOTZEN IBILBIDEA BILBON 2026/27: Erruki-etxea"):
+            self.assertFalse(normalize.is_route_title(title), title)
+        for title in ("Ruta guiada por el Casco Viejo", "Bilboko ibilbidea", "Rutas por los belenes de Bizkaia",
+                      "Desfile Olentzero (recorrido y recepción)"):
+            self.assertTrue(normalize.is_route_title(title), title)
+
+    def test_one_place_is_deduced(self):
+        e = event("1", "Ruta de los Belenes por Bilbao 2026/27 en la Sala BBK", "<p>Belén napolitano.</p>",
+                  categoria="otros")
+        locate(e)
+        self.assertEqual((e["lugar"]["es"], e["lugar_deducido"], e["varios_lugares"]), ("Sala BBK", True, False))
+
+    def test_several_places_are_not(self):
+        e = event("1", "Ruta de los Belenes por Bilbao 2026/27 en la Sala BBK",
+                  "<p>Antes estuvo en Bilborock.</p>", categoria="otros")
+        locate(e)
+        self.assertEqual((e["lugar"], e["coords"], e["varios_lugares"]), (None, None, False))
+
+    def test_other_routes_still_not_deduced(self):
+        e = event("1", "Ruta guiada por la Sala BBK", categoria="otros")
+        locate(e)
+        self.assertIsNone(e["lugar"])
 
 
 if __name__ == "__main__":
