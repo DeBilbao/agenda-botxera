@@ -82,7 +82,7 @@ La web junta dos fuentes abiertas. El pie de la web y el mapa citan las dos con 
 - **Qué aporta:** casi todos los eventos (unos 330 entre hoy y dentro de 30 días), con antelación, en castellano y en euskera, cada uno por separado (un ciclo de conciertos llega como un evento por concierto). También trae precio, entradas, imágenes y si el evento está aplazado o cancelado.
 - **Límites:**
   - **No trae las coordenadas del recinto:** sus coordenadas son las del centro del municipio y no se usan nunca. El lugar se ubica por su nombre (ver [más abajo](#de-dónde-salen-las-ubicaciones-del-mapa)).
-  - A veces no trae el lugar. Si el título o la descripción nombran **un solo** lugar conocido, se toma ese y se marca como deducido. Si nombran varios o ninguno, el evento se queda sin ubicación: mejor sin ubicación que en el sitio equivocado.
+  - A veces no trae el lugar. Si el título o la descripción nombran **un solo** lugar conocido, se toma ese y se marca como deducido. Si no, se busca en la capa Eventos de GeoBilbao (los permisos para ocupar la calle) un permiso del mismo día y hora con un título parecido. Si nada encaja claramente, el evento se queda sin ubicación: mejor sin ubicación que en el sitio equivocado.
   - Usa códigos de idioma que no están documentados (`VI`, `OO`, `VS`). Esos eventos se publican sin idioma.
 - Si KulturKlik falla, no se publica nada y la web sigue con los últimos datos buenos.
 
@@ -127,6 +127,8 @@ Las muestras reales que usan los tests están en `pipeline/tests/fixtures/`: las
 │   ├─ normalize.py          # fechas, horas, títulos, HTML, categorías
 │   ├─ match.py              # emparejamiento ES/EU y XML/KulturKlik
 │   ├─ geocode.py            # lugares.json → caché → Nominatim
+│   ├─ geobilbao.py          # lugar de eventos sin lugar, desde la capa Eventos de GeoBilbao
+│   ├─ tools/                # herramientas de exploración (no las usa el pipeline)
 │   └─ tests/                # unittest + fixtures reales
 ├─ data/
 │   ├─ lugares.json          # lugares curados a mano (OSM y GeoBilbao)
@@ -337,7 +339,7 @@ El registro detallado de cada decisión está en [`SPECS.md`](SPECS.md) §12.
   - [Ayuntamiento de Bilbao — Open Data](https://www.bilbao.eus/opendata/es/catalogo/dato-agenda-cultural), [CC BY 3.0 ES](https://creativecommons.org/licenses/by/3.0/es/).
   - La web cita las dos fuentes en el pie y en el mapa.
 - **Mapa:** © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Geocodificación con [Nominatim](https://nominatim.org/), con caché y como máximo una petición por segundo.
-- **Coordenadas de equipamientos municipales:** [GeoBilbao](https://www.geobilbao.eus), el geoportal del Ayuntamiento de Bilbao (capas de bibliotecas y centros municipales), anotadas lugar por lugar en `data/lugares.json`.
+- **Coordenadas de equipamientos municipales:** [GeoBilbao](https://www.geobilbao.eus), el geoportal del Ayuntamiento de Bilbao (capas de bibliotecas y centros municipales), anotadas lugar por lugar en `data/lugares.json`. Su capa Eventos (permisos de uso de la vía pública) ubica algunos eventos de KulturKlik que llegan sin lugar: de ella solo se toman el espacio, sus coordenadas y la hora.
 - **[Leaflet](https://leafletjs.com) 1.9.4:** licencia BSD-2-Clause, en `site/vendor/leaflet/LICENSE`.
 - **Big Shoulders Display:** SIL Open Font License 1.1, en `site/fonts/OFL.txt`.
 - **Logo, iconos y skyline:** dibujos propios (MIT). No se usan el escudo, el logo ni la marca del Ayuntamiento ni del Gobierno Vasco.

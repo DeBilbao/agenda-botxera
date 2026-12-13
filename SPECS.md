@@ -50,7 +50,7 @@ Inventario de fuentes. «Acceso» indica desde dónde se puede descargar. El det
 | **Agenda Municipal de Bilbao** (Ayuntamiento, Open Data) | **En uso, complemento** | Oferta permanente, programas municipales y la ficha municipal de los eventos que están también en KulturKlik | CC BY 3.0 ES | XML ES/EU y JSON ES/EU (`www.bilbao.eus`). **Solo desde fuera de la nube:** 403 a GitHub Actions | Solo trae lo activo hoy; ids y fechas EU poco fiables; JSON con error de arrastre (§2.3, §3) |
 | **GeoBilbao** (geoportal del Ayuntamiento), WFS `BilbaoTik_Geobilbao`, capas `Bibliotecas` y `CentrosCivicos` | **En uso, a mano** | Coordenadas de equipamientos municipales para `data/lugares.json` | Cartografía base: CC BY 4.0 (IGN y Ayuntamiento). Datos de las capas: probablemente CC BY 3.0 ES, vía Bilbao Open Data; **sin comprobar capa por capa** | WFS 2.0, GeoJSON en EPSG:4326 (`www.geobilbao.eus`). Consultado desde el Mac. Desde Actions: HTTP 200 (13-12-2026) | No lo descarga el pipeline: se consulta al curar lugares (§2.4) |
 | **OpenStreetMap / Nominatim** | **En uso** | Teselas del mapa y coordenadas de lugares (curadas y caché) | ODbL | Teselas en el navegador. Nominatim desde el pipeline, con caché | 1 petición por segundo y como máximo 30 por ejecución (§4.5) |
-| **GeoBilbao, capa Eventos** («Para hoy» y «Próximamente»), WFS `OyS_UsoEspacioPublico` | **Explorada (fase 7), sin integrar:** pendiente de decisión | **No es una agenda:** son las autorizaciones de uso del espacio público (actos en la calle, mercados, rodajes, iluminación navideña…), con fecha y hora exactas y el polígono ocupado | **Sin comprobar:** no aparece en el catálogo de Bilbao Open Data | WFS 2.0, GeoJSON en EPSG:4326. Accesible desde el Mac y desde GitHub Actions | Un solo idioma por registro (texto libre), sin descripción, enlace, precio ni categoría; 117 de los 257 registros no son eventos (§2.4) |
+| **GeoBilbao, capa Eventos** («Para hoy» y «Próximamente»), WFS `OyS_UsoEspacioPublico` | **En uso, solo para ubicar (fase 7):** lugar, coordenadas y hora de eventos de KulturKlik sin lugar (§4.5). Como fuente de eventos («En la calle»), pendiente (§8) | **No es una agenda:** son las autorizaciones de uso del espacio público (actos en la calle, mercados, rodajes, iluminación navideña…), con fecha y hora exactas y el polígono ocupado | **Sin comprobar:** no aparece en el catálogo de Bilbao Open Data | WFS 2.0, GeoJSON en EPSG:4326. Accesible desde el Mac y desde GitHub Actions. La descarga el pipeline en cada ejecución | Un solo idioma por registro (texto libre), sin descripción, enlace, precio ni categoría; 117 de los 257 registros no son eventos (§2.4) |
 | **Calendario laboral de Euskadi 2026** (Gobierno Vasco): <https://datos.gob.es/es/catalogo/a16003011-calendario-laboral-de-euskadi-para-el-2026> | **Prevista (fase 7)** | Festivos por municipio, identificado con el código EUSTAT, para avisar en la agenda | **Sin comprobar** | Excel, XML, CSV, JSON e iCal | Un conjunto por año: habrá que localizar el de cada año. Acceso desde Actions, sin comprobar |
 | **Capas prácticas de GeoBilbao**: aseos, fuentes, bancos, parques, WiFi, aparcamientos, puntos de recarga, zonas de acceso regulado, ruta del autobús turístico, arte urbano | **Prevista (fases 7 y 8)** | Capa práctica del mapa y «Llegar en coche» | Como las demás capas de GeoBilbao: probablemente CC BY 3.0 ES, **sin comprobar** | WFS de GeoBilbao | Sin comprobar qué capas existen con esos nombres |
 | **Lugares de interés turístico de Bilbao** (Ayuntamiento): <https://datos.gob.es/es/catalogo/l01480209-lugares-de-interes-turistico> | **Prevista (fase 8)** | Imprescindibles: museos y lugares turísticos | CC BY 3.0 ES | CSV y RDF, actualización trimestral. Se sirve desde `bilbao.eus`, así que se descarga desde el Mac (§2.3) | Campos y coordenadas, sin comprobar |
@@ -149,7 +149,7 @@ Open Data del Ayuntamiento de Bilbao, «Agenda Municipal de Bilbao»: <https://w
   - Geometría: el **polígono** del espacio ocupado (`Polygon` o `MultiPolygon`, a veces con z = 0; 2 sin geometría). Para un punto habría que tomar el centroide.
   - **No hay** descripción, versión en euskera, categoría, horario de texto, precio, idioma, imagen ni enlace.
 - **Antelación:** 156 registros futuros: 136 empiezan en las dos semanas siguientes, y el más lejano, el 6-6-2027 (una erromeria mensual de Errekalde).
-- **Licencia:** **sin comprobar**. La capa no aparece en el catálogo de Bilbao Open Data, y el visor de GeoBilbao no muestra condiciones de uso. Hay que confirmarla antes de publicar nada de esta capa.
+- **Licencia:** **sin comprobar**. La capa no aparece en el catálogo de Bilbao Open Data, y el visor de GeoBilbao no muestra condiciones de uso. El usuario encargó el 13-12-2026 usarla para ubicar eventos (solo el nombre del espacio, el centroide y la hora) con la licencia aún sin comprobar. Hay que confirmarla antes de publicar los eventos de la capa («En la calle», §8).
 - **Fixture:** `pipeline/tests/fixtures/geobilbao/Eventos.json`, la respuesta del 13-12-2026 (8:40) byte a byte.
 - **Comparación con KulturKlik y con el XML del 13-12-2026** (108 títulos distintos en 257 registros, clasificados a mano):
   - **En KulturKlik:** 8 títulos (33 registros). Dantza Plazetan, Panpin Dantza, Musika Berria, Iturfest, las casetas y la Neguko Azoka de Santo Tomás (dentro del programa), el Mercado de Navidad de Casilda Iturrizar y la exposición «Raíces del océano». Varios de ellos llegan de KulturKlik **sin lugar**, y aquí traen el sitio y la hora exactos: Musika Berria (Campa de los Ingleses), Iturfest (Iturribide 22 y Prim 47), y tres sesiones de Dantza Plazetan (Campa de Basarrate, frontón de Altamira, Blas de Otero 42).
@@ -157,6 +157,11 @@ Open Data del Ayuntamiento de Bilbao, «Agenda Municipal de Bilbao»: <https://w
   - **Nuevos, actos abiertos al público:** 52 títulos (87 registros). Por ejemplo: los Olentzeros de barrio (Otxarkoaga, Zabala, Santutxu, Uribarri, Basurto, San Ignacio…), los Conciertos de bolsillo de Deusto, Bilbao Altxatuz y el campeonato de aizkora, el alarde de euskal dantza de San Ignacio, la feria de artesanía Gabonart, los mercados periódicos del Arenal, el New York Christmas in Bilbao o un taller de RCP de Cruz Roja.
   - **Dudosos:** 11 títulos (19 registros), como actos escolares o campañas de comercio.
   - **No son eventos:** 36 títulos (117 registros): rodajes, iluminación, árboles, remolques, vallados, permisos de colegios, pantallas, mesas informativas.
+- **Clasificación guardada:** `pipeline/tools/clasificar_geobilbao.py`. **El pipeline no la usa todavía:** es la base de la futura capa «En la calle» (§8). Tiene dos partes:
+  - `REFERENCIA`: la clasificación a mano de esta exploración, por título;
+  - `clasificar()`: una regla general por palabras clave (`no_evento`, `dudoso` o `evento`), independiente de las otras fuentes. Primero descarta los permisos de uso («permiso», «baimena», «uso de la plaza»); luego marca como dudosos los actos escolares y algunos casos sueltos; y descarta el resto de no eventos (rodajes, iluminación, instalaciones, vallados, campañas…).
+  - En la fixture, la regla coincide con la referencia salvo en dos «ampliaciones» de permiso de exposiciones que ya publican KulturKlik y el XML. Lo comprueba `test_geobilbao.py`. Se ejecuta con `python3 pipeline/tools/clasificar_geobilbao.py [capa.json]`.
+- **Uso en el pipeline (vía 2):** solo para dar lugar, coordenadas y, a veces, hora a eventos de KulturKlik sin lugar (`pipeline/geobilbao.py`, §4.5).
 
 ---
 
@@ -258,8 +263,9 @@ Todo el HTML se limpia **en el pipeline** con la librería estándar de Python (
 Mac siempre encendido (launchd: scripts/programar-macos.sh → scripts/actualizar.sh)
   └─ pipeline Python (solo librería estándar)
        descarga KulturKlik (API, de hoy a 30 días) + XML ES + XML EU (+ JSON ES/EU para formato)
+       + capa Eventos de GeoBilbao (solo para ubicar)
        → normaliza → empareja ES/EU → fusiona XML y KulturKlik
-       → ubica (lugares.json → caché → Nominatim), «varios lugares» y lugar deducido → valida
+       → ubica (lugares.json → caché → Nominatim), «varios lugares», lugar deducido y GeoBilbao → valida
        → escribe site/data/eventos/<id>.json (fichas) + site/data/agenda.json (índice)
        → commit de site/data y data/geocache.json, y push a main
 GitHub Actions «Publicar» (en cada push a main)
@@ -290,8 +296,11 @@ Navegador
 │   ├─ normalize.py          # fechas, horas, títulos, HTML, categorías, desfiles y rutas
 │   ├─ match.py              # emparejamiento ES/EU y XML ↔ KulturKlik
 │   ├─ geocode.py            # lugares.json → caché → Nominatim; lugar deducido
+│   ├─ geobilbao.py          # capa Eventos de GeoBilbao: lugar y hora de eventos de KulturKlik sin lugar
+│   ├─ tools/
+│   │   └─ clasificar_geobilbao.py  # clasificación de la capa Eventos; no la usa el pipeline (base de «En la calle»)
 │   └─ tests/
-│       ├─ fixtures/         # muestras reales, byte a byte (kulturklik/ incluida)
+│       ├─ fixtures/         # muestras reales, byte a byte (kulturklik/ y geobilbao/ incluidas)
 │       └─ test_*.py         # unittest
 ├─ data/
 │   ├─ lugares.json          # curado: alias → nombre, coords, distrito y origen (osm, geobilbao, usuario)
@@ -315,7 +324,8 @@ Navegador
 ```
 python3 pipeline/build_data.py \
   [--es <url|fichero>] [--eu <url|fichero>] [--json <url|fichero>] [--json-eu <url|fichero>] \
-  [--kulturklik api|<directorio>|''] [--lugares data/lugares.json] [--geocache data/geocache.json] \
+  [--kulturklik api|<directorio>|''] [--geobilbao <url|fichero>|''] \
+  [--lugares data/lugares.json] [--geocache data/geocache.json] \
   --out site/data/agenda.json [--offline] [--today AAAA-MM-DD]
 ```
 
@@ -324,6 +334,7 @@ python3 pipeline/build_data.py \
   - `api` (por defecto) descarga el API;
   - un directorio lee las páginas en bruto (`kulturklik-AAAA-MM-pN.json`);
   - `''` omite KulturKlik.
+- `--geobilbao`: la capa Eventos de GeoBilbao (§2.4). Por defecto, el WFS; un fichero lee una descarga guardada; `''` omite el paso. Solo se usa si hay KulturKlik.
 - `--offline` no hace peticiones de geocodificación: usa solo `lugares.json` y la caché. La tarea del Mac **no** lo usa.
 - `--today` fija la fecha de referencia para los tests. Por defecto se usa la fecha de hoy en **Europe/Madrid**.
 - Antes de parsear se recortan los espacios y saltos iniciales: un feed llegó con líneas en blanco antes de `<?xml`. El parseo tolera errores.
@@ -336,10 +347,10 @@ python3 pipeline/build_data.py \
   - si no, solo con KulturKlik.
 
   Los eventos de KulturKlik conservan la ficha, el lugar y el distrito que les había añadido el XML. La raíz guarda la fecha de esos datos municipales en `fecha_ayuntamiento`. `actualizar.sh` vuelve a intentarlo, aunque ya se haya publicado hoy, si esa fecha no es la de hoy.
-- **Si fallan el XML EU o el JSON**, se publica con aviso.
+- **Si fallan el XML EU, el JSON o GeoBilbao**, se publica con aviso. Sin GeoBilbao, los eventos que habría ubicado se quedan sin ubicación.
 - **Validación** antes de escribir: categorías conocidas, fechas `AAAA-MM-DD`, campos del modelo (§4.4).
 - **Peticiones:** cada feed o página se pide una sola vez por ejecución, con timeout y hasta 2 reintentos con espera.
-- **Log de cada ejecución:** número de eventos, emparejados y no emparejados, lugares sin coordenadas, lugares deducidos, eventos de varios lugares, categorías desconocidas y avisos. En el Mac va a `~/Library/Logs/bilbao-agenda.log`.
+- **Log de cada ejecución:** número de eventos, emparejados y no emparejados, lugares sin coordenadas, lugares deducidos, eventos ubicados, de varios lugares o ambiguos con GeoBilbao, eventos de varios lugares, categorías desconocidas y avisos. En el Mac va a `~/Library/Logs/bilbao-agenda.log`.
 - **Tests:** `actualizar.sh` los pasa antes de regenerar, y «Publicar» antes de desplegar.
 
 ### 4.4 Modelo de datos (`site/data/agenda.json` + `site/data/eventos/<id>.json`)
@@ -374,7 +385,7 @@ El pipeline escribe primero las fichas, después el índice, y al final borra la
     "distrito": null,
     "coords": [43.2563, -2.9100],       // o null; nunca las del municipio
     "varios_lugares": false,            // festival, desfile o programa sin lugar único
-    "lugar_deducido": false,            // el lugar sale del título o la descripción
+    "lugar_deducido": false,            // el lugar sale del título o la descripción, o de GeoBilbao
     "inicio": "2026-12-10",
     "fin": "2026-12-10",
     "permanente": false,
@@ -422,6 +433,12 @@ Los eventos municipales llevan `estado`, `precio`, `web_url` y `entradas_url` a 
   - Si un alias está dentro de otro más largo, solo cuenta el largo.
   - No se deduce en los eventos de varios lugares ni en las rutas.
   - Se recalcula en cada ejecución.
+- **Lugar de GeoBilbao** (`pipeline/geobilbao.py`): a un evento de KulturKlik que sigue sin lugar tras la deducción, que no es de varios lugares ni una ruta y que dura 7 días o menos, se le busca su permiso en la capa Eventos (§2.4).
+  - **Coincidencia exigente:** algún día del evento cae dentro del permiso (en hora de Madrid; la capa viene en UTC); si el evento tiene hora de inicio, cae dentro del permiso (o hasta 30 minutos antes); y el título comparte al menos **dos palabras** de 4 letras o más con el del permiso, sin mayúsculas ni acentos y sin palabras genéricas (Bilbao, Navidad, 2026, programa, concierto…). Una palabra que empieza por otra de 5 letras o más cuenta («berria» ~ «berriaren»), y se cuentan las palabras del permiso, para que «Atxuri» y «Atxuriko» (ES y EU) sean una sola.
+  - **Un permiso que ya explica otro evento con lugar** (el mismo nombre de lugar, o a menos de 250 m de sus coordenadas, y que también coincide con él) no se usa: así se reparten las sesiones simultáneas de Dantza Plazetan.
+  - **Resultado:** un solo espacio → lugar = el `Emplazamiento` de GeoBilbao legible («Muelle Campa de los Ingleses», «Blas de Otero, 42») en ES y EU, coordenadas = centroide del polígono, `lugar_deducido: true` y sin distrito. Espacios distintos en momentos distintos → «Varios lugares». Espacios distintos a la vez → ambiguo, sin ubicación.
+  - **Hora:** solo si el evento es de un día, no tiene hora y todas las coincidencias empiezan a la misma hora en un permiso de 6 horas o menos (los largos incluyen montaje o son de varios días).
+  - **Nunca** se copia otro dato de la capa: ni la entidad solicitante, ni el expediente, ni el nombre del permiso, ni el distrito. Se recalcula en cada ejecución, y el log lista los ubicados, los de varios lugares y los ambiguos.
 - **«Varios lugares»:** solo en eventos sin lugar ni dirección, cuando son festival, desfile, recorrido o kalejira, o programa municipal. No es un fallo de los datos y no cuenta como «sin ubicación».
 - **Nominatim:**
   - Como máximo 1 petición por segundo y 30 por ejecución.
@@ -611,7 +628,7 @@ Hasta el 11-12-2026, las fases 1 a 4 fueron commits directos, y la 5 y la 6 se f
 | 4. Extras de UX | **Hecha** | `4a441fa` | `.ics`, compartir, cómo llegar, modo oscuro, PWA y estados |
 | 5. Publicación | **Hecha** | `15a0991`, `c82bec6`; bloqueo: `87e8a23` | GitHub Pages; por el bloqueo del Ayuntamiento, datos desde el Mac; estilo «botxero» (`05ee628`) |
 | 6. KulturKlik | **Hecha, salvo «Próximos días»** | `5379948`, `ce7e588`, `6d8c980`; PR #1–#7 | KulturKlik como fuente principal, fusión, categorías nuevas, índice y fichas, precio, entradas, estado, imágenes y actualización programada (§7.1) |
-| 7. GeoBilbao, festivos y capa práctica | **Pendiente** | — | §7.2 |
+| 7. GeoBilbao, festivos y capa práctica | **En curso:** capa Eventos explorada y usada para ubicar eventos de KulturKlik sin lugar | PR #11 y #12 | §7.2 |
 | 8. Planificar la visita | **Pendiente** | — | §7.3 |
 
 ### 7.1 Fase 6: KulturKlik
@@ -634,7 +651,7 @@ Hasta el 11-12-2026, las fases 1 a 4 fueron commits directos, y la 5 y la 6 se f
 
 ### 7.2 Fase 7: GeoBilbao, festivos y capa práctica
 
-1. **Primero, investigar la capa Eventos de GeoBilbao** («Para hoy» y «Próximamente»). **Explorada el 13-12-2026 (§2.4, PR #11):** son permisos de uso del espacio público, no la agenda municipal; la decisión, pendiente del usuario:
+1. **Primero, investigar la capa Eventos de GeoBilbao** («Para hoy» y «Próximamente»). **Explorada el 13-12-2026 (§2.4, PR #11):** son permisos de uso del espacio público, no la agenda municipal. **Decisión del usuario:** no sustituye al XML; se usa para ubicar eventos de KulturKlik sin lugar (vía 2, §4.5, hecho); la capa «En la calle» (vía 3) queda pendiente (§8):
    - qué campos trae y en qué formato vienen las fechas y las horas;
    - si es la agenda municipal completa o solo una parte;
    - si trae ids o enlaces que permitan emparejarla con el XML y con KulturKlik;
@@ -693,6 +710,8 @@ Prioridad: **A**, lo siguiente que conviene hacer; **B**, importante sin prisa; 
 | Vista **«Próximos días»** | A | 6 (la cierra) | Se dejó para un PR propio: una pestaña más cambia la navegación del móvil y merece su propio diseño |
 | **Textos en euskera con `_revisar`** | B | — | Quedan 23 claves en `site/i18n/eu.json`: `app.tagline`, `status.stale`, `status.offline`, `status.cached`, `badge.until`, `date.until`, `slot.started`, `empty.day`, `view.label`, `detail.call`, `detail.soldOut`, `detail.web`, `detail.loadError`, `detail.notFound`, `detail.copyFail`, `estado.aplazado.notice`, `estado.cancelado.notice`, `estado.agotado`, `map.noLocation`, `map.missing.one`, `map.missing.other`, `map.includePermanent`, `map.attribution` |
 | **Recordar el lugar de un evento de KulturKlik** cuando desaparece el evento municipal con el que emparejaba | B | 7 | Hoy el lugar que aporta el XML solo se conserva si el feed municipal entero falla (§4.3). Si el feed responde pero ese evento ya no está (por ejemplo, era de varios días y el XML ya no lo trae), el evento de KulturKlik pierde el lugar |
+| **Capa «En la calle»** con los actos de la capa Eventos de GeoBilbao que no están en KulturKlik ni en el XML (vía 3) | B | 7 | **A la espera de confirmar la licencia** de la capa (§2.4). Lo que se sabe: el 13-12-2026 eran 52 títulos nuevos (87 registros) de 108, como los Olentzeros de barrio, Bilbao Altxatuz o los mercados del Arenal. Hay que filtrar los no eventos con `pipeline/tools/clasificar_geobilbao.py` (la regla `clasificar()`), quitar lo que ya está en KulturKlik o en el XML, juntar los registros de un mismo acto y hacer legibles los títulos en mayúsculas. No hay euskera, descripción, enlace, precio ni categoría, y el solicitante no se publica nunca. Encajaría como sección discreta o solo en el mapa |
+| **Página con todo ordenado por fecha** (icono de calendario) | C | — | Una vista que liste todos los eventos publicados, día a día, desde un icono de calendario |
 | Los 5 eventos tipo **sin ubicación** (Candlelight, «Plot Twist», CVCEPHOTO…) | C | — | No traen lugar en KulturKlik ni nombran ninguno. No hay acción posible salvo un dato nuevo de las fuentes |
 | **Histórico diario de los datos en bruto** | C | 7 | Idea de la revisión inicial, sin hacer. Guardar cada día los XML y las páginas de KulturKlik ayudaría a depurar y a tener fixtures nuevas. **Propuesta, pendiente de que la apruebe el usuario:** guardarlos en una rama aparte, `datos-brutos`, que no se publica. Así no engordan `main` ni la web. «Sin histórico» (§1) se refiere a los eventos pasados en la web, así que no choca con ella |
 | **Páginas HTML estáticas** para buscadores y vistas previas al compartir | C | 8 | Sin hacer. Hoy todo es una única página: compartir un evento enseña la vista previa genérica |
@@ -706,7 +725,7 @@ Prioridad: **A**, lo siguiente que conviene hacer; **B**, importante sin prisa; 
 **Preguntas abiertas:**
 
 - **Nombre de la web**, ahora que va camino de ser una guía y no solo una agenda (§1).
-- Licencia de cada capa de GeoBilbao, del calendario laboral y de la Agenda turística de Euskadi (§2).
+- Licencia de cada capa de GeoBilbao (en especial la capa Eventos, que ya se usa para ubicar), del calendario laboral y de la Agenda turística de Euskadi (§2).
 - Si se aprueba la rama `datos-brutos` para el histórico de los datos en bruto (§8).
 - Significado de los códigos de idioma `VI`, `OO` y `VS` de KulturKlik (§2.2).
 
@@ -858,3 +877,4 @@ Ideas que no están en el plan (§7) ni en los pendientes (§8):
 | 2026-12-12 | Fuentes previstas con URL, formato y licencia conocidos (calendario laboral de Euskadi, Lugares de interés turístico de Bilbao, Agenda turística de Euskadi); lo no verificado queda como «sin comprobar». GeoBilbao: cartografía base CC BY 4.0 (IGN y Ayuntamiento) y datos de capa probablemente CC BY 3.0 ES, sin comprobar capa por capa. Los comentarios del código que citaban §7.1.x apuntan ya a la numeración nueva. Histórico de datos en bruto: propuesta de rama aparte `datos-brutos`, sin publicar, pendiente de aprobación |
 | 2026-12-12 | **Entradas agotadas** como estado `agotado`: «AGOTADAS», «AGOTADO», «SOLD OUT» o «AGORTUTA» en el título o el precio, solo si la marca va sola (todo el texto, entre paréntesis o corchetes al principio o al final, o tras un guion). Se quita del título y del precio (`15 € (AGOTADAS)` → `15 €`). Un pase agotado de varios (`27 / 32 € (viernes AGOTADAS)`, caso real de las fixtures) no marca el evento y deja el precio tal cual. Un título que es solo la palabra («Sold Out») se conserva. Con varios estados gana el más grave (cancelado > aplazado > agotado). Etiqueta «Agotadas» / «Agortuta» con borde y texto en el color del texto; sin aviso bajo el título. El botón de entradas pasa a «Agotadas · ver en la web», secundario, porque la web de venta puede haber liberado entradas. **Web del evento:** la ficha enlaza `web_url` tras las entradas con el texto «Web del evento» / «Ekitaldiaren webgunea», en lugar de «web del organizador», porque la URL de KulturKlik es a veces la del teatro o la sala, la de una plataforma de venta (Fever, reservaentradas) o un PDF. Si coincide con la de compra (pasa en 111 de los 333 eventos con las dos en las fixtures), solo se muestra el botón de entradas. **Imagen** decorativa (`alt=""`); se quita `detail.imageAlt`. Workflow «Tests» (`tests.yml`) en cada PR contra `main`, con Python 3.12 y sin desplegar. `main` protegida desde hoy con el *ruleset* «Proteger main» (*Restrict deletions* y *Block force pushes*, sin exigir PR para no bloquear la tarea del Mac). `sw.js` pasa a `VERSION` v7 |
 | 2026-12-13 | **Capa Eventos de GeoBilbao, explorada:** está en el WFS `OyS_UsoEspacioPublico` (no en `BilbaoTik_Geobilbao`), y «Para hoy» y «Próximamente» son las clases de su leyenda (`Vigente` 1 o 0). No es la agenda municipal, sino las autorizaciones de uso del espacio público: 257 registros y 108 títulos, de los que 8 están en KulturKlik, 1 en el XML, 52 son actos nuevos abiertos al público, 11 son dudosos y 36 no son eventos. Sin descripción, euskera, enlace ni categoría; fechas en UTC; polígonos; licencia sin comprobar. Responde desde GitHub Actions (HTTP 200, también `BilbaoTik_Geobilbao`), con un paso temporal ya retirado. `Solicitante` no se publicará nunca. Fixture en `pipeline/tests/fixtures/geobilbao/Eventos.json`. **No sustituye al XML.** Integración sin decidir (§7.2) |
+| 2026-12-13 | **Lugar de GeoBilbao (vía 2):** la capa Eventos (`OyS_UsoEspacioPublico`) se descarga en cada ejecución y da lugar, coordenadas (centroide del polígono) y, a veces, hora a los eventos cortos (7 días o menos) de KulturKlik que siguen sin lugar tras la deducción del texto. Coincidencia: mismo día, hora dentro del permiso (30 min de margen) y dos palabras del título en común (normalizadas, sin genéricas; prefijos de 5 letras por las declinaciones). Un permiso que ya explica otro evento con lugar (mismo nombre o < 250 m) no se usa. Un espacio → `lugar_deducido: true`; espacios distintos en momentos distintos → «Varios lugares»; a la vez → ambiguo, sin ubicación. Solo se publican el espacio, el centroide y la hora: nunca el solicitante ni otro campo. Si GeoBilbao no responde, se publica sin este paso (`--geobilbao ''` lo omite). Con los datos reales del 13-12-2026 ubica 4 eventos (3 sesiones de Dantza Plazetan y Musika Berria); los de hoy sin ubicación siguen siendo 23 y el total baja de 56 a 52. **Iturfest** no queda en un solo lugar: es un festival (ya «Varios lugares») y en GeoBilbao ocupa dos espacios en días distintos. Licencia de la capa aún sin comprobar. Clasificación de la exploración guardada en `pipeline/tools/clasificar_geobilbao.py` (no la usa el pipeline). Pendientes nuevos en §8: capa «En la calle» (B, a la espera de la licencia) y página con todo ordenado por fecha (C) |

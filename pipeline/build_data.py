@@ -5,6 +5,7 @@ Uso (SPECS §4.2):
   python3 pipeline/build_data.py --es <url|fichero> --eu <url|fichero>
       [--json <url|fichero>] [--json-eu <url|fichero>]
       [--kulturklik api|<directorio>|'']
+      [--geobilbao <url|fichero>|'']   # capa Eventos de GeoBilbao, solo para ubicar (SPECS §4.5)
       --out site/data/agenda.json [--offline] [--today AAAA-MM-DD]
 
 Si falla KulturKlik, no se escribe nada y se sale con código 1, para que la web
@@ -31,6 +32,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import geobilbao  # noqa: E402
 from geocode import Geocoder, deduce_place, in_bilbao  # noqa: E402
 import kulturklik  # noqa: E402
 from match import match_events, match_sources  # noqa: E402
@@ -114,6 +116,10 @@ class Report:
     municipal_only: list[str] = field(default_factory=list)
     multi_venue: int = 0
     deduced: list[tuple[str, str]] = field(default_factory=list)  # título → lugar deducido del texto
+    geobilbao_permits: int | None = None  # None = capa Eventos de GeoBilbao no usada
+    geobilbao_placed: list[tuple[str, str]] = field(default_factory=list)  # título → espacio de GeoBilbao
+    geobilbao_multi: list[str] = field(default_factory=list)
+    geobilbao_ambiguous: list[str] = field(default_factory=list)
     saved_municipal: tuple[str, int, int] | None = None  # feed ES caído: (fecha, reutilizados, terminados)
     warnings: list[str] = field(default_factory=list)
 
@@ -142,6 +148,13 @@ class Report:
             out.append(f"- En varios lugares (programas e itinerantes): {self.multi_venue}")
             out.append(f"- Lugar deducido del título o la descripción: {len(self.deduced)}")
             out += [f"  - «{t}» → {p}" for t, p in self.deduced]
+        if self.geobilbao_permits is not None:
+            out.append(f"- GeoBilbao (capa Eventos, {self.geobilbao_permits} permisos): "
+                       f"{len(self.geobilbao_placed)} ubicados, {len(self.geobilbao_multi)} en varios lugares, "
+                       f"{len(self.geobilbao_ambiguous)} ambiguos (sin ubicación)")
+            out += [f"  - «{t}» → {p}" for t, p in self.geobilbao_placed]
+            out += [f"  - «{t}» → varios lugares" for t in self.geobilbao_multi]
+            out += [f"  - «{t}» → ambiguo" for t in self.geobilbao_ambiguous]
         if self.saved_municipal:
             day, kept, expired = self.saved_municipal
             out.append(f"- ⚠️ Sin feed municipal: se reutilizan {kept} eventos municipales de la publicación "
@@ -387,18 +400,52 @@ def is_multi_venue(event: dict) -> bool:
     return event["fuente"] == "ayuntamiento" and event["categoria"] == "programas"
 
 
-def locate_events(events: list[dict], geocoder: Geocoder, report: Report) -> None:
+def _deducible(event: dict) -> bool:
+    """Evento de KulturKlik sin lugar al que se le puede deducir uno: no en los de varios
+    lugares ni en las rutas, cuyo texto nombra sitios de paso."""
+    return (event["fuente"] == "kulturklik" and not event["lugar"] and not event["varios_lugares"]
+            and not any(is_route_title(t) for t in (event["titulo"] or {}).values()))
+
+
+def place_from_geobilbao(events: list[dict], permits: list[geobilbao.Permit], report: Report) -> None:
+    """Lugar, coordenadas y, a veces, hora de la capa Eventos de GeoBilbao para los eventos
+    cortos de KulturKlik que siguen sin lugar (SPECS §4.5). Solo se copian el espacio, su
+    centroide y la hora: ningún otro dato de la capa."""
+    others = [e for e in events if e["lugar"]]
+    for event in events:
+        if not (_deducible(event) and geobilbao.eligible(event)):
+            continue
+        result = geobilbao.locate(event, permits, others)
+        title = event["titulo"]["es"] if event["titulo"] else event["id"]
+        if result is None:
+            continue
+        if result.ambiguo:
+            report.geobilbao_ambiguous.append(title)
+        elif result.varios:
+            event["varios_lugares"] = True
+            report.geobilbao_multi.append(title)
+        else:
+            event["lugar"] = _bilingual(result.lugar, result.lugar)
+            event["coords"] = list(result.coords)
+            event["distrito"] = None
+            event["lugar_deducido"] = True
+            if result.hora:
+                event["hora_inicio"], event["hora_fin"] = result.hora
+                event["hora_texto"] = "-".join(result.hora)
+            report.geobilbao_placed.append((title, result.lugar))
+
+
+def locate_events(events: list[dict], geocoder: Geocoder, report: Report,
+                  permits: list[geobilbao.Permit] | None = None) -> None:
     """Lugar y coordenadas de cada evento (SPECS §4.5).
 
     Un evento de KulturKlik sin lugar toma el lugar curado que nombre su título o su
-    descripción, si nombran exactamente uno (y queda marcado como deducido). No en los de
-    varios lugares ni en las rutas, cuyo texto nombra sitios de paso.
+    descripción, si nombran exactamente uno (y queda marcado como deducido). Si sigue sin
+    lugar, se busca en la capa Eventos de GeoBilbao (place_from_geobilbao).
     """
     for event in events:
         event["varios_lugares"] = is_multi_venue(event)
-        titles = (event["titulo"] or {}).values()
-        if (event["fuente"] == "kulturklik" and not event["lugar"] and not event["varios_lugares"]
-                and not any(is_route_title(t) for t in titles)):
+        if _deducible(event):
             texts = [t for field_ in ("titulo", "descripcion_html") for t in (event[field_] or {}).values() if t]
             place = deduce_place([html_to_text(t) for t in texts], geocoder.places)
             if place:
@@ -406,6 +453,8 @@ def locate_events(events: list[dict], geocoder: Geocoder, report: Report) -> Non
                 event["lugar_deducido"] = True
                 report.deduced.append((event["titulo"]["es"] if event["titulo"] else event["id"], place["nombre"]))
         event["coords"], event["distrito"] = geocoder.locate(event)
+    if permits is not None:
+        place_from_geobilbao(events, permits, report)
     report.multi_venue = sum(1 for e in events if e["varios_lugares"])
 
 
@@ -420,6 +469,7 @@ def build_agenda(
     geocoder: Geocoder | None = None,
     kk_items: list[dict] | None = None,
     saved: SavedMunicipal | None = None,
+    permits: list[geobilbao.Permit] | None = None,
 ) -> dict:
     report.total_es = len(es_events)
     pairs = match_events(es_events, eu_events) if eu_events else [None] * len(es_events)
@@ -461,7 +511,8 @@ def build_agenda(
         sources = [KK_SOURCE_INFO, SOURCE_INFO]
 
     if geocoder:
-        locate_events(events, geocoder, report)
+        report.geobilbao_permits = None if permits is None else len(permits)
+        locate_events(events, geocoder, report, permits)
 
     events.sort(key=_sort_key)
     report.published = len(events)
@@ -647,6 +698,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--offline", action="store_true", help="sin peticiones a Nominatim: solo lugares.json y la caché")
     parser.add_argument("--lugares", type=Path, default=DEFAULT_PLACES, help="lugares curados (JSON)")
     parser.add_argument("--geocache", type=Path, default=DEFAULT_GEOCACHE, help="caché de Nominatim (JSON)")
+    parser.add_argument("--geobilbao", default=geobilbao.URL,
+                        help="capa Eventos de GeoBilbao (URL o fichero), para ubicar eventos de KulturKlik sin lugar ('' para omitir)")
     parser.add_argument("--today", type=date.fromisoformat, help="fecha de referencia AAAA-MM-DD (Europe/Madrid por defecto)")
     args = parser.parse_args(argv)
 
@@ -694,7 +747,12 @@ def main(argv: list[str] | None = None) -> int:
 
     # Feed ES caído (y KulturKlik bien): se reutilizan los eventos municipales de la última publicación
     saved = saved_municipal(Path(args.out), today, report) if not es_events else None
-    agenda = build_agenda(es_events, eu_events, extras_es, extras_eu, today, now, report, geocoder, kk_items, saved)
+    # Si GeoBilbao no responde, se publica igual, sin este paso
+    permits = None
+    if kk_items is not None and geocoder:
+        permits = _load_optional(args.geobilbao, lambda raw: geobilbao.parse_permits(raw, in_bilbao), "GeoBilbao", report)
+    agenda = build_agenda(es_events, eu_events, extras_es, extras_eu, today, now, report, geocoder, kk_items, saved,
+                          permits)
     errors = validate_agenda(agenda)
     if errors or not agenda["eventos"]:
         report.warnings += errors or ["Ningún evento válido tras normalizar"]
