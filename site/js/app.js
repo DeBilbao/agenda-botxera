@@ -343,7 +343,7 @@ async function shareEvent(event) {
 // ---------- Tema claro / oscuro ----------
 
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
-const THEME_KEY = 'agenda-bilbao:theme';
+const THEME_KEY = 'agenda-botxera:theme';
 
 function isDark() {
   const theme = document.documentElement.dataset.theme;
@@ -573,6 +573,7 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch((error) => console.warn('Service worker:', error));
     // La web se publicaba en /bilbao-agenda/. Aquel service worker sigue sirviendo la app vieja
     // desde su caché aunque la dirección dé 404, así que se da de baja (solo ese ámbito).
+    // Se puede quitar a partir de marzo de 2027.
     navigator.serviceWorker.getRegistrations()
       .then((registrations) => registrations
         .filter((registration) => registration.scope.endsWith('/bilbao-agenda/'))

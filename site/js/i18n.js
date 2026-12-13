@@ -1,7 +1,7 @@
 // Textos de la interfaz (SPECS §5.6). Los textos viven en i18n/*.json.
 
 export const LANGS = ['es', 'eu'];
-const STORAGE_KEY = 'agenda-bilbao:lang';
+const STORAGE_KEY = 'agenda-botxera:lang';
 
 const dicts = {};
 let current = 'es';

@@ -77,11 +77,11 @@ Como el XML municipal solo se puede descargar desde fuera de la nube, **todo se 
 
 ## Actualización de los datos
 
-- **launchd en un Mac siempre encendido.** `scripts/programar-macos.sh` instala el LaunchAgent `io.github.debilbao.bilbao-agenda`, que ejecuta `scripts/actualizar.sh` a estas horas:
+- **launchd en un Mac siempre encendido.** `scripts/programar-macos.sh` instala el LaunchAgent `io.github.debilbao.agenda-botxera`, que ejecuta `scripts/actualizar.sh` a estas horas:
   - **7:30 y 10:30**, sin forzar. La segunda es un reintento: no hace nada si los datos ya son de hoy.
   - **13:30**, con `--forzar`, para recoger lo que el Ayuntamiento añade por la mañana.
-- **Clon dedicado** en `~/Servicios/bilbao-agenda`, en `main` y con la identidad de git local. **No se trabaja en él.**
-- **Registro** en `~/Library/Logs/bilbao-agenda.log`, recortado a 5000 líneas.
+- **Clon dedicado** en `~/Servicios/agenda-botxera`, en `main` y con la identidad de git local. **No se trabaja en él.**
+- **Registro** en `~/Library/Logs/agenda-botxera.log`, recortado a 5000 líneas.
 - **Opciones:** `scripts/programar-macos.sh --probar` la lanza ahora y enseña el registro; `--quitar` la desinstala.
 - `actualizar.sh` pasa los tests, regenera los datos, hace commit de `site/data/` y `data/geocache.json` y hace push a `main`. Ese push dispara «Publicar».
 
