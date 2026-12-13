@@ -8,7 +8,7 @@
 // - Teselas de OSM y otros orígenes: no pasan por aquí.
 // Sube VERSION al cambiar la lista SHELL o el formato de los datos.
 
-const VERSION = 'v12'; // v12: sin foco visible al cerrar la ficha con puntero (Safari)
+const VERSION = 'v13'; // v13: con puntero, el foco vuelve a la lista al cerrar la ficha (Safari)
 const SHELL_CACHE = `agenda-shell-${VERSION}`;
 const DATA_CACHE = 'agenda-data';
 const DATA_PATH = 'data/agenda.json';

@@ -201,31 +201,19 @@ function renderFilterUIs() {
 
 // ---------- Ficha de detalle ----------
 
-// Al cerrar la ficha, el foco vuelve a su tarjeta (o a la lista si ya no está).
-// Si se cerró con el ratón o el dedo, vuelve igual (VoiceOver no pierde el sitio), pero sin
-// recuadro: Safari marca :focus-visible aunque el foco lo mueva el código. La marca
-// data-pointer-focus lo oculta hasta que la tarjeta pierde el foco o se pulsa una tecla.
+// Al cerrar la ficha con el teclado, el foco vuelve a su tarjeta (o a la lista si ya no está).
+// Con el ratón o el dedo vuelve a la lista, sin desplazarla: Safari marca :focus-visible en la
+// tarjeta aunque el foco lo mueva el código, y ni focusVisible: false ni ocultarlo con :has()
+// lo evitan. La lista (.list:focus) no se dibuja con recuadro en ningún navegador.
 function restoreFocus() {
   const id = lastDetailId;
   lastDetailId = null;
+  if (lastInput === 'pointer') {
+    els.list.focus({ preventScroll: true });
+    return;
+  }
   const link = id && document.querySelector(`.card__link[data-event="${CSS.escape(id)}"]`);
-  if (!link) {
-    els.list.focus({ preventScroll: false });
-    return;
-  }
-  if (lastInput !== 'pointer') {
-    link.focus({ preventScroll: true });
-    return;
-  }
-  link.dataset.pointerFocus = '';
-  const unmark = () => {
-    delete link.dataset.pointerFocus;
-    link.removeEventListener('blur', unmark);
-    document.removeEventListener('keydown', unmark, true);
-  };
-  link.addEventListener('blur', unmark, { once: true });
-  document.addEventListener('keydown', unmark, { once: true, capture: true });
-  link.focus({ preventScroll: true, focusVisible: false });
+  (link || els.list).focus({ preventScroll: Boolean(link) });
 }
 
 // ---------- Fichas (data/eventos/<id>.json) ----------
