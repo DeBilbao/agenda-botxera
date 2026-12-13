@@ -218,8 +218,8 @@ Hay una sola tarea: como launchd no admite argumentos distintos por hora, el scr
 Se ejecuta desde un **clon dedicado** solo a esto, que no se usa para desarrollar. Tiene que estar fuera de Documentos, Escritorio, Descargas e iCloud, porque launchd no puede leer esas carpetas:
 
 ```bash
-git clone https://github.com/DeBilbao/agenda-botxera.git ~/Servicios/bilbao-agenda
-cd ~/Servicios/bilbao-agenda
+git clone https://github.com/DeBilbao/agenda-botxera.git ~/Servicios/agenda-botxera
+cd ~/Servicios/agenda-botxera
 git config user.name "DeBilbao"
 git config user.email "33664199+DeBilbao@users.noreply.github.com"
 scripts/programar-macos.sh            # instala (o reinstala) la tarea
@@ -234,7 +234,7 @@ Antes de instalar, el script comprueba que:
 - La tarea encontrará un `python3` ≥ 3.11. launchd usa un `PATH` mínimo, así que el script guarda en la tarea las carpetas de `python3`, `git` y `gh` que se usan en la terminal.
 - `git push` funciona **sin pedir credenciales**. Lo comprueba con un push de prueba (`--dry-run`) en el mismo entorno que tendrá launchd. Si falla, propone `gh auth login` + `gh auth setup-git`, o pasar el remoto a SSH con la clave en el llavero.
 
-El registro de cada ejecución, con fecha, hora, tipo de pasada (reintento o forzada) y código de salida, se guarda en `~/Library/Logs/bilbao-agenda.log` (se queda con las últimas 5000 líneas). También se ve en la app Consola.
+El registro de cada ejecución, con fecha, hora, tipo de pasada (reintento o forzada) y código de salida, se guarda en `~/Library/Logs/agenda-botxera.log` (se queda con las últimas 5000 líneas). También se ve en la app Consola.
 
 Como esta tarea hace commits en `main` varias veces al día, antes de trabajar en otro clon haz `git pull`.
 
@@ -274,19 +274,38 @@ La URL de Pages depende del nombre del repo (`https://<usuario>.github.io/<repo>
 
 1. **Preparar el PR** con las URLs nuevas (paso 4 de la guía anterior, más README, SPECS y AGENTS), `VERSION` del service worker subida y, en `site/js/app.js`, la baja del service worker del ámbito viejo: si no, quien vuelva a la dirección antigua sigue viendo la app vieja desde la caché, con los datos congelados, en vez de un 404. Se puede preparar antes de renombrar: GitHub redirige los push del nombre viejo al nuevo.
 2. **Renombrar**, lejos de las horas de la tarea del Mac (7:30, 10:30 y 13:30): **Settings → General → Repository name** → **Rename**. Desde ese momento la URL antigua da 404 y la web se sirve en la nueva, con los enlaces internos viejos hasta fusionar el PR.
-3. **Cambiar el remoto** en cada clon (el de trabajo y `~/Servicios/bilbao-agenda`), y también en OpenCode y en la configuración del proyecto de Claude:
+3. **Cambiar el remoto** en cada clon (el de trabajo y `~/Servicios/agenda-botxera`), y también en OpenCode y en la configuración del proyecto de Claude:
    ```bash
    git remote set-url origin https://github.com/DeBilbao/agenda-botxera.git
    git ls-remote origin main
    ```
 4. **Fusionar el PR** (`gh pr merge <n> --merge --delete-branch --repo DeBilbao/agenda-botxera`) y hacer `git switch main && git pull --ff-only`.
 5. **Comprobar** que **Settings → Pages** sigue en «GitHub Actions», que «Publicar» termina en verde y que la web nueva funciona, también en Safari y en el iPhone.
-6. **Tarea del Mac:** no hace falta reinstalarla (la carpeta, la etiqueta del LaunchAgent y el registro no cambian). Para comprobarla: `~/Servicios/bilbao-agenda/scripts/programar-macos.sh --probar`.
-7. **Avisar** a quien usaba la dirección vieja. El idioma y el tema se conservan (mismo origen y mismas claves de `localStorage`), pero quien instaló la app en la pantalla de inicio tiene que borrarla y volver a añadirla desde la dirección nueva.
+6. **Tarea del Mac:** la carpeta del clon, la etiqueta del LaunchAgent y el registro siguen el nombre del repositorio. Si cambian, sigue los pasos de [Mover la tarea del Mac a otro nombre](#mover-la-tarea-del-mac-a-otro-nombre).
+7. **Avisar** a quien usaba la dirección vieja. El idioma y el tema se conservan (mismo origen, y la app migra las claves de `localStorage` si cambian de nombre), pero quien instaló la app en la pantalla de inicio tiene que borrarla y volver a añadirla desde la dirección nueva.
 
 Ojo:
 - Si el nombre nuevo coincide con el **antiguo nombre de otro repo** tuyo, GitHub redirige a ese otro repo hasta que el renombrado se completa. Antes de hacer push, comprueba que `git ls-remote origin` muestra tu `main`.
 - Si algún día se crea un repositorio con un **nombre viejo** (`bilbao-agenda`, por ejemplo), GitHub deja de redirigir ese nombre al repo renombrado. Antes, cambia los remotos de todos los clones.
+
+#### Mover la tarea del Mac a otro nombre
+
+Cuando cambian `LABEL`, `LOG` y `SUGGESTED` en `scripts/programar-macos.sh`, el nombre anterior va en `OLD_LABEL` y `OLD_LOG`: al instalar, el script quita la tarea vieja y pone el registro viejo delante del nuevo. Hazlo todo seguido, lejos de las horas de la tarea (7:30, 10:30 y 13:30). Con los nombres del último cambio (`bilbao-agenda` → `agenda-botxera`):
+
+1. Fusiona el PR que cambia los nombres y actualiza el clon de trabajo (`git switch main && git pull --ff-only`).
+2. Comprueba que la tarea no está en marcha: `launchctl print gui/$(id -u)/io.github.debilbao.bilbao-agenda | grep state` tiene que decir `state = not running`.
+3. Actualiza el clon de la tarea y cámbiale el nombre a la carpeta:
+   ```bash
+   git -C ~/Servicios/bilbao-agenda pull --ff-only
+   mv ~/Servicios/bilbao-agenda ~/Servicios/agenda-botxera
+   git -C ~/Servicios/agenda-botxera remote -v
+   ```
+4. Instala la tarea desde la carpeta nueva y pruébala:
+   ```bash
+   ~/Servicios/agenda-botxera/scripts/programar-macos.sh
+   ~/Servicios/agenda-botxera/scripts/programar-macos.sh --probar
+   ```
+5. Comprueba que solo queda la nueva: `launchctl list | grep debilbao`, `ls ~/Library/LaunchAgents | grep debilbao` y `ls ~/Library/Logs | grep -i agenda`.
 
 ### Dominio propio (opcional)
 

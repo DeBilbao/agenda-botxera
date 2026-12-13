@@ -26,7 +26,7 @@ Esto complementa `AGENTS.md`. Si cambia una regla técnica general, edita `AGENT
    ```
    **No uses nunca la identidad global**: es de trabajo y el repositorio es público.
 3. Lee SPECS §7 (plan), §8 (pendientes) y las últimas filas de §12.
-4. `~/Servicios/bilbao-agenda` es el clon de la tarea programada del Mac. **No se trabaja en él.**
+4. `~/Servicios/agenda-botxera` es el clon de la tarea programada del Mac. **No se trabaja en él.**
 
 ### Flujo de git
 

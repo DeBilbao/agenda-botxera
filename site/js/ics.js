@@ -96,6 +96,8 @@ export function buildIcs(event, texts, now = new Date()) {
   const timed = event.inicio === event.fin && /^\d{1,2}:\d{2}$/.test(event.hora_inicio || '');
   if (timed) lines.push(...VTIMEZONE);
 
+  // El dominio del UID se queda con el nombre antiguo a propósito: si cambia, los calendarios
+  // duplican los eventos que ya tenían (SPECS §12).
   lines.push('BEGIN:VEVENT', `UID:${event.id}@agenda-bilbao`, `DTSTAMP:${utcStamp(now)}`);
   if (timed) {
     const start = toMinutes(event.hora_inicio);

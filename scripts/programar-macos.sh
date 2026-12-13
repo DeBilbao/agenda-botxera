@@ -9,24 +9,31 @@
 # Tiene que ejecutarse desde un clon dedicado solo a esto, fuera de Documentos,
 # Escritorio, Descargas e iCloud (launchd no puede leer esas carpetas). Por ejemplo:
 #
-#   git clone https://github.com/DeBilbao/agenda-botxera.git ~/Servicios/bilbao-agenda
-#   ~/Servicios/bilbao-agenda/scripts/programar-macos.sh
+#   git clone https://github.com/DeBilbao/agenda-botxera.git ~/Servicios/agenda-botxera
+#   ~/Servicios/agenda-botxera/scripts/programar-macos.sh
 #
 # Uso:  scripts/programar-macos.sh            # instala (o reinstala) la tarea
 #       scripts/programar-macos.sh --probar   # la lanza ahora y enseña el registro
 #       scripts/programar-macos.sh --quitar   # la desinstala (el registro se conserva)
 #
-# Registro: ~/Library/Logs/bilbao-agenda.log
+# Registro: ~/Library/Logs/agenda-botxera.log
+#
+# Al instalar o quitar, también quita la tarea con el nombre anterior (bilbao-agenda), y al
+# instalar junta su registro con el nuevo.
 
 set -euo pipefail
 
-LABEL="io.github.debilbao.bilbao-agenda"
+LABEL="io.github.debilbao.agenda-botxera"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
-LOG="$HOME/Library/Logs/bilbao-agenda.log"
+LOG="$HOME/Library/Logs/agenda-botxera.log"
 LOG_MAX_LINES=5000
 HOURS=("7:30" "10:30" "13:30")
 FORCE_FROM="13:30" # desde esta hora (la del Mac), la pasada usa --forzar
-SUGGESTED="$HOME/Servicios/bilbao-agenda"
+SUGGESTED="$HOME/Servicios/agenda-botxera"
+# Nombres anteriores al 13-12-2026: install() y --quitar quitan esa tarea; install() junta su registro.
+OLD_LABEL="io.github.debilbao.bilbao-agenda"
+OLD_PLIST="$HOME/Library/LaunchAgents/$OLD_LABEL.plist"
+OLD_LOG="$HOME/Library/Logs/bilbao-agenda.log"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 SELF="$ROOT/scripts/programar-macos.sh"
@@ -38,7 +45,7 @@ fail() { printf '✖ %s\n' "$*" >&2; exit 1; }
 
 usage() { echo "Uso: $0 [--probar | --quitar]" >&2; exit 2; }
 
-is_loaded() { launchctl print "$DOMAIN/$LABEL" >/dev/null 2>&1; }
+is_loaded() { launchctl print "$DOMAIN/${1:-$LABEL}" >/dev/null 2>&1; }
 
 # ¿Toca pasada forzada? Compara HHMM (sin ceros a la izquierda: 0930 → 930).
 is_force_time() { [ "$((10#$(date +%H%M)))" -ge "$((10#${FORCE_FROM/:/}))" ]; }
@@ -131,6 +138,27 @@ check_push() {
 
 # ---------- Instalar, probar y quitar ----------
 
+# Quita la tarea con el nombre anterior, si sigue instalada.
+remove_old_task() {
+  local removed=""
+  if is_loaded "$OLD_LABEL"; then launchctl bootout "$DOMAIN/$OLD_LABEL" 2>/dev/null || true; removed=1; fi
+  if [ -f "$OLD_PLIST" ]; then rm "$OLD_PLIST"; removed=1; fi
+  if [ -n "$removed" ]; then ok "Tarea antigua $OLD_LABEL quitada."; fi
+}
+
+# Junta el registro anterior con el nuevo: el viejo va delante, porque es anterior.
+merge_old_log() {
+  [ -f "$OLD_LOG" ] || return 0
+  mkdir -p "$(dirname "$LOG")"
+  {
+    cat "$OLD_LOG"
+    if [ -f "$LOG" ]; then cat "$LOG"; fi
+  } | tail -n "$LOG_MAX_LINES" >"$LOG.tmp"
+  mv "$LOG.tmp" "$LOG"
+  rm "$OLD_LOG"
+  ok "Registro antiguo ($OLD_LOG) unido a $LOG."
+}
+
 write_plist() {
   local intervals="" h m
   for t in "${HOURS[@]}"; do
@@ -180,6 +208,8 @@ install() {
   check_push
 
   say "Instalando la tarea programada…"
+  remove_old_task
+  merge_old_log
   write_plist
   if is_loaded; then launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true; fi
   launchctl bootstrap "$DOMAIN" "$PLIST" || fail "launchctl no ha podido cargar $PLIST"
@@ -221,6 +251,7 @@ probe() {
 }
 
 uninstall() {
+  remove_old_task
   if is_loaded; then launchctl bootout "$DOMAIN/$LABEL" && ok "Tarea descargada."; fi
   if [ -f "$PLIST" ]; then rm "$PLIST" && ok "Borrado $PLIST."; fi
   ok "Tarea quitada. El registro se conserva en $LOG."

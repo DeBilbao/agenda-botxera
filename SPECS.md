@@ -350,7 +350,7 @@ python3 pipeline/build_data.py \
 - **Si fallan el XML EU, el JSON o GeoBilbao**, se publica con aviso. Sin GeoBilbao, los eventos que habría ubicado se quedan sin ubicación.
 - **Validación** antes de escribir: categorías conocidas, fechas `AAAA-MM-DD`, campos del modelo (§4.4).
 - **Peticiones:** cada feed o página se pide una sola vez por ejecución, con timeout y hasta 2 reintentos con espera.
-- **Log de cada ejecución:** número de eventos, emparejados y no emparejados, lugares sin coordenadas, lugares deducidos, eventos ubicados, de varios lugares o ambiguos con GeoBilbao, eventos de varios lugares, categorías desconocidas y avisos. En el Mac va a `~/Library/Logs/bilbao-agenda.log`.
+- **Log de cada ejecución:** número de eventos, emparejados y no emparejados, lugares sin coordenadas, lugares deducidos, eventos ubicados, de varios lugares o ambiguos con GeoBilbao, eventos de varios lugares, categorías desconocidas y avisos. En el Mac va a `~/Library/Logs/agenda-botxera.log`.
 - **Tests:** `actualizar.sh` los pasa antes de regenerar, y «Publicar» antes de desplegar.
 
 ### 4.4 Modelo de datos (`site/data/agenda.json` + `site/data/eventos/<id>.json`)
@@ -457,14 +457,14 @@ Los eventos municipales llevan `estado`, `precio`, `web_url` y `entradas_url` a 
 ### 4.6 Despliegue (Mac + GitHub Actions + Pages)
 
 - **Datos: tarea programada en un Mac siempre encendido.**
-  - `scripts/programar-macos.sh` instala el LaunchAgent `io.github.debilbao.bilbao-agenda`, que ejecuta `scripts/actualizar.sh` todos los días:
+  - `scripts/programar-macos.sh` instala el LaunchAgent `io.github.debilbao.agenda-botxera`, que ejecuta `scripts/actualizar.sh` todos los días:
     - a las **7:30** y a las **10:30**, sin forzar (la segunda es un reintento);
     - a las **13:30**, con `--forzar`.
 
     Como launchd no admite argumentos distintos por hora, el envoltorio `--ejecutar` añade `--forzar` desde las 13:30 (hora del Mac).
-  - Se ejecuta desde un clon dedicado, `~/Servicios/bilbao-agenda` (fuera de las carpetas protegidas de macOS), en `main` y con la identidad de git local. Antes de instalar, comprueba que el push funciona sin terminal.
+  - Se ejecuta desde un clon dedicado, `~/Servicios/agenda-botxera` (fuera de las carpetas protegidas de macOS), en `main` y con la identidad de git local. Antes de instalar, comprueba que el push funciona sin terminal.
   - `--probar` la lanza ahora y enseña el registro. `--quitar` la desinstala.
-  - El registro está en `~/Library/Logs/bilbao-agenda.log`, recortado a 5000 líneas.
+  - El registro está en `~/Library/Logs/agenda-botxera.log`, recortado a 5000 líneas.
 - **`actualizar.sh`:**
   1. Hace `git pull`.
   2. Pasa los tests.
@@ -719,6 +719,7 @@ Prioridad: **A**, lo siguiente que conviene hacer; **B**, importante sin prisa; 
 | **Páginas HTML estáticas** para buscadores y vistas previas al compartir | C | 8 | Sin hacer. Hoy todo es una única página: compartir un evento enseña la vista previa genérica |
 | **`<title>` según la vista** (y el evento abierto) | C | 8 | Sin hacer: `app.js` fija siempre `app.title` |
 | **Calendario `.ics` suscribible** con todos los eventos | C | 8 | Sin hacer: hoy solo hay `.ics` por evento, generado en el cliente. Uno suscribible lo tendría que generar el pipeline |
+| **Quitar las migraciones del cambio de nombre** (marzo de 2027) | C | — | La de las claves `agenda-bilbao:*` en `theme-init.js` y la baja del service worker de `/bilbao-agenda/` en `app.js`. Para entonces casi todos los usuarios habrán abierto la dirección nueva |
 
 **Para el usuario, fuera del código:**
 
@@ -890,3 +891,4 @@ Ideas que no están en el plan (§7) ni en los pendientes (§8):
 | 2026-12-13 | **Foco al cerrar la ficha en Safari.** Safari marca `:focus-visible` cuando el código devuelve el foco a la tarjeta, aunque se haya cerrado con el ratón o el dedo, y Chromium no. `app.js` recuerda la última forma de interactuar (`pointerdown` o `keydown`). Con puntero, el foco vuelve igualmente a la tarjeta (para no perder el sitio con VoiceOver), pero con `focusVisible: false` y una marca `data-pointer-focus` que oculta el recuadro hasta que la tarjeta pierde el foco o se pulsa una tecla. Con teclado no cambia nada. Service worker a v12 |
 | 2026-12-13 | **Foco al cerrar la ficha (2).** La marca `data-pointer-focus` de la fila anterior no evitaba el recuadro en Safari para Mac (probablemente por cómo Safari evalúa `:has()` con `:focus-visible`, o porque su `<dialog>` devuelve el foco por su cuenta). Ahora, si la ficha se cierra con el ratón o el dedo, el foco vuelve a la lista (sin recuadro y sin desplazarla), no a la tarjeta. Con el teclado sigue volviendo a la tarjeta, con recuadro. Service worker a v13 |
 | 2026-12-13 | **El repositorio pasa a `agenda-botxera`** y la web, a `https://debilbao.github.io/agenda-botxera/`, a juego con el nombre. **Sin redirección** desde la dirección antigua (decisión del usuario: se avisa a quienes la usaban). La app nueva da de baja el service worker de `/bilbao-agenda/` para que la dirección vieja no siga sirviendo la app y los datos guardados. Se conservan el idioma y el tema (mismo origen, mismas claves de `localStorage`). No cambian la carpeta `~/Servicios/bilbao-agenda`, la etiqueta del LaunchAgent ni el registro del Mac. Quien instaló la app en la pantalla de inicio tiene que volver a instalarla. Service worker a v14 |
+| 2026-12-13 | **`agenda-botxera` en todo.** Pasan al nombre nuevo la documentación, la carpeta del Mac (`~/Servicios/agenda-botxera`), la etiqueta del LaunchAgent (`io.github.debilbao.agenda-botxera`), el registro (`~/Library/Logs/agenda-botxera.log`) y las claves de `localStorage` (`agenda-botxera:lang` y `:theme`). `theme-init.js` migra las claves viejas, para no perder el idioma ni el tema, y `programar-macos.sh` quita la tarea vieja y junta los registros al reinstalar. **Excepción:** el `UID` de los `.ics` sigue siendo `<id>@agenda-bilbao`, porque cambiarlo duplicaría los eventos en los calendarios de quien los vuelva a añadir. Las migraciones se pueden quitar en marzo de 2027 (§8). Sustituye a lo que «no cambiaba» en la fila anterior. Service worker a v15 |
