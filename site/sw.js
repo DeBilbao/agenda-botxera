@@ -39,8 +39,11 @@ const SHELL = [
   'icons/icon-192.png',
 ];
 
+// cache: 'reload' salta la caché HTTP del navegador: si no, una versión nueva podría
+// guardar ficheros de la anterior (p. ej. un index.html nuevo con un es.json viejo).
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
+  const requests = SHELL.map((path) => new Request(path, { cache: 'reload' }));
+  event.waitUntil(caches.open(SHELL_CACHE).then((cache) => cache.addAll(requests)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
