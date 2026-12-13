@@ -181,7 +181,7 @@ export function renderDetail(container, event, details) {
   if (!event) {
     container.removeAttribute('data-cat');
     container.append(h('header', { class: 'detail__header' }, close),
-      h('div', { class: 'detail__content' }, h('h2', { class: 'detail__title', id: 'detail-title' }, t('detail.notFound'))));
+      h('div', { class: 'detail__content' }, h('h2', { class: 'detail__title', id: 'detail-title', tabindex: '-1' }, t('detail.notFound'))));
     return;
   }
 
@@ -193,7 +193,7 @@ export function renderDetail(container, event, details) {
       h('p', { class: 'detail__cat' }, icon(`cat-${event.categoria}`, 'icon icon--sm'), t(`cat.${event.categoria}`)),
       close),
     h('div', { class: 'detail__content' },
-      h('h2', { class: 'detail__title', id: 'detail-title' }, pick(event.titulo)),
+      h('h2', { class: 'detail__title', id: 'detail-title', tabindex: '-1' }, pick(event.titulo)),
       statusNotice(event),
       badges(event, null, { withPrice: false }),
       h('dl', { class: 'detail__facts' },

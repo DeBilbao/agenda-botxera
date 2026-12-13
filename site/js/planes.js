@@ -149,9 +149,9 @@ export function renderPlanDetail(container, plan, plans) {
   if (!plan) {
     container.removeAttribute('data-cat');
     const message = plans
-      ? h('h2', { class: 'detail__title', id: 'detail-title' }, t('plan.notFound'))
+      ? h('h2', { class: 'detail__title', id: 'detail-title', tabindex: '-1' }, t('plan.notFound'))
       : h('div', { class: 'detail__status detail__status--error', role: 'status' },
-        h('h2', { class: 'detail__title', id: 'detail-title' }, t('plan.loadError')),
+        h('h2', { class: 'detail__title', id: 'detail-title', tabindex: '-1' }, t('plan.loadError')),
         h('button', { class: 'button button--ghost', type: 'button', 'data-action': 'retry-plans' }, t('error.retry')));
     container.append(h('header', { class: 'detail__header' }, closeButton()), h('div', { class: 'detail__content' }, message));
     return;
@@ -165,7 +165,7 @@ export function renderPlanDetail(container, plan, plans) {
       h('p', { class: 'detail__cat' }, icon(TYPE_ICON[plan.tipo], 'icon icon--sm'), t(`plan.kind.${plan.tipo}`)),
       closeButton()),
     h('div', { class: 'detail__content' },
-      h('h2', { class: 'detail__title', id: 'detail-title' }, pick(plan.titulo)),
+      h('h2', { class: 'detail__title', id: 'detail-title', tabindex: '-1' }, pick(plan.titulo)),
       h('dl', { class: 'detail__facts' },
         row(t('plan.distance'), plan.circular ? `${km(plan)} · ${t('plan.circular')}` : km(plan)),
         plan.desnivel_m != null ? row(t('plan.climbLabel'), `${number(plan.desnivel_m)} m`) : null,
