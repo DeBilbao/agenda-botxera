@@ -12,6 +12,7 @@ Una web estática y bilingüe (castellano / euskera) con la agenda cultural de B
 KulturKlik (API de Open Data Euskadi; fuente principal, de hoy a 30 días)
 XML Agenda Municipal ES/EU (+ JSON para formato; complemento: permanentes y programas)
 Capa Eventos de GeoBilbao (permisos de uso de la vía pública; solo para ubicar)
+Anillo Verde (GPX del Ayuntamiento; importación única → site/planes/planes.json, pestaña «Planes»)
         │  descarga desde un Mac (launchd → scripts/actualizar.sh)
         ▼
 pipeline/ (Python, solo librería estándar)
@@ -111,6 +112,9 @@ python3 pipeline/build_data.py \
 
 # Generar los datos con las fuentes reales (una petición por feed o página; con moderación)
 python3 pipeline/build_data.py --out /tmp/agenda-prueba/agenda.json --offline
+
+# Volver a importar el Anillo Verde (a mano y rara vez; después, subir VERSION en site/sw.js)
+python3 pipeline/tools/importar_anillo_verde.py
 
 # Actualizar los datos publicados a mano (normalmente lo hace la tarea del Mac)
 scripts/actualizar.sh            # no hace nada si ya se actualizó hoy; --forzar para repetir
