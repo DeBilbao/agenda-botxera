@@ -1,0 +1,36 @@
+{
+ "id": "2026121310162644",
+ "descripcion_html": {
+  "es": "<ul><li><strong>Iñigo Astiz eta Eider Eibar</strong></li></ul><p><em>Ven a conocer a los entrañables personajes Triku y Kiño a través de la narración de Iñigo Astiz y los dibujos en vivo de Eider Eibar, ¡y contemos juntas las gotas de lluvia de la gabardina de Triku!</em></p>",
+  "eu": "<p><a href=\"https://www.kulturklik.euskadi.eus/ekitaldia/2026/12/04/durangoko-azoka-2026/webkklik00-detalle/eu/\" target=\"_blank\" rel=\"noopener noreferrer\"></a></p><ul><li><strong>Iñigo Astiz eta Eider Eibar</strong></li></ul><p><em>Zatoz TRIKU eta KIÑO pertsonaia maitagarriak ezagutzera Iñigo Astizen kontaketa eta Eider Eibarren zuzeneko marrazkien eskutik eta kontatu ditzagun elkarrekin Trikuren gabardinako euri-tantak!</em></p>"
+ },
+ "enlaces": {
+  "es": [
+   {
+    "url": "https://www.instagram.com/zirika/?hl=es",
+    "texto": "Zirika! herri gunea"
+   }
+  ],
+  "eu": [
+   {
+    "url": "https://www.kulturklik.euskadi.eus/ekitaldia/2026/12/04/durangoko-azoka-2026/webkklik00-detalle/eu/",
+    "texto": "https://www.kulturklik.euskadi.eus/ekitaldia/2026/12/04/durangoko-azoka-2026/webkklik00-detalle/eu/"
+   },
+   {
+    "url": "https://www.instagram.com/zirika/?hl=es",
+    "texto": "Zirika! herri gunea"
+   }
+  ]
+ },
+ "telefonos": [],
+ "programa_url": null,
+ "ficha_url": null,
+ "web_url": {
+  "es": "https://durangokoazoka.eus/es/zu-non-han-da/librerias",
+  "eu": "https://durangokoazoka.eus/es/zu-non-han-da/librerias"
+ },
+ "entradas_url": null,
+ "imagenes": [
+  "https://opendata.euskadi.eus/contenidos/evento/2026121310162644/es_def/images/206.jpg"
+ ]
+}

@@ -20,7 +20,10 @@
  },
  "telefonos": [],
  "programa_url": null,
- "ficha_url": null,
+ "ficha_url": {
+  "es": "https://www.bilbao.eus/cs/Satellite?c=BIO_Evento_FA&cid=1279251823769&language=es&pageid=1272990243152&pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento",
+  "eu": "https://www.bilbao.eus/cs/Satellite?c=BIO_Evento_FA&cid=1279251823918&language=eu&pageid=1272990243152&pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"
+ },
  "web_url": {
   "es": "https://www.euskalduna.eus/es/detalle/CANTA25@Janto_KB/PAEU1",
   "eu": "https://www.euskalduna.eus/eu/detalle/CANTA25@Janto_KB/PAEU1"

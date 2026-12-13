@@ -1,6 +1,6 @@
 {
  "version": 2,
- "generado": "2026-12-13T07:30:32+01:00",
+ "generado": "2026-12-13T18:02:10+01:00",
  "fecha_feed": "2026-12-13",
  "fecha_ayuntamiento": "2026-12-13",
  "fuente": {
@@ -387,10 +387,16 @@
     "es": "Dantza Plazetan 2026: Ondalan Erraldoien Konpartsa",
     "eu": "Dantza Plazetan 2026: Ondalan Erraldoien Konpartsa"
    },
-   "lugar": null,
+   "lugar": {
+    "es": "Blas de Otero, 42",
+    "eu": "Blas de Otero, 42"
+   },
    "direccion": null,
    "distrito": null,
-   "coords": null,
+   "coords": [
+    43.27012,
+    -2.94841
+   ],
    "inicio": "2026-12-31",
    "fin": "2026-12-31",
    "permanente": false,
@@ -405,7 +411,7 @@
     "eu": "Ondalan Erraldoien Konpartsa"
    },
    "varios_lugares": false,
-   "lugar_deducido": false,
+   "lugar_deducido": true,
    "fuente": "kulturklik",
    "estado": null,
    "precio": {
@@ -1063,7 +1069,10 @@
     "es": "Palacio Euskalduna",
     "eu": "Euskalduna Jauregia"
    },
-   "direccion": null,
+   "direccion": {
+    "es": "Avenida Abandoibarra 4 48011 Bilbao",
+    "eu": "Etorbidea Abandoibarra 4 48011 Bilbao"
+   },
    "distrito": "Abando",
    "coords": [
     43.26703,
@@ -1441,10 +1450,16 @@
     "es": "Dantza Plazetan 2026: Gaztedi Dantzari Taldea",
     "eu": "Dantza Plazetan 2026: Gaztedi Dantzari Taldea"
    },
-   "lugar": null,
+   "lugar": {
+    "es": "Campa Basarrate",
+    "eu": "Campa Basarrate"
+   },
    "direccion": null,
    "distrito": null,
-   "coords": null,
+   "coords": [
+    43.25082,
+    -2.91106
+   ],
    "inicio": "2026-12-24",
    "fin": "2026-12-24",
    "permanente": false,
@@ -1459,7 +1474,7 @@
     "eu": "Gaztedi Dantzari Taldea"
    },
    "varios_lugares": false,
-   "lugar_deducido": false,
+   "lugar_deducido": true,
    "fuente": "kulturklik",
    "estado": null,
    "precio": {
@@ -1607,6 +1622,40 @@
    "precio": {
     "es": "26,50 / 37 €",
     "eu": "26,50 / 37 €"
+   }
+  },
+  {
+   "id": "2026121310162644",
+   "id_eu": null,
+   "categoria": "conferencias",
+   "titulo": {
+    "es": "ZU NON HAN DA! 2026: \"Triku eta Kiño\"",
+    "eu": "ZU NON HAN DA! 2026: \"Triku eta Kiño\""
+   },
+   "lugar": {
+    "es": "Zirika! herri gunea",
+    "eu": "Zirika! herri gunea"
+   },
+   "direccion": null,
+   "distrito": null,
+   "coords": null,
+   "inicio": "2026-12-15",
+   "fin": "2026-12-15",
+   "permanente": false,
+   "hora_texto": "17:00",
+   "hora_inicio": "17:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": true,
+   "idioma": "eu",
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "Gratis",
+    "eu": "Doan"
    }
   },
   {
@@ -2394,6 +2443,34 @@
    "fuente": "kulturklik",
    "estado": null,
    "precio": null
+  },
+  {
+   "id": "1279251826294",
+   "id_eu": "1279251826377",
+   "categoria": "teatro-danza",
+   "titulo": {
+    "es": "La Casilla. Pabellón. Adinekoentzako dantza egiteko saioak / Bailables para las personas mayores. Galea.",
+    "eu": "La Casilla. Pabellón. Adinekoentzako dantza egiteko saioak / Bailables para las personas mayores. Galea."
+   },
+   "lugar": null,
+   "direccion": null,
+   "distrito": "Rekalde",
+   "coords": null,
+   "inicio": "2026-12-13",
+   "fin": "2026-12-13",
+   "permanente": false,
+   "hora_texto": "18:00",
+   "hora_inicio": "18:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": true,
+   "idioma": "es",
+   "organiza": null,
+   "estado": null,
+   "precio": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "ayuntamiento"
   },
   {
    "id": "2026120312114322",
@@ -5117,9 +5194,12 @@
     "es": "Conciertos Corales de Navidad 2026: CORO DE LAS AULAS DE LA EXPERIENCIA DE BIZKAIA",
     "eu": "Gabonetako Abesbatza Kontzertuak 2026: CORO DE LAS AULAS DE LA EXPERIENCIA DE BIZKAIA"
    },
-   "lugar": null,
+   "lugar": {
+    "es": "Zabala. San Rafael Eliza",
+    "eu": "Zabala. San Rafael Eliza"
+   },
    "direccion": null,
-   "distrito": null,
+   "distrito": "Ibaiondo",
    "coords": null,
    "inicio": "2026-12-13",
    "fin": "2026-12-13",
@@ -5210,10 +5290,16 @@
     "es": "Dantza Plazetan 2026: Irutasun Dantzari Taldea",
     "eu": "Dantza Plazetan 2026: Irutasun Dantzari Taldea"
    },
-   "lugar": null,
+   "lugar": {
+    "es": "Altamira - Frontón",
+    "eu": "Altamira - Frontón"
+   },
    "direccion": null,
    "distrito": null,
-   "coords": null,
+   "coords": [
+    43.26252,
+    -2.96299
+   ],
    "inicio": "2026-12-26",
    "fin": "2026-12-26",
    "permanente": false,
@@ -5228,7 +5314,7 @@
     "eu": "Irutasun Dantzari Taldea"
    },
    "varios_lugares": false,
-   "lugar_deducido": false,
+   "lugar_deducido": true,
    "fuente": "kulturklik",
    "estado": null,
    "precio": {
@@ -7322,7 +7408,7 @@
    "gratuito": null,
    "idioma": null,
    "organiza": null,
-   "varios_lugares": false,
+   "varios_lugares": true,
    "lugar_deducido": false,
    "fuente": "kulturklik",
    "estado": null,
@@ -8053,10 +8139,16 @@
     "es": "Musika Berria",
     "eu": "Musika Berria (Bilbo)"
    },
-   "lugar": null,
+   "lugar": {
+    "es": "Muelle Campa de los Ingleses",
+    "eu": "Muelle Campa de los Ingleses"
+   },
    "direccion": null,
    "distrito": null,
-   "coords": null,
+   "coords": [
+    43.26863,
+    -2.93217
+   ],
    "inicio": "2026-12-29",
    "fin": "2026-12-31",
    "permanente": false,
@@ -8068,7 +8160,7 @@
    "idioma": "eu",
    "organiza": null,
    "varios_lugares": false,
-   "lugar_deducido": false,
+   "lugar_deducido": true,
    "fuente": "kulturklik",
    "estado": null,
    "precio": {
@@ -8806,8 +8898,11 @@
     "eu": "Ondare Aretoa"
    },
    "direccion": null,
-   "distrito": null,
-   "coords": null,
+   "distrito": "Abando",
+   "coords": [
+    43.26342,
+    -2.94337
+   ],
    "inicio": "2026-10-06",
    "fin": "2027-01-23",
    "permanente": true,
@@ -9177,8 +9272,11 @@
     "eu": "Euskal Abertzaletasunaren Museoa"
    },
    "direccion": null,
-   "distrito": null,
-   "coords": null,
+   "distrito": "Abando",
+   "coords": [
+    43.26317,
+    -2.9277
+   ],
    "inicio": "2026-02-07",
    "fin": "2026-12-31",
    "permanente": true,
@@ -9234,10 +9332,16 @@
     "es": "RUTA de los BELENES por BILBAO 2026/27 en la Casa Misericordia",
     "eu": "JAIOTZEN IBILBIDEA BILBON 2026/27: Erruki-etxea"
    },
-   "lugar": null,
+   "lugar": {
+    "es": "Residencia Casa Misericordia",
+    "eu": "Erruki-etxea"
+   },
    "direccion": null,
-   "distrito": null,
-   "coords": null,
+   "distrito": "Basurto - Zorroza",
+   "coords": [
+    43.26504,
+    -2.94752
+   ],
    "inicio": "2026-12-04",
    "fin": "2027-01-05",
    "permanente": true,
@@ -9249,7 +9353,7 @@
    "idioma": null,
    "organiza": null,
    "varios_lugares": false,
-   "lugar_deducido": false,
+   "lugar_deducido": true,
    "fuente": "kulturklik",
    "estado": null,
    "precio": {
@@ -9884,7 +9988,7 @@
    "gratuito": true,
    "idioma": null,
    "organiza": null,
-   "varios_lugares": false,
+   "varios_lugares": true,
    "lugar_deducido": false,
    "fuente": "kulturklik",
    "estado": null,
@@ -10264,8 +10368,11 @@
     "eu": "SC Gallery"
    },
    "direccion": null,
-   "distrito": null,
-   "coords": null,
+   "distrito": "Abando",
+   "coords": [
+    43.2634,
+    -2.94089
+   ],
    "inicio": "2026-12-11",
    "fin": "2027-02-06",
    "permanente": true,
@@ -10601,7 +10708,7 @@
    "gratuito": null,
    "idioma": null,
    "organiza": null,
-   "varios_lugares": false,
+   "varios_lugares": true,
    "lugar_deducido": false,
    "fuente": "kulturklik",
    "estado": null,
@@ -10799,7 +10906,7 @@
    "gratuito": true,
    "idioma": null,
    "organiza": null,
-   "varios_lugares": false,
+   "varios_lugares": true,
    "lugar_deducido": false,
    "fuente": "kulturklik",
    "estado": null,
@@ -10867,7 +10974,7 @@
    "gratuito": null,
    "idioma": null,
    "organiza": null,
-   "varios_lugares": false,
+   "varios_lugares": true,
    "lugar_deducido": false,
    "fuente": "kulturklik",
    "estado": null,
