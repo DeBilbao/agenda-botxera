@@ -34,7 +34,7 @@ Una **web estática y bilingüe (castellano / euskera)** que empezó como «la a
 El foco es la **experiencia de usuario** en el móvil, la tablet y el ordenador. El pipeline y el despliegue están para que la web sea rápida, fiable y esté al día.
 
 - **Público:** residentes y visitantes de Bilbao, bilingüe. La fase 8 añade inglés y francés.
-- **Publicación:** GitHub Pages (<https://debilbao.github.io/bilbao-agenda/>). **No se usa Netlify** porque tiene créditos limitados. Los datos se generan en un Mac programado con launchd y GitHub Actions solo publica (§4.6).
+- **Publicación:** GitHub Pages (<https://debilbao.github.io/agenda-botxera/>). **No se usa Netlify** porque tiene créditos limitados. Los datos se generan en un Mac programado con launchd y GitHub Actions solo publica (§4.6).
 - **Fuera de alcance:** histórico de eventos pasados en la web, cuentas de usuario, backend propio, analítica o seguimiento, comentarios y valoraciones.
 - **Nombre:** «Agenda Botxera», igual en castellano y en euskera (decisión en §12).
 
@@ -443,7 +443,7 @@ Los eventos municipales llevan `estado`, `precio`, `web_url` y `entradas_url` a 
 - **Dos medidas de «sin ubicación»** (§12, 13-12-2026): la **vista «Hoy»** (sin los permanentes, que es lo que cuenta el aviso del mapa en esa vista) y **todos los activos** de un día (permanentes incluidos). Al informar, hay que decir cuál se usa.
 - **Nominatim:**
   - Como máximo 1 petición por segundo y 30 por ejecución.
-  - `User-Agent` del proyecto (`AgendaBotxera/1.0 (+https://github.com/DeBilbao/bilbao-agenda)`), **sin datos personales**.
+  - `User-Agent` del proyecto (`AgendaBotxera/1.0 (+https://github.com/DeBilbao/agenda-botxera)`), **sin datos personales**.
   - Se prueba la dirección con CP y, si falla, una variante con las partículas recolocadas. Se exige el mismo CP.
   - Las respuestas, también las fallidas, se guardan en caché y se versionan.
 - **Validación:** solo se aceptan coordenadas dentro del recuadro de Bilbao (lat 43.21–43.30, lon -3.02–-2.87).
@@ -889,3 +889,4 @@ Ideas que no están en el plan (§7) ni en los pendientes (§8):
 | 2026-12-13 | **Foco: solo con teclado.** Con el ratón o el dedo no se ve ningún recuadro de foco (`:focus:not(:focus-visible)` sin contorno, sin el destello de iOS). El buscador, que por norma marca el foco también al hacer clic, lo indica con su borde en el color principal en vez del recuadro azul. Con el teclado el foco se sigue viendo (accesibilidad, WCAG 2.4.7). En el móvil, `scroll-padding-bottom` con el alto de la barra de pestañas, para que el elemento con el foco no quede debajo. Service worker a v11 |
 | 2026-12-13 | **Foco al cerrar la ficha en Safari.** Safari marca `:focus-visible` cuando el código devuelve el foco a la tarjeta, aunque se haya cerrado con el ratón o el dedo, y Chromium no. `app.js` recuerda la última forma de interactuar (`pointerdown` o `keydown`). Con puntero, el foco vuelve igualmente a la tarjeta (para no perder el sitio con VoiceOver), pero con `focusVisible: false` y una marca `data-pointer-focus` que oculta el recuadro hasta que la tarjeta pierde el foco o se pulsa una tecla. Con teclado no cambia nada. Service worker a v12 |
 | 2026-12-13 | **Foco al cerrar la ficha (2).** La marca `data-pointer-focus` de la fila anterior no evitaba el recuadro en Safari para Mac (probablemente por cómo Safari evalúa `:has()` con `:focus-visible`, o porque su `<dialog>` devuelve el foco por su cuenta). Ahora, si la ficha se cierra con el ratón o el dedo, el foco vuelve a la lista (sin recuadro y sin desplazarla), no a la tarjeta. Con el teclado sigue volviendo a la tarjeta, con recuadro. Service worker a v13 |
+| 2026-12-13 | **El repositorio pasa a `agenda-botxera`** y la web, a `https://debilbao.github.io/agenda-botxera/`, a juego con el nombre. **Sin redirección** desde la dirección antigua (decisión del usuario: se avisa a quienes la usaban). La app nueva da de baja el service worker de `/bilbao-agenda/` para que la dirección vieja no siga sirviendo la app y los datos guardados. Se conservan el idioma y el tema (mismo origen, mismas claves de `localStorage`). No cambian la carpeta `~/Servicios/bilbao-agenda`, la etiqueta del LaunchAgent ni el registro del Mac. Quien instaló la app en la pantalla de inicio tiene que volver a instalarla. Service worker a v14 |

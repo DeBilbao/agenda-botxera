@@ -9,7 +9,7 @@
 # Tiene que ejecutarse desde un clon dedicado solo a esto, fuera de Documentos,
 # Escritorio, Descargas e iCloud (launchd no puede leer esas carpetas). Por ejemplo:
 #
-#   git clone https://github.com/DeBilbao/bilbao-agenda.git ~/Servicios/bilbao-agenda
+#   git clone https://github.com/DeBilbao/agenda-botxera.git ~/Servicios/bilbao-agenda
 #   ~/Servicios/bilbao-agenda/scripts/programar-macos.sh
 #
 # Uso:  scripts/programar-macos.sh            # instala (o reinstala) la tarea
@@ -125,7 +125,7 @@ check_push() {
   printf '%s\n' "$out" | sed 's/^/    /' >&2
   fail "git push pide credenciales (o falla), y la tarea no podría publicar. Configúralo y vuelve a ejecutar este script:
     · Con GitHub CLI:  gh auth login   y después   gh auth setup-git
-    · O por SSH:       git -C \"$ROOT\" remote set-url origin git@github.com:DeBilbao/bilbao-agenda.git
+    · O por SSH:       git -C \"$ROOT\" remote set-url origin git@github.com:DeBilbao/agenda-botxera.git
                        (con una clave SSH sin frase o guardada en el llavero: ssh-add --apple-use-keychain)"
 }
 

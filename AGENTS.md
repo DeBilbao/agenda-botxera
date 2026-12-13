@@ -4,7 +4,7 @@ Instrucciones técnicas para cualquier agente de IA que trabaje en este reposito
 
 ## Qué es este proyecto
 
-Una web estática y bilingüe (castellano / euskera) con la agenda cultural de Bilbao. Está pensada para el móvil, la tablet y el ordenador, y el foco es la experiencia de usuario. El objetivo a medio plazo es una guía de la ciudad (SPECS §1). Se publica en GitHub Pages: <https://debilbao.github.io/bilbao-agenda/>.
+Una web estática y bilingüe (castellano / euskera) con la agenda cultural de Bilbao. Está pensada para el móvil, la tablet y el ordenador, y el foco es la experiencia de usuario. El objetivo a medio plazo es una guía de la ciudad (SPECS §1). Se publica en GitHub Pages: <https://debilbao.github.io/agenda-botxera/>.
 
 ## Arquitectura en una vista
 

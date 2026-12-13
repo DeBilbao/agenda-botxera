@@ -9,7 +9,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-USER_AGENT = "AgendaBotxera/1.0 (+https://github.com/DeBilbao/bilbao-agenda)"
+USER_AGENT = "AgendaBotxera/1.0 (+https://github.com/DeBilbao/agenda-botxera)"
 TIMEOUT_S = 30
 RETRY_WAITS_S = (5, 15)  # una petición + 2 reintentos
 
