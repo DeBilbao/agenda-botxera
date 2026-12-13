@@ -160,11 +160,18 @@ button, input { font: inherit; color: inherit; }
 
 button { cursor: pointer; }
 
+/* Sin destello gris de iOS al tocar */
+html { -webkit-tap-highlight-color: transparent; }
+
+/* Foco: solo se ve con el teclado (WCAG 2.4.7). Con el ratón o el dedo, ningún recuadro;
+   la segunda regla cubre a Leaflet y a los navegadores que pintan el contorno con :focus. */
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
   border-radius: 0.25rem;
 }
+
+:focus:not(:focus-visible) { outline: none; }
 
 [hidden] { display: none !important; }
 
@@ -476,10 +483,13 @@ button { cursor: pointer; }
 .search__input::placeholder { color: var(--muted); opacity: 1; }
 .search__input::-webkit-search-cancel-button { display: none; }
 
+/* El buscador marca el foco también al hacer clic (norma de los campos de texto): en vez del
+   recuadro azul, su borde pasa al color principal y a 2 px (la sombra suma 1 px sin mover nada). */
+.search__input:focus,
 .search__input:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 1px;
-  border-color: transparent;
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
 }
 
 .search__clear {
@@ -761,6 +771,9 @@ button { cursor: pointer; }
 
 /* En el móvil, la atribución (OSM y las dos fuentes) ocupa como mucho dos líneas compactas. */
 @media (max-width: 47.99rem) {
+  /* Que el elemento con el foco no quede bajo la barra de pestañas */
+  :root { scroll-padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 0.5rem); }
+
   .leaflet-container .leaflet-control-attribution.leaflet-control {
     font-size: 0.6875rem;
     line-height: 1.3;
