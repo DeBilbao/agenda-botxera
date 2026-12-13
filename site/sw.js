@@ -8,7 +8,7 @@
 // - Teselas de OSM y otros orígenes: no pasan por aquí.
 // Sube VERSION al cambiar la lista SHELL o el formato de los datos.
 
-const VERSION = 'v8'; // v8: nombre «Agenda Botxera»
+const VERSION = 'v9'; // v9: lema «Qué hacer hoy en Bilbao» y skyline en la cabecera en todos los tamaños
 const SHELL_CACHE = `agenda-shell-${VERSION}`;
 const DATA_CACHE = 'agenda-data';
 const DATA_PATH = 'data/agenda.json';

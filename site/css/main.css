@@ -268,7 +268,8 @@ button { cursor: pointer; }
   border-bottom: 1px solid var(--border);
 }
 
-/* Skyline de la ría: fondo muy tenue en la cabecera del móvil; en el pie a partir de tablet */
+/* Skyline de la ría: fondo muy tenue de la cabecera en todos los tamaños (a todo el ancho en el
+   móvil; desde tablet, con el alto de la cabecera y anclado a la derecha) y, desde tablet, en el pie */
 .skyline {
   display: block;
   fill: none;
@@ -330,7 +331,23 @@ button { cursor: pointer; }
   color: var(--primary);
 }
 
-.brand__tagline { display: none; color: var(--muted); font-size: 0.8125rem; font-weight: 400; line-height: 1.3; }
+/* Lema: visible en todos los tamaños, en una sola línea para no empujar los botones */
+.brand__tagline {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Móvil pequeño (< 352 px): los botones ya van justos; el lema, algo más pequeño, no
+   ensancha la marca (width 0 + min-width 100%: ocupa lo mismo que el nombre). */
+@media (max-width: 21.99em) {
+  .brand__tagline { width: 0; min-width: 100%; font-size: 0.6875rem; }
+}
 
 /* Logo: el botxo (los montes y la ría cruzando abajo) */
 .brand__mark { width: 2.125rem; height: 2.125rem; flex: none; clip-path: circle(50%); }
@@ -1308,7 +1325,15 @@ dialog::backdrop { background: var(--backdrop); }
   .brand__name { font-size: 1.625rem; }
   .toast { bottom: 1.5rem; }
 
-  .topbar__sky { display: none; }
+  /* Con el alto de la cabecera, entero y a la derecha: detrás del hueco entre pestañas y botones */
+  .topbar__sky {
+    left: auto;
+    right: 0;
+    width: auto;
+    height: 100%;
+  }
+
+  .brand__tagline { font-size: 0.8125rem; }
 
   .footer {
     display: grid;
@@ -1414,8 +1439,6 @@ dialog::backdrop { background: var(--backdrop); }
   .main { padding: 0 0 2rem; }
 
   .toolbar { padding-top: 1.25rem; }
-
-  .brand__tagline { display: block; }
 
   .footer {
     grid-template-columns: 1fr minmax(0, 38rem);
