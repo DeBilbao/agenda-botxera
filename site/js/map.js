@@ -41,6 +41,14 @@ function attribution() {
     + ` <a href="https://opendata.euskadi.eus/catalogo/-/kulturklik-agenda-cultural/" ${EXT}>${t('map.sourceKulturklik')}</a> (${nowrap(t('footer.licenseKulturklik'))})`;
 }
 
+// En «Planes»: OSM y el Ayuntamiento, cuyos datos abiertos dan los recorridos (CC BY 3.0 ES).
+function planAttribution(sourceUrl) {
+  return `<a href="https://www.openstreetmap.org/copyright" ${EXT}>${t('map.attribution')}</a>`
+    + ` · ${t('footer.data')} <a href="${sourceUrl}" ${EXT}>${t('footer.source')}</a> (${nowrap(t('footer.license'))})`;
+}
+
+const PLAN_SOURCE = 'https://datos.gob.es/es/catalogo/l01480209-anillo-verde-de-bilbao';
+
 function tileLayer(L) {
   return L.tileLayer(TILES, { maxZoom: 19 });
 }
@@ -78,6 +86,21 @@ function popupContent(group) {
         h('a', { class: 'popup__link', href: `#/evento/${event.id}`, 'data-event': event.id },
           h('span', { class: 'popup__cat' }, icon(`cat-${event.categoria}`, 'icon icon--sm'), t(`cat.${event.categoria}`)),
           h('span', { class: 'popup__title' }, pick(event.titulo)))))));
+}
+
+// Salida de un recorrido: marcador del tipo de plan.
+function startElement(plan) {
+  return h('span', { class: 'marker', 'data-cat': plan.tipo }, icon('i-planes', 'icon marker__icon'));
+}
+
+function routeLine(L, plan, index, extra = {}) {
+  return L.polyline(plan.trazado, {
+    className: `route route--${index % 2 ? 'b' : 'a'}`,
+    weight: 5,
+    opacity: 1,
+    lineJoin: 'round',
+    ...extra,
+  });
 }
 
 /**
@@ -137,18 +160,97 @@ export async function createMainMap(container, { onHighlight }) {
     marker?.setZIndexOffset(1000);
   }
 
+  // ---------- Recorridos («Planes») ----------
+  // `drawn`: los que se dibujan (las etapas); `parts(id)`: lo que se resalta para un plan
+  // (el completo resalta sus etapas). Al pulsar una línea o una salida, `onOpen(id)`.
+  const routes = L.layerGroup().addTo(map);
+  let lines = new Map(); // id → { line, marker }
+  let routesKey = '';
+  let partsOf = () => [];
+  let mode = 'eventos';
+
+  function setMode(next) {
+    if (next === mode) return;
+    mode = next;
+    map.attributionControl.removeAttribution(currentAttribution);
+    currentAttribution = mode === 'planes' ? planAttribution(PLAN_SOURCE) : attribution();
+    map.attributionControl.addAttribution(currentAttribution);
+  }
+
+  function showRoutes(drawn, { parts, onOpen } = {}) {
+    const key = drawn ? drawn.map((p) => p.id).join() : '';
+    if (key === routesKey) return;
+    routesKey = key;
+    routes.clearLayers();
+    lines = new Map();
+    partsOf = parts || (() => []);
+    if (!drawn?.length) return;
+    const bounds = L.latLngBounds([]);
+    drawn.forEach((plan, index) => {
+      const title = `${pick(plan.titulo)} — ${pick(plan.salida.nombre)}`;
+      const line = routeLine(L, plan, index).addTo(routes);
+      line.on('click', () => onOpen(plan.id));
+      line.on('mouseover', () => { highlightRoute(plan.id); onHighlight([plan.id]); });
+      line.on('mouseout', () => { highlightRoute(null); onHighlight([]); });
+      const marker = L.marker(plan.salida.coords, {
+        icon: L.divIcon({ html: startElement(plan), className: 'marker-wrap', iconSize: [36, 36], iconAnchor: [18, 18] }),
+        title,
+        alt: title,
+        riseOnHover: true,
+      }).addTo(routes);
+      marker.on('click', () => onOpen(plan.id));
+      marker.on('mouseover', () => { highlightRoute(plan.id); onHighlight([plan.id]); });
+      marker.on('mouseout', () => { highlightRoute(null); onHighlight([]); });
+      // Leaflet solo trata Enter en los marcadores con popup: estos abren la ficha.
+      marker.getElement()?.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        onOpen(plan.id);
+      });
+      marker.getElement()?.addEventListener('focus', () => { highlightRoute(plan.id); onHighlight([plan.id]); });
+      marker.getElement()?.addEventListener('blur', () => { highlightRoute(null); onHighlight([]); });
+      lines.set(plan.id, { line, marker });
+      bounds.extend(line.getBounds());
+    });
+    map.fitBounds(bounds, { padding: [24, 24] });
+  }
+
+  // Resalta un plan (o nada, con null). Con `fit`, el mapa se ajusta a él.
+  let highlightedRoutes = [];
+  function highlightRoute(id, { fit = false } = {}) {
+    const ids = id ? (lines.has(id) ? [id] : partsOf(id)) : [];
+    for (const item of highlightedRoutes) {
+      item.line.getElement()?.classList.remove('route--hl');
+      item.marker.getElement()?.classList.remove('marker-wrap--hl');
+    }
+    for (const item of lines.values()) item.line.getElement()?.classList.toggle('route--dim', ids.length > 0 && !ids.some((i) => lines.get(i) === item));
+    highlightedRoutes = ids.map((i) => lines.get(i)).filter(Boolean);
+    const bounds = L.latLngBounds([]);
+    for (const item of highlightedRoutes) {
+      item.line.getElement()?.classList.add('route--hl');
+      item.line.bringToFront();
+      item.marker.getElement()?.classList.add('marker-wrap--hl');
+      bounds.extend(item.line.getBounds());
+    }
+    if (fit && bounds.isValid()) map.fitBounds(bounds, { padding: [24, 24] });
+  }
+
   // Tras cambiar de idioma: atribución y títulos de los marcadores.
   function relabel() {
     map.attributionControl.removeAttribution(currentAttribution);
-    currentAttribution = attribution();
+    currentAttribution = mode === 'planes' ? planAttribution(PLAN_SOURCE) : attribution();
     map.attributionControl.addAttribution(currentAttribution);
     lastKey = '';
+    routesKey = '';
   }
 
   return {
     update,
     highlight,
     relabel,
+    setMode,
+    showRoutes,
+    highlightRoute,
     invalidate: () => map.invalidateSize(),
   };
 }
@@ -169,4 +271,31 @@ export async function renderMiniMap(container, event) {
     interactive: false,
     keyboard: false,
   }).addTo(map);
+}
+
+// Minimapa de la ficha de un plan: el trazado (o sus etapas) y la salida. Estático, decorativo.
+export async function renderRouteMap(container, plan, stages = []) {
+  const L = await loadLeaflet();
+  if (!container.isConnected) return;
+  const map = L.map(container, {
+    zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false,
+    boxZoom: false, keyboard: false, touchZoom: false, tap: false,
+  });
+  map.attributionControl.setPrefix(false);
+  map.attributionControl.addAttribution(planAttribution(plan.fuente_url));
+  tileLayer(L).addTo(map);
+  const parts = stages.length ? stages : [plan];
+  const bounds = L.latLngBounds([]);
+  parts.forEach((part, index) => {
+    const line = routeLine(L, part, index, { interactive: false }).addTo(map);
+    bounds.extend(line.getBounds());
+  });
+  for (const part of parts) {
+    L.marker(part.salida.coords, {
+      icon: L.divIcon({ html: startElement(part), className: 'marker-wrap', iconSize: [36, 36], iconAnchor: [18, 18] }),
+      interactive: false,
+      keyboard: false,
+    }).addTo(map);
+  }
+  map.fitBounds(bounds, { padding: [16, 16] });
 }

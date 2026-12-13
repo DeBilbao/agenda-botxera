@@ -19,7 +19,7 @@ async function miniMap(container, event) {
   }
 }
 
-function externalLink(href, label, iconName, className = 'button button--ghost') {
+export function externalLink(href, label, iconName, className = 'button button--ghost') {
   return h('a', { class: className, href, target: '_blank', rel: 'noopener noreferrer' },
     icon(iconName, 'icon icon--sm'), h('span', {}, label), h('span', { class: 'sr-only' }, ` ${t('detail.opensNew')}`));
 }

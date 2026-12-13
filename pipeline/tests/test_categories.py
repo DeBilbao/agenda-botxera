@@ -116,6 +116,19 @@ class FrontendCoherenceTest(unittest.TestCase):
                     self.assertGreaterEqual(contrast(color, surface), 4.5)
                     self.assertGreaterEqual(contrast(color, mix(color, surface, 0.14)), 3)
 
+    def test_plan_colors_pass_aa(self):
+        # «Planes» (fase 8): el color de paseo hace de color de categoría (texto, chip y marcador).
+        # El segundo tono solo dibuja la otra etapa en el mapa: 3:1 como elemento gráfico.
+        css = (SITE / "css" / "main.css").read_text(encoding="utf-8")
+        self.assertIn('[data-cat="paseo"] { --cat: var(--cat-paseo); }', css)
+        for mode, selector in (("claro", ":root {"), ("oscuro", ':root[data-theme="dark"] {'), ("oscuro automático", ':root:not([data-theme="light"]) {')):
+            tokens = css_block(css, selector)
+            surface = tokens["--surface"]
+            with self.subTest(mode=mode):
+                self.assertGreaterEqual(contrast(tokens["--cat-paseo"], surface), 4.5)
+                self.assertGreaterEqual(contrast(tokens["--cat-paseo"], mix(tokens["--cat-paseo"], surface, 0.14)), 3)
+                self.assertGreaterEqual(contrast(tokens["--cat-paseo-2"], surface), 3)
+
     def test_automatic_and_manual_dark_mode_match(self):
         css = (SITE / "css" / "main.css").read_text(encoding="utf-8")
         auto = css_block(css, ':root:not([data-theme="light"]) {')

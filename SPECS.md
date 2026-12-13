@@ -53,7 +53,8 @@ Inventario de fuentes. «Acceso» indica desde dónde se puede descargar. El det
 | **GeoBilbao, capa Eventos** («Para hoy» y «Próximamente»), WFS `OyS_UsoEspacioPublico` | **En uso, solo para ubicar (fase 7):** lugar, coordenadas y hora de eventos de KulturKlik sin lugar (§4.5). Como fuente de eventos («En la calle»), pendiente (§8) | **No es una agenda:** son las autorizaciones de uso del espacio público (actos en la calle, mercados, rodajes, iluminación navideña…), con fecha y hora exactas y el polígono ocupado | **Sin comprobar:** no aparece en el catálogo de Bilbao Open Data | WFS 2.0, GeoJSON en EPSG:4326. Accesible desde el Mac y desde GitHub Actions. La descarga el pipeline en cada ejecución | Un solo idioma por registro (texto libre), sin descripción, enlace, precio ni categoría; 117 de los 257 registros no son eventos (§2.4) |
 | **Calendario laboral de Euskadi 2026** (Gobierno Vasco): <https://datos.gob.es/es/catalogo/a16003011-calendario-laboral-de-euskadi-para-el-2026> | **Prevista (fase 7)** | Festivos por municipio, identificado con el código EUSTAT, para avisar en la agenda | **Sin comprobar** | Excel, XML, CSV, JSON e iCal | Un conjunto por año: habrá que localizar el de cada año. Acceso desde Actions, sin comprobar |
 | **Capas prácticas de GeoBilbao**: aseos, fuentes, bancos, parques, WiFi, aparcamientos, puntos de recarga, zonas de acceso regulado, ruta del autobús turístico, arte urbano | **Prevista (fases 7 y 8)** | Capa práctica del mapa y «Llegar en coche» | Como las demás capas de GeoBilbao: probablemente CC BY 3.0 ES, **sin comprobar** | WFS de GeoBilbao | Sin comprobar qué capas existen con esos nombres |
-| **Lugares de interés turístico de Bilbao** (Ayuntamiento): <https://datos.gob.es/es/catalogo/l01480209-lugares-de-interes-turistico> | **Prevista (fase 8)** | Imprescindibles: museos y lugares turísticos | CC BY 3.0 ES | CSV y RDF, actualización trimestral. Se sirve desde `bilbao.eus`, así que se descarga desde el Mac (§2.3) | Campos y coordenadas, sin comprobar |
+| **Anillo Verde de Bilbao (GR 228)** (Ayuntamiento): <https://datos.gob.es/es/catalogo/l01480209-anillo-verde-de-bilbao> y las fichas de sus dos etapas | **En uso (fase 8), importado una vez** | Pestaña «Planes»: el recorrido completo (38,1 km) y sus dos etapas, con trazado, distancia, desnivel, altitudes y descripción ES/EU | CC BY 3.0 ES | GPX en `www.bilbao.eus/anilloverde/gran_recorrido/` y metadatos JSON-LD (ES y EU) en datos.gob.es. Se importa a mano desde el Mac con `pipeline/tools/importar_anillo_verde.py` → `site/planes/planes.json` | Datos de 2020 (`dct:modified` 24-11-2020). El GPX completo trae 12 tracks: las dos etapas, dos tramos sueltos y 8 accesos desde los barrios; el plan completo usa solo las dos etapas |
+| **Lugares de interés turístico de Bilbao** (Ayuntamiento): <https://datos.gob.es/es/catalogo/l01480209-lugares-de-interes-turistico> | **Prevista (fase 8), analizada el 13-12-2026** ([informe](docs/informes/lugares-interes-turistico.md)) | Imprescindibles: 102 lugares (edificios, arte público, museos, iglesias) con nombre ES/EU, dirección, tipo y coordenadas | CC BY 3.0 ES, según la ficha | **CSV vacío** (las tres variantes de la URL); **RDF** con datos. Se sirve desde `bilbao.eus`, así que se descarga desde el Mac (§2.3) | Coordenadas en **UTM ED50** con los ejes cambiados de nombre (hay que transformarlas); sin descripción, enlaces ni horarios; desactualizado (eventos de 2014-2015); nombres en mayúsculas |
 | **Agenda turística de Euskadi** (Gobierno Vasco): <https://turismo.euskadi.eus/agenda-turistica-de-euskadi/webtur00-recursostop/es/> | **Prevista (fase 8)** | Grandes citas del año, con coordenadas | **Sin comprobar** | API, JSON, GeoJSON, XML y XLSX | Campos, cobertura de Bilbao y acceso desde Actions, sin comprobar |
 | **Euskalmet** (tiempo) | **Más adelante** | Previsión del tiempo | Por confirmar | API con registro | Exige registro (y una clave que no puede ir en la web) |
 | Agenda deportiva de la Diputación de Bizkaia | **Descartada por ahora** | — | — | — | No hay datos abiertos |
@@ -290,6 +291,7 @@ Navegador
 /
 ├─ AGENTS.md  CLAUDE.md  SPECS.md  README.md  LICENSE
 ├─ docs/captura.png          # captura del README
+├─ docs/informes/            # informes de fuentes (p. ej. lugares-interes-turistico.md); no se publican
 ├─ pipeline/
 │   ├─ build_data.py         # CLI: descarga, fusión, ubicación, validación y escritura
 │   ├─ sources.py            # lectura de URL o fichero, parseo del XML y del JSON municipal
@@ -300,9 +302,10 @@ Navegador
 │   ├─ geobilbao.py          # capa Eventos de GeoBilbao: lugar y hora de eventos de KulturKlik sin lugar
 │   ├─ health.py             # comprueba que la web publicada tiene los datos de hoy (workflow «Comprobar datos publicados»)
 │   ├─ tools/
-│   │   └─ clasificar_geobilbao.py  # clasificación de la capa Eventos; no la usa el pipeline (base de «En la calle»)
+│   │   ├─ clasificar_geobilbao.py  # clasificación de la capa Eventos; no la usa el pipeline (base de «En la calle»)
+│   │   └─ importar_anillo_verde.py # importa el Anillo Verde a site/planes/planes.json; a mano y una vez
 │   └─ tests/
-│       ├─ fixtures/         # muestras reales, byte a byte (kulturklik/ y geobilbao/ incluidas)
+│       ├─ fixtures/         # muestras reales, byte a byte (kulturklik/ y geobilbao/ incluidas); anillo_verde/ son GPX sintéticos
 │       └─ test_*.py         # unittest
 ├─ data/
 │   ├─ lugares.json          # curado: alias → nombre, coords, distrito y origen (osm, geobilbao, usuario)
@@ -315,6 +318,7 @@ Navegador
 │   ├─ index.html  manifest.webmanifest  sw.js
 │   ├─ css/  js/  i18n/es.json  i18n/eu.json  icons/  fonts/
 │   ├─ vendor/leaflet/       # Leaflet 1.9.4 copiado en local, sin CDN
+│   ├─ planes/planes.json    # pestaña «Planes»; lo escribe importar_anillo_verde.py (se versiona, va en la caché de la app)
 │   └─ data/agenda.json  data/eventos/<id>.json   # generados (se versionan)
 └─ .github/workflows/
     ├─ update.yml            # «Publicar»: tests y despliegue en cada push a main
@@ -420,6 +424,36 @@ El pipeline escribe primero las fichas, después el índice, y al final borra la
 
 Los eventos municipales llevan `estado`, `precio`, `web_url` y `entradas_url` a `null` e `imagenes` a `[]`. El cliente también acepta el formato 1 (todo en `agenda.json`), por si hay uno guardado sin conexión.
 
+#### `site/planes/planes.json` (pestaña «Planes», fase 8)
+
+No lo genera el pipeline: lo escribe `pipeline/tools/importar_anillo_verde.py`, que se ejecuta a mano. No está en `site/data/` porque no se regenera cada día.
+
+```jsonc
+{
+  "generado": "2026-12-13T19:08:13+01:00",
+  "planes": [{
+    "id": "anillo-verde-etapa-1",          // anillo-verde | anillo-verde-etapa-1 | anillo-verde-etapa-2
+    "tipo": "paseo",                       // hoy solo «paseo»; los chips de la pestaña salen de aquí
+    "titulo": { "es": "Anillo Verde de Bilbao — Etapa 1", "eu": "Bilboko Inguruko Berdegunea — 1. etapa" },
+    "descripcion": { "es": "…", "eu": "…" },   // texto plano (párrafos separados por línea en blanco)
+    "circular": false,
+    "distancia_km": 15.5,                  // 1 decimal, con todos los puntos del GPX
+    "desnivel_m": 700,                     // positivo, suavizado (histéresis de 5 m), redondeado a 10 m
+    "altitud_min_m": 3, "altitud_max_m": 382,
+    "salida":  { "nombre": { "es": "Puente Euskalduna (Deustu)", "eu": "Euskalduna zubia (Deustu)" }, "coords": [43.26782, -2.94944] },
+    "llegada": { "nombre": { "es": "Bolueta", "eu": "Bolueta" }, "coords": [43.24639, -2.90958] },   // null si es circular
+    "trazado": [[43.26782, -2.94944], …],  // simplificado (Douglas-Peucker, 5 m), 5 decimales
+    "gpx_url": "https://www.bilbao.eus/anilloverde/gran_recorrido/gr228_etapa1.gpx",   // fichero oficial
+    "fuente_url": "https://datos.gob.es/es/catalogo/l01480209-anillo-verde-de-bilbao-etapa-1",
+    "fuente": "Ayuntamiento de Bilbao — Open Data",
+    "licencia": "CC BY 3.0 ES",
+    "actualizado_fuente": "2020-11-24"     // dct:modified de la ficha
+  }]
+}
+```
+
+Un plan cuyo `id` es prefijo de otros (`anillo-verde` → `anillo-verde-etapa-*`) se compone de ellos: el mapa dibuja solo las etapas y, al resaltar el completo, resalta las dos. No hay duración: depende demasiado de quien camina.
+
 ### 4.5 Geocodificación y mapa
 
 - **Orden de búsqueda:**
@@ -512,7 +546,9 @@ Los eventos municipales llevan `estado`, `precio`, `web_url` y `entradas_url` a 
   - **Mañana / Bihar**
   - **Fin de semana / Asteburua**: el próximo sábado y domingo. Si hoy es sábado o domingo, el fin de semana en curso. Se agrupa por día.
   - **Siempre disponible / Beti eskura**: se agrupa por categoría.
+  - **Planes / Planak** (fase 8): planes para cualquier día, hoy los paseos del Anillo Verde. Tiene su propio chip de tipo («Paseos», con contador) y oculta el buscador, los filtros de eventos, el contador de resultados, la nota de los datos y la opción «Incluir siempre disponible» del mapa; los filtros de eventos se conservan en la URL y vuelven al cambiar de pestaña. `planes.json` se pide al entrar en la vista (con «Reintentar» si falla). Cada plan tiene ficha en el mismo diálogo, con URL `#/plan/<id>`, minimapa, «Cómo llegar a la salida», «Descargar GPX» (el fichero oficial), «Compartir» y la atribución siempre visible. El mapa dibuja las dos etapas en dos tonos del color de paseo, con un marcador en cada salida; pasar por una tarjeta o abrir su ficha resalta el recorrido y encuadra el mapa
   - **Próximos días** está pendiente (§8).
+- La barra inferior del móvil tiene **cinco columnas**. En tablet (768–1023 px) y hasta 1200 px, las pestañas llevan rellenos más estrechos para que quepan con el selector de idioma, sin quitar el lema ni el skyline.
 - En el **móvil**, las pestañas van en una barra inferior fija. En **tablet y escritorio**, van en la cabecera.
 - **Lista / Mapa:** en el móvil y en la tablet vertical hay un conmutador. A partir de 1024 px la vista es **dividida**: lista a la izquierda y mapa a la derecha, sincronizados.
 - **«Hoy», en este orden:**
@@ -642,7 +678,7 @@ Hasta el 11-12-2026, las fases 1 a 4 fueron commits directos, y la 5 y la 6 se f
 | 5. Publicación | **Hecha** | `15a0991`, `c82bec6`; bloqueo: `87e8a23` | GitHub Pages; por el bloqueo del Ayuntamiento, datos desde el Mac; estilo «botxero» (`05ee628`) |
 | 6. KulturKlik | **Hecha, salvo «Próximos días»** | `5379948`, `ce7e588`, `6d8c980`; PR #1–#7 | KulturKlik como fuente principal, fusión, categorías nuevas, índice y fichas, precio, entradas, estado, imágenes y actualización programada (§7.1) |
 | 7. GeoBilbao, festivos y capa práctica | **En curso:** capa Eventos explorada y usada para ubicar eventos de KulturKlik sin lugar | PR #11 y #12 | §7.2 |
-| 8. Planificar la visita | **Pendiente** | — | §7.3 |
+| 8. Planificar la visita | **En curso:** pestaña «Planes» con el Anillo Verde; informe de Lugares de interés turístico | Encargo 2 (este PR) | §7.3 |
 
 ### 7.1 Fase 6: KulturKlik
 
@@ -679,8 +715,8 @@ Hasta el 11-12-2026, las fases 1 a 4 fueron commits directos, y la 5 y la 6 se f
 ### 7.3 Fase 8: Planificar la visita
 
 - **Grandes citas del año:** desde la Agenda turística de Euskadi.
-- **Imprescindibles:** lugares turísticos, museos y arte urbano (Lugares de interés turístico de Bilbao y la capa de arte urbano de GeoBilbao).
-- **Rutas:** la ruta del autobús turístico.
+- **Imprescindibles:** lugares turísticos, museos y arte urbano (Lugares de interés turístico de Bilbao y la capa de arte urbano de GeoBilbao). Fuente analizada el 13-12-2026: [informe](docs/informes/lugares-interes-turistico.md).
+- **Rutas:** el **Anillo Verde (GR 228)**, completo y en dos etapas, en la pestaña «Planes» (hecho), y la ruta del autobús turístico.
 - **Llegar en coche:** zona de acceso regulado, aparcamientos y puntos de recarga.
 - **«Mi plan»:** favoritos sin cuenta (`localStorage`), exportables a `.ics`.
 - **Interfaz en inglés y francés.** Los contenidos seguirán en castellano y euskera, porque las fuentes no traen otros idiomas.
@@ -721,9 +757,10 @@ Prioridad: **A**, lo siguiente que conviene hacer; **B**, importante sin prisa; 
 | Pendiente | Prioridad | Fase sugerida | Notas |
 |---|---|---|---|
 | Vista **«Próximos días»** | A | 6 (la cierra) | Se dejó para un PR propio: una pestaña más cambia la navegación del móvil y merece su propio diseño |
-| **Textos en euskera con `_revisar`** | B | — | Quedan 24 claves en `site/i18n/eu.json`: `app.tagline`, `footer.tagline`, `status.stale`, `status.offline`, `status.cached`, `badge.until`, `date.until`, `slot.started`, `empty.day`, `view.label`, `detail.call`, `detail.soldOut`, `detail.web`, `detail.loadError`, `detail.notFound`, `detail.copyFail`, `estado.aplazado.notice`, `estado.cancelado.notice`, `estado.agotado`, `map.noLocation`, `map.missing.one`, `map.missing.other`, `map.includePermanent`, `map.attribution` |
+| **Textos en euskera con `_revisar`** | B | — | Quedan 45 claves en `site/i18n/eu.json`: `app.tagline`, `footer.tagline`, `status.stale`, `status.offline`, `status.cached`, `badge.until`, `date.until`, `slot.started`, `empty.day`, `view.label`, `detail.call`, `detail.soldOut`, `detail.web`, `detail.loadError`, `detail.notFound`, `detail.copyFail`, `estado.aplazado.notice`, `estado.cancelado.notice`, `estado.agotado`, `map.noLocation`, `map.missing.one`, `map.missing.other`, `map.includePermanent`, `map.attribution`. **Nuevas en la fase 8 (pestaña «Planes»):** `tabs.label` («Atalak»), `tab.planes`, `tab.planes.short`, `plan.filters.label`, `plan.type.paseo`, `plan.kind.paseo`, `plan.circular`, `plan.climb`, `plan.startAt`, `plan.distance`, `plan.climbLabel`, `plan.altitude`, `plan.altitudeRange`, `plan.start`, `plan.end`, `plan.directions`, `plan.gpx`, `plan.dataSheet`, `plan.notFound`, `plan.loadError`, `plan.mapLabel` |
 | **Recordar el lugar de un evento de KulturKlik** cuando desaparece el evento municipal con el que emparejaba | B | 7 | Hoy el lugar que aporta el XML solo se conserva si el feed municipal entero falla (§4.3). Si el feed responde pero ese evento ya no está (por ejemplo, era de varios días y el XML ya no lo trae), el evento de KulturKlik pierde el lugar |
 | **Capa «En la calle»** con los actos de la capa Eventos de GeoBilbao que no están en KulturKlik ni en el XML (vía 3) | B | 7 | **A la espera de confirmar la licencia** de la capa (§2.4). Lo que se sabe: el 13-12-2026 eran 52 títulos nuevos (87 registros) de 108, como los Olentzeros de barrio, Bilbao Altxatuz o los mercados del Arenal. Hay que filtrar los no eventos con `pipeline/tools/clasificar_geobilbao.py` (la regla `clasificar()`), quitar lo que ya está en KulturKlik o en el XML, juntar los registros de un mismo acto y hacer legibles los títulos en mayúsculas. No hay euskera, descripción, enlace, precio ni categoría, y el solicitante no se publica nunca. Encajaría como sección discreta o solo en el mapa |
+| **Imprescindibles** desde Lugares de interés turístico | B | 8 | Propuesta en el [informe](docs/informes/lugares-interes-turistico.md) §6: importación única y curada del RDF (el CSV llega vacío), unos 40 lugares, coordenadas ED50 → WGS84 o las de `lugares.json` si ya está, nombres reescritos a mano. Antes, confirmar la licencia y repetir la descarga del CSV. El arte urbano, mejor desde la capa de GeoBilbao |
 | **Eventos «permanentes» de duración absurda** | B | — | KulturKlik trae exposiciones con fin en 2034, 2050, 2100 o 2206. La ficha muestra rangos sin año («Del 9 jul al 12 oct»), y el `.ics` crea un evento de hasta 180 años. **Propuesta:** si duran más de un año, la ficha dice «Exposición permanente» (eu, con `_revisar`), sin rango y sin «Añadir al calendario». Los rangos que cruzan de año muestran el año. Aviso en el registro si el fin queda a más de X años. Tests con los casos de 2100 y 2206 |
 | **Página con todo ordenado por fecha** (icono de calendario) | C | — | Una vista que liste todos los eventos publicados, día a día, desde un icono de calendario |
 | Los 5 eventos tipo **sin ubicación** (Candlelight, «Plot Twist», CVCEPHOTO…) | C | — | No traen lugar en KulturKlik ni nombran ninguno. No hay acción posible salvo un dato nuevo de las fuentes |
@@ -770,6 +807,7 @@ Ideas que no están en el plan (§7) ni en los pendientes (§8):
 
 - Filtro «cerca de mí» con la geolocalización del navegador.
 - Separar automáticamente los títulos del XML que agrupan varios eventos («… / …»).
+- **Perfil de altitud de los paseos:** el GPX trae la altitud de cada punto; se podría dibujar el perfil en la ficha (SVG propio, sin librerías). Habría que guardar las altitudes en `planes.json`.
 
 ---
 
@@ -912,3 +950,4 @@ Ideas que no están en el plan (§7) ni en los pendientes (§8):
 | 2026-12-13 | **KulturKlik, sin nuestro User-Agent.** Desde el 13-12-2026 la tarea del Mac fallaba con un 404 de `api.euskadi.eus`: probado con `curl` sobre la página de diciembre, la API responde 200 al User-Agent por defecto de curl y al de urllib (`Python-urllib/3.12`), y 404 a cualquiera que nos identifique (`AgendaBotxera/1.0` con o sin URL, el antiguo con `bilbao-agenda` o uno tipo `Mozilla/5.0 (compatible; agenda-botxera…)`). Es un cambio de la API, no del nombre. `kulturklik.api_reader()` llama a `read_source(..., user_agent=None)` y la petición va con el User-Agent de urllib. Nominatim (su política exige identificarse), `www.bilbao.eus` y GeoBilbao mantienen el nuestro. Si la API vuelve a aceptarlo, se puede restaurar |
 | 2026-12-13 | **Auditoría externa** con un segundo modelo (DeepSeek, vía OpenCode), contrastada con `main` (f463ca8) y con SPECS. Se arregla lo cierto y sencillo: **«Cine»/«Zinema» pasa a ser categoría municipal** (el feed la trae ya y acababa en `otros`), y la **fixture de GeoBilbao pierde `Solicitante` y `Expediente`**, que no se usan y no deben estar en un repositorio público. No cambian: los **teléfonos** se siguen extrayendo (son contactos públicos del organizador); **`clean_address`** conserva las direcciones con número aunque repitan el lugar, y se corrige SPECS §3.1 para decirlo; el límite de GeoBilbao es «7 días naturales o menos» y el código ya lo cumple (solo se aclara el docstring); el recuento de **75 lugares con `osm`** (§4.5) es correcto. **Lighthouse y axe** siguen siendo revisión manual, sin añadirlos a CI, para no meter dependencias. Los siguientes pasos van a §8 (alerta de datos caducados, eventos «permanentes», iframes de YouTube, objetivos táctiles de 44 px y `<h1>`) |
 | 2026-12-13 | **Alerta de datos caducados.** El 13-12-2026 la pasada de las 13:30 falló (KulturKlik daba 404) y la web siguió unas 10 horas y media con los datos de las 7:30 sin que nadie se enterase: el error solo estaba en el registro del Mac. Nuevo workflow «Comprobar datos publicados» (`salud.yml`, con `pipeline/health.py`) con **dos comprobaciones**: hacia las 11:17 (12:17 en verano), `fecha_feed` tiene que ser de hoy; hacia las 15:17 (16:17 en verano), además, `generado` tiene que ser de hoy a las 13:30 o más tarde. Una sola comprobación por la mañana no habría detectado el fallo del 13-12. Se lee la **web publicada**, no el repositorio, para detectar también fallos de «Publicar» o de Pages. El feed municipal caído (`fecha_ayuntamiento` de otro día) solo da aviso, porque está previsto (§4.3). El aviso es el **email de GitHub** por el fallo de un workflow programado. Sale de §8; queda allí, como C, el aviso local en el Mac |
+| 2026-12-13 | **Pestaña «Planes» con el Anillo Verde (GR 228).** Quinta pestaña («Planes» / «Planak»), después de «Siempre disponible», con un chip de tipo («Paseos») preparado para más tipos. Tres planes: el **recorrido completo** (38,1 km, circular) y sus **dos etapas** (Puente Euskalduna → Bolueta, 15,5 km; Bolueta → Puente Euskalduna, 22,6 km). El GPX completo trae 12 tracks (las etapas, dos tramos sueltos y 8 accesos desde los barrios, unos 88 km), así que el completo se forma con los dos tracks de las etapas, elegidos por nombre. **Importación única y a mano** (`pipeline/tools/importar_anillo_verde.py`, no desde `actualizar.sh`): los datos son de 2020 y no cambian. Se guarda en **`site/planes/planes.json`**, no en `site/data/`, porque no se regenera cada día. **Desnivel:** positivo, con todos los puntos del GPX y una histéresis de 5 m contra el ruido de la altitud, redondeado a 10 m. **Sin duración:** depende de quien camina. **«Descargar GPX»** enlaza el fichero oficial del Ayuntamiento, no una copia. **Atribución** siempre visible en la ficha y en el mapa de la pestaña: «Datos: Ayuntamiento de Bilbao — Open Data (CC BY 3.0 ES)», con enlace a la ficha de datos.gob.es y a la licencia. Color de paseo `--cat-paseo` (verde monte; AA en claro y oscuro) y un segundo tono para la otra etapa. Para que quepan cinco pestañas, rellenos más estrechos en 768–1200 px (sin quitar lema ni skyline); `tabs.label` pasa de «Cuándo» a «Secciones». **SW v16** (`js/planes.js` y `planes/planes.json` en la caché): **si se vuelve a importar, hay que subir `VERSION`**. Lugares de interés turístico: analizado en un informe aparte (`docs/informes/`), sin cambios en la web |

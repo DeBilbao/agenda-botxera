@@ -6,9 +6,10 @@
 //   Sin conexión solo están las fichas que ya se han abierto. Al llegar un índice
 //   nuevo se borran de la caché las fichas de eventos que ya no están.
 // - Teselas de OSM y otros orígenes: no pasan por aquí.
-// Sube VERSION al cambiar la lista SHELL o el formato de los datos.
+// Sube VERSION al cambiar la lista SHELL o el formato de los datos, y al volver a importar
+// planes/planes.json (pipeline/tools/importar_anillo_verde.py), que va en la caché de la app.
 
-const VERSION = 'v15'; // v15: claves agenda-botxera:* (con migración)
+const VERSION = 'v16'; // v16: pestaña «Planes» (js/planes.js y planes/planes.json)
 const SHELL_CACHE = `agenda-shell-${VERSION}`;
 const DATA_CACHE = 'agenda-data';
 const DATA_PATH = 'data/agenda.json';
@@ -29,10 +30,12 @@ const SHELL = [
   'js/i18n.js',
   'js/ics.js',
   'js/map.js',
+  'js/planes.js',
   'js/render.js',
   'js/state.js',
   'i18n/es.json',
   'i18n/eu.json',
+  'planes/planes.json',
   'icons/sprite.svg',
   'fonts/big-shoulders-display-800-latin.woff2',
   'icons/favicon.svg',
