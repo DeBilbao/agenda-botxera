@@ -54,6 +54,12 @@ let mapCtl = null;
 let mapLoading = null;
 let dataFromCache = false;
 
+// Última forma de interactuar: 'pointer' (ratón o dedo) o 'keyboard'. No se usa click,
+// porque Intro sobre un botón también lo genera.
+let lastInput = 'pointer';
+document.addEventListener('pointerdown', () => { lastInput = 'pointer'; }, true);
+document.addEventListener('keydown', () => { lastInput = 'keyboard'; }, true);
+
 // ---------- Textos estáticos ----------
 
 function renderStaticTexts() {
@@ -196,11 +202,30 @@ function renderFilterUIs() {
 // ---------- Ficha de detalle ----------
 
 // Al cerrar la ficha, el foco vuelve a su tarjeta (o a la lista si ya no está).
+// Si se cerró con el ratón o el dedo, vuelve igual (VoiceOver no pierde el sitio), pero sin
+// recuadro: Safari marca :focus-visible aunque el foco lo mueva el código. La marca
+// data-pointer-focus lo oculta hasta que la tarjeta pierde el foco o se pulsa una tecla.
 function restoreFocus() {
   const id = lastDetailId;
   lastDetailId = null;
   const link = id && document.querySelector(`.card__link[data-event="${CSS.escape(id)}"]`);
-  (link || els.list).focus({ preventScroll: Boolean(link) });
+  if (!link) {
+    els.list.focus({ preventScroll: false });
+    return;
+  }
+  if (lastInput !== 'pointer') {
+    link.focus({ preventScroll: true });
+    return;
+  }
+  link.dataset.pointerFocus = '';
+  const unmark = () => {
+    delete link.dataset.pointerFocus;
+    link.removeEventListener('blur', unmark);
+    document.removeEventListener('keydown', unmark, true);
+  };
+  link.addEventListener('blur', unmark, { once: true });
+  document.addEventListener('keydown', unmark, { once: true, capture: true });
+  link.focus({ preventScroll: true, focusVisible: false });
 }
 
 // ---------- Fichas (data/eventos/<id>.json) ----------

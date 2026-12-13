@@ -896,6 +896,9 @@ body.is-map-mode {
 
 .card:hover { border-color: color-mix(in srgb, var(--cat) 60%, var(--border)); border-left-color: var(--cat); }
 .card:has(.card__link:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* Safari marca :focus-visible cuando app.js devuelve el foco a la tarjeta tras cerrar la ficha
+   con el ratón o el dedo; data-pointer-focus lo oculta hasta que se use el teclado. */
+.card:has(.card__link[data-pointer-focus]:focus-visible) { outline: none; }
 
 .card__time {
   display: flex;
