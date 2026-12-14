@@ -166,6 +166,10 @@ function chip({ name, value, label, iconName, cat, count }) {
     count !== undefined ? h('span', { class: 'chip__count', 'data-count': value }) : null);
 }
 
+function categoryChip(cat) {
+  return chip({ name: 'cat', value: cat, cat, label: t(`cat.${cat}`), iconName: `cat-${cat}`, count: true });
+}
+
 function group(legend, chips) {
   return h('fieldset', { class: 'filter-group' }, h('legend', { class: 'filter-group__legend' }, legend), h('div', { class: 'chips chips--wrap' }, chips));
 }
@@ -186,7 +190,7 @@ export function renderFilterPanel(container, districtList, { geo = false } = {})
   clear(container);
   container.append(
     geo ? nearGroup(`near-${container.id}`) : null,
-    group(t('filters.category'), CATEGORIES.map((c) => chip({ name: 'cat', value: c, cat: c, label: t(`cat.${c}`), iconName: `cat-${c}`, count: true }))),
+    group(t('filters.category'), CATEGORIES.map(categoryChip)),
     group(t('filters.price'), [chip({ name: 'gratis', value: '1', label: t('filters.free') })]),
     group(t('filters.language'), EVENT_LANGS.map((l) => chip({ name: 'idioma', value: l, label: t(`idioma.${l}`) }))),
     districtList.length ? group(t('filters.district'), districtList.map((d) => chip({ name: 'distrito', value: d, label: d }))) : null,
@@ -201,7 +205,7 @@ export function renderQuickFilters(container, { geo = false } = {}) {
     geo ? h('button', { class: 'chip chip--near', type: 'button', 'data-action': 'near-toggle', 'aria-pressed': 'false' },
       icon('i-locate', 'icon icon--sm'), h('span', { class: 'chip__label' }, t('near.chip'))) : null,
     chip({ name: 'gratis', value: '1', label: t('filters.free') }),
-    ...QUICK_ORDER.map((c) => chip({ name: 'cat', value: c, cat: c, label: t(`cat.${c}`), count: true })),
+    ...QUICK_ORDER.map(categoryChip),
   );
 }
 

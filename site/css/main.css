@@ -602,7 +602,7 @@ html { -webkit-tap-highlight-color: transparent; }
   text-align: center;
 }
 
-/* El panel completo conserva los recuentos y los iconos de categoría. */
+/* Los recuentos se muestran en el panel completo. */
 #quick-filters .chip {
   padding-inline: 0.625rem;
   font-size: 0.875rem;
@@ -622,6 +622,9 @@ html { -webkit-tap-highlight-color: transparent; }
 
 /* Subselector de los Imprescindibles (Museos, Iglesias, Arquitectura): fila bajo los chips de tipo. */
 .plan-cats .chip { font-size: 0.875rem; }
+@media (max-width: 63.99em) {
+  #quick-filters .chip[data-cat] .icon { display: none; }
+}
 
 /* «Cerca de mí»: botón con aspecto de chip (puede pedir permiso, por eso no es casilla) */
 button.chip { font: inherit; font-size: 0.9375rem; font-weight: 500; }
@@ -1644,6 +1647,14 @@ dialog::backdrop { background: var(--backdrop); }
 
   .search { flex: 0 1 22rem; min-width: 14rem; }
   #quick-filters { padding-left: 1rem; border-left: 1px solid var(--border); }
+  #quick-filters .chip[data-cat]:has(:checked) {
+    background: var(--cat);
+    color: var(--primary-contrast);
+    outline-offset: 0;
+  }
+  #quick-filters .chip[data-cat]:has(:checked)::before { content: none; }
+  #quick-filters .chip[data-cat]:has(:checked) .icon { color: inherit; }
+
   .view-toggle { display: none; }
   .results-bar { min-height: 4rem; }
   .section__title { top: calc(var(--topbar-h) + var(--filterbar-h)); }
