@@ -75,7 +75,7 @@ export function enableDragScroll(row, { isActive = () => true } = {}) {
 
   // El navegador puede dar el foco a una casilla con parte de la etiqueta fuera de la fila.
   row.addEventListener('focusin', (event) => {
-    if (!isActive() || !event.target.matches(':focus-visible')) return;
+    if (!event.target.matches(':focus-visible')) return; // con el teclado, no al tocar
     event.target.closest('.chip')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
   row.addEventListener('scroll', updateFades, { passive: true });
