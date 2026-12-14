@@ -1,0 +1,35 @@
+{
+ "id": "2026121407592215",
+ "descripcion_html": {
+  "es": "<p>Los tres criados están acostumbrados a cumplir todo lo que dice el señor Bo. Llevan toda la vida bajo las órdenes del Jefe, del Sr. Bo, desde que éste era un niño. A veces se imaginan lo que sería el mundo si ellos fueran los jefes, lo que es tener el poder en manos propias y no depender de nadie más. Incluso juegan asumiendo el rol de jefe mientras los demás se hacen pasar por servidores de él.</p><p>Cuando el amo era niño, los criados tuvieron la oportunidad de decir <em>¡No!</em>, pero no lo hicieron, y el jefe se ha dedicado durante años a la prepotencia. La relación entre ellos es muy de servicio, de dependencia, pero, en un momento dado, ha surgido una nueva oportunidad de decir <em>¡No!</em>...</p><p>Edad: + 4 años.</p><p>Más información: <a href=\"https://mariedejongh.com/mr-bo/\" target=\"_blank\" rel=\"noopener noreferrer\"><em>Mr. Bo</em></a>.</p>",
+  "eu": "<p>Bo jaunak esaten dituen guztiak betetzera ohituta daude hiru zerbitzariak. Bizi osoa daramate Nagusiaren, Bo jaunaren, agindupean, hura ume koskor zenetik. Batzuetan irudikatzen dute nolakoa litzatekeen mundua nagusiak eurak balira, zer den agintea norberaren esku izatea, eta ez beste inoren menpeko egotea. Jolas ere egiten dute nagusiaren rola hartuta, besteek haren zerbitzari plantak egiten dituzten bitartean.</p><p>Nagusia ume zela, zerbitzariek izan zuten <em>Ez</em>! esateko aukera, baina ez zuten egin, eta nagusia nagusikerian aritu da urte luzetan. Haien arteko harremana zerbitzupekoa da oso, menpekotasunekoa, baina, halako batean, <em>Ez</em>! esateko aukera berri bat sortu da...</p><p>Adina: + 4 urte.</p><p>Informazio gehiago: <a href=\"https://mariedejongh.com/eu/mr-bo/\" target=\"_blank\" rel=\"noopener noreferrer\"><em>Mr. Bo</em></a>.</p>"
+ },
+ "enlaces": {
+  "es": [
+   {
+    "url": "https://mariedejongh.com/mr-bo/",
+    "texto": "Mr. Bo"
+   }
+  ],
+  "eu": [
+   {
+    "url": "https://mariedejongh.com/eu/mr-bo/",
+    "texto": "Mr. Bo"
+   }
+  ]
+ },
+ "telefonos": [],
+ "programa_url": null,
+ "ficha_url": null,
+ "web_url": {
+  "es": "https://pabellon6.org/event/mr-bo/",
+  "eu": "https://pabellon6.org/event/mr-bo/?lang=eu"
+ },
+ "entradas_url": {
+  "es": "https://pabellon6.org/event/mr-bo/",
+  "eu": "https://pabellon6.org/event/mr-bo/?lang=eu"
+ },
+ "imagenes": [
+  "https://opendata.euskadi.eus/contenidos/evento/2026121407592215/es_def/images/31.jpg"
+ ]
+}

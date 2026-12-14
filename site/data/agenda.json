@@ -1,6 +1,6 @@
 {
  "version": 2,
- "generado": "2026-12-14T07:30:47+01:00",
+ "generado": "2026-12-14T13:30:34+01:00",
  "fecha_feed": "2026-12-14",
  "fecha_ayuntamiento": "2026-12-14",
  "fuente": {
@@ -412,6 +412,46 @@
    "fuente": "kulturklik",
    "estado": null,
    "precio": null
+  },
+  {
+   "id": "2026121407592215",
+   "id_eu": null,
+   "categoria": "teatro-danza",
+   "titulo": {
+    "es": "\"Mr. Bo\"",
+    "eu": "\"Mr. Bo\""
+   },
+   "lugar": {
+    "es": "Sede de la Compañía Joven Pabellón 6",
+    "eu": "Pabellón 6 Gazte Konpainiaren egoitza"
+   },
+   "direccion": null,
+   "distrito": "Deusto",
+   "coords": [
+    43.26733,
+    -2.96045
+   ],
+   "inicio": "2026-12-26",
+   "fin": "2026-12-30",
+   "permanente": false,
+   "hora_texto": "26, 28, 29 y 30 de diciembre, 18:0 / 27 de diciembre, 12:00",
+   "hora_inicio": "12:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": null,
+   "organiza": {
+    "es": "Marie de Jongh",
+    "eu": "Marie de Jongh"
+   },
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "12 €",
+    "eu": "12 €"
+   }
   },
   {
    "id": "2026061013001911",
@@ -2652,6 +2692,40 @@
    }
   },
   {
+   "id": "2026121412025966",
+   "id_eu": null,
+   "categoria": "conferencias",
+   "titulo": {
+    "es": "\"La memoria de las fábricas en el alma de Bilbao: puerto, industria, patrimonio\"",
+    "eu": "\"Lantegien memoria Bilboren ariman: portua, industria, ondarea\""
+   },
+   "lugar": {
+    "es": "Edificio Ensanche",
+    "eu": "Ensanche Eraikina"
+   },
+   "direccion": null,
+   "distrito": null,
+   "coords": null,
+   "inicio": "2026-12-15",
+   "fin": "2026-12-15",
+   "permanente": false,
+   "hora_texto": "18:30",
+   "hora_inicio": "18:30",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": true,
+   "idioma": "es",
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "Gratis",
+    "eu": "Doan"
+   }
+  },
+  {
    "id": "2026112609201156",
    "id_eu": null,
    "categoria": "cine",
@@ -2945,7 +3019,7 @@
    "hora_fin": null,
    "horas_dia": null,
    "gratuito": false,
-   "idioma": null,
+   "idioma": "eu",
    "organiza": {
     "es": "Lasala",
     "eu": "Lasala"
@@ -3231,6 +3305,37 @@
    }
   },
   {
+   "id": "2026121408032356",
+   "id_eu": null,
+   "categoria": "conferencias",
+   "titulo": {
+    "es": "\"Presentación del Libro Recopilatorio de los 'TOPAKETAK 2026' en el Centro Extremeño Bilbao\"",
+    "eu": "\"Presentación del Libro Recopilatorio de los 'TOPAKETAK 2026' en el Centro Extremeño Bilbao\""
+   },
+   "lugar": null,
+   "direccion": null,
+   "distrito": null,
+   "coords": null,
+   "inicio": "2026-12-28",
+   "fin": "2026-12-28",
+   "permanente": false,
+   "hora_texto": "19:00",
+   "hora_inicio": "19:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": true,
+   "idioma": "es",
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "Gratis",
+    "eu": "Doan"
+   }
+  },
+  {
    "id": "2026111109471942",
    "id_eu": null,
    "categoria": "musica",
@@ -3441,6 +3546,37 @@
    "precio": {
     "es": "15,50 / 31 €",
     "eu": "15,50 / 31 €"
+   }
+  },
+  {
+   "id": "2026121408214004",
+   "id_eu": null,
+   "categoria": "cine",
+   "titulo": {
+    "es": "CICLO DE CINE - ARQUITECTURA, VÍNCULOS E INTIMIDAD: \"JUVENTUD EN MARCHA\"",
+    "eu": "CICLO DE CINE - ARQUITECTURA, VÍNCULOS E INTIMIDAD: \"JUVENTUD EN MARCHA\""
+   },
+   "lugar": null,
+   "direccion": null,
+   "distrito": null,
+   "coords": null,
+   "inicio": "2026-12-17",
+   "fin": "2026-12-17",
+   "permanente": false,
+   "hora_texto": "19:00",
+   "hora_inicio": "19:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": true,
+   "idioma": "es",
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "Gratis",
+    "eu": "Doan"
    }
   },
   {
@@ -4167,7 +4303,10 @@
    "lugar_deducido": false,
    "fuente": "kulturklik",
    "estado": null,
-   "precio": null
+   "precio": {
+    "es": "Inscripción",
+    "eu": "Izen-ematea"
+   }
   },
   {
    "id": "2026111912545624",
@@ -4281,6 +4420,46 @@
    "precio": {
     "es": "18 €",
     "eu": "18 €"
+   }
+  },
+  {
+   "id": "2026121408024958",
+   "id_eu": null,
+   "categoria": "teatro-danza",
+   "titulo": {
+    "es": "\"Escupir al cielo\"",
+    "eu": "\"Escupir al cielo\""
+   },
+   "lugar": {
+    "es": "Sede de la Compañía Joven Pabellón 6",
+    "eu": "Pabellón 6 Gazte Konpainiaren egoitza"
+   },
+   "direccion": null,
+   "distrito": "Deusto",
+   "coords": [
+    43.26733,
+    -2.96045
+   ],
+   "inicio": "2026-12-19",
+   "fin": "2026-12-20",
+   "permanente": false,
+   "hora_texto": "Sábado 19:30 / Domingo 19:00",
+   "hora_inicio": "19:30",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": "es",
+   "organiza": {
+    "es": "Azar Teatro",
+    "eu": "Azar Teatro"
+   },
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "17 €",
+    "eu": "17 €"
    }
   },
   {
@@ -7027,6 +7206,46 @@
    }
   },
   {
+   "id": "2026121408044211",
+   "id_eu": null,
+   "categoria": "teatro-danza",
+   "titulo": {
+    "es": "\"La Virgen del Rocío se aparece porque se lo ha dicho su psicóloga\"",
+    "eu": "\"La Virgen del Rocío se aparece porque se lo ha dicho su psicóloga\""
+   },
+   "lugar": {
+    "es": "Sede de la Compañía Joven Pabellón 6",
+    "eu": "Pabellón 6 Gazte Konpainiaren egoitza"
+   },
+   "direccion": null,
+   "distrito": "Deusto",
+   "coords": [
+    43.26733,
+    -2.96045
+   ],
+   "inicio": "2027-01-02",
+   "fin": "2027-01-10",
+   "permanente": false,
+   "hora_texto": "Consultar",
+   "hora_inicio": null,
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": "es",
+   "organiza": {
+    "es": "Erre Produkzioak",
+    "eu": "Erre Produkzioak"
+   },
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "17 €",
+    "eu": "17 €"
+   }
+  },
+  {
    "id": "2026110314441294",
    "id_eu": null,
    "categoria": "exposiciones",
@@ -7623,6 +7842,40 @@
    "precio": null
   },
   {
+   "id": "2026121407570617",
+   "id_eu": null,
+   "categoria": "otros",
+   "titulo": {
+    "es": "GABONART 2026/2027 - 44ª Feria de Artesanía de Navidad de Bilbao",
+    "eu": "GABONART 2026/2027 - Bilboko Gabonetako 44. Artisautza Azoka"
+   },
+   "lugar": {
+    "es": "Arenal",
+    "eu": "Areatza"
+   },
+   "direccion": null,
+   "distrito": "Ibaiondo",
+   "coords": [
+    43.26079,
+    -2.9234
+   ],
+   "inicio": "2026-12-11",
+   "fin": "2027-01-05",
+   "permanente": false,
+   "hora_texto": null,
+   "hora_inicio": null,
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": null,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": null
+  },
+  {
    "id": "2026100719201000",
    "id_eu": null,
    "categoria": "festival",
@@ -7635,6 +7888,37 @@
    "distrito": null,
    "coords": null,
    "inicio": "2026-12-18",
+   "fin": "2026-12-20",
+   "permanente": false,
+   "hora_texto": null,
+   "hora_inicio": null,
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": true,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": true,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "Gratis",
+    "eu": "Doan"
+   }
+  },
+  {
+   "id": "2026121407523966",
+   "id_eu": null,
+   "categoria": "festival",
+   "titulo": {
+    "es": "Kapsula 2026 - Festival de microteatro de BilbaoHistoriko",
+    "eu": "Kapsula 2026 - BilbaoHistoriko-ren Gabonetako mikroantzerki Jaialdia"
+   },
+   "lugar": null,
+   "direccion": null,
+   "distrito": null,
+   "coords": null,
+   "inicio": "2026-12-17",
    "fin": "2026-12-20",
    "permanente": false,
    "hora_texto": null,
@@ -8108,6 +8392,43 @@
    "precio": {
     "es": "Consultar Tarifa",
     "eu": "Tarifa Kontsultatu"
+   }
+  },
+  {
+   "id": "2026121408492528",
+   "id_eu": null,
+   "categoria": "exposiciones",
+   "titulo": {
+    "es": "XIII Exposición de trabajos de fin de grado",
+    "eu": "Gradu amaierako lanen XIII. erakusketa"
+   },
+   "lugar": {
+    "es": "Bizkaia Aretoa",
+    "eu": "Bizkaia Aretoa"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.26857,
+    -2.93781
+   ],
+   "inicio": "2026-12-17",
+   "fin": "2027-01-15",
+   "permanente": false,
+   "hora_texto": null,
+   "hora_inicio": null,
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": true,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "Gratis",
+    "eu": "Doan"
    }
   },
   {
