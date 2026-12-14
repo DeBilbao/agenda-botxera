@@ -1,11 +1,11 @@
 // Pintado de la lista, las tarjetas, los filtros y los estados (SPECS §5.2–5.4, §5.7).
 
-import { h, icon, clear, append } from './dom.js?v=25';
-import { t, plural, pick } from './i18n.js?v=25';
-import { formatLong, formatUntil, capitalize } from './dates.js?v=25';
-import { CATEGORIES, QUICK_ORDER, EVENT_LANGS, dayTimes } from './filters.js?v=25';
-import { hasFilters } from './state.js?v=25';
-import { formatDistance } from './geo.js?v=25';
+import { h, icon, clear, append } from './dom.js?v=26';
+import { t, plural, pick } from './i18n.js?v=26';
+import { formatLong, formatUntil, capitalize } from './dates.js?v=26';
+import { CATEGORIES, QUICK_ORDER, EVENT_LANGS, dayTimes } from './filters.js?v=26';
+import { hasFilters } from './state.js?v=26';
+import { formatDistance } from './geo.js?v=26';
 
 export const NEAR_RADII = [500, 1000, 2000];
 export const NEAR_DEFAULT = 1000;
@@ -226,9 +226,11 @@ export function syncFilterControls(root, state, counts, near = { radius: 0, busy
     else button.removeAttribute('aria-busy');
     button.querySelector('.chip__label').textContent = near.radius ? t('near.chipRadius', { d: formatDistance(near.radius) }) : t('near.chip');
   }
-  const selected = { cat: state.cats, idioma: state.idiomas, distrito: state.distritos, gratis: state.gratis ? ['1'] : [], tipo: state.tipos };
+  const selected = { cat: state.cats, idioma: state.idiomas, distrito: state.distritos, gratis: state.gratis ? ['1'] : [], tipo: state.tipos, pcat: state.pcats || [] };
   for (const input of root.querySelectorAll('input[data-filter]')) {
-    input.checked = selected[input.dataset.filter].includes(input.value);
+    // Un filtro que no está aquí se salta: no debe cortar el repintado (ni dejar el mapa anterior).
+    const values = selected[input.dataset.filter];
+    if (values) input.checked = values.includes(input.value);
   }
   for (const span of root.querySelectorAll('[data-count]')) {
     const n = counts[span.dataset.count] ?? 0;
