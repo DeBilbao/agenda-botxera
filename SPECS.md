@@ -55,6 +55,7 @@ Inventario de fuentes. «Acceso» indica desde dónde se puede descargar. El det
 | **Capas prácticas de GeoBilbao**: aseos, fuentes, bancos, parques, WiFi, aparcamientos, puntos de recarga, zonas de acceso regulado, ruta del autobús turístico, arte urbano | **Prevista (fases 7 y 8)** | Capa práctica del mapa y «Llegar en coche» | Como las demás capas de GeoBilbao: probablemente CC BY 3.0 ES, **sin comprobar** | WFS de GeoBilbao | **Arte urbano, comprobado el 13-12-2026:** servicio `BilbaoTik_obrasarte`, capas `ObrasArte` (167 obras, 165 con punto propio de la obra; título, autor, año, técnica, material, emplazamiento, distrito y categoría, solo en castellano y en mayúsculas) y `RutasObrasArte` (6 rutas con su línea y sus paradas). En el árbol de capas están también `ParadasBusTuristico`, `RecorridoBusTuristico` y `Patrimonio`. Las demás, sin comprobar qué capas existen con esos nombres |
 | **Anillo Verde de Bilbao (GR 228)** (Ayuntamiento): <https://datos.gob.es/es/catalogo/l01480209-anillo-verde-de-bilbao> y las fichas de sus dos etapas | **En uso (fase 8), importado una vez** | Pestaña «Planes»: el recorrido completo (38,1 km) y sus dos etapas, con trazado, distancia, desnivel, altitudes y descripción ES/EU | CC BY 3.0 ES | GPX en `www.bilbao.eus/anilloverde/gran_recorrido/` y metadatos JSON-LD (ES y EU) en datos.gob.es. Se importa a mano desde el Mac con `pipeline/tools/importar_anillo_verde.py` → `site/planes/planes.json` | Datos de 2020 (`dct:modified` 24-11-2020). El GPX completo trae 12 tracks: las dos etapas, dos tramos sueltos y 8 accesos desde los barrios; el plan completo usa solo las dos etapas |
 | **Lugares de interés turístico de Bilbao** (Ayuntamiento): <https://datos.gob.es/es/catalogo/l01480209-lugares-de-interes-turistico> | **En uso (fase 8), importación única y curada** ([informe](docs/informes/lugares-interes-turistico.md); 40 de 102 en `data/imprescindibles.json`) | Imprescindibles: 102 lugares (edificios, arte público, museos, iglesias) con nombre ES/EU, dirección, tipo y coordenadas | CC BY 3.0 ES, según la ficha | **CSV vacío** (las tres variantes de la URL); **RDF** con datos. Se sirve desde `bilbao.eus`, así que se descarga desde el Mac (§2.3) | Coordenadas en **UTM ED50** con los ejes cambiados de nombre (hay que transformarlas); sin descripción, enlaces ni horarios; desactualizado (eventos de 2014-2015); nombres en mayúsculas |
+| **Wikidata / Wikipedia / Wikimedia Commons**: API de Wikidata (`wbgetentities`), resumen REST de Wikipedia es/eu (`page/summary`) y API de Commons (`imageinfo`) | **En uso (fase 8), importación única desde el Mac** (`importar_imprescindibles.py --wikimedia`); la web no llama nunca a Wikimedia | Fichas ampliadas de los Imprescindibles a partir de un **QID escrito a mano**: texto (extracto del artículo es/eu), foto (P18 o la elegida), web oficial (P856), año (P571) y arquitectos (P84) | Wikidata **CC0**; textos de Wikipedia **CC BY-SA 4.0**; cada foto, **su licencia** (solo CC BY, CC BY-SA, CC0 y dominio público) | Accesible desde el Mac (14-12-2026). En serie, con 0,6 s entre peticiones, `maxlag=5` y el User-Agent del proyecto (unas 160 peticiones y 2 minutos para 39 lugares) | Hay homónimos (puente, barrio, institución): por eso el QID no se busca solo. `P571` a veces con precisión de siglo (sin año). La miniatura de Commons sale a 960 px (tamaños fijos) |
 | **Agenda turística de Euskadi** (Gobierno Vasco): <https://turismo.euskadi.eus/agenda-turistica-de-euskadi/webtur00-recursostop/es/> | **Prevista (fase 8)** | Grandes citas del año, con coordenadas | **Sin comprobar** | API, JSON, GeoJSON, XML y XLSX | Campos, cobertura de Bilbao y acceso desde Actions, sin comprobar |
 | **Euskalmet** (tiempo) | **Más adelante** | Previsión del tiempo | Por confirmar | API con registro | Exige registro (y una clave que no puede ir en la web) |
 | Agenda deportiva de la Diputación de Bizkaia | **Descartada por ahora** | — | — | — | No hay datos abiertos |
@@ -305,13 +306,14 @@ Navegador
 │   │   ├─ clasificar_geobilbao.py  # clasificación de la capa Eventos; no la usa el pipeline (base de «En la calle»)
 │   │   ├─ importar_anillo_verde.py # importa el Anillo Verde a site/planes/planes.json; a mano y una vez
 │   │   ├─ importar_imprescindibles.py # importa los Imprescindibles (RDF + selección curada) a site/planes/imprescindibles.json; a mano
-│   │   └─ editar_imprescindibles.py   # formulario local (127.0.0.1:8765) para editar data/imprescindibles.json, validar e importar
+│   │   ├─ editar_imprescindibles.py   # formulario local (127.0.0.1:8765) para editar data/imprescindibles.json, buscar QID, validar e importar
+│   │   └─ wikimedia.py               # fichas ampliadas: Wikidata, Wikipedia y Commons (lo usa importar_imprescindibles.py --wikimedia)
 │   └─ tests/
 │       ├─ fixtures/         # muestras reales, byte a byte (kulturklik/ y geobilbao/ incluidas); anillo_verde/ son GPX sintéticos
 │       └─ test_*.py         # unittest
 ├─ data/
 │   ├─ lugares.json          # curado: alias → nombre, coords, distrito y origen (osm, geobilbao, usuario)
-│   ├─ imprescindibles.json  # curado: selección de Imprescindibles (nombres ES/EU, categoría, dirección, contraste con OSM)
+│   ├─ imprescindibles.json  # curado: selección de Imprescindibles (nombres ES/EU, categoría, dirección, contraste con OSM, QID de Wikidata)
 │   └─ geocache.json         # caché automática de Nominatim (se versiona)
 ├─ scripts/
 │   ├─ actualizar.sh         # regenera, hace commit y push de los datos
@@ -323,6 +325,8 @@ Navegador
 │   ├─ vendor/leaflet/       # Leaflet 1.9.4 copiado en local, sin CDN
 │   ├─ planes/planes.json    # pestaña «Planes»; lo escribe importar_anillo_verde.py (se versiona, va en la caché de la app)
 │   ├─ planes/imprescindibles.json # pestaña «Planes»; lo escribe importar_imprescindibles.py (ídem)
+│   ├─ planes/fichas/<id>.json # fichas ampliadas de los Imprescindibles (--wikimedia); se piden al abrir la ficha
+│   ├─ planes/fotos/<id>.jpg # fotos de Commons copiadas (miniatura de 960 px, sin recodificar)
 │   └─ data/agenda.json  data/eventos/<id>.json   # generados (se versionan)
 └─ .github/workflows/
     ├─ update.yml            # «Publicar»: tests y despliegue en cada push a main
@@ -476,10 +480,44 @@ Lo escribe `pipeline/tools/importar_imprescindibles.py`, a mano, a partir del RD
     "fuente": "Ayuntamiento de Bilbao — Open Data",
     "fuente_url": "https://datos.gob.es/es/catalogo/l01480209-lugares-de-interes-turistico",
     "licencia": "CC BY 3.0 ES",
-    "actualizado_fuente": "2024-03-17"     // «modified» de la ficha en datos.gob.es
+    "actualizado_fuente": "2024-03-17",    // «modified» de la ficha en datos.gob.es
+    "ficha": true                          // solo si hay planes/fichas/<id>.json (con --wikimedia)
   }]
 }
 ```
+
+Sin `--wikimedia`, el importador no toca las fichas ni las fotos y pone `"ficha": true` donde ya existe la ficha con el mismo QID.
+
+#### `site/planes/fichas/<id>.json` (ficha ampliada de un Imprescindible)
+
+La escribe `importar_imprescindibles.py --wikimedia` para cada lugar con `qid` en `data/imprescindibles.json` (y `foto`: fichero de Commons en vez de P18, o `false` para no publicar foto). El cliente la pide al abrir la ficha, como las de los eventos.
+
+```jsonc
+{
+  "id": "catedral-santiago",
+  "qid": "Q2350964",
+  "texto": {                                // falta el idioma sin artículo; null si no hay ninguno
+    "es": { "extracto": "…", "recortado": false,   // texto plano; >900 caracteres → cortado en un final de frase
+            "url": "https://es.wikipedia.org/wiki/Catedral_de_Santiago_(Bilbao)", "revision": "174615291" },
+    "eu": { … }
+  },
+  "foto": {                                 // o null (sin P18, sin autor, licencia no libre o «foto»: false)
+    "src": "planes/fotos/catedral-santiago.jpg",
+    "ancho": 960, "alto": 1445,             // reales, leídos del JPEG
+    "autor": "Patxi952",                    // «Artist» de Commons sin HTML
+    "licencia": "CC BY-SA 3.0 es",
+    "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/es/",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Iglesia_Catedral_de_Santiago.jpg"
+  },
+  "web": "http://catedraldebilbao.blogspot.com.es/",  // P856 o null
+  "anio": null,                             // P571, solo con precisión de año o mejor
+  "arquitectos": [],                        // P84: [{ "es": "…", "eu": "…" }]
+  "wikidata_url": "https://www.wikidata.org/wiki/Q2350964",
+  "consultado": "2026-12-14"
+}
+```
+
+Salvaguardas: si las coordenadas de Wikidata (P625) quedan a más de 300 m de las nuestras, el lugar se queda sin ficha; si el artículo de Wikipedia es de otro elemento (`wikibase_item`), sin ese texto. Si falla la red o llega algo roto, no se escribe nada; las fichas y fotos que ya no se usan se borran.
 
 ### 4.5 Geocodificación y mapa
 
@@ -793,7 +831,9 @@ Prioridad: **A**, lo siguiente que conviene hacer; **B**, importante sin prisa; 
 | **Recordar el lugar de un evento de KulturKlik** cuando desaparece el evento municipal con el que emparejaba | B | 7 | Hoy el lugar que aporta el XML solo se conserva si el feed municipal entero falla (§4.3). Si el feed responde pero ese evento ya no está (por ejemplo, era de varios días y el XML ya no lo trae), el evento de KulturKlik pierde el lugar |
 | **Capa «En la calle»** con los actos de la capa Eventos de GeoBilbao que no están en KulturKlik ni en el XML (vía 3) | B | 7 | **A la espera de confirmar la licencia** de la capa (§2.4). Lo que se sabe: el 13-12-2026 eran 52 títulos nuevos (87 registros) de 108, como los Olentzeros de barrio, Bilbao Altxatuz o los mercados del Arenal. Hay que filtrar los no eventos con `pipeline/tools/clasificar_geobilbao.py` (la regla `clasificar()`), quitar lo que ya está en KulturKlik o en el XML, juntar los registros de un mismo acto y hacer legibles los títulos en mayúsculas. No hay euskera, descripción, enlace, precio ni categoría, y el solicitante no se publica nunca. Encajaría como sección discreta o solo en el mapa |
 | **Arte urbano** en «Planes» | B | 8 | Siguiente PR tras los Imprescindibles: las 167 obras de `ObrasArte` y las 6 rutas de `RutasObrasArte` (GeoBilbao, §2) como planes. Textos solo en castellano y en mayúsculas: hay que decidir cómo se muestran en euskera. Licencia de la capa sin comprobar |
-| **Confirmar La Equitativa** (Imprescindibles) | B | 8 | Sus coordenadas, convertidas del RDF, no se han podido contrastar con OSM (los otros 25 lugares sin `lugares.json`, sí: entre 4 y 140 m). Pendiente de confirmación del usuario |
+| **Confirmar La Equitativa** (Imprescindibles) | B | 8 | Sus coordenadas, convertidas del RDF, no se han podido contrastar con OSM (los otros 25 lugares sin `lugares.json`, sí: entre 4 y 140 m). Las de Wikidata (P625, Q2917986) quedan a 16 m (importación de prueba del 14-12-2026): ayuda, pero no lo cierra. Pendiente de confirmación del usuario |
+| **Revisar los QID de Wikidata** de los Imprescindibles e importar las fichas | A | 8 | 39 QID propuestos el 14-12-2026, sin confirmar, en `data/imprescindibles.json`. Revisarlos en el editor (sobre todo los homónimos señalados en el PR: museo taurino, San Vicente, Universidad de Deusto, Palacio Chávarri, casa Lezama-Leguizamón, casa de Misericordia), «Guardar e importar» con Wikimedia, subir `VERSION` y hacer commit de `data/`, `site/planes/imprescindibles.json`, `fichas/` y `fotos/` |
+| **Bizkaia Aretoa sin QID** | C | 8 | No se ha encontrado su elemento en Wikidata: ficha corta |
 | **Eventos «permanentes» de duración absurda** | B | — | KulturKlik trae exposiciones con fin en 2034, 2050, 2100 o 2206. La ficha muestra rangos sin año («Del 9 jul al 12 oct»), y el `.ics` crea un evento de hasta 180 años. **Propuesta:** si duran más de un año, la ficha dice «Exposición permanente» (eu, con `_revisar`), sin rango y sin «Añadir al calendario». Los rangos que cruzan de año muestran el año. Aviso en el registro si el fin queda a más de X años. Tests con los casos de 2100 y 2206 |
 | **Página con todo ordenado por fecha** (icono de calendario) | C | — | Una vista que liste todos los eventos publicados, día a día, desde un icono de calendario |
 | Los 5 eventos tipo **sin ubicación** (Candlelight, «Plot Twist», CVCEPHOTO…) | C | — | No traen lugar en KulturKlik ni nombran ninguno. No hay acción posible salvo un dato nuevo de las fuentes |
@@ -992,3 +1032,4 @@ Ideas que no están en el plan (§7) ni en los pendientes (§8):
 | 2026-12-13 | **Imprescindibles en «Planes».** Decidido con el usuario: van en la pestaña «Planes» con su propio chip (sin pestaña nueva); primero los Imprescindibles y en otro PR el arte urbano; selección propuesta por Claude y validada por el usuario en el PR; ficha corta, solo con datos de la fuente. **40 lugares** de «Lugares de interés turístico» (9 museos, 9 iglesias, 22 de arquitectura), curados a mano en `data/imprescindibles.json`: nombres ES/EU reescritos (el euskera, pendiente de revisión), categoría propia (el tipo del RDF no es fiable) y dirección legible. Fuera: los 5 «Classical» (son eventos), el arte público (irá desde GeoBilbao, con la posición de cada obra), hoteles, comercios, sedes de empresas y Goaz Museoa (cerrado por obras según el RDF). **Coordenadas:** las de `lugares.json` si el lugar está allí (14); si no, las del RDF pasadas de ED50 a WGS84 (26), contrastadas una vez con OSM vía Nominatim: 25 a 4–140 m (la Universidad de Deusto, 140 m, es un campus; el resto, por debajo de 70 m), anotadas con `osm` y `osm_distancia_m`; La Equitativa no aparece en OSM y queda pendiente de confirmar (§8). **Importación única y a mano** (`pipeline/tools/importar_imprescindibles.py`), en su propio fichero `site/planes/imprescindibles.json`, para que volver a importar el Anillo Verde no lo pise. Licencia: la API de datos.gob.es no la declara; la ficha dice CC BY 3.0 ES, como el resto de Bilbao Open Data. El CSV sigue vacío (13-12-2026). **El mapa de «Planes» respeta los chips** (antes dibujaba siempre todo; no se notaba con un solo tipo). Color `--cat-imprescindible` bronce (#80590f / #e6be6a, AA). La URL de la ficha es `#/plan/<id>`, como la de los paseos. Service worker a v20 |
 | 2026-12-14 | **Editor local de los Imprescindibles.** Petición del usuario: un formulario para actualizar `data/imprescindibles.json` sin tocar el JSON a mano. `pipeline/tools/editar_imprescindibles.py` levanta un servidor con la librería estándar en `127.0.0.1:8765` (solo en local; no se publica ni está en `site/`). Permite editar nombres, categoría, dirección, id, nombre del RDF y lugar de `lugares.json`; añadir lugares del RDF (prerrellena con sus datos y sugiere un lugar de `lugares.json` a menos de 60 m); quitar y reordenar. «Validar», «Guardar» y «Guardar e importar» usan el mismo `build()` del importador, así que no se guarda nada que el importador rechace. Al cambiar el nombre del RDF de un lugar se borra su contraste con OSM, que deja de valer. **Seguridad:** escucha solo en 127.0.0.1, comprueba `Host` (contra *DNS rebinding*) y cada escritura exige una cabecera con un código aleatorio que solo lleva la página servida (contra peticiones de otras webs). El RDF se descarga una vez al arrancar, o se lee con `--rdf`. Va en el PR de los Imprescindibles porque sirve para validar su lista |
 | 2026-12-14 | **QID de Wikidata en los Imprescindibles.** Cada lugar puede llevar `qid` (elemento de Wikidata) y `foto` (fichero de Commons que sustituye a P18, o `false` para no publicar foto) en `data/imprescindibles.json`. El QID se escribe y revisa a mano: **no se busca por el nombre de forma automática** (la búsqueda solo propone candidatos en el editor), porque hay muchos homónimos (el puente de San Antón, el monumento del Sagrado Corazón, la Bolsa de valores…). Se proponen 39 QID (búsqueda del 14-12-2026), pendientes de revisión del usuario en el editor; Bizkaia Aretoa queda sin QID. El importador y el editor exigen el formato `Q` + número y que no se repita |
+| 2026-12-14 | **Fichas ampliadas de los Imprescindibles con Wikimedia (importación).** Decidido en el encargo: Wikidata a partir de un QID escrito a mano; la web no llama nunca a Wikimedia. **Opción `--wikimedia` del mismo importador** (no una herramienta hermana): una sola orden y una sola selección; el código va en `pipeline/tools/wikimedia.py`, con las funciones puras separadas de las descargas (lo reutilizará el arte urbano). Peticiones en serie, 0,6 s entre ellas, `maxlag=5` y el User-Agent del proyecto, sin datos personales; la importación de prueba del 14-12-2026 hizo unas 160 en 2 minutos. **Mejor sin dato que con dato equivocado:** P625 a más de 300 m de nuestras coordenadas → sin ficha (ninguno en la prueba: 2–104 m); artículo de otro elemento → sin ese texto; foto sin autor o sin licencia libre conocida (CC BY, CC BY-SA, CC0, dominio público) → **sin esa foto y aviso, sin abortar** (confirmado con el usuario; «todo o nada» solo para fallos de red o respuestas rotas); `P571` solo si la precisión es de año o mejor (la catedral trae «+1400» con precisión de siglo y se queda sin año). **Fotos a 960 px** (confirmado con el usuario): Commons sirve tamaños fijos y pedir 800 da 960; el siguiente es 500 px, blando en pantallas de alta densidad. Son **10 MB** las 39 (unos 250 KB cada una), por encima de los 6 MB que fijaba el encargo; solo se descarga la de la ficha que se abre. Se copian sin recodificar; ancho y alto se leen del JPEG. Fichas: 156 KB, 14 KB con gzip. **Extracto** cortado en un final de frase si pasa de 900 caracteres, con `recortado` (ninguno en la prueba). Sin `--wikimedia`, el importador no toca fichas ni fotos y mantiene `"ficha": true` donde la ficha existe con el mismo QID, para que el editor pueda importar sin descargar. **Editor:** QID con enlace a Wikidata, «Buscar en Wikidata» (`wbsearchentities`, 5 candidatos con artículo es/eu, foto y distancia; no rellena nada sin elegir), «Foto» y «Sin foto», «Con Wikimedia» en «Guardar e importar» (si falla, no se guarda nada) y vista previa por lugar (miniatura local, autor, licencia y comienzo de los textos). Las peticiones las hace el servidor local; se mantienen 127.0.0.1, la comprobación de `Host` y el código en la cabecera |

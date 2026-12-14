@@ -6,7 +6,11 @@
 Abre un formulario en http://127.0.0.1:8765/ para cambiar, añadir, quitar y ordenar lugares. Cada
 cambio se valida con el mismo código que el importador (importar_imprescindibles.build). «Guardar»
 escribe data/imprescindibles.json; «Guardar e importar» escribe además
-site/planes/imprescindibles.json (después hay que subir VERSION en site/sw.js y el ?v= de las URL).
+site/planes/imprescindibles.json y, con «Wikimedia» marcado, las fichas ampliadas y las fotos
+(importar_imprescindibles --wikimedia). Después hay que subir VERSION en site/sw.js y el ?v= de las URL.
+
+Cada lugar tiene su QID de Wikidata, con un botón que busca candidatos por el nombre: el editor no
+elige ninguno solo. Las peticiones a Wikimedia las hace este servidor, no la página.
 
 Solo librería estándar. Escucha únicamente en 127.0.0.1, comprueba la cabecera Host y exige en
 cada escritura un código que solo conoce la página servida (contra peticiones de otras webs).
@@ -17,9 +21,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import mimetypes
 import re
 import secrets
 import sys
+import urllib.parse
 import webbrowser
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -29,6 +35,7 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import importar_imprescindibles as imp  # noqa: E402
+import wikimedia  # noqa: E402
 from sources import SourceError, read_source  # noqa: E402
 
 KEY_ORDER = ("id", "rdf", "titulo", "categoria", "direccion", "lugar", "osm", "osm_distancia_m", "qid", "foto")
@@ -85,12 +92,32 @@ def serialize_selection(comment: str, entries: list[dict]) -> str:
 
 # ---------- Servidor ----------
 
+PHOTO_RE = re.compile(r"^/fotos/([a-z0-9-]+\.(?:jpg|png))$")
+
+
+def ficha_preview(ficha: dict) -> dict:
+    """Lo que el editor enseña de una ficha tras importar: foto, autor, licencia y el comienzo de los textos."""
+    foto = ficha.get("foto")
+    return {
+        "qid": ficha["qid"],
+        "foto": {"src": "/fotos/" + foto["src"].rsplit("/", 1)[-1], "autor": foto["autor"], "licencia": foto["licencia"],
+                 "fuente_url": foto["fuente_url"]} if foto else None,
+        "texto": {lang: t["extracto"][:180] + ("…" if len(t["extracto"]) > 180 else "")
+                  for lang, t in (ficha.get("texto") or {}).items()},
+        "web": ficha.get("web"), "anio": ficha.get("anio"),
+    }
+
+
 class Editor:
-    def __init__(self, rdf: bytes, selection_path: Path, places_path: Path, out_path: Path):
+    def __init__(self, rdf: bytes, selection_path: Path, places_path: Path, out_path: Path,
+                 fichas_dir: Path = imp.FICHAS, fotos_dir: Path = imp.FOTOS, client_factory=wikimedia.Client):
         self.rdf = rdf
         self.selection_path = selection_path
         self.places_path = places_path
         self.out_path = out_path
+        self.fichas_dir = fichas_dir
+        self.fotos_dir = fotos_dir
+        self.client_factory = client_factory
         self.token = secrets.token_urlsafe(24)
         self.rdf_places = imp.parse_rdf(rdf)
 
@@ -122,13 +149,41 @@ class Editor:
         result = self.check(body)
         if not result["ok"]:
             return result
+        data, selection = result["_data"], {"imprescindibles": result["_entries"]}
+        fichas = photos = None
+        if publish and body.get("wikimedia"):
+            # Primero se descarga todo; si algo falla, no se escribe nada (tampoco la selección).
+            try:
+                today = datetime.now(ZoneInfo("Europe/Madrid")).date().isoformat()
+                fichas, photos, lines = imp.collect_wikimedia(data, selection, self.client_factory(), today)
+            except wikimedia.WikimediaError as exc:
+                return result | {"ok": False, "errores": [f"Wikimedia: {exc}. No se ha guardado nada."]}
+            result["resumen"] = result["resumen"] + lines
+        elif publish:
+            result["resumen"] = result["resumen"] + imp.mark_existing_fichas(data, selection, self.fichas_dir)
         comment = self.selection().get("_comentario", "")
         self.selection_path.write_text(serialize_selection(comment, result["_entries"]), encoding="utf-8")
         result["guardado"] = str(self.selection_path)
         if publish:
-            self.out_path.write_text(imp.serialize(result["_data"]), encoding="utf-8")
+            if fichas is not None:
+                imp.write_wikimedia(fichas, photos, self.fichas_dir, self.fotos_dir)
+                result["fichas"] = {pid: ficha_preview(f) for pid, f in fichas.items()}
+            self.out_path.write_text(imp.serialize(data), encoding="utf-8")
             result["importado"] = str(self.out_path)
         return result
+
+    def search(self, body: dict) -> dict:
+        text = str(body.get("q", "")).strip()
+        if not text:
+            return {"ok": False, "errores": ["Escribe un nombre para buscar"]}
+        try:
+            return {"ok": True, "candidatos": self.client_factory().search(text)}
+        except wikimedia.WikimediaError as exc:
+            return {"ok": False, "errores": [str(exc)]}
+
+    def photo(self, name: str) -> bytes | None:
+        path = self.fotos_dir / name
+        return path.read_bytes() if path.is_file() else None
 
 
 def make_handler(editor: Editor, port: int):
@@ -145,7 +200,7 @@ def make_handler(editor: Editor, port: int):
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Content-Security-Policy",
-                             "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'")
+                             "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'")
             self.end_headers()
             self.wfile.write(body)
 
@@ -159,11 +214,17 @@ def make_handler(editor: Editor, port: int):
         def do_GET(self):
             if not self._host_ok():
                 return self._send(403, b"Host no permitido", "text/plain; charset=utf-8")
-            if self.path in ("/", "/index.html"):
+            path = urllib.parse.urlsplit(self.path).path
+            if path == "/favicon.ico":
+                return self._send(204, b"", "image/x-icon")
+            if path in ("/", "/index.html"):
                 page = PAGE.replace("__TOKEN__", editor.token)
                 return self._send(200, page.encode("utf-8"), "text/html; charset=utf-8")
-            if self.path == "/api/datos":
+            if path == "/api/datos":
                 return self._json(200, editor.initial())
+            match = PHOTO_RE.match(path)
+            if match and (raw := editor.photo(match.group(1))) is not None:
+                return self._send(200, raw, mimetypes.guess_type(match.group(1))[0])
             self._send(404, b"No encontrado", "text/plain; charset=utf-8")
 
         def do_POST(self):
@@ -178,6 +239,7 @@ def make_handler(editor: Editor, port: int):
                 "/api/validar": lambda: editor.check(body),
                 "/api/guardar": lambda: editor.save(body, publish=False),
                 "/api/importar": lambda: editor.save(body, publish=True),
+                "/api/buscar": lambda: editor.search(body),
             }
             if self.path not in routes:
                 return self._send(404, b"No encontrado", "text/plain; charset=utf-8")
@@ -255,6 +317,16 @@ PAGE = r"""<!DOCTYPE html>
   .num { font-weight: 700; color: var(--accent); margin-right: .25rem; }
   .warn { color: var(--err); }
   a { color: var(--focus); }
+  .check { display: inline-flex; gap: .35rem; align-items: center; font-size: .85rem; color: var(--text); }
+  .check input { width: auto; }
+  .qid { display: flex; gap: .35rem; align-items: end; }
+  .qid label { flex: 1; }
+  .panel { margin-top: .5rem; padding: .5rem .75rem; border: 1px dashed var(--line); border-radius: .5rem; font-size: .85rem; }
+  .panel ul { margin: .25rem 0 0; padding: 0; list-style: none; display: grid; gap: .4rem; }
+  .panel li { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; }
+  .preview { display: grid; grid-template-columns: 7rem 1fr; gap: .75rem; align-items: start; }
+  .preview img { width: 7rem; height: auto; border-radius: .35rem; }
+  .preview p { margin: 0 0 .25rem; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 </head>
@@ -263,6 +335,7 @@ PAGE = r"""<!DOCTYPE html>
   <h1>Imprescindibles · <span id="count">0</span> lugares</h1>
   <button type="button" id="validate">Validar</button>
   <button type="button" id="save">Guardar</button>
+  <label class="check"><input type="checkbox" id="wm" checked> Con Wikimedia (fotos y textos; tarda un par de minutos)</label>
   <button type="button" id="import" class="primary">Guardar e importar</button>
   <p id="status" role="status" aria-live="polite">Cargando…</p>
 </header>
@@ -278,7 +351,7 @@ PAGE = r"""<!DOCTYPE html>
 <script>
 const TOKEN = '__TOKEN__';
 const NAMES = { museo: 'Museo', iglesia: 'Iglesia', arquitectura: 'Arquitectura' };
-let data = null, entries = [], results = {}, dirty = false;
+let data = null, entries = [], results = {}, previews = {}, searches = {}, dirty = false;
 const $ = (s) => document.querySelector(s);
 
 function el(tag, attrs = {}, ...children) {
@@ -344,7 +417,16 @@ function item(entry, index) {
       field('Dirección (como se verá)', input(entry, 'direccion')),
       field('Id (en la URL: #/plan/<id>)', input(entry, 'id', null, { pattern: '[a-z0-9-]+' })),
       field('Nombre en el RDF (para emparejar)', input(entry, 'rdf', null, { list: 'rdf-names' })),
-      field('Lugar de lugares.json (opcional: usa sus coordenadas)', input(entry, 'lugar', null, { list: 'place-ids' }))),
+      field('Lugar de lugares.json (opcional: usa sus coordenadas)', input(entry, 'lugar', null, { list: 'place-ids' })),
+      el('div', { class: 'qid' },
+        field('QID de Wikidata (sin él, ficha sin foto ni texto)', input(entry, 'qid', null, { pattern: 'Q[1-9][0-9]*', placeholder: 'Q12345' })),
+        entry.qid ? el('a', { href: `https://www.wikidata.org/wiki/${encodeURIComponent(entry.qid)}`, target: '_blank', rel: 'noopener' }, 'ver') : null),
+      photoField(entry)),
+    el('div', { class: 'row' },
+      el('button', { type: 'button', onclick: () => search(entry) }, 'Buscar en Wikidata'),
+      el('span', {}, 'Comprueba el elemento en Wikidata antes de usarlo: hay homónimos (el puente, el barrio, la institución…).')),
+    searchPanel(entry, coords),
+    previewPanel(entry),
     el('div', { class: 'row' },
       el('span', {}, el('span', { class: 'num' }, `${index + 1}.`),
         rdf ? `RDF: ${rdf.es} · ${rdf.direccion} · ${rdf.tipo}` : el('span', { class: 'warn' }, 'No está en el RDF'),
@@ -354,6 +436,57 @@ function item(entry, index) {
         el('button', { type: 'button', 'aria-label': `Subir ${entry.titulo.es}`, disabled: index === 0, onclick: () => move(index, -1) }, '↑'),
         el('button', { type: 'button', 'aria-label': `Bajar ${entry.titulo.es}`, disabled: index === entries.length - 1, onclick: () => move(index, 1) }, '↓'),
         el('button', { type: 'button', 'aria-label': `Quitar ${entry.titulo.es}`, onclick: () => remove(index) }, 'Quitar'))));
+}
+
+function photoField(entry) {
+  const none = entry.foto === false;
+  const name = el('input', { value: typeof entry.foto === 'string' ? entry.foto : '', placeholder: 'Por defecto, la de Wikidata (P18)', disabled: none,
+    oninput: (e) => { if (e.target.value.trim()) entry.foto = e.target.value; else delete entry.foto; markDirty(); } });
+  const box = el('input', { type: 'checkbox', checked: none, onchange: (e) => {
+    if (e.target.checked) entry.foto = false; else delete entry.foto;
+    markDirty(); render();
+  } });
+  return el('div', {}, field('Foto (fichero de Commons, sin «File:»)', name), el('label', { class: 'check' }, box, 'Sin foto'));
+}
+
+function searchPanel(entry, coords) {
+  const found = searches[entry.id];
+  if (!found) return null;
+  if (found.error) return el('div', { class: 'panel warn' }, found.error);
+  if (!found.list) return el('div', { class: 'panel' }, 'Buscando…');
+  if (!found.list.length) return el('div', { class: 'panel' }, 'Sin candidatos en Wikidata.');
+  return el('div', { class: 'panel' }, el('strong', {}, `Candidatos para «${entry.titulo.es}»:`),
+    el('ul', {}, found.list.map((c) => el('li', {},
+      el('span', {}, el('a', { href: `https://www.wikidata.org/wiki/${c.qid}`, target: '_blank', rel: 'noopener' }, c.qid), ` ${c.etiqueta}`,
+        c.descripcion ? ` — ${c.descripcion}` : '',
+        ` · artículo ${c.es ? 'es' : '--'}/${c.eu ? 'eu' : '--'} · ${c.foto ? 'con foto' : 'sin foto'}`,
+        c.coords && coords ? ` · a ${Math.round(haversine(coords, c.coords))} m` : ' · sin coordenadas'),
+      el('button', { type: 'button', onclick: () => { entry.qid = c.qid; delete searches[entry.id]; markDirty(); render(); } }, 'Usar este')))),
+    el('button', { type: 'button', onclick: () => { delete searches[entry.id]; render(); } }, 'Cerrar'));
+}
+
+function previewPanel(entry) {
+  const p = previews[entry.id];
+  if (!p) return null;
+  return el('div', { class: 'panel preview' },
+    p.foto ? el('img', { src: `${p.foto.src}?t=${Date.now()}`, alt: '' }) : el('span', { class: 'warn' }, 'Sin foto'),
+    el('div', {},
+      p.foto ? el('p', {}, `Foto: ${p.foto.autor} · ${p.foto.licencia} · `, el('a', { href: p.foto.fuente_url, target: '_blank', rel: 'noopener' }, 'Commons')) : null,
+      el('p', {}, `es: ${p.texto.es || '— sin texto'}`),
+      el('p', {}, `eu: ${p.texto.eu || '— sin texto'}`),
+      el('p', {}, `Año: ${p.anio ?? '—'} · web: ${p.web || '—'}`)));
+}
+
+async function search(entry) {
+  searches[entry.id] = {};
+  render();
+  try {
+    const r = await post('/api/buscar', { q: entry.titulo.es });
+    searches[entry.id] = r.ok ? { list: r.candidatos } : { error: r.errores.join(' · ') };
+  } catch (error) {
+    searches[entry.id] = { error: error.message };
+  }
+  render();
 }
 
 function render() {
@@ -393,20 +526,23 @@ function add(name) {
   document.querySelector('#list li:last-child input')?.focus();
 }
 
-async function post(path) {
-  const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Token': TOKEN }, body: JSON.stringify({ seleccion: entries }) });
+async function post(path, body = { seleccion: entries }) {
+  const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Token': TOKEN }, body: JSON.stringify(body) });
   if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
   return res.json();
 }
 
 async function run(path, okText) {
   for (const b of document.querySelectorAll('header button')) b.disabled = true;
+  const wm = path === '/api/importar' && $('#wm').checked;
+  if (wm) status('Importando con Wikimedia: puede tardar un par de minutos…');
   try {
-    const r = await post(path);
+    const r = await post(path, { seleccion: entries, wikimedia: wm });
     results = r.planes || {};
+    if (r.fichas) previews = r.fichas;
     if (!r.ok) { status(`No se ha guardado nada. ${r.errores.join(' · ')}`, 'err'); return; }
     if (path !== '/api/validar') dirty = false;
-    status(`${okText} ${r.resumen.join(' ')}`, 'ok');
+    status(`${okText} ${r.resumen.join(' · ')}`, 'ok');
     render();
   } catch (error) {
     status(`Error: ${error.message}`, 'err');

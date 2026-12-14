@@ -4,6 +4,7 @@ Se ejecuta a mano y rara vez (el conjunto apenas cambia), no desde actualizar.sh
 
     python3 pipeline/tools/importar_imprescindibles.py                  # descarga y escribe
     python3 pipeline/tools/importar_imprescindibles.py --rdf FICHERO    # con un RDF ya descargado
+    python3 pipeline/tools/importar_imprescindibles.py --wikimedia      # y las fichas ampliadas
 
 Lee «Lugares de interés turístico» del Ayuntamiento (Open Data Bilbao, CC BY 3.0 ES) en RDF (el
 CSV llega vacío) con una sola petición, y se queda con la selección curada a mano de
@@ -14,7 +15,14 @@ cambiados de nombre (`northing` trae la X y `easting`, la Y) y se pasan a WGS84 
 (docs/informes/lugares-interes-turistico.md). Escribe site/planes/imprescindibles.json. Si algo no
 cuadra, no escribe nada.
 
-Tras volver a importar, sube VERSION en site/sw.js: imprescindibles.json va en la caché de la app.
+Con --wikimedia, para los lugares con `qid` escribe además la ficha ampliada
+(site/planes/fichas/<id>.json: texto de Wikipedia es/eu, foto de Commons, web, año y arquitectos;
+ver wikimedia.py) y copia las fotos a site/planes/fotos/. Si falla la red o llega algo roto, no
+escribe nada. Sin --wikimedia, fichas y fotos no se tocan y el índice marca `"ficha": true` en los
+lugares cuya ficha ya existe con el mismo QID.
+
+Tras volver a importar, sube VERSION en site/sw.js: imprescindibles.json va en la caché de la app,
+y las fichas y las fotos se renuevan con ella.
 """
 
 from __future__ import annotations
@@ -30,12 +38,16 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import wikimedia  # noqa: E402
 from sources import SourceError, read_source  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "site" / "planes" / "imprescindibles.json"
 SELECTION = ROOT / "data" / "imprescindibles.json"
 PLACES = ROOT / "data" / "lugares.json"
+FICHAS = ROOT / "site" / "planes" / "fichas"
+FOTOS = ROOT / "site" / "planes" / "fotos"
 
 RDF_URL = "https://www.bilbao.eus/bilbaoopendata/turismo/lugares_interes_turistico.rdf"
 FUENTE = "Ayuntamiento de Bilbao — Open Data"
@@ -201,6 +213,44 @@ def build(rdf: bytes, selection: dict, places: dict, now: datetime) -> tuple[dic
     return {"generado": now.isoformat(timespec="seconds"), "planes": items}, summary
 
 
+def mark_existing_fichas(data: dict, selection: dict, fichas_dir: Path) -> list[str]:
+    """Sin --wikimedia: `"ficha": true` donde ya hay ficha con el mismo QID."""
+    qids = {e["id"]: e.get("qid") for e in selection["imprescindibles"]}
+    stale = []
+    for item in data["planes"]:
+        qid = qids.get(item["id"])
+        if not qid:
+            continue
+        path = fichas_dir / f"{item['id']}.json"
+        try:
+            same = json.loads(path.read_text(encoding="utf-8")).get("qid") == qid
+        except (OSError, ValueError):
+            same = False
+        if same:
+            item["ficha"] = True
+        else:
+            stale.append(item["id"])
+    return [f"  ⚠ {len(stale)} lugares con QID sin ficha al día ({', '.join(stale)}): importa con --wikimedia"] if stale else []
+
+
+def write_wikimedia(fichas: dict, photos: dict, fichas_dir: Path, fotos_dir: Path) -> None:
+    """Escribe las fichas y las fotos, y borra las que ya no se usan."""
+    fichas_dir.mkdir(parents=True, exist_ok=True)
+    fotos_dir.mkdir(parents=True, exist_ok=True)
+    keep_fichas = {f"{pid}.json" for pid in fichas}
+    keep_fotos = {f"{pid}.{ext}" for pid, (_, ext, _, _) in photos.items()}
+    for pid, ficha in fichas.items():
+        (fichas_dir / f"{pid}.json").write_text(json.dumps(ficha, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    for pid, (raw, ext, _, _) in photos.items():
+        (fotos_dir / f"{pid}.{ext}").write_bytes(raw)
+    for path in fichas_dir.glob("*.json"):
+        if path.name not in keep_fichas:
+            path.unlink()
+    for path in fotos_dir.iterdir():
+        if path.is_file() and path.name not in keep_fotos:
+            path.unlink()
+
+
 def serialize(data: dict) -> str:
     # Una línea por lugar: legible en los diffs.
     head = json.dumps({"generado": data["generado"]}, ensure_ascii=False)[:-1]
@@ -208,11 +258,15 @@ def serialize(data: dict) -> str:
     return f'{head}, "planes": [\n{rows}\n]}}\n'
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, client: wikimedia.Client | None = None) -> int:
     parser = argparse.ArgumentParser(description="Importa los Imprescindibles a site/planes/imprescindibles.json.")
     parser.add_argument("--rdf", type=Path, help="leer el RDF de este fichero en vez de descargarlo")
     parser.add_argument("--guardar", type=Path, help="guardar el RDF descargado en este fichero")
     parser.add_argument("--out", type=Path, default=OUT, help=f"fichero de salida (por defecto {OUT.relative_to(ROOT)})")
+    parser.add_argument("--wikimedia", action="store_true",
+                        help="descargar también las fichas ampliadas (Wikidata, Wikipedia y Commons)")
+    parser.add_argument("--fichas", type=Path, default=FICHAS, help=argparse.SUPPRESS)
+    parser.add_argument("--fotos", type=Path, default=FOTOS, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     try:
         raw = args.rdf.read_bytes() if args.rdf else read_source(RDF_URL)
@@ -220,15 +274,40 @@ def main(argv: list[str] | None = None) -> int:
             args.guardar.write_bytes(raw)
         selection = json.loads(SELECTION.read_text(encoding="utf-8"))
         places = json.loads(PLACES.read_text(encoding="utf-8"))
-        data, summary = build(raw, selection, places, datetime.now(ZoneInfo("Europe/Madrid")))
-    except (ImportError_, SourceError, OSError, ValueError, KeyError, ET.ParseError) as exc:
+        now = datetime.now(ZoneInfo("Europe/Madrid"))
+        data, summary = build(raw, selection, places, now)
+        if args.wikimedia:
+            fichas, photos, lines = collect_wikimedia(data, selection, client or wikimedia.Client(), now.date().isoformat())
+            summary += lines
+        else:
+            summary += mark_existing_fichas(data, selection, args.fichas)
+    except (ImportError_, SourceError, wikimedia.WikimediaError, OSError, ValueError, KeyError, ET.ParseError) as exc:
         print(f"✖ No se escribe nada. {exc}", file=sys.stderr)
         return 1
+    if args.wikimedia:
+        write_wikimedia(fichas, photos, args.fichas, args.fotos)
+        size = sum(len(raw) for raw, *_ in photos.values())
+        summary.append(f"Fichas: {len(fichas)} · fotos: {len(photos)} ({size / 1048576:.1f} MB)")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(serialize(data), encoding="utf-8")
     print("\n".join(summary))
     print(f"Escrito {args.out}")
     return 0
+
+
+def collect_wikimedia(data: dict, selection: dict, client: wikimedia.Client, today: str) -> tuple[dict, dict, list[str]]:
+    """Fichas y fotos de los lugares con QID; marca `"ficha": true` en el índice."""
+    entries = {e["id"]: e for e in selection["imprescindibles"]}
+    places = [{"id": p["id"], "coords": p["coords"], "qid": entries[p["id"]].get("qid"),
+               **({"foto": entries[p["id"]]["foto"]} if "foto" in entries[p["id"]] else {})} for p in data["planes"]]
+    fichas, photos, lines = wikimedia.collect(places, client, today)
+    for item in data["planes"]:
+        if item["id"] in fichas:
+            item["ficha"] = True
+    no_qid = [p["id"] for p in places if not p["qid"]]
+    if no_qid:
+        lines.append(f"  Sin QID (ficha corta): {', '.join(no_qid)}")
+    return fichas, photos, ["Wikimedia:"] + lines
 
 
 if __name__ == "__main__":

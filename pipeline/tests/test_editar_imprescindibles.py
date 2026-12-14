@@ -14,6 +14,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pipeline" / "tools"))
 import editar_imprescindibles as ed  # noqa: E402
 
+sys.path.insert(0, str(ROOT / "pipeline" / "tests"))
+from test_wikimedia import FakeClient  # noqa: E402
+
 FIXTURE = ROOT / "pipeline" / "tests" / "fixtures" / "imprescindibles" / "lugares_interes_turistico.rdf"
 PLACES = {"lugares": [{"id": "guggenheim", "nombre": "Museo Guggenheim Bilbao", "coords": [43.26843, -2.93406]}]}
 CATHEDRAL = {"id": "catedral-santiago", "rdf": "CATEDRAL SANTIAGO", "categoria": "iglesia",
@@ -84,7 +87,9 @@ class ServerTest(unittest.TestCase):
         places = self.dir / "lugares.json"
         places.write_text(json.dumps(PLACES), encoding="utf-8")
         self.out = self.dir / "publicado.json"
-        self.editor = ed.Editor(FIXTURE.read_bytes(), self.selection, places, self.out)
+        self.fichas, self.fotos = self.dir / "fichas", self.dir / "fotos"
+        self.editor = ed.Editor(FIXTURE.read_bytes(), self.selection, places, self.out,
+                                fichas_dir=self.fichas, fotos_dir=self.fotos, client_factory=FakeClient)
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), None)
         self.port = self.server.server_address[1]
         self.server.RequestHandlerClass = ed.make_handler(self.editor, self.port)
@@ -133,6 +138,41 @@ class ServerTest(unittest.TestCase):
         self.assertTrue(json.loads(data)["ok"])
         published = json.loads(self.out.read_text(encoding="utf-8"))["planes"]
         self.assertEqual(published[0]["coords_origen"], "lugares.json:guggenheim")
+
+    def test_import_with_wikimedia_shows_previews_and_photos(self):
+        body = {"seleccion": [{**CATHEDRAL, "qid": "Q2350964"}], "wikimedia": True}
+        status, data = self.request("POST", "/api/importar", body, token=self.editor.token)
+        result = json.loads(data)
+        self.assertTrue(result["ok"], result)
+        preview = result["fichas"]["catedral-santiago"]
+        self.assertEqual(preview["foto"]["src"], "/fotos/catedral-santiago.jpg")
+        self.assertEqual(preview["foto"]["autor"], "Patxi952")
+        self.assertEqual(sorted(preview["texto"]), ["es", "eu"])
+        self.assertTrue(json.loads(self.out.read_text(encoding="utf-8"))["planes"][0]["ficha"])
+        self.assertEqual(self.request("GET", "/fotos/catedral-santiago.jpg")[0], 200)
+        self.assertEqual(self.request("GET", "/fotos/catedral-santiago.jpg?t=1")[0], 200)
+        for bad in ("/fotos/../imprescindibles.json", "/fotos/%2e%2e/x.jpg", "/fotos/nada.jpg"):
+            self.assertEqual(self.request("GET", bad)[0], 404, bad)
+
+    def test_wikimedia_failure_writes_nothing(self):
+        self.editor.client_factory = lambda: FakeClient(fail_on="summary")
+        before = self.selection.read_text(encoding="utf-8")
+        body = {"seleccion": [{**CATHEDRAL, "qid": "Q2350964", "titulo": {"es": "Otro", "eu": "Beste"}}], "wikimedia": True}
+        result = json.loads(self.request("POST", "/api/importar", body, token=self.editor.token)[1])
+        self.assertFalse(result["ok"])
+        self.assertIn("Wikimedia", result["errores"][0])
+        self.assertEqual(self.selection.read_text(encoding="utf-8"), before)
+        self.assertFalse(self.out.exists())
+        self.assertFalse(self.fichas.exists())
+
+    def test_search_needs_token(self):
+        class Searcher(FakeClient):
+            def search(self, text, limit=5):
+                return [{"qid": "Q2350964", "etiqueta": text}]
+        self.editor.client_factory = Searcher
+        self.assertEqual(self.request("POST", "/api/buscar", {"q": "Catedral"})[0], 403)
+        result = json.loads(self.request("POST", "/api/buscar", {"q": "Catedral"}, token=self.editor.token)[1])
+        self.assertEqual(result["candidatos"][0]["qid"], "Q2350964")
 
     def test_invalid_selection_writes_nothing(self):
         before = self.selection.read_text(encoding="utf-8")

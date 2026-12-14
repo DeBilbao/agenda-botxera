@@ -1,0 +1,57 @@
+{
+ "_nota": "Resúmenes de Wikipedia (REST page/summary) por «idioma|título», recortados. Falta a propósito el de Guggenheim en euskera (404).",
+ "summaries": {
+  "es|Catedral de Santiago (Bilbao)": {
+   "type": "standard",
+   "title": "Catedral de Santiago (Bilbao)",
+   "wikibase_item": "Q2350964",
+   "revision": "174615291",
+   "lang": "es",
+   "extract": "La catedral-basílica de Santiago es el templo católico que desde 1949 alberga la sede de la diócesis de Bilbao en Bilbao (Vizcaya, País Vasco, España. Fue construida entre el último cuarto del siglo XIV y principios del XVI en estilo gótico, si bien su fachada y torre son el resultado de una profunda reconstrucción acometida en el siglo XIX en estilo neogótico. La catedral toma su nombre del patrón de Bilbao, el apóstol Santiago el Mayor, en relación con el paso por la ciudad de un ramal costero del Camino de Santiago. Se trata de la iglesia gótica más monumental de Vizcaya y cumple asimismo la función de parroquia. En 1819 obtuvo el rango de basílica menor, siendo la primera iglesia que obtenía este título en el País Vasco.",
+   "content_urls": {
+    "desktop": {
+     "page": "https://es.wikipedia.org/wiki/Catedral_de_Santiago_(Bilbao)"
+    }
+   }
+  },
+  "eu|Bilboko Done Jakue katedrala": {
+   "type": "standard",
+   "title": "Bilboko Done Jakue katedrala",
+   "wikibase_item": "Q2350964",
+   "revision": "10681214",
+   "lang": "eu",
+   "extract": "Done Jakue katedrala Bilbok duen eliza nagusia da, Done Jakueri eskainia. Izen bereko plazan kokatuta dago, Zazpi kaleetako erdialdean. Beste katedral asko bezala, hainbat mendez eraikia da, eta ondorioz hainbat estiloren nahasketa du: XIV. mendeko azken laurdenaren eta XVI.eko hasieraren artean eraiki zuten gehienbat, estilo gotikoan; hala ere, aurrealdea eta dorrea, XIX. mendean egindako berriztapenak, estilo neogotikokoak dira. Elizaren barrualdea 2002. urtean berriztu zuten azken aldiz. Urte hartan, gainera, eraikinaren kanpoaldea garbitu zuten, eta portikoa itxi.",
+   "content_urls": {
+    "desktop": {
+     "page": "https://eu.wikipedia.org/wiki/Bilboko_Done_Jakue_katedrala"
+    }
+   }
+  },
+  "eu|Bilboko Arkeologia Museoa": {
+   "type": "standard",
+   "title": "Bilboko Arkeologia Museoa",
+   "wikibase_item": "Q16335759",
+   "revision": "11968724",
+   "lang": "eu",
+   "extract": "Bilbon dagoen Bizkaiko Arkeologia Museoa Bilbon dagoen Bizkaiko ikerketa arkeologikoen kanal-hedatzaile eta erreferentzia-zentroa da. Lurraldeko historia ezagutarazteko, ikerketa arkeologikoak sustatzeko eta material arkeologikoak biltzera, gordetzera eta zaharberritzera zuzendutako ekintzak aurrera eramaten baititu. Museoko erakusketa iraunkorrak duela 100.000 urte baino gehiago gure lurraldean bizi izan ziren gizakien historiaren hastapenetatik garai historikoetaraino bidaiatzea ahalbidetzen digu. Arkeologi Museoak 2009ko apirilaren 3an inauguratu zuten, aurretik geltokia izandako eraikina propio zaharberritu ostean.",
+   "content_urls": {
+    "desktop": {
+     "page": "https://eu.wikipedia.org/wiki/Bilboko_Arkeologia_Museoa"
+    }
+   }
+  },
+  "es|Museo Guggenheim Bilbao": {
+   "type": "standard",
+   "title": "Museo Guggenheim Bilbao",
+   "wikibase_item": "Q179199",
+   "revision": "176596342",
+   "lang": "es",
+   "extract": "El Museo Guggenheim Bilbao es un museo de arte contemporáneo diseñado por el arquitecto canadiense Frank O. Gehry y localizado en la villa de Bilbao, España. Es uno de los museos vinculados en régimen de franquicia o colaboración con la Fundación Solomon R. Guggenheim. Fue inaugurado el 18 de octubre de 1997 por el rey Juan Carlos I de España.",
+   "content_urls": {
+    "desktop": {
+     "page": "https://es.wikipedia.org/wiki/Museo_Guggenheim_Bilbao"
+    }
+   }
+  }
+ }
+}
