@@ -1,0 +1,276 @@
+{
+ "_nota": "wbgetentities recortado (14-12-2026): catedral-santiago (P571 con precisión de siglo), arkeologi-museoa (sin eswiki; se le ha quitado P18 para probar «sin foto») y guggenheim (P84 y P571 con precisión de día).",
+ "entities": {
+  "Q2350964": {
+   "type": "item",
+   "id": "Q2350964",
+   "labels": {
+    "eu": {
+     "language": "eu",
+     "value": "Done Jakue katedrala"
+    },
+    "es": {
+     "language": "es",
+     "value": "Catedral de Santiago Apóstol"
+    }
+   },
+   "sitelinks": {
+    "eswiki": {
+     "site": "eswiki",
+     "title": "Catedral de Santiago (Bilbao)"
+    },
+    "euwiki": {
+     "site": "euwiki",
+     "title": "Bilboko Done Jakue katedrala"
+    }
+   },
+   "claims": {
+    "P18": [
+     {
+      "mainsnak": {
+       "snaktype": "value",
+       "property": "P18",
+       "datavalue": {
+        "value": "Iglesia Catedral de Santiago.jpg",
+        "type": "string"
+       }
+      },
+      "rank": "normal"
+     }
+    ],
+    "P625": [
+     {
+      "mainsnak": {
+       "snaktype": "value",
+       "property": "P625",
+       "datavalue": {
+        "value": {
+         "latitude": 43.256944,
+         "longitude": -2.923889,
+         "altitude": null,
+         "precision": 1e-06,
+         "globe": "http://www.wikidata.org/entity/Q2"
+        },
+        "type": "globecoordinate"
+       }
+      },
+      "rank": "normal"
+     }
+    ],
+    "P856": [
+     {
+      "mainsnak": {
+       "snaktype": "value",
+       "property": "P856",
+       "datavalue": {
+        "value": "http://catedraldebilbao.blogspot.com.es/",
+        "type": "string"
+       }
+      },
+      "rank": "normal"
+     }
+    ],
+    "P571": [
+     {
+      "mainsnak": {
+       "snaktype": "value",
+       "property": "P571",
+       "datavalue": {
+        "value": {
+         "time": "+1400-00-00T00:00:00Z",
+         "timezone": 0,
+         "before": 0,
+         "after": 0,
+         "precision": 7,
+         "calendarmodel": "http://www.wikidata.org/entity/Q1985786"
+        },
+        "type": "time"
+       }
+      },
+      "rank": "normal"
+     }
+    ]
+   }
+  },
+  "Q16335759": {
+   "type": "item",
+   "id": "Q16335759",
+   "labels": {
+    "eu": {
+     "language": "eu",
+     "value": "Bizkaiko Arkeologia Museoa"
+    },
+    "es": {
+     "language": "es",
+     "value": "Museo Arqueológico de Bilbao"
+    }
+   },
+   "sitelinks": {
+    "euwiki": {
+     "site": "euwiki",
+     "title": "Bilboko Arkeologia Museoa"
+    }
+   },
+   "claims": {
+    "P625": [
+     {
+      "mainsnak": {
+       "snaktype": "value",
+       "property": "P625",
+       "datavalue": {
+        "value": {
+         "latitude": 43.258704,
+         "longitude": -2.921594,
+         "altitude": null,
+         "precision": 1e-06,
+         "globe": "http://www.wikidata.org/entity/Q2"
+        },
+        "type": "globecoordinate"
+       }
+      },
+      "rank": "normal"
+     }
+    ],
+    "P856": [
+     {
+      "mainsnak": {
+       "snaktype": "value",
+       "property": "P856",
+       "datavalue": {
+        "value": "http://www.bizkaikoa.bizkaia.eus/detalleContenido.asp?id=68&t=1",
+        "type": "string"
+       }
+      },
+      "rank": "normal"
+     }
+    ]
+   }
+  },
+  "Q179199": {
+   "type": "item",
+   "id": "Q179199",
+   "labels": {
+    "eu": {
+     "language": "eu",
+     "value": "Guggenheim Bilbao Museoa"
+    },
+    "es": {
+     "language": "es",
+     "value": "Museo Guggenheim Bilbao"
+    }
+   },
+   "sitelinks": {
+    "eswiki": {
+     "site": "eswiki",
+     "title": "Museo Guggenheim Bilbao"
+    },
+    "euwiki": {
+     "site": "euwiki",
+     "title": "Guggenheim Bilbao Museoa"
+    }
+   },
+   "claims": {
+    "P18": [
+     {
+      "mainsnak": {
+       "snaktype": "value",
+       "property": "P18",
+       "datavalue": {
+        "value": "Museo Guggenheim, Bilbao (31273245344).jpg",
+        "type": "string"
+       }
+      },
+      "rank": "normal"
+     }
+    ],
+    "P625": [
+     {
+      "mainsnak": {
+       "snaktype": "value",
+       "property": "P625",
+       "datavalue": {
+        "value": {
+         "latitude": 43.26883,
+         "longitude": -2.934099,
+         "altitude": null,
+         "precision": 1e-06,
+         "globe": "http://www.wikidata.org/entity/Q2"
+        },
+        "type": "globecoordinate"
+       }
+      },
+      "rank": "normal"
+     }
+    ],
+    "P856": [
+     {
+      "mainsnak": {
+       "snaktype": "value",
+       "property": "P856",
+       "datavalue": {
+        "value": "https://www.guggenheim-bilbao.eus/",
+        "type": "string"
+       }
+      },
+      "rank": "normal"
+     }
+    ],
+    "P571": [
+     {
+      "mainsnak": {
+       "snaktype": "value",
+       "property": "P571",
+       "datavalue": {
+        "value": {
+         "time": "+1997-10-18T00:00:00Z",
+         "timezone": 0,
+         "before": 0,
+         "after": 0,
+         "precision": 11,
+         "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+        },
+        "type": "time"
+       }
+      },
+      "rank": "normal"
+     },
+     {
+      "mainsnak": {
+       "snaktype": "value",
+       "property": "P571",
+       "datavalue": {
+        "value": {
+         "time": "+1997-01-01T00:00:00Z",
+         "timezone": 0,
+         "before": 0,
+         "after": 0,
+         "precision": 9,
+         "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+        },
+        "type": "time"
+       }
+      },
+      "rank": "deprecated"
+     }
+    ],
+    "P84": [
+     {
+      "mainsnak": {
+       "snaktype": "value",
+       "property": "P84",
+       "datavalue": {
+        "value": {
+         "entity-type": "item",
+         "numeric-id": 180374,
+         "id": "Q180374"
+        },
+        "type": "wikibase-entityid"
+       }
+      },
+      "rank": "normal"
+     }
+    ]
+   }
+  }
+ }
+}

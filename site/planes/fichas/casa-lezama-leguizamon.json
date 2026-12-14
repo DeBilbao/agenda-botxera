@@ -1,0 +1,41 @@
+{
+  "id": "casa-lezama-leguizamon",
+  "qid": "Q8341629",
+  "texto": {
+    "es": {
+      "extracto": "La casa Lezama-Leguizamón de Bilbao fue finalizada en 1920, y es una muestra de la incursión del arquitecto bilbaíno Ricardo Bastida en el ámbito de la vivienda para la gran burguesía, en colaboración con José María Basterra. El edificio viene a representar la vocación decididamente burguesa y de vivienda de alto nivel de la Gran Vía en este tramo, a partir de la plaza Elíptica, en detrimento de la función claramente económica y financiera del primer tramo de la calle. Con fecha 24 de noviembre de 2004, se declaró como bien cultural, con la categoría de monumento, en el Inventario General del Patrimonio Cultura Vasco.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Casa_Lezama-Leguizamon",
+      "revision": "175606784"
+    },
+    "eu": {
+      "extracto": "Lezama-Legizamon etxea Bizkaiko Bilbo hiriburuan dagoen eraikin bat da. Luxuzko etxebizitza eraikin bat da, erregionalismoa eta beste estilo batzuk eklektikoki integratzen dituena.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Lezama-Legizamon_etxea",
+      "revision": "11718597"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/casa-lezama-leguizamon.jpg",
+    "ancho": 960,
+    "alto": 645,
+    "autor": "Ben Bender",
+    "licencia": "CC BY-SA 3.0",
+    "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Deustuko_San_Pedro-Erribera,_Bilbo,_Bizkaia,_Spain_-_panoramio_(4).jpg"
+  },
+  "web": null,
+  "anio": 1920,
+  "arquitectos": [
+    {
+      "es": "Ricardo de Bastida",
+      "eu": "Ricardo Bastida"
+    },
+    {
+      "es": "José María de Basterra",
+      "eu": "José María Basterra"
+    }
+  ],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q8341629",
+  "consultado": "2026-12-14"
+}

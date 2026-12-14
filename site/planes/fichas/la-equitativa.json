@@ -1,0 +1,37 @@
+{
+  "id": "la-equitativa",
+  "qid": "Q2917986",
+  "texto": {
+    "es": {
+      "extracto": "El edificio La Equitativa se encuentra ubicado en la zona del Ensanche bilbaíno, en esquina de la Alameda de Mazarredo, 7, y la calle Colón de Larreátegui, frente a los Jardines de Albia, y corresponde al estilo racionalista de los años 1930.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Edificio_de_La_Equitativa_(Bilbao)",
+      "revision": "175609008"
+    },
+    "eu": {
+      "extracto": "La Equitativaren egoitza Bilboko eraikina da. Iraganean La Equitativa aseguru-etxearen egoitza izan zen.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/La_Equitativa_(eraikina)",
+      "revision": "9299737"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/la-equitativa.jpg",
+    "ancho": 960,
+    "alto": 720,
+    "autor": "Josu Goni Etxabe",
+    "licencia": "Public domain",
+    "licencia_url": null,
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Equitativa_eraikina_Bilbo_2009.JPG"
+  },
+  "web": null,
+  "anio": 1934,
+  "arquitectos": [
+    {
+      "es": "Manuel Ignacio Galíndez Zabala",
+      "eu": "Manuel Ignacio Galíndez"
+    }
+  ],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q2917986",
+  "consultado": "2026-12-14"
+}

@@ -1,0 +1,32 @@
+{
+  "id": "biblioteca-foral",
+  "qid": "Q17622830",
+  "texto": {
+    "es": {
+      "extracto": "La Biblioteca Foral de Vizcaya es una biblioteca ubicada en pleno centro del Ensanche de la ciudad de Bilbao e inaugurada en 2007.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Biblioteca_Foral_de_Vizcaya",
+      "revision": "176702149"
+    },
+    "eu": {
+      "extracto": "Bizkaiko Foru Liburutegia Bizkaiko Bilbo hiriburuan dagoen liburutegi bat da.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Bizkaiko_Foru_Liburutegia",
+      "revision": "9846021"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/biblioteca-foral.jpg",
+    "ancho": 960,
+    "alto": 720,
+    "autor": "Zarateman",
+    "licencia": "CC0",
+    "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Bilbao_-_Biblioteca_Foral_de_Bizkaia_15.jpg"
+  },
+  "web": "http://www.bizkaia.net/bibliotecaforal",
+  "anio": 2007,
+  "arquitectos": [],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q17622830",
+  "consultado": "2026-12-14"
+}

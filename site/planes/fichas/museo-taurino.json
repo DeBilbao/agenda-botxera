@@ -1,0 +1,32 @@
+{
+  "id": "museo-taurino",
+  "qid": "Q61364202",
+  "texto": {
+    "es": {
+      "extracto": "El Museo Taurino es un museo sobre la tauromaquia, fundado el 9 de junio de 1995 y ubicado en la plaza de toros de Vista Alegre de Bilbao (Bizkaia).",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Museo_Taurino_(Bilbao)",
+      "revision": "168064255"
+    },
+    "eu": {
+      "extracto": "Zezenketa Museoa zezenketari buruzko museo bat da, 1995eko ekainaren 9an sortua eta Bilboko (Bizkaia) Vista Alegre zezen plazan kokatua.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Zezenketa_Museoa_(Bilbo)",
+      "revision": "7510184"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/museo-taurino.jpg",
+    "ancho": 960,
+    "alto": 720,
+    "autor": "Zarateman",
+    "licencia": "CC BY-SA 4.0",
+    "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Bilbao_-_Plaza_de_Toros_de_Vista_Alegre.jpg"
+  },
+  "web": null,
+  "anio": null,
+  "arquitectos": [],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q61364202",
+  "consultado": "2026-12-14"
+}

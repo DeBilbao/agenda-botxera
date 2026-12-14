@@ -84,6 +84,12 @@ class ImprescindiblesTest(unittest.TestCase):
                     self.assertEqual(plan["coords_origen"], f"lugares.json:{item['lugar']}")
                 else:
                     self.assertEqual(plan["coords_origen"], "rdf-ed50")
+                # «ficha»: solo si existe planes/fichas/<id>.json con el mismo QID.
+                if plan.get("ficha"):
+                    ficha = json.loads((imp.FICHAS / f"{plan['id']}.json").read_text(encoding="utf-8"))
+                    self.assertEqual(ficha["qid"], item.get("qid"))
+                    if ficha["foto"]:
+                        self.assertTrue((ROOT / "site" / ficha["foto"]["src"]).is_file())
 
     def test_main_writes_nothing_on_error(self):
         out = Path(self._tmp()) / "imprescindibles.json"

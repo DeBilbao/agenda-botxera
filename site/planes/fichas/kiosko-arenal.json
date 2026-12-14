@@ -1,0 +1,31 @@
+{
+  "id": "kiosko-arenal",
+  "qid": "Q19733995",
+  "texto": {
+    "eu": {
+      "extracto": "Areatzako kioskoa Bizkaiko Bilbo hiriburuko dagoen kiosko bat da.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Areatzako_kioskoa",
+      "revision": "7862511"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/kiosko-arenal.jpg",
+    "ancho": 960,
+    "alto": 720,
+    "autor": "Zarateman",
+    "licencia": "CC0",
+    "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Bilbao_-_El_Arenal_1.jpg"
+  },
+  "web": null,
+  "anio": null,
+  "arquitectos": [
+    {
+      "es": "Pedro Ispizua",
+      "eu": "Pedro Ispizua"
+    }
+  ],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q19733995",
+  "consultado": "2026-12-14"
+}

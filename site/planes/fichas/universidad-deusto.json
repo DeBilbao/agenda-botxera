@@ -1,0 +1,32 @@
+{
+  "id": "universidad-deusto",
+  "qid": "Q1468481",
+  "texto": {
+    "es": {
+      "extracto": "La Universidad de Deusto es una universidad privada regida por la Compañía de Jesús, con dos campus, uno en el distrito de Deusto de la ciudad de Bilbao, y otro en San Sebastián, País Vasco (España).",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Universidad_de_Deusto",
+      "revision": "176373923"
+    },
+    "eu": {
+      "extracto": "Deustuko Unibertsitatea (UD) Bilboko izen bereko auzoan dagoen unibertsitatea da.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Deustuko_Unibertsitatea",
+      "revision": "11988046"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/universidad-deusto.jpg",
+    "ancho": 960,
+    "alto": 720,
+    "autor": "Zarateman",
+    "licencia": "CC BY-SA 4.0",
+    "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Bilbao_-_Universidad_de_Deusto_01.jpg"
+  },
+  "web": "https://www.deusto.es/",
+  "anio": 1886,
+  "arquitectos": [],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q1468481",
+  "consultado": "2026-12-14"
+}

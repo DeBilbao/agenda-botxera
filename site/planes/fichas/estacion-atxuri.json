@@ -1,0 +1,32 @@
+{
+  "id": "estacion-atxuri",
+  "qid": "Q3096001",
+  "texto": {
+    "es": {
+      "extracto": "Atxuri, antes «Atxuri-Bilbao» y tradicionalmente conocida como Bilbao-Achuri, fue una estación ferroviaria situada a orillas de la ría de Bilbao (España), en el barrio homónimo. Diseñada en fondo de saco, dada su condición de terminal ferroviaria, fue durante años la principal estación de Euskotren en la capital vizcaína, así como de varias empresas precursoras de vía estrecha, como lo fue su propia fundadora: Ferrocarriles Vascongados. Sirvió como cabecera de servicios con destino Bermeo, San Sebastián, y múltiples localidades intermedias.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Estaci%C3%B3n_de_Atxuri",
+      "revision": "163719885"
+    },
+    "eu": {
+      "extracto": "Atxuri Bilboko Euskotren Trena, 2019ko irailaren 9ra, eta tranbiaren geltokia da, Bizkaiko Bilbo hiriburuko izen bereko auzoan kokatuta dagoena, Atxuri kalean, Ibaizabalen ertzean, eta García Rivero Maisua ikastetxea eta Emilio Campuzano institutuaren alboan.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Atxuriko_geltokia",
+      "revision": "11977036"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/estacion-atxuri.jpg",
+    "ancho": 960,
+    "alto": 720,
+    "autor": "Xauxa (Håkan Svensson)",
+    "licencia": "CC BY-SA 3.0",
+    "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Bilbao_Estacion_de_Atxuri.jpg"
+  },
+  "web": null,
+  "anio": 1913,
+  "arquitectos": [],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q3096001",
+  "consultado": "2026-12-14"
+}

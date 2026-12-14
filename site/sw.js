@@ -5,14 +5,16 @@
 //   si no hay red, la última copia guardada, marcada con X-Agenda-Origen: cache.
 //   Sin conexión solo están las fichas que ya se han abierto. Al llegar un índice
 //   nuevo se borran de la caché las fichas de eventos que ya no están.
+// - Fichas y fotos de los Imprescindibles (planes/fichas/<id>.json, planes/fotos/): no van en
+//   SHELL; pasan por cache-first al abrirlas y se renuevan al subir VERSION (caché nueva).
 // - Teselas de OSM y otros orígenes: no pasan por aquí.
 // Sube VERSION al cambiar la lista SHELL o el formato de los datos, y al volver a importar
 // planes/planes.json (pipeline/tools/importar_anillo_verde.py) o planes/imprescindibles.json
-// (pipeline/tools/importar_imprescindibles.py), que van en la caché de la app.
+// (pipeline/tools/importar_imprescindibles.py, también con --wikimedia), que van en la caché de la app.
 
 // Al subirla, cambia también el ?v= de todas las URL de JS, CSS y JSON de la app
 // (index.html, los import de js/, i18n.js, planes.js, map.js y SHELL): lo vigila test_versions.py.
-const VERSION = 'v21'; // v21: lista de Imprescindibles revisada
+const VERSION = 'v22'; // v22: subselector por categoría y fichas ampliadas de los Imprescindibles
 const SHELL_CACHE = `agenda-shell-${VERSION}`;
 const DATA_CACHE = 'agenda-data';
 const DATA_PATH = 'data/agenda.json';
@@ -22,27 +24,27 @@ const SHELL = [
   './',
   'index.html',
   'manifest.webmanifest',
-  'css/main.css?v=21',
-  'js/theme-init.js?v=21',
-  'js/boot.js?v=21',
-  'js/app.js?v=21',
-  'js/dates.js?v=21',
-  'js/detail.js?v=21',
-  'js/dom.js?v=21',
-  'js/dragscroll.js?v=21',
-  'js/filters.js?v=21',
-  'js/i18n.js?v=21',
-  'js/ics.js?v=21',
-  'js/map.js?v=21',
-  'js/geo.js?v=21',
-  'js/locate.js?v=21',
-  'js/planes.js?v=21',
-  'js/render.js?v=21',
-  'js/state.js?v=21',
-  'i18n/es.json?v=21',
-  'i18n/eu.json?v=21',
-  'planes/planes.json?v=21',
-  'planes/imprescindibles.json?v=21',
+  'css/main.css?v=22',
+  'js/theme-init.js?v=22',
+  'js/boot.js?v=22',
+  'js/app.js?v=22',
+  'js/dates.js?v=22',
+  'js/detail.js?v=22',
+  'js/dom.js?v=22',
+  'js/dragscroll.js?v=22',
+  'js/filters.js?v=22',
+  'js/i18n.js?v=22',
+  'js/ics.js?v=22',
+  'js/map.js?v=22',
+  'js/geo.js?v=22',
+  'js/locate.js?v=22',
+  'js/planes.js?v=22',
+  'js/render.js?v=22',
+  'js/state.js?v=22',
+  'i18n/es.json?v=22',
+  'i18n/eu.json?v=22',
+  'planes/planes.json?v=22',
+  'planes/imprescindibles.json?v=22',
   'icons/sprite.svg',
   'fonts/big-shoulders-display-800-latin.woff2',
   'icons/favicon.svg',

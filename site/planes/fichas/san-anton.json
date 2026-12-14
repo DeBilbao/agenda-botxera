@@ -1,0 +1,32 @@
+{
+  "id": "san-anton",
+  "qid": "Q3750901",
+  "texto": {
+    "es": {
+      "extracto": "La iglesia de San Antón, denominación popular de San Antonio Abad, que es su advocación precisa, es un templo católico de estilo gótico de finales del siglo XV sito en la ciudad vizcaína de Bilbao, en el País Vasco (España). Su historia y ubicación, a orillas de la ría de Bilbao, junto al puente del mismo nombre, el mercado de la Ribera y el viejo Ayuntamiento, en pleno Casco Viejo, le convierten en el más popular templo bilbaíno, hasta el punto de que aparece retratado en el escudo de la villa.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Iglesia_de_San_Ant%C3%B3n_(Bilbao)",
+      "revision": "173708462"
+    },
+    "eu": {
+      "extracto": "San Anton Bilboko bigarren eliza nagusia da, Donejakue katedralaren ostean. Zazpikaleak eta Atxuriko auzoen artean dago, Bilboko itsasadarraren ondoan. Antzinako Bilboko mugak zehazten zituen harresiaren aztarnak aurkitu dira elizaren azpian, baita Bilboko hiriaren sorrera baino lehenagoko aztarnak ere.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/San_Anton_eliza",
+      "revision": "11909610"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/san-anton.jpg",
+    "ancho": 960,
+    "alto": 646,
+    "autor": "Igerrak",
+    "licencia": "CC BY-SA 4.0",
+    "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:San_anton_eliza.jpg"
+  },
+  "web": null,
+  "anio": 1510,
+  "arquitectos": [],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q3750901",
+  "consultado": "2026-12-14"
+}

@@ -1,0 +1,32 @@
+{
+  "id": "encarnacion",
+  "qid": "Q8350475",
+  "texto": {
+    "es": {
+      "extracto": "El convento de la Encarnación, compuesto por la iglesia y el claustro se asienta en uno de los arrabales históricos de Bilbao. Este arrabal, que se denominaba en origen Ibeni, pasa a conocerse con el tiempo con el nombre de Atxuri y se dispone al final del antiguo Camino Real a Castilla.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Convento_de_la_Encarnaci%C3%B3n_(Bilbao)",
+      "revision": "172842891"
+    },
+    "eu": {
+      "extracto": "Gizakundea komentua Bilboko Atxuri auzoan dagoen eraikin erlijiosoa da, gizakundeari eskainia. Egun Elizbarrutiko Arte Sakratuko Museoaren egoitza da.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Gizakundea_komentua_(Bilbo)",
+      "revision": "8398707"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/encarnacion.jpg",
+    "ancho": 960,
+    "alto": 1238,
+    "autor": "Zarateman",
+    "licencia": "CC0",
+    "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Bilbao_-_La_Encarnacion_01.JPG"
+  },
+  "web": null,
+  "anio": null,
+  "arquitectos": [],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q8350475",
+  "consultado": "2026-12-14"
+}

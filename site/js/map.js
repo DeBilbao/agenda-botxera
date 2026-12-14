@@ -1,11 +1,11 @@
 // Mapa con Leaflet (SPECS §4.5). Se carga de forma diferida: solo cuando se
 // muestra el mapa o una ficha con coordenadas.
 
-import { h, icon } from './dom.js?v=21';
-import { t, pick, plural } from './i18n.js?v=21';
+import { h, icon } from './dom.js?v=22';
+import { t, pick, plural } from './i18n.js?v=22';
 
-const LEAFLET_JS = 'vendor/leaflet/leaflet.js?v=21';
-const LEAFLET_CSS = 'vendor/leaflet/leaflet.css?v=21';
+const LEAFLET_JS = 'vendor/leaflet/leaflet.js?v=22';
+const LEAFLET_CSS = 'vendor/leaflet/leaflet.css?v=22';
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const BILBAO = [43.2603, -2.9334];
 

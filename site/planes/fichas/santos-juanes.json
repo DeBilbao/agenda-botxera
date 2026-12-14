@@ -1,0 +1,32 @@
+{
+  "id": "santos-juanes",
+  "qid": "Q3757177",
+  "texto": {
+    "es": {
+      "extracto": "La iglesia de los Santos Juanes de Bilbao es una iglesia parroquial construida en estilo barroco clasicista en el siglo XVII. Hasta el siglo XVIII fue la iglesia del Colegio de San Andrés, regido por los jesuitas. Se sitúa en la confluencia de las calles Ronda y Cruz, en pleno Casco Viejo bilbaíno.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Iglesia_de_los_Santos_Juanes_(Bilbao)",
+      "revision": "173621815"
+    },
+    "eu": {
+      "extracto": "Joan Santuen eliza Bilboko Zazpikaleetan dagoen eliza da, Erronda eta Gurutzeko kaleen bilgunean kokatuta hain zuzen ere, eta Agirre Lehendakariaren jaiotetxearen alboan.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Joan_Santuen_eliza_(Bilbo)",
+      "revision": "10717839"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/santos-juanes.jpg",
+    "ancho": 960,
+    "alto": 720,
+    "autor": "Zarateman",
+    "licencia": "Public domain",
+    "licencia_url": null,
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Bilbao_-_Santos_Juanes_10.JPG"
+  },
+  "web": null,
+  "anio": 1622,
+  "arquitectos": [],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q3757177",
+  "consultado": "2026-12-14"
+}

@@ -1,0 +1,32 @@
+{
+  "id": "estacion-concordia",
+  "qid": "Q3095996",
+  "texto": {
+    "es": {
+      "extracto": "Bilbao La Concordia, también conocida coloquialmente como la estación de Santander, es una estación ferroviaria terminal de la capital vizcaína, Bilbao, en el País Vasco (España).",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Estaci%C3%B3n_de_Bilbao_La_Concordia",
+      "revision": "176740969"
+    },
+    "eu": {
+      "extracto": "Bilbo - Konkordetza, Konkordetza edota Santander geltokia izenez ere ezaguna, Renfe Feveren , eta lineei dagokien lurgaineko tren geltokia da, Bilboko Abando barrutian kokatuta dagoena, Bailen kalean hain zuzen ere. Feveren geltoki nagusia da Bilbon, eta Valentín Gorbeña ingeniariak eta Severino Atxukarro arkitektoaren proiektuari jarraiki eraiki zen 1902an. 2013an FEVE desegin zenez geroztik, geltokiaren jabea ADIF enpresa publikoa da. Bailen kaleko sarrera nagusiaz gain, 2007an egindako zaharberritze lanen ondoren Jose María Olabarri kaletik ere sarbidea dago, Abandoko Indalecio Prieto geltokiarekin lotura egiten duela.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Bilbo%E2%80%93Concordia_geltokia",
+      "revision": "10644776"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/estacion-concordia.jpg",
+    "ancho": 960,
+    "alto": 720,
+    "autor": "Zarateman",
+    "licencia": "CC BY-SA 4.0",
+    "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Bilbao_-_Estacion_de_FEVE_Concordia_13.jpg"
+  },
+  "web": null,
+  "anio": 1898,
+  "arquitectos": [],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q3095996",
+  "consultado": "2026-12-14"
+}

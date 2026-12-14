@@ -1,0 +1,23 @@
+{
+ "entities": {
+  "Q180374": {
+   "type": "item",
+   "id": "Q180374",
+   "labels": {
+    "eu": {
+     "language": "eu",
+     "value": "Frank Gehry"
+    },
+    "es": {
+     "language": "es",
+     "value": "Frank Gehry"
+    },
+    "mul": {
+     "language": "mul",
+     "value": "Frank Gehry"
+    }
+   }
+  }
+ },
+ "success": 1
+}

@@ -1,0 +1,37 @@
+{
+  "id": "palacio-olabarri",
+  "qid": "Q17624288",
+  "texto": {
+    "es": {
+      "extracto": "El palacio Olabarri es un palacio construido en la zona del Campo Volantín de la villa de Bilbao a finales del siglo XIX. Fue proyectado por el arquitecto Julián de Zubizarreta en 1894 como residencia de Jesús José María Luciano Pascual Cosme de Olábarri y Zubiría, importante hombre de negocios de la época. El palacio tiene influencias francesas e inglesas y desde 1953 fue ocupado por la sede de la Autoridad Portuaria de Bilbao.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Palacio_Olabarri",
+      "revision": "174580424"
+    },
+    "eu": {
+      "extracto": "Olabarri jauregia Bilboko Gazteleku auzoko Campo de Volantín pasealekuan dagoen jauregia da. José María Olabarri Massinok enkargatu zuen eta bere familiaren egoitza izan zen.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Olabarri_jauregia",
+      "revision": "8856126"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/palacio-olabarri.jpg",
+    "ancho": 960,
+    "alto": 720,
+    "autor": "Zarateman",
+    "licencia": "CC0",
+    "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Bilbao_-_Autoridad_Portuaria_1.jpg"
+  },
+  "web": null,
+  "anio": 1894,
+  "arquitectos": [
+    {
+      "es": "Julián Zubizarreta Usatorre",
+      "eu": "Julián Zubizarreta"
+    }
+  ],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q17624288",
+  "consultado": "2026-12-14"
+}

@@ -1,0 +1,32 @@
+{
+  "id": "museo-diocesano",
+  "qid": "Q24566183",
+  "texto": {
+    "es": {
+      "extracto": "El Museo Diocesano de Arte Sacro de Bilbao expone obras artísticas y antigüedades del patrimonio eclesiástico de la provincia de Vizcaya.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Museo_de_Arte_Sacro_de_Bilbao",
+      "revision": "175451116"
+    },
+    "eu": {
+      "extracto": "Elizbarrutiko Arte Sakratuko Museoa ere, ofizialki euskaraz Eleiz Museoa, Bilboko Atxuriko Gizakundea komentuan dagoen arte erlijiosoaren museoa da. Eraikina XVI. mendekoa da, baina Bizkaiko Foru Aldundiak erabilera horretarako birgaitu zuen 1992-1993 artean.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Elizbarrutiko_Arte_Sakratuko_Museoa_(Bilbo)",
+      "revision": "11991490"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/museo-diocesano.jpg",
+    "ancho": 960,
+    "alto": 1280,
+    "autor": "Zarateman",
+    "licencia": "CC0",
+    "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Bilbao_-_Museo_Diocesano_de_Arte_Sacro_02.jpg"
+  },
+  "web": "http://www.eleizmuseoa.com/",
+  "anio": 1993,
+  "arquitectos": [],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q24566183",
+  "consultado": "2026-12-14"
+}

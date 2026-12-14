@@ -1,0 +1,32 @@
+{
+  "id": "estacion-abando",
+  "qid": "Q800535",
+  "texto": {
+    "es": {
+      "extracto": "Bilbao Intermodal Abando-Indalecio Prieto, o más conocido como Bilbao Abando, denominada también tradicionalmente Estación del Norte, es la principal estación de ferrocarril de la villa de Bilbao, capital de la provincia y territorio histórico de Vizcaya (España). Se ubica en pleno corazón de la ciudad —el barrio de Abando— y concretamente en la plaza Circular, donde confluyen la Gran Vía y la calle de Hurtado de Amézaga. La actual terminal ferroviaria, de carácter monumental y estilo clasicista, fue diseñada por Alfonso Fungairiño e inaugurada en 1948, en los mismos terrenos que albergaron la estación original, abierta en 1863. En su interior destaca una amplia vidriera policromada realizada por la Unión de Artistas Vidrieros de Irún, uno de los símbolos notables de la ciudad.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Estaci%C3%B3n_de_Abando_Indalecio_Prieto",
+      "revision": "176745692"
+    },
+    "eu": {
+      "extracto": "Abando (metroa) edo Bilbo–Abando (aldiriak) edota Bilbo Intermodal Abando-Indalecio Prieto (trena) Euskal Herriko Bizkaiko metro, tren eta autobus geltoki bat da, Bilbo udalerrian kokatuta dagoena.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Abandoko_Indalecio_Prieto_geltokia",
+      "revision": "11956509"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/estacion-abando.jpg",
+    "ancho": 960,
+    "alto": 720,
+    "autor": "JT Curses",
+    "licencia": "CC BY-SA 4.0",
+    "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Bilbao_Abando_16-07-2008_001.jpg"
+  },
+  "web": null,
+  "anio": 1870,
+  "arquitectos": [],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q800535",
+  "consultado": "2026-12-14"
+}

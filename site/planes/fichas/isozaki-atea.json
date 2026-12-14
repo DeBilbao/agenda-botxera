@@ -1,0 +1,37 @@
+{
+  "id": "isozaki-atea",
+  "qid": "Q2738281",
+  "texto": {
+    "es": {
+      "extracto": "Isozaki Atea es como se conoce a un complejo de siete edificios diseñado por el arquitecto japonés Arata Isozaki con la colaboración del arquitecto bilbaíno Iñaki Aurrekoetxea, en el distrito de Abando, en Bilbao, España. Se compone de dos torres gemelas de 82 metros y 23 plantas, y cinco edificios de entre 6 y 8 pisos.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Isozaki_Atea",
+      "revision": "169637334"
+    },
+    "eu": {
+      "extracto": "Isozaki Atea Bilboko etxebizitza-multzo bat da,Abandoko auzoko Uribitarten, bi dorre eta altuera txikiagoko beste hiru eraikinek osatzen dute. Egileak Arata Isozaki japoniar arkitektoa eta Iñaki Aurrekoetxea euskal herritar arkitektoa dira.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Isozaki_Atea",
+      "revision": "11749812"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/isozaki-atea.jpg",
+    "ancho": 960,
+    "alto": 1280,
+    "autor": "Zarateman",
+    "licencia": "CC BY-SA 4.0",
+    "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Bilbao_-_Isozaki_Atea_60.jpg"
+  },
+  "web": null,
+  "anio": 2008,
+  "arquitectos": [
+    {
+      "es": "Arata Isozaki",
+      "eu": "Arata Isozaki"
+    }
+  ],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q2738281",
+  "consultado": "2026-12-14"
+}

@@ -1,0 +1,32 @@
+{
+  "id": "san-vicente",
+  "qid": "Q11682873",
+  "texto": {
+    "es": {
+      "extracto": "La iglesia de San Vicente de Santiago de Abando es un templo parroquial católico construido entre los siglos XVI y XVII situado en la ciudad de Bilbao en Vizcaya, País Vasco (España).",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Iglesia_de_San_Vicente_de_Abando",
+      "revision": "162827563"
+    },
+    "eu": {
+      "extracto": "San Bizente Martiriaren eliza Bilboko Abandon dagoen eliza da, XVI. eta XVII. mendeen artean eraikia.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/San_Bizente_eliza_(Bilbo)",
+      "revision": "11859896"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/san-vicente.jpg",
+    "ancho": 960,
+    "alto": 1506,
+    "autor": "Zarateman",
+    "licencia": "Public domain",
+    "licencia_url": null,
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Bilbao_-_San_Vicente_de_Abando_13.JPG"
+  },
+  "web": null,
+  "anio": null,
+  "arquitectos": [],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q11682873",
+  "consultado": "2026-12-14"
+}

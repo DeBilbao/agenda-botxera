@@ -1,0 +1,37 @@
+{
+  "id": "hotel-carlton",
+  "qid": "Q11682615",
+  "texto": {
+    "es": {
+      "extracto": "El edificio del Hotel Carlton, situado en el centro neurálgico de la plaza Elíptica de Bilbao, constituye una de las obras más significativas del arquitecto Manuel María Smith.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Hotel_Carlton_(Bilbao)",
+      "revision": "174178252"
+    },
+    "eu": {
+      "extracto": "Carlton Bilbon dagoen eraikin historiko eta hotel bat da.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Carlton_hotela",
+      "revision": "11759151"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/hotel-carlton.jpg",
+    "ancho": 960,
+    "alto": 720,
+    "autor": "Xabier",
+    "licencia": "CC BY-SA 4.0",
+    "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Hotel_Carlton_(Bilbao).jpg"
+  },
+  "web": "https://www.hotelcarlton.es/",
+  "anio": 1926,
+  "arquitectos": [
+    {
+      "es": "Manuel María Smith",
+      "eu": "Manuel María Smith"
+    }
+  ],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q11682615",
+  "consultado": "2026-12-14"
+}

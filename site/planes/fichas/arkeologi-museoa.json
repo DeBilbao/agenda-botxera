@@ -1,0 +1,26 @@
+{
+  "id": "arkeologi-museoa",
+  "qid": "Q16335759",
+  "texto": {
+    "eu": {
+      "extracto": "Bilbon dagoen Bizkaiko Arkeologia Museoa Bilbon dagoen Bizkaiko ikerketa arkeologikoen kanal-hedatzaile eta erreferentzia-zentroa da. Lurraldeko historia ezagutarazteko, ikerketa arkeologikoak sustatzeko eta material arkeologikoak biltzera, gordetzera eta zaharberritzera zuzendutako ekintzak aurrera eramaten baititu. Museoko erakusketa iraunkorrak duela 100.000 urte baino gehiago gure lurraldean bizi izan ziren gizakien historiaren hastapenetatik garai historikoetaraino bidaiatzea ahalbidetzen digu. Arkeologi Museoak 2009ko apirilaren 3an inauguratu zuten, aurretik geltokia izandako eraikina propio zaharberritu ostean.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Bilboko_Arkeologia_Museoa",
+      "revision": "11968724"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/arkeologi-museoa.jpg",
+    "ancho": 960,
+    "alto": 540,
+    "autor": "Cangadoba",
+    "licencia": "CC BY-SA 3.0",
+    "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Mus%C3%A9e_Arch%C3%A9ologique_de_Bilbao.jpg"
+  },
+  "web": "http://www.bizkaikoa.bizkaia.eus/detalleContenido.asp?id=68&t=1",
+  "anio": null,
+  "arquitectos": [],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q16335759",
+  "consultado": "2026-12-14"
+}

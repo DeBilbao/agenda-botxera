@@ -1,0 +1,37 @@
+{
+  "id": "casa-misericordia",
+  "qid": "Q20056503",
+  "texto": {
+    "es": {
+      "extracto": "La Santa y Real Casa de Misericordia de Bilbao, conocida popularmente como La Misericordia, es un edificio e institución española de la ciudad de Bilbao, en Vizcaya. La Misericordia es desde su fundación en 1774 una institución dedicada a atender a los más necesitados.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Santa_y_Real_Casa_de_Misericordia_de_Bilbao",
+      "revision": "169632787"
+    },
+    "eu": {
+      "extracto": "Bilboko Erruki Etxe Santua Bizkaiko Bilbo hiriko eraikin eta erakunde bat da. Adindu edo zaharren egoitza da.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Erruki_etxea_(Bilbo)",
+      "revision": "10001664"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/casa-misericordia.jpg",
+    "ancho": 960,
+    "alto": 720,
+    "autor": "Zarateman",
+    "licencia": "CC0",
+    "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Bilbao_-_Santa_y_Real_Casa_de_la_Misercordia_03.jpg"
+  },
+  "web": null,
+  "anio": 1762,
+  "arquitectos": [
+    {
+      "es": "Antonio Abad Goycoechea Ercoreca",
+      "eu": "Antonio Abad Goikoetxea Erkoreka"
+    }
+  ],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q20056503",
+  "consultado": "2026-12-14"
+}

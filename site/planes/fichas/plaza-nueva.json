@@ -1,0 +1,32 @@
+{
+  "id": "plaza-nueva",
+  "qid": "Q7203631",
+  "texto": {
+    "es": {
+      "extracto": "La plaza Nueva es una plaza ubicada en el Casco Viejo de la villa de Bilbao, en el País Vasco (España).",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Plaza_Nueva_(Bilbao)",
+      "revision": "175195035"
+    },
+    "eu": {
+      "extracto": "Plaza Barria Bizkaiko Bilbo hiriburuko Zazpikaleak auzoan dagoen plaza bat da. Plaza honetan Euskaltzaindiaren egoitza nagusia dago.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Plaza_Barria",
+      "revision": "7272338"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/plaza-nueva.jpg",
+    "ancho": 960,
+    "alto": 550,
+    "autor": "Stegop",
+    "licencia": "CC BY-SA 3.0",
+    "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Bilbao,_Plaza_Nueva,_52-2-4v.jpg"
+  },
+  "web": null,
+  "anio": null,
+  "arquitectos": [],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q7203631",
+  "consultado": "2026-12-14"
+}

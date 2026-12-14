@@ -1,0 +1,26 @@
+{
+  "id": "museo-pasos",
+  "qid": "Q61069879",
+  "texto": {
+    "eu": {
+      "extracto": "Aste Santuko Pasio-irudien Museoa, Bilboko (Bizkaia) museo bat da, 2001ean sortua eta Iturribide kaleko, 3. zenbakian kokatua. Bilboko Aste Santuaren Gurutz-bide izandako 14 pasio-irudi eta dozena erdi “taila” eta “anda” gordetzen ditu.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Aste_Santuko_Irudien_Museoa",
+      "revision": "10953638"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/museo-pasos.jpg",
+    "ancho": 960,
+    "alto": 640,
+    "autor": "Ebaki",
+    "licencia": "CC BY-SA 4.0",
+    "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:001_Bilbao_-_Museo_de_Pasos_de_Semana_Santa.jpg"
+  },
+  "web": "https://www.museodepasosbilbao.com/",
+  "anio": null,
+  "arquitectos": [],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q61069879",
+  "consultado": "2026-12-14"
+}

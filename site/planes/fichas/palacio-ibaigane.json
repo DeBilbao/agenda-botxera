@@ -1,0 +1,37 @@
+{
+  "id": "palacio-ibaigane",
+  "qid": "Q9054503",
+  "texto": {
+    "es": {
+      "extracto": "El Palacio de Ibaigane es un palacete de estilo neovasco construido en la villa de Bilbao en el año 1900. Actualmente es utilizado como sede oficial del Athletic Club.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Palacio_de_Ibaigane",
+      "revision": "172690173"
+    },
+    "eu": {
+      "extracto": "Ibaigane jauregia Bizkaiko Bilbo hiriburuan dagoen jauregi bat da. Gaur egun Athletic Clubaren egoitza soziala da. Abando auzoan dago, Mazarredo zumarkalearen 23. zenbakian. Euskal estiloko arkitektura dela berea esan izan da, eta baita arkitektura erregionalista, euskal jitekoa.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Ibaigane_jauregia",
+      "revision": "11718601"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/palacio-ibaigane.jpg",
+    "ancho": 640,
+    "alto": 480,
+    "autor": "Ketari (David Gonzalez)",
+    "licencia": "CC BY-SA 3.0",
+    "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Bilboko_Ibaigane_jauregia.jpg"
+  },
+  "web": null,
+  "anio": 1900,
+  "arquitectos": [
+    {
+      "es": "Gregorio Ibarretxe",
+      "eu": "Gregorio Ibarretxe"
+    }
+  ],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q9054503",
+  "consultado": "2026-12-14"
+}

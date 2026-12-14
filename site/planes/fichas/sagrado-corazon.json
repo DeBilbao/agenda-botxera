@@ -1,0 +1,37 @@
+{
+  "id": "sagrado-corazon",
+  "qid": "Q9007710",
+  "texto": {
+    "es": {
+      "extracto": "La iglesia del Sagrado Corazón es un templo de culto católico de la ciudad de Bilbao. Fue construida en estilo neogótico a fines del siglo XIX y forma parte de la Residencia de San Ignacio, de la Compañía de Jesús",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Iglesia_del_Sagrado_Coraz%C3%B3n_(Bilbao)",
+      "revision": "173527743"
+    },
+    "eu": {
+      "extracto": "Jesusen Bihotza eliza Bilboko Abando auzoan dagoen eliza da. XIX. mendeko bukaeran neogotiko estiloan eraikia eta Jesusen Lagundiaren San Ignacioren etxearen zati bat da.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Jesusen_Bihotza_eliza_(Bilbo)",
+      "revision": "7837388"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/sagrado-corazon.jpg",
+    "ancho": 600,
+    "alto": 770,
+    "autor": "Suediarra",
+    "licencia": "Public domain",
+    "licencia_url": null,
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Residencia_iglesia.jpg"
+  },
+  "web": null,
+  "anio": null,
+  "arquitectos": [
+    {
+      "es": "José María de Basterra",
+      "eu": "José María Basterra"
+    }
+  ],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q9007710",
+  "consultado": "2026-12-14"
+}
