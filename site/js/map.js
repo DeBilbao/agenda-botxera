@@ -321,8 +321,10 @@ export async function createMainMap(container, { onHighlight, onLocate = null })
     map.attributionControl.removeAttribution(currentAttribution);
     currentAttribution = mode === 'planes' ? planAttribution(PLAN_SOURCE) : attribution();
     map.attributionControl.addAttribution(currentAttribution);
-    lastKey = '';
-    routesKey = '';
+    // null y no '': '' es la clave de «nada que dibujar», y con ella update([]) y
+    // showRoutes(null) saldrían sin limpiar los marcadores que siguen en el mapa.
+    lastKey = null;
+    routesKey = null;
   }
 
   return {
