@@ -1,24 +1,24 @@
 // Punto de entrada: carga datos e idioma, conecta eventos y pinta.
 
-import { detectLang, loadLang, t, plural, pick, LANGS } from './i18n.js?v=25';
-import { madridNow, madridParts, formatLong, formatShort } from './dates.js?v=25';
-import { readState, writeState, clearFilters, VIEWS } from './state.js?v=25';
+import { detectLang, loadLang, t, plural, pick, LANGS } from './i18n.js?v=26';
+import { madridNow, madridParts, formatLong, formatShort } from './dates.js?v=26';
+import { readState, writeState, clearFilters, VIEWS } from './state.js?v=26';
 import {
   prepareEvents, buildView, categoryCounts, districts, viewCandidates, matches,
-} from './filters.js?v=25';
+} from './filters.js?v=26';
 import {
   renderList, renderError, renderResults, renderFilterPanel, renderQuickFilters, syncFilterControls, NEAR_DEFAULT,
-} from './render.js?v=25';
-import { geolocationAvailable, createLocator } from './locate.js?v=25';
-import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=25';
-import { renderDetail, fillDetail } from './detail.js?v=25';
+} from './render.js?v=26';
+import { geolocationAvailable, createLocator } from './locate.js?v=26';
+import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=26';
+import { renderDetail, fillDetail } from './detail.js?v=26';
 import {
   loadPlans, visiblePlans, drawnPlans, stagesOf, renderPlanList, renderPlanLoading, renderPlanFilters, renderPlanCategories, renderPlanDetail,
   fillPlanDetail, loadPlanFicha, cachedPlanFicha,
-} from './planes.js?v=25';
-import { h } from './dom.js?v=25';
-import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=25';
-import { enableDragScroll, trackHeight } from './dragscroll.js?v=25';
+} from './planes.js?v=26';
+import { h } from './dom.js?v=26';
+import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=26';
+import { enableDragScroll, trackHeight } from './dragscroll.js?v=26';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -235,7 +235,12 @@ function render() {
   const planes = state.vista === 'planes';
   document.body.classList.toggle('is-planes', planes);
   els.planFilters.hidden = !planes;
-  if (!planes) els.planCats.hidden = true;
+  if (!planes) {
+    // Sus chips no se quedan en el DOM de las vistas de eventos; renderPlanes() los vuelve a pintar.
+    els.planFilters.replaceChildren();
+    els.planCats.replaceChildren();
+    els.planCats.hidden = true;
+  }
   if (planes) {
     renderPlanes();
     return;
@@ -245,6 +250,9 @@ function render() {
   const view = buildView(events, state, now.date, now.time, state.lang, nearParam());
   renderList(els.list, view, state, anchorInArea() ? distanceTo : null);
   renderResults(els.results, view.total, state, Boolean(view.near));
+  // El mapa antes que los controles: si algo falla después, no se queda con la vista anterior.
+  mapItems = mapEvents(view, now.date);
+  syncMap();
   syncFilterControls(document, state, categoryCounts(view.candidates, state, view.near), { radius: nearRadius, busy: locateBusy && nearRadius > 0 });
   quickRow?.updateFades();
   const active = activeFilterCount();
@@ -253,8 +261,6 @@ function render() {
   els.sheetShow.textContent = t(view.total === 1 ? 'filters.show.one' : 'filters.show.other', { n: view.total });
   if (els.search.value !== state.q && document.activeElement !== els.search) els.search.value = state.q;
   els.searchClear.hidden = !els.search.value;
-  mapItems = mapEvents(view, now.date);
-  syncMap();
 }
 
 // ---------- Planes ----------
@@ -322,7 +328,7 @@ function highlightCards(ids) {
 
 function ensureMap() {
   if (!mapLoading) {
-    mapLoading = import('./map.js?v=25')
+    mapLoading = import('./map.js?v=26')
       .then((module) => module.createMainMap(els.map, { onHighlight: highlightCards, onLocate: geoOn ? toggleLocate : null }))
       .then((ctl) => {
         mapCtl = ctl;
