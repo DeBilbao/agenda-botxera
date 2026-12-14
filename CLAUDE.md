@@ -19,7 +19,7 @@ Esto complementa `AGENTS.md`. Si cambia una regla técnica general, edita `AGENT
 ### Antes de empezar
 
 1. Cambia a `main` y haz `git pull`. La tarea programada del Mac hace commits de datos en `main` varias veces al día.
-2. Comprueba la identidad de git **del repositorio**. En un clon nuevo, configúrala antes del primer commit:
+2. Comprueba la identidad de git **del repositorio**. En un clon nuevo de DeBilbao, configúrala antes del primer commit (un colaborador usa la suya, también noreply de GitHub):
    ```bash
    git config user.name "DeBilbao"
    git config user.email "33664199+DeBilbao@users.noreply.github.com"
@@ -34,9 +34,9 @@ Esto complementa `AGENTS.md`. Si cambia una regla técnica general, edita `AGENT
 - Commits pequeños, con el **mensaje en castellano** y en imperativo («Añade el precio a la tarjeta»), y con un cuerpo que explique el porqué cuando no sea obvio. Los tests pasan antes de cada commit.
 - **No hagas commit de `site/data/`** en las ramas: los datos los regenera y publica la tarea programada. Si necesitas regenerarlos para probar, hazlo en otra carpeta.
 - Al terminar: push de la rama y **PR con descripción** (`gh pr create`).
-- **Nunca fusiones.** Fusiona el usuario, con `gh pr merge <n> --merge --delete-branch`.
+- **Nunca fusiones.** Fusiona DeBilbao, con `gh pr merge <n> --merge --delete-branch`.
 - **Nunca hagas push directo ni `push --force` a `main`.**
-- **Conflictos en SPECS §12 entre PRs:** se resuelven en la rama del PR que se fusione en segundo lugar. Fusiona `main` en esa rama (no hagas rebase), conserva las filas de los dos lados en orden de fecha y haz push.
+- **Conflictos en SPECS §12 entre PRs:** se resuelven en la rama del PR que se fusione en segundo lugar. Fusiona `main` en esa rama (no hagas rebase), conserva las filas de los dos lados en orden de fecha y haz push. Si los dos suben `VERSION`, súbela por encima de los dos (AGENTS.md, «Colaboradores»).
 
 ### Verificación estándar
 
