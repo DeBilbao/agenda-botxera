@@ -1,11 +1,11 @@
 // Mapa con Leaflet (SPECS §4.5). Se carga de forma diferida: solo cuando se
 // muestra el mapa o una ficha con coordenadas.
 
-import { h, icon } from './dom.js?v=24';
-import { t, pick, plural } from './i18n.js?v=24';
+import { h, icon } from './dom.js?v=25';
+import { t, pick, plural } from './i18n.js?v=25';
 
-const LEAFLET_JS = 'vendor/leaflet/leaflet.js?v=24';
-const LEAFLET_CSS = 'vendor/leaflet/leaflet.css?v=24';
+const LEAFLET_JS = 'vendor/leaflet/leaflet.js?v=25';
+const LEAFLET_CSS = 'vendor/leaflet/leaflet.css?v=25';
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const BILBAO = [43.2603, -2.9334];
 
@@ -321,8 +321,10 @@ export async function createMainMap(container, { onHighlight, onLocate = null })
     map.attributionControl.removeAttribution(currentAttribution);
     currentAttribution = mode === 'planes' ? planAttribution(PLAN_SOURCE) : attribution();
     map.attributionControl.addAttribution(currentAttribution);
-    lastKey = '';
-    routesKey = '';
+    // null y no '': '' es la clave de «nada que dibujar», y con ella update([]) y
+    // showRoutes(null) saldrían sin limpiar los marcadores que siguen en el mapa.
+    lastKey = null;
+    routesKey = null;
   }
 
   return {
