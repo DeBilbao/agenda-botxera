@@ -31,6 +31,8 @@
   "filters.open": "Filtros",
   "filters.title": "Filtros",
   "filters.label": "Filtros rápidos",
+  "filters.previous": "Mostrar filtros anteriores",
+  "filters.next": "Mostrar más filtros",
   "filters.category": "Categoría",
   "filters.price": "Precio",
   "filters.free": "Gratis",

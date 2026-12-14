@@ -1,16 +1,22 @@
 // Pintado de la lista, las tarjetas, los filtros y los estados (SPECS §5.2–5.4, §5.7).
 
-import { h, icon, clear } from './dom.js?v=22';
-import { t, plural, pick } from './i18n.js?v=22';
-import { formatLong, formatUntil, capitalize } from './dates.js?v=22';
-import { CATEGORIES, QUICK_ORDER, EVENT_LANGS, dayTimes } from './filters.js?v=22';
-import { hasFilters } from './state.js?v=22';
-import { formatDistance } from './geo.js?v=22';
+import { h, icon, clear, append } from './dom.js?v=24';
+import { t, plural, pick } from './i18n.js?v=24';
+import { formatLong, formatUntil, capitalize } from './dates.js?v=24';
+import { CATEGORIES, QUICK_ORDER, EVENT_LANGS, dayTimes } from './filters.js?v=24';
+import { hasFilters } from './state.js?v=24';
+import { formatDistance } from './geo.js?v=24';
 
 export const NEAR_RADII = [500, 1000, 2000];
 export const NEAR_DEFAULT = 1000;
 
 // ---------- Tarjeta ----------
+
+// Solo se omite la hora repetida al final de una fecha. Los horarios con varios pases se conservan.
+function timeNote(text, time) {
+  const match = text?.match(/^([^:]+)[,:]\s*(\d{1,2}:\d{2})\s*$/);
+  return match && match[2].padStart(5, '0') === time ? match[1] : text;
+}
 
 function cardTime(event, day) {
   const { times, exact } = dayTimes(event, day);
@@ -20,7 +26,8 @@ function cardTime(event, day) {
   const main = event.hora_fin && !event.horas_dia
     ? [h('span', {}, `${times[0]}–${event.hora_fin}`)]
     : times.map((time) => h('span', {}, time));
-  return h('p', { class: 'card__time' }, h('time', {}, main), exact ? null : h('span', { class: 'card__time-note' }, event.hora_texto));
+  const note = exact ? null : timeNote(event.hora_texto, times[0]);
+  return h('p', { class: 'card__time' }, h('time', {}, main), note ? h('span', { class: 'card__time-note' }, note) : null);
 }
 
 // Precio breve para la tarjeta: solo un importe en euros corto («15 €», «15 / 18 €»).
@@ -37,7 +44,7 @@ export function badges(event, day, { withPrice = true } = {}) {
   if (event.gratuito === true) items.push(h('li', { class: 'badge badge--free' }, t('badge.free')));
   const price = withPrice ? shortPrice(event) : null;
   if (price) items.push(h('li', { class: 'badge badge--price' }, h('span', { class: 'sr-only' }, `${t('detail.price')}: `), price));
-  if (event.idioma) items.push(h('li', { class: 'badge' }, t(`idioma.${event.idioma}`)));
+  if (event.idioma) items.push(h('li', { class: 'badge badge--lang' }, t(`idioma.${event.idioma}`)));
   if (day && !event.permanente && event.fin > day) items.push(h('li', { class: 'badge badge--until' }, formatUntil(event.fin)));
   return items.length ? h('ul', { class: 'badges' }, items) : null;
 }
@@ -66,11 +73,13 @@ function card(event, day, distance) {
   return h('li', { class: 'card', 'data-cat': event.categoria, 'data-id': event.id, 'data-estado': event.estado || null },
     cardTime(event, day),
     h('div', { class: 'card__body' },
-      h('p', { class: 'card__cat' }, icon(`cat-${event.categoria}`, 'icon icon--sm'), t(`cat.${event.categoria}`)),
       h('h3', { class: 'card__title' },
         h('a', { class: 'card__link', href: `#/evento/${event.id}`, 'data-event': event.id }, pick(event.titulo))),
       placeLine(event, distance),
-      badges(event, day),
+      h('div', { class: 'card__meta' },
+        h('p', { class: 'card__cat' }, icon(`cat-${event.categoria}`, 'icon icon--sm'), t(`cat.${event.categoria}`)),
+        badges(event, day),
+      ),
     ),
   );
 }
@@ -164,12 +173,15 @@ function chip({ name, value, label, iconName, cat, count }) {
     count !== undefined ? h('span', { class: 'chip__count', 'data-count': value }) : null);
 }
 
+function categoryChip(cat) {
+  return chip({ name: 'cat', value: cat, cat, label: t(`cat.${cat}`), iconName: `cat-${cat}`, count: true });
+}
+
 function group(legend, chips) {
   return h('fieldset', { class: 'filter-group' }, h('legend', { class: 'filter-group__legend' }, legend), h('div', { class: 'chips chips--wrap' }, chips));
 }
 
-// «Cerca de mí» en el panel: No · 500 m · 1 km · 2 km. Radios, con un nombre propio por panel
-// (la barra lateral y la hoja están a la vez en la página).
+// «Cerca de mí» en el panel: No · 500 m · 1 km · 2 km.
 function nearGroup(name) {
   const options = [0, ...NEAR_RADII].map((radius) => h('label', { class: 'chip chip--near' },
     h('input', { class: 'chip__input', type: 'radio', name, value: radius, 'data-near': '' }),
@@ -180,28 +192,28 @@ function nearGroup(name) {
     h('p', { class: 'filter-group__note' }, t('near.privacy')));
 }
 
-// Panel completo (barra lateral en escritorio y hoja inferior en móvil).
+// Panel completo de filtros.
 export function renderFilterPanel(container, districtList, { geo = false } = {}) {
   clear(container);
-  container.append(
+  append(container, [
     geo ? nearGroup(`near-${container.id}`) : null,
-    group(t('filters.category'), CATEGORIES.map((c) => chip({ name: 'cat', value: c, cat: c, label: t(`cat.${c}`), iconName: `cat-${c}`, count: true }))),
+    group(t('filters.category'), CATEGORIES.map(categoryChip)),
     group(t('filters.price'), [chip({ name: 'gratis', value: '1', label: t('filters.free') })]),
     group(t('filters.language'), EVENT_LANGS.map((l) => chip({ name: 'idioma', value: l, label: t(`idioma.${l}`) }))),
     districtList.length ? group(t('filters.district'), districtList.map((d) => chip({ name: 'distrito', value: d, label: d }))) : null,
-  );
+  ]);
 }
 
-// Fila de chips rápida (móvil y tablet).
+// Fila de filtros rápidos.
 // El chip «Cerca de mí» es un botón (puede pedir permiso), no una casilla.
 export function renderQuickFilters(container, { geo = false } = {}) {
   clear(container);
-  container.append(
+  append(container, [
     geo ? h('button', { class: 'chip chip--near', type: 'button', 'data-action': 'near-toggle', 'aria-pressed': 'false' },
       icon('i-locate', 'icon icon--sm'), h('span', { class: 'chip__label' }, t('near.chip'))) : null,
     chip({ name: 'gratis', value: '1', label: t('filters.free') }),
-    ...QUICK_ORDER.map((c) => chip({ name: 'cat', value: c, cat: c, label: t(`cat.${c}`), iconName: `cat-${c}`, count: true })),
-  );
+    ...QUICK_ORDER.map(categoryChip),
+  ]);
 }
 
 // Sincroniza todos los controles de filtro con el estado sin repintarlos.
