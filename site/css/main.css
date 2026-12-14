@@ -291,6 +291,7 @@ html { -webkit-tap-highlight-color: transparent; }
 
 /* La cabecera y el pie comparten el dibujo y el tono de la ría. */
 .skyline {
+  --edge: min(10%, 5rem);
   display: block;
   width: 100%;
   height: auto;
@@ -301,6 +302,10 @@ html { -webkit-tap-highlight-color: transparent; }
   stroke-linecap: round;
   stroke-linejoin: round;
   pointer-events: none;
+  mask-image:
+    linear-gradient(to right, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent),
+    linear-gradient(to bottom, transparent, #000 14%, #000 80%, transparent);
+  mask-composite: intersect;
 }
 
 .skyline use { opacity: 0.25; }
@@ -1260,14 +1265,14 @@ body.is-map-mode {
 /* ---------- Pie ---------- */
 
 .footer {
-  background: var(--surface);
+  background: linear-gradient(var(--bg), var(--surface));
   color: var(--muted);
   font-size: 0.8125rem;
   text-align: center;
 }
 
 /* En pantallas estrechas se encuadra el tramo central sin deformar la ría. */
-.footer__sky { min-height: 6rem; background: var(--bg); }
+.footer__sky { min-height: 6rem; }
 
 .footer__inner {
   display: grid;
