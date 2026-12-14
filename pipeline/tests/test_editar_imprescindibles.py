@@ -49,6 +49,32 @@ class CleanAndValidateTest(unittest.TestCase):
                 self.assertIn(message, errors[0])
 
 
+class QidTest(unittest.TestCase):
+    def test_clean_entry_keeps_qid_and_photo(self):
+        entry = ed.clean_entry({**CATHEDRAL, "qid": " q2350964 ", "foto": False})
+        self.assertEqual(entry["qid"], "Q2350964")
+        self.assertIs(entry["foto"], False)
+        self.assertEqual(list(entry)[-2:], ["qid", "foto"])
+        self.assertEqual(ed.clean_entry({**CATHEDRAL, "foto": " Otra.jpg "})["foto"], "Otra.jpg")
+        self.assertNotIn("foto", ed.clean_entry({**CATHEDRAL, "foto": ""}))
+
+    def test_validate_rejects_bad_or_repeated_qid(self):
+        rdf = FIXTURE.read_bytes()
+        museum = {"id": "guggenheim", "rdf": "MUSEO GUGGENHEIM BILBAO", "categoria": "museo", "lugar": "guggenheim",
+                  "titulo": {"es": "Museo Guggenheim Bilbao", "eu": "Guggenheim Bilbao Museoa"}, "direccion": "Avenida Abandoibarra, 2"}
+        cases = {
+            "mal escrito": [{**CATHEDRAL, "qid": "Q0123"}],
+            "ya lo usa": [{**CATHEDRAL, "qid": "Q2350964"}, {**museum, "qid": "Q2350964"}],
+        }
+        for message, items in cases.items():
+            with self.subTest(message=message):
+                _, data, _, errors = ed.validate(items, rdf, PLACES)
+                self.assertIsNone(data)
+                self.assertIn(message, errors[0])
+        _, data, _, errors = ed.validate([{**CATHEDRAL, "qid": "Q2350964"}, {**museum, "qid": "Q179199"}], rdf, PLACES)
+        self.assertEqual(errors, [])
+
+
 class ServerTest(unittest.TestCase):
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())

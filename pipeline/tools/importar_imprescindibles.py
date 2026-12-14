@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import sys
 import xml.etree.ElementTree as ET
 from datetime import datetime
@@ -47,6 +48,8 @@ CATEGORIES = ("museo", "iglesia", "arquitectura")
 BOX = {"lat": (43.21, 43.30), "lon": (-3.02, -2.87)}
 # Por encima de esta distancia entre el RDF y lugares.json, se avisa en el resumen.
 WARN_M = 50
+
+QID_RE = re.compile(r"^Q[1-9]\d*$")
 
 RDF = "{http://www.w3.org/1999/02/22-rdf-syntax-ns#}"
 XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
@@ -142,12 +145,21 @@ def build(rdf: bytes, selection: dict, places: dict, now: datetime) -> tuple[dic
     """Devuelve (imprescindibles.json, líneas del resumen). Lanza ImportError_ si algo no cuadra."""
     rdf_places = parse_rdf(rdf)
     known = {p["id"]: p for p in places["lugares"]}
-    items, summary, seen = [], [], set()
+    items, summary, seen, qids = [], [], set(), {}
     for entry in selection["imprescindibles"]:
         pid = entry["id"]
         if pid in seen:
             raise ImportError_(f"Id repetido en la selección: {pid}")
         seen.add(pid)
+        qid = entry.get("qid")
+        if qid is not None:
+            if not QID_RE.match(str(qid)):
+                raise ImportError_(f"{pid}: QID de Wikidata mal escrito «{qid}» (debe ser Q y un número)")
+            if qid in qids:
+                raise ImportError_(f"{pid}: el QID {qid} ya lo usa «{qids[qid]}»")
+            qids[qid] = pid
+        if "foto" in entry and not (entry["foto"] is False or (isinstance(entry["foto"], str) and entry["foto"].strip())):
+            raise ImportError_(f"{pid}: «foto» debe ser el nombre de un fichero de Commons o false")
         if entry["categoria"] not in CATEGORIES:
             raise ImportError_(f"{pid}: categoría desconocida «{entry['categoria']}»")
         if not entry["titulo"].get("es") or not entry["titulo"].get("eu") or not entry.get("direccion"):

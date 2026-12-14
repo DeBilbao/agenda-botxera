@@ -31,7 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import importar_imprescindibles as imp  # noqa: E402
 from sources import SourceError, read_source  # noqa: E402
 
-KEY_ORDER = ("id", "rdf", "titulo", "categoria", "direccion", "lugar", "osm", "osm_distancia_m")
+KEY_ORDER = ("id", "rdf", "titulo", "categoria", "direccion", "lugar", "osm", "osm_distancia_m", "qid", "foto")
 ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 
@@ -55,6 +55,13 @@ def clean_entry(raw: dict) -> dict:
             entry["osm_distancia_m"] = int(raw["osm_distancia_m"])
         except (KeyError, TypeError, ValueError):
             pass  # sin distancia (o no numérica): se queda solo el objeto de OSM
+    if str(raw.get("qid") or "").strip():
+        entry["qid"] = str(raw["qid"]).strip().upper()
+    # «foto»: fichero de Commons en vez de P18, o false para no publicar ninguna.
+    if raw.get("foto") is False:
+        entry["foto"] = False
+    elif str(raw.get("foto") or "").strip():
+        entry["foto"] = str(raw["foto"]).strip()
     return {k: entry[k] for k in KEY_ORDER if k in entry}
 
 

@@ -1,5 +1,5 @@
 {
-  "_comentario": "Imprescindibles (SPECS §7.3): selección curada a mano de «Lugares de interés turístico» del Ayuntamiento (RDF). `rdf`: nombre ES tal como viene en el RDF, para emparejar. `lugar`: id de data/lugares.json cuyas coordenadas (verificadas) se usan en vez de las del RDF. Los nombres en euskera están pendientes de revisión. Importar con pipeline/tools/importar_imprescindibles.py. `osm` y `osm_distancia_m`: objeto de OSM con el que se contrastaron las coordenadas convertidas del RDF y su distancia (13-12-2026); sin `osm` ni `lugar`, coordenadas sin contrastar.",
+  "_comentario": "Imprescindibles (SPECS §7.3): selección curada a mano de «Lugares de interés turístico» del Ayuntamiento (RDF). `rdf`: nombre ES tal como viene en el RDF, para emparejar. `lugar`: id de data/lugares.json cuyas coordenadas (verificadas) se usan en vez de las del RDF. Los nombres en euskera están pendientes de revisión. Importar con pipeline/tools/importar_imprescindibles.py. `osm` y `osm_distancia_m`: objeto de OSM con el que se contrastaron las coordenadas convertidas del RDF y su distancia (13-12-2026); sin `osm` ni `lugar`, coordenadas sin contrastar. `qid`: elemento de Wikidata del lugar, escrito y revisado a mano (no se busca solo); de él salen la foto (P18), los textos de Wikipedia es/eu, la web oficial (P856), el año (P571) y los arquitectos (P84), con `importar_imprescindibles.py --wikimedia`. Sin `qid`, ficha sin foto ni texto. `foto`: fichero de Commons que sustituye a P18, o false para no publicar foto.",
   "imprescindibles": [
     {
       "id": "guggenheim",
@@ -10,7 +10,8 @@
       },
       "categoria": "museo",
       "direccion": "Avenida Abandoibarra, 2",
-      "lugar": "guggenheim"
+      "lugar": "guggenheim",
+      "qid": "Q179199"
     },
     {
       "id": "bellas-artes",
@@ -21,7 +22,8 @@
       },
       "categoria": "museo",
       "direccion": "Plaza del Museo, 2",
-      "lugar": "bellas-artes"
+      "lugar": "bellas-artes",
+      "qid": "Q127064"
     },
     {
       "id": "euskal-museoa",
@@ -32,7 +34,8 @@
       },
       "categoria": "museo",
       "direccion": "Plaza Miguel de Unamuno, 4",
-      "lugar": "euskal-museoa"
+      "lugar": "euskal-museoa",
+      "qid": "Q3303976"
     },
     {
       "id": "arkeologi-museoa",
@@ -43,7 +46,8 @@
       },
       "categoria": "museo",
       "direccion": "Calzadas de Mallona, 2",
-      "lugar": "arkeologi-museoa"
+      "lugar": "arkeologi-museoa",
+      "qid": "Q16335759"
     },
     {
       "id": "museo-diocesano",
@@ -54,7 +58,8 @@
       },
       "categoria": "museo",
       "direccion": "Plazuela de la Encarnación, 9 bis",
-      "lugar": "museo-diocesano"
+      "lugar": "museo-diocesano",
+      "qid": "Q24566183"
     },
     {
       "id": "museo-reproducciones",
@@ -65,7 +70,8 @@
       },
       "categoria": "museo",
       "direccion": "Calle San Francisco, 14",
-      "lugar": "museo-reproducciones"
+      "lugar": "museo-reproducciones",
+      "qid": "Q13221631"
     },
     {
       "id": "itsasmuseum",
@@ -76,7 +82,8 @@
       },
       "categoria": "museo",
       "direccion": "Muelle de Ramón de la Sota, 1",
-      "lugar": "itsasmuseum"
+      "lugar": "itsasmuseum",
+      "qid": "Q3042272"
     },
     {
       "id": "museo-pasos",
@@ -88,7 +95,8 @@
       "categoria": "museo",
       "direccion": "Calle Iturribide, 3",
       "osm": "node/498483153",
-      "osm_distancia_m": 4
+      "osm_distancia_m": 4,
+      "qid": "Q61069879"
     },
     {
       "id": "museo-taurino",
@@ -100,7 +108,8 @@
       "categoria": "museo",
       "direccion": "Calle Vista Alegre, 1",
       "osm": "node/3922519111",
-      "osm_distancia_m": 69
+      "osm_distancia_m": 69,
+      "qid": "Q61364202"
     },
     {
       "id": "catedral-santiago",
@@ -112,7 +121,8 @@
       "categoria": "iglesia",
       "direccion": "Plazuela de Santiago, 1",
       "osm": "relation/7560683",
-      "osm_distancia_m": 29
+      "osm_distancia_m": 29,
+      "qid": "Q2350964"
     },
     {
       "id": "basilica-begona",
@@ -124,7 +134,8 @@
       "categoria": "iglesia",
       "direccion": "Calle Virgen de Begoña, 38",
       "osm": "way/28463782",
-      "osm_distancia_m": 24
+      "osm_distancia_m": 24,
+      "qid": "Q3297735"
     },
     {
       "id": "san-anton",
@@ -136,7 +147,8 @@
       "categoria": "iglesia",
       "direccion": "Calle Ribera, 24",
       "osm": "way/41577091",
-      "osm_distancia_m": 10
+      "osm_distancia_m": 10,
+      "qid": "Q3750901"
     },
     {
       "id": "san-nicolas",
@@ -148,7 +160,8 @@
       "categoria": "iglesia",
       "direccion": "Plazuela de San Nicolás, 1",
       "osm": "way/41789694",
-      "osm_distancia_m": 16
+      "osm_distancia_m": 16,
+      "qid": "Q9007238"
     },
     {
       "id": "santos-juanes",
@@ -160,7 +173,8 @@
       "categoria": "iglesia",
       "direccion": "Calle de la Cruz, 4",
       "osm": "way/41525574",
-      "osm_distancia_m": 18
+      "osm_distancia_m": 18,
+      "qid": "Q3757177"
     },
     {
       "id": "san-vicente",
@@ -172,7 +186,8 @@
       "categoria": "iglesia",
       "direccion": "Plaza de San Vicente, 1",
       "osm": "way/28757167",
-      "osm_distancia_m": 50
+      "osm_distancia_m": 50,
+      "qid": "Q11682873"
     },
     {
       "id": "encarnacion",
@@ -183,7 +198,8 @@
       },
       "categoria": "iglesia",
       "direccion": "Plazuela de la Encarnación, 9",
-      "lugar": "iglesia-encarnacion-atxuri"
+      "lugar": "iglesia-encarnacion-atxuri",
+      "qid": "Q8350475"
     },
     {
       "id": "sagrado-corazon",
@@ -195,7 +211,8 @@
       "categoria": "iglesia",
       "direccion": "Calle Canciller Ayala, 3",
       "osm": "way/110726474",
-      "osm_distancia_m": 32
+      "osm_distancia_m": 32,
+      "qid": "Q9007710"
     },
     {
       "id": "san-francisco",
@@ -207,7 +224,8 @@
       "categoria": "iglesia",
       "direccion": "Calle Hurtado de Amézaga, 21",
       "osm": "way/203275368",
-      "osm_distancia_m": 16
+      "osm_distancia_m": 16,
+      "qid": "Q9007059"
     },
     {
       "id": "azkuna-zentroa",
@@ -218,7 +236,8 @@
       },
       "categoria": "arquitectura",
       "direccion": "Plaza Arriquíbar, 4",
-      "lugar": "azkuna-zentroa"
+      "lugar": "azkuna-zentroa",
+      "qid": "Q3285202"
     },
     {
       "id": "mercado-ribera",
@@ -230,7 +249,8 @@
       "categoria": "arquitectura",
       "direccion": "Calle Ribera, 20 bis",
       "osm": "way/174495760",
-      "osm_distancia_m": 15
+      "osm_distancia_m": 15,
+      "qid": "Q8228909"
     },
     {
       "id": "plaza-nueva",
@@ -242,7 +262,8 @@
       "categoria": "arquitectura",
       "direccion": "Plaza Nueva, 1",
       "osm": "way/133171870",
-      "osm_distancia_m": 53
+      "osm_distancia_m": 53,
+      "qid": "Q7203631"
     },
     {
       "id": "estacion-abando",
@@ -254,7 +275,8 @@
       "categoria": "arquitectura",
       "direccion": "Plaza Circular, 2",
       "osm": "way/496205893",
-      "osm_distancia_m": 29
+      "osm_distancia_m": 29,
+      "qid": "Q800535"
     },
     {
       "id": "estacion-concordia",
@@ -266,7 +288,8 @@
       "categoria": "arquitectura",
       "direccion": "Calle Bailén, 2",
       "osm": "way/44113519",
-      "osm_distancia_m": 39
+      "osm_distancia_m": 39,
+      "qid": "Q3095996"
     },
     {
       "id": "estacion-atxuri",
@@ -278,7 +301,8 @@
       "categoria": "arquitectura",
       "direccion": "Calle Atxuri, 4",
       "osm": "node/4311285006",
-      "osm_distancia_m": 63
+      "osm_distancia_m": 63,
+      "qid": "Q3096001"
     },
     {
       "id": "la-bolsa",
@@ -289,7 +313,8 @@
       },
       "categoria": "arquitectura",
       "direccion": "Calle Pelota, 10",
-      "lugar": "centro-ibaiondo"
+      "lugar": "centro-ibaiondo",
+      "qid": "Q23899597"
     },
     {
       "id": "bidebarrieta",
@@ -300,7 +325,8 @@
       },
       "categoria": "arquitectura",
       "direccion": "Calle Bidebarrieta, 4",
-      "lugar": "bidebarrieta"
+      "lugar": "bidebarrieta",
+      "qid": "Q17622833"
     },
     {
       "id": "biblioteca-foral",
@@ -311,7 +337,8 @@
       },
       "categoria": "arquitectura",
       "direccion": "Calle Astarloa, 10",
-      "lugar": "biblioteca-foral"
+      "lugar": "biblioteca-foral",
+      "qid": "Q17622830"
     },
     {
       "id": "universidad-deusto",
@@ -323,7 +350,8 @@
       "categoria": "arquitectura",
       "direccion": "Avenida de las Universidades, 24",
       "osm": "way/205359426",
-      "osm_distancia_m": 140
+      "osm_distancia_m": 140,
+      "qid": "Q1468481"
     },
     {
       "id": "torre-iberdrola",
@@ -335,7 +363,8 @@
       "categoria": "arquitectura",
       "direccion": "Plaza Euskadi, 5",
       "osm": "way/172710744",
-      "osm_distancia_m": 55
+      "osm_distancia_m": 55,
+      "qid": "Q3121267"
     },
     {
       "id": "isozaki-atea",
@@ -347,7 +376,8 @@
       "categoria": "arquitectura",
       "direccion": "Paseo de Uribitarte, 10",
       "osm": "way/174297483",
-      "osm_distancia_m": 4
+      "osm_distancia_m": 4,
+      "qid": "Q2738281"
     },
     {
       "id": "bizkaia-aretoa",
@@ -370,7 +400,8 @@
       "categoria": "arquitectura",
       "direccion": "Plaza Moyúa, 5",
       "osm": "node/811315601",
-      "osm_distancia_m": 49
+      "osm_distancia_m": 49,
+      "qid": "Q2620707"
     },
     {
       "id": "palacio-ibaigane",
@@ -382,7 +413,8 @@
       "categoria": "arquitectura",
       "direccion": "Alameda Mazarredo, 23",
       "osm": "way/110722986",
-      "osm_distancia_m": 41
+      "osm_distancia_m": 41,
+      "qid": "Q9054503"
     },
     {
       "id": "palacio-olabarri",
@@ -394,7 +426,8 @@
       "categoria": "arquitectura",
       "direccion": "Paseo del Campo de Volantín, 37",
       "osm": "way/111403022",
-      "osm_distancia_m": 20
+      "osm_distancia_m": 20,
+      "qid": "Q17624288"
     },
     {
       "id": "sociedad-bilbaina",
@@ -406,7 +439,8 @@
       "categoria": "arquitectura",
       "direccion": "Calle Navarra, 1",
       "osm": "node/12039485260",
-      "osm_distancia_m": 15
+      "osm_distancia_m": 15,
+      "qid": "Q8772071"
     },
     {
       "id": "la-equitativa",
@@ -416,7 +450,8 @@
         "eu": "La Equitativa eraikina"
       },
       "categoria": "arquitectura",
-      "direccion": "Alameda Mazarredo, 7"
+      "direccion": "Alameda Mazarredo, 7",
+      "qid": "Q2917986"
     },
     {
       "id": "kiosko-arenal",
@@ -428,7 +463,8 @@
       "categoria": "arquitectura",
       "direccion": "Paseo del Arenal, 2",
       "osm": "node/4040570090",
-      "osm_distancia_m": 5
+      "osm_distancia_m": 5,
+      "qid": "Q19733995"
     },
     {
       "id": "casa-lezama-leguizamon",
@@ -440,7 +476,8 @@
       "categoria": "arquitectura",
       "direccion": "Gran Vía Don Diego López de Haro, 58",
       "osm": "way/111363837",
-      "osm_distancia_m": 25
+      "osm_distancia_m": 25,
+      "qid": "Q8341629"
     },
     {
       "id": "casa-misericordia",
@@ -451,7 +488,8 @@
       },
       "categoria": "arquitectura",
       "direccion": "Avenida Sabino Arana, 2",
-      "lugar": "casa-misericordia"
+      "lugar": "casa-misericordia",
+      "qid": "Q20056503"
     },
     {
       "id": "hotel-carlton",
@@ -463,7 +501,8 @@
       "categoria": "arquitectura",
       "direccion": "Plaza Moyúa, 2",
       "osm": "node/560542447",
-      "osm_distancia_m": 6
+      "osm_distancia_m": 6,
+      "qid": "Q11682615"
     }
   ]
 }
