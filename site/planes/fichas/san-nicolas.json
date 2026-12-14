@@ -1,0 +1,37 @@
+{
+  "id": "san-nicolas",
+  "qid": "Q9007238",
+  "texto": {
+    "es": {
+      "extracto": "La iglesia de San Nicolás situada en la ciudad española de Bilbao (Vizcaya) es un templo católico de estilo barroco inaugurado en 1756 y proyectado por el arquitecto azpeitiano Ignacio Ibero. Se ubica en el Casco Viejo de la villa, concretamente en la plaza de San Nicolás y su fachada se enfrenta al teatro Arriaga.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Iglesia_de_San_Nicol%C3%A1s_(Bilbao)",
+      "revision": "166065126"
+    },
+    "eu": {
+      "extracto": "San Nikolas eliza Bilboko Zazpikaleetan dagoen tenplu katoliko bat da.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/San_Nikolas_eliza_(Bilbo)",
+      "revision": "10953108"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/san-nicolas.jpg",
+    "ancho": 960,
+    "alto": 720,
+    "autor": "Zarateman",
+    "licencia": "CC0",
+    "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Bilbao_-_San_Nicolas_21.jpg"
+  },
+  "web": null,
+  "anio": null,
+  "arquitectos": [
+    {
+      "es": "Ignacio Ibero",
+      "eu": "Ignazio Ibero"
+    }
+  ],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q9007238",
+  "consultado": "2026-12-14"
+}

@@ -1,0 +1,32 @@
+{
+  "id": "palacio-chavarri",
+  "qid": "Q2620707",
+  "texto": {
+    "es": {
+      "extracto": "El palacio Chávarri en Bilbao fue la sede desde 1943 del Gobierno Civil de Vizcaya, actualmente es sede de la Subdelegación del Gobierno en Vizcaya, institución que sustituyó al anterior Gobierno Civil.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Palacio_Ch%C3%A1varri",
+      "revision": "174178180"
+    },
+    "eu": {
+      "extracto": "Txabarri jauregia Bilbon dagoen jauregia da. Aurrealdean deigarria da dauzkan kolore eta osaketa bereziak, leiho guztiak dira desberdinak eta teilatua ikusgarria da.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Txabarri_jauregia",
+      "revision": "10849550"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/palacio-chavarri.jpg",
+    "ancho": 960,
+    "alto": 720,
+    "autor": "josu.orbe",
+    "licencia": "CC BY-SA 2.0",
+    "licencia_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Txabarri_jauregia,_Bilbo._Euskal_Herria.jpg"
+  },
+  "web": null,
+  "anio": null,
+  "arquitectos": [],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q2620707",
+  "consultado": "2026-12-14"
+}

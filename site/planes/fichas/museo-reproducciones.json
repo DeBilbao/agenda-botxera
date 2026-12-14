@@ -1,0 +1,32 @@
+{
+  "id": "museo-reproducciones",
+  "qid": "Q13221631",
+  "texto": {
+    "es": {
+      "extracto": "El museo de Reproducciones de Bilbao, creado en 1927, es uno de los museos más antiguos de la capital vizcaína y tiene como objetivo la compilación de obras clásicas del arte. Entre las obras reproducidas fielmente de museos como el Louvre, el Museo de Berlín, los Museos Vaticanos o el Museo Británico, se encuentran el Friso de las Panateneas del Partenón, los Esclavos y el Moisés, de Miguel Ángel, la Venus de Milo, la Victoria de Samotracia, el Laocoonte y sus hijos, el Apoxiomenos, la Diana de Gabies y el Apolo de Belvedere, entre otras.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Museo_de_Reproducciones_de_Bilbao",
+      "revision": "175305634"
+    },
+    "eu": {
+      "extracto": "Bilboko Berreginen Museoa, 1927an sortua, bilbotarren gozamenerako, arte klasikoko obrak biltzea du helburu. Museoa Bilboko San Frantzisko auzoko izen bereko kalean dago kokatuta.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Bilboko_Berreginen_Museoa",
+      "revision": "12010735"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/museo-reproducciones.jpg",
+    "ancho": 960,
+    "alto": 1280,
+    "autor": "Aditu21",
+    "licencia": "CC BY-SA 4.0",
+    "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Bilboko_Berreginen_Museoa.jpg"
+  },
+  "web": "http://www.bilbokoberreginenmuseoa.eus/es/",
+  "anio": 1927,
+  "arquitectos": [],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q13221631",
+  "consultado": "2026-12-14"
+}

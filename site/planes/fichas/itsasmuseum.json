@@ -1,0 +1,32 @@
+{
+  "id": "itsasmuseum",
+  "qid": "Q3042272",
+  "texto": {
+    "es": {
+      "extracto": "El Itsasmuseum Bilbao, anteriormente Museo Marítimo Ría de Bilbao, y comúnmente llamado en español Museo Marítimo de Bilbao es un museo ubicado en la villa de Bilbao, en la provincia de Vizcaya, España. Está situado en el barrio de Indauchu, en el terreno donde previamente se localizaban los Astilleros Euskalduna. Junto a él se encuentra el puente Euskalduna y el Palacio Euskalduna.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Itsasmuseum_Bilbao",
+      "revision": "175805346"
+    },
+    "eu": {
+      "extracto": "Itsasmuseum Bilbao edo Bilboko Itsasadarra Itsas Museoa Bizkaiko Bilbo hiriburuan dagoen museoa da. Olabeaga auzoan dago, Euskalduna zubia eta Euskalduna jauregiaren alboan, Ramon de la Sota kaian. Garai batean Euskalduna ontziola zegoen lekuan dago, Bilboko itsasadarraren Ezkerraldean.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Itsasmuseum_Bilbao",
+      "revision": "11856778"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/itsasmuseum.jpg",
+    "ancho": 960,
+    "alto": 720,
+    "autor": "Xabier",
+    "licencia": "CC BY-SA 4.0",
+    "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Itsasmuseum_Bilbao.jpg"
+  },
+  "web": "https://www.itsasmuseum.eus/",
+  "anio": 2003,
+  "arquitectos": [],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q3042272",
+  "consultado": "2026-12-14"
+}

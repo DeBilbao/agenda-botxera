@@ -1,0 +1,32 @@
+{
+  "id": "bellas-artes",
+  "qid": "Q127064",
+  "texto": {
+    "es": {
+      "extracto": "El Museo de Bellas Artes de Bilbao está situado en la ciudad de Bilbao, en el norte de España. Está caracterizado por su amplitud cronológica, ya que cubre desde el siglo XIII hasta nuestros días, y por la gran diversidad de manifestaciones artísticas que contiene.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Museo_de_Bellas_Artes_de_Bilbao",
+      "revision": "176722392"
+    },
+    "eu": {
+      "extracto": "Bilboko Arte Ederren Museoa Bizkaiko hiriburuan dagoen arte museo zaharrena da, margolaritza eta eskultura bilduma nabarmena duena. Fernando Urrutia arkitekto bilbotarrak diseinatu zuen eraikin klasikoa. Ordutik hainbat areto eta eraikin berri gehitu zaizkio museoari. Azken zabalpena 2001. urtean egin zuten, eta 2022an berriro hedatzeko lanetan ari dira.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Bilboko_Arte_Ederren_Museoa",
+      "revision": "10709249"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/bellas-artes.jpg",
+    "ancho": 960,
+    "alto": 1705,
+    "autor": "Xabier",
+    "licencia": "CC0",
+    "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Ampliaci%C3%B3n_del_Museo_de_Bellas_Artes_de_Bilbao_(2026)_7.jpg"
+  },
+  "web": "https://bilbaomuseoa.eus/",
+  "anio": 1908,
+  "arquitectos": [],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q127064",
+  "consultado": "2026-12-14"
+}

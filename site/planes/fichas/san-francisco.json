@@ -1,0 +1,37 @@
+{
+  "id": "san-francisco",
+  "qid": "Q9007059",
+  "texto": {
+    "es": {
+      "extracto": "La iglesia de San Francisco de Asís, también conocida como la quinta parroquia, es un templo ecléctico-neogótico de finales del siglo XIX emplazado en la ciudad de Bilbao. Su fachada principal se sitúa en la calle Hurtado de Amézaga, muy cerca de la plaza Zabalburu.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Iglesia_de_San_Francisco_de_As%C3%ADs_(Bilbao)",
+      "revision": "175608949"
+    },
+    "eu": {
+      "extracto": "San Frantzisko Asiskoaren eliza edo Bostgarren parrokia Bilboko zabalgunean dagoen eliza da, Hurtado Amezaga kalean kokatuta.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/San_Frantzisko_Asiskoaren_eliza_(Bilbo)",
+      "revision": "10849072"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/san-francisco.jpg",
+    "ancho": 960,
+    "alto": 1280,
+    "autor": "Zarateman",
+    "licencia": "Public domain",
+    "licencia_url": null,
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Bilbao_-_San_Francisco_de_Asis_09.JPG"
+  },
+  "web": null,
+  "anio": null,
+  "arquitectos": [
+    {
+      "es": "Luis de Landecho",
+      "eu": "Luis de Landecho"
+    }
+  ],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q9007059",
+  "consultado": "2026-12-14"
+}

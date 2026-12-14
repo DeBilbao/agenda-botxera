@@ -1,0 +1,26 @@
+{
+  "id": "la-bolsa",
+  "qid": "Q23899597",
+  "texto": {
+    "eu": {
+      "extracto": "Yohn jauregia edota Burtsa Bizkaiko Bilbo hiriburuko Zazpikaleetan dagoen barroko estiloko jauregi bat da, XVIII. mendearen lehen erdian eraikia. Hiru kaletara begira dagoen hiri-jauregi erantsia da, eta Bizkaiko arkitektura zibilean bakana den atari dinteldun apaindua eta barne-patio triangeluarra ditu. 1980ko hamarkadaren amaieran Bilboko Udalak erosi zuen, eta zaharberritu ondoren, gaur egun Ibaiondo barrutiko udal zentroa eta kultur etxea da.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Yohn_jauregia",
+      "revision": "12174359"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/la-bolsa.jpg",
+    "ancho": 960,
+    "alto": 1280,
+    "autor": "Zarateman",
+    "licencia": "CC0",
+    "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Bilbao_-_Palacio_de_Yohn_(Edificio_La_Bolsa)_1.jpg"
+  },
+  "web": null,
+  "anio": 1727,
+  "arquitectos": [],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q23899597",
+  "consultado": "2026-12-14"
+}

@@ -1,0 +1,32 @@
+{
+  "id": "euskal-museoa",
+  "qid": "Q3303976",
+  "texto": {
+    "es": {
+      "extracto": "El Museo Vasco se ubica en la plaza Miguel de Unamuno de Bilbao, en la provincia de Vizcaya, País Vasco, España.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Museo_Vasco_(Bilbao)",
+      "revision": "175511892"
+    },
+    "eu": {
+      "extracto": "Euskal Museoa Bilboko Zazpikaleetako Miguel Unamuno plazan dagoen arkeologia eta etnografia museoa da.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Bilboko_Euskal_Museoa",
+      "revision": "11855577"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/euskal-museoa.jpg",
+    "ancho": 960,
+    "alto": 1365,
+    "autor": "Xabier",
+    "licencia": "CC0",
+    "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Euskal_Museoa_3_(cropped).jpg"
+  },
+  "web": "https://www.euskalmuseoa.eus/",
+  "anio": 1921,
+  "arquitectos": [],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q3303976",
+  "consultado": "2026-12-14"
+}

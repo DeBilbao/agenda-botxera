@@ -1,0 +1,37 @@
+{
+  "id": "torre-iberdrola",
+  "qid": "Q3121267",
+  "texto": {
+    "es": {
+      "extracto": "La Torre Iberdrola es un rascacielos de 165 metros de altura que empezó a construirse el 19 de marzo de 2007 en Bilbao, y su edificación se dio por finalizada en 2011. Su arquitecto es César Pelli y la inauguración oficial, presidida por el rey Juan Carlos I, fue el 21 de febrero de 2012. Es el noveno rascacielos más alto de España, así como el más alto del norte del país.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Torre_Iberdrola",
+      "revision": "169638003"
+    },
+    "eu": {
+      "extracto": "Iberdrola dorrea Bilboko Euskadi plazan 2007. eta 2011. urteen artean eraiki zen bulegotarako etxe orratza da. Bilboko Abando auzoko Abandoibarra gune berriaren ikur nagusia da, eta César Pelli argentinarra izan zen arkitektoa. Guztira 41 solairu ditu, eta 165 metro luze da.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Iberdrola_dorrea",
+      "revision": "11748766"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/torre-iberdrola.jpg",
+    "ancho": 960,
+    "alto": 1440,
+    "autor": "Fernando",
+    "licencia": "CC BY-SA 4.0",
+    "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Iberdrola_Tower_2019.jpg"
+  },
+  "web": "http://www.torreiberdrola.es",
+  "anio": 2011,
+  "arquitectos": [
+    {
+      "es": "César Pelli",
+      "eu": "César Pelli"
+    }
+  ],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q3121267",
+  "consultado": "2026-12-14"
+}

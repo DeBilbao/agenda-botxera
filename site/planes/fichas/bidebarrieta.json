@@ -1,0 +1,37 @@
+{
+  "id": "bidebarrieta",
+  "qid": "Q17622833",
+  "texto": {
+    "es": {
+      "extracto": "La Biblioteca Municipal de Bidebarrieta es una biblioteca ubicada en la calle Bidebarrieta del Casco Viejo de la villa de Bilbao, muy próxima al Teatro Arriaga. Fue diseñada en estilo ecléctico por el arquitecto bilbaíno Severino Achúcarro.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Biblioteca_Municipal_de_Bidebarrieta",
+      "revision": "176580422"
+    },
+    "eu": {
+      "extracto": "Bidebarrietako Udal Liburutegia Bizkaiko Bilbo hiriburuan dagoen udal liburutegi bat da. Zazpikaleetako Bidebarrieta kalean dago, Arriaga antzokia eta Areatzako parketik oso hurbil.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Bidebarrietako_Udal_Liburutegia",
+      "revision": "10680981"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/bidebarrieta.jpg",
+    "ancho": 960,
+    "alto": 1280,
+    "autor": "Zarateman",
+    "licencia": "CC0",
+    "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Bilbao_-_Calle_Bidebarrieta,_Biblioteca_Municipal_de_Bidebarrieta_1.jpg"
+  },
+  "web": "http://www.bilbao.net/Bibliotecas",
+  "anio": 1890,
+  "arquitectos": [
+    {
+      "es": "Severino Achúcarro",
+      "eu": "Severino Atxukarro"
+    }
+  ],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q17622833",
+  "consultado": "2026-12-14"
+}

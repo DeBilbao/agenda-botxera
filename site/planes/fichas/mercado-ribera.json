@@ -1,0 +1,37 @@
+{
+  "id": "mercado-ribera",
+  "qid": "Q8228909",
+  "texto": {
+    "es": {
+      "extracto": "El Mercado de la Ribera es una plaza de mercado situada en Bilbao, capital de la provincia vasca de Vizcaya, en el norte de España. Está ubicado en la orilla derecha de la ría del Nervión al lado del Casco Viejo.\nTiene una superficie comercial de 10 000 m² lo que le hace ser uno de los mayores mercados cubiertos de Europa. En su interior recoge puestos de venta de diferentes productos destacando los alimentos frescos. Está ordenado por el tipo de producto que se comercializa. Por plantas la distribución es la siguiente:Planta baja - Pescadería: pescado fresco, congelados, mariscos, encurtidos, afilador y bacaladerías.\nPlanta primera - Carnicerías: Carnicerías, charcuterías, chacinería, bar, aves, pastas y pastelerías, encurtidos y conservas.\nPlanta segunda - Frutas y verduras: frutas y verduras, huevería, floristería, champiñones y semillas.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Mercado_de_la_Ribera",
+      "revision": "174615069"
+    },
+    "eu": {
+      "extracto": "Erriberako merkatua Bilboko janari merkatu nagusia da.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Erriberako_merkatua_(Bilbo)",
+      "revision": "11841948"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/mercado-ribera.jpg",
+    "ancho": 960,
+    "alto": 647,
+    "autor": "PA",
+    "licencia": "CC BY-SA 4.0",
+    "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Bilbao_-_Ribera.jpg"
+  },
+  "web": "https://bilbaozerbitzuak.bilbao.eus/inicio/mercado-de-la-ribera/",
+  "anio": 1929,
+  "arquitectos": [
+    {
+      "es": "Pedro Ispizua",
+      "eu": "Pedro Ispizua"
+    }
+  ],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q8228909",
+  "consultado": "2026-12-14"
+}

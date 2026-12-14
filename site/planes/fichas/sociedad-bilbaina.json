@@ -1,0 +1,37 @@
+{
+  "id": "sociedad-bilbaina",
+  "qid": "Q8772071",
+  "texto": {
+    "es": {
+      "extracto": "El edificio de la Sociedad Bilbaina es un edificio situado en la calle Navarra 1 de la ciudad de Bilbao, en las inmediaciones de la plaza Circular y el Teatro Arriaga. Inaugurado el 25 de enero de 1913, es obra del arquitecto Emiliano Amann Amann y representa la segunda sede de la Sociedad Bilbaina. El edificio fue calificado en el año 2000 como bien cultural con categoría de monumento por el Gobierno vasco. Previamente, en 1988, había sido declarado bien de interés cultural.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Edificio_de_la_Sociedad_Bilbaina",
+      "revision": "175929087"
+    },
+    "eu": {
+      "extracto": "Sociedad Bilbaínaren egoitza Bilboko eraikina da, Sociedad Bilbaína elkarte pribatuarena. 2000ko urriaren 24an, Eusko Jaurlaritzak monumentu izendatu zuen, Sailkatutako Kultura Ondasuna.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Sociedad_Bilba%C3%ADnaren_egoitza",
+      "revision": "10663005"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/sociedad-bilbaina.jpg",
+    "ancho": 960,
+    "alto": 1440,
+    "autor": "Ebaki",
+    "licencia": "CC BY-SA 4.0",
+    "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:023_Bilbao_-_La_Bilbaina.jpg"
+  },
+  "web": null,
+  "anio": 1913,
+  "arquitectos": [
+    {
+      "es": "Emiliano Amann Amann",
+      "eu": "Emiliano Amann Amann"
+    }
+  ],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q8772071",
+  "consultado": "2026-12-14"
+}

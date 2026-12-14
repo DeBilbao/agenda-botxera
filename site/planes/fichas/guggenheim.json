@@ -1,0 +1,37 @@
+{
+  "id": "guggenheim",
+  "qid": "Q179199",
+  "texto": {
+    "es": {
+      "extracto": "El Museo Guggenheim Bilbao es un museo de arte contemporáneo diseñado por el arquitecto canadiense Frank O. Gehry y localizado en la villa de Bilbao, España. Es uno de los museos vinculados en régimen de franquicia o colaboración con la Fundación Solomon R. Guggenheim. Fue inaugurado el 18 de octubre de 1997 por el rey Juan Carlos I de España.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Museo_Guggenheim_Bilbao",
+      "revision": "176596342"
+    },
+    "eu": {
+      "extracto": "Guggenheim Bilbao Museoa arte moderno eta garaikideko museoa da, Bilbon (Bizkaia) kokatua. Frank Gehry arkitekto estatubatuarrak Ibaizabal ibaiaren parean eraiki zuen, Salveko zubiaren ondoan. Solomon R. Guggenheim Fundazioak kudeatzen du, munduko beste bost museo bezala. Zuzendaria Juan Ignacio Vidarte da.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Guggenheim_Bilbao_Museoa",
+      "revision": "12000959"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/guggenheim.jpg",
+    "ancho": 960,
+    "alto": 640,
+    "autor": "Naotake Murayama",
+    "licencia": "CC BY 2.0",
+    "licencia_url": "https://creativecommons.org/licenses/by/2.0",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Museo_Guggenheim,_Bilbao_(31273245344).jpg"
+  },
+  "web": "https://www.guggenheim-bilbao.eus/",
+  "anio": 1997,
+  "arquitectos": [
+    {
+      "es": "Frank Gehry",
+      "eu": "Frank Gehry"
+    }
+  ],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q179199",
+  "consultado": "2026-12-14"
+}

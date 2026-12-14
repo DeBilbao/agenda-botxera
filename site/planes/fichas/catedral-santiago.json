@@ -1,0 +1,32 @@
+{
+  "id": "catedral-santiago",
+  "qid": "Q2350964",
+  "texto": {
+    "es": {
+      "extracto": "La catedral-basílica de Santiago es el templo católico que desde 1949 alberga la sede de la diócesis de Bilbao en Bilbao (Vizcaya, País Vasco, España. Fue construida entre el último cuarto del siglo XIV y principios del XVI en estilo gótico, si bien su fachada y torre son el resultado de una profunda reconstrucción acometida en el siglo XIX en estilo neogótico. La catedral toma su nombre del patrón de Bilbao, el apóstol Santiago el Mayor, en relación con el paso por la ciudad de un ramal costero del Camino de Santiago. Se trata de la iglesia gótica más monumental de Vizcaya y cumple asimismo la función de parroquia. En 1819 obtuvo el rango de basílica menor, siendo la primera iglesia que obtenía este título en el País Vasco.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Catedral_de_Santiago_(Bilbao)",
+      "revision": "174615291"
+    },
+    "eu": {
+      "extracto": "Done Jakue katedrala Bilbok duen eliza nagusia da, Done Jakueri eskainia. Izen bereko plazan kokatuta dago, Zazpi kaleetako erdialdean. Beste katedral asko bezala, hainbat mendez eraikia da, eta ondorioz hainbat estiloren nahasketa du: XIV. mendeko azken laurdenaren eta XVI.eko hasieraren artean eraiki zuten gehienbat, estilo gotikoan; hala ere, aurrealdea eta dorrea, XIX. mendean egindako berriztapenak, estilo neogotikokoak dira. Elizaren barrualdea 2002. urtean berriztu zuten azken aldiz. Urte hartan, gainera, eraikinaren kanpoaldea garbitu zuten, eta portikoa itxi.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Bilboko_Done_Jakue_katedrala",
+      "revision": "10681214"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/catedral-santiago.jpg",
+    "ancho": 960,
+    "alto": 1445,
+    "autor": "Patxi952",
+    "licencia": "CC BY-SA 3.0 es",
+    "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/es/",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Iglesia_Catedral_de_Santiago.jpg"
+  },
+  "web": "http://catedraldebilbao.blogspot.com.es/",
+  "anio": null,
+  "arquitectos": [],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q2350964",
+  "consultado": "2026-12-14"
+}

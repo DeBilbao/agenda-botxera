@@ -1,0 +1,32 @@
+{
+  "id": "basilica-begona",
+  "qid": "Q3297735",
+  "texto": {
+    "es": {
+      "extracto": "La basílica de Nuestra Señora de Begoña es el santuario de la Virgen de Begoña, patrona del señorío de Vizcaya, situada en la capital del mismo, Bilbao, País Vasco, España.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Bas%C3%ADlica_de_Nuestra_Se%C3%B1ora_de_Bego%C3%B1a",
+      "revision": "176741174"
+    },
+    "eu": {
+      "extracto": "Begoñako basilika Bilboko izen bereko auzoan dagoen basilika da, Aspaldiko Begoñako errepublikako udaletxea eta eskolak ere muino berean egon ziren, basilikaren atzeko aldean 1964ra arte, Zumalakarregi etorbideko tunelak egiteko bota ziren orduan beste edifizio horiek.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Bego%C3%B1ako_basilika",
+      "revision": "11923113"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/basilica-begona.jpg",
+    "ancho": 960,
+    "alto": 1280,
+    "autor": "Zarateman",
+    "licencia": "CC0",
+    "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Bilbao_-_Basilica_de_Bego%C3%B1a_14.JPG"
+  },
+  "web": "http://www.basilicadebegona.com/",
+  "anio": null,
+  "arquitectos": [],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q3297735",
+  "consultado": "2026-12-14"
+}

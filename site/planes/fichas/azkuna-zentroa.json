@@ -1,0 +1,41 @@
+{
+  "id": "azkuna-zentroa",
+  "qid": "Q3285202",
+  "texto": {
+    "es": {
+      "extracto": "El Azkuna Zentroa, anteriormente Alhóndiga Bilbao, es un antiguo almacén de vino ubicado en la villa de Bilbao, reconvertido en centro de ocio y cultura.",
+      "recortado": false,
+      "url": "https://es.wikipedia.org/wiki/Azkuna_Zentroa",
+      "revision": "169637607"
+    },
+    "eu": {
+      "extracto": "Bilboko Alondegia, gaur egun ofizialki Azkuna Zentroa, Bilbo hiriaren erdialdean dagoen eraikuntza historikoa da. Iparragirre kalearen 48. zenbakian dago, Osakidetzaren egoitzaren, Bizkaia Plaza eraikina eta Bizkaia plazaren alboan.",
+      "recortado": false,
+      "url": "https://eu.wikipedia.org/wiki/Azkuna_Zentroa",
+      "revision": "10677474"
+    }
+  },
+  "foto": {
+    "src": "planes/fotos/azkuna-zentroa.jpg",
+    "ancho": 960,
+    "alto": 720,
+    "autor": "Tereajuria",
+    "licencia": "CC BY-SA 3.0",
+    "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "fuente_url": "https://commons.wikimedia.org/wiki/File:Al_4.jpg"
+  },
+  "web": null,
+  "anio": 1909,
+  "arquitectos": [
+    {
+      "es": "Ricardo de Bastida",
+      "eu": "Ricardo Bastida"
+    },
+    {
+      "es": "Philippe Starck",
+      "eu": "Philippe Starck"
+    }
+  ],
+  "wikidata_url": "https://www.wikidata.org/wiki/Q3285202",
+  "consultado": "2026-12-14"
+}
