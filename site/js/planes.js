@@ -1,13 +1,25 @@
-// Pestaña «Planes» (SPECS §5.2): planes para cualquier día, de planes/planes.json (SPECS §4.4).
-// Hoy solo hay paseos (el Anillo Verde y sus dos etapas); `tipo` deja sitio para más.
+// Pestaña «Planes» (SPECS §5.2): planes para cualquier día (SPECS §4.4).
+// - Paseos (planes/planes.json): el Anillo Verde y sus dos etapas, con su trazado.
+// - Imprescindibles (planes/imprescindibles.json): museos, iglesias y arquitectura; un punto.
 
-import { h, icon, clear } from './dom.js?v=19';
-import { t, pick, getLang } from './i18n.js?v=19';
-import { directionsUrl, externalLink } from './detail.js?v=19';
-import { distanceToRoute, formatDistance } from './geo.js?v=19';
+import { h, icon, clear } from './dom.js?v=21';
+import { t, pick, getLang } from './i18n.js?v=21';
+import { directionsUrl, externalLink } from './detail.js?v=21';
+import { distanceToRoute, distanceMeters, formatDistance } from './geo.js?v=21';
+import { distanceTag } from './render.js?v=21';
 
-export const PLAN_TYPES = ['paseo'];
-const TYPE_ICON = { paseo: 'i-planes' };
+export const PLAN_TYPES = ['paseo', 'imprescindible'];
+const TYPE_ICON = { paseo: 'i-planes', imprescindible: 'i-landmark' };
+const FILES = ['planes/planes.json?v=21', 'planes/imprescindibles.json?v=21'];
+
+// Un plan de un solo punto (imprescindible) frente a un recorrido (paseo).
+export const isPlace = (plan) => !plan.trazado;
+
+async function fetchPlans(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  return (await res.json()).planes || [];
+}
 const LICENSE_URL = 'https://creativecommons.org/licenses/by/3.0/es/';
 
 let loading = null;
@@ -15,12 +27,8 @@ let loading = null;
 // Se pide una vez, al entrar en la vista o abrir un plan; si falla, se puede reintentar.
 export function loadPlans() {
   if (!loading) {
-    loading = fetch('planes/planes.json?v=19')
-      .then((res) => {
-        if (!res.ok) throw new Error(`planes.json: ${res.status}`);
-        return res.json();
-      })
-      .then((json) => json.planes || [])
+    loading = Promise.all(FILES.map(fetchPlans))
+      .then((lists) => lists.flat())
       .catch((error) => {
         loading = null;
         throw error;
@@ -31,6 +39,7 @@ export function loadPlans() {
 
 // Etapas de un plan (el completo del Anillo Verde es la suma de sus dos etapas).
 export function stagesOf(plan, plans) {
+  if (isPlace(plan)) return [];
   return plans.filter((p) => p.id.startsWith(`${plan.id}-etapa-`));
 }
 
@@ -67,9 +76,25 @@ function withDistance(key, meters) {
   return [before, h('strong', { class: 'distance' }, formatDistance(meters)), after];
 }
 
+// Imprescindible: categoría, nombre y dirección; con la posición, la distancia al final.
+function placeCard(plan, pos) {
+  const distance = pos ? distanceMeters(pos, plan.coords) : null;
+  return h('li', { class: 'card card--plan', 'data-cat': plan.tipo, 'data-id': plan.id },
+    h('p', { class: 'card__lead', 'aria-hidden': 'true' }, icon(TYPE_ICON[plan.tipo], 'icon card__lead-icon')),
+    h('div', { class: 'card__body' },
+      h('p', { class: 'card__cat' }, icon(TYPE_ICON[plan.tipo], 'icon icon--sm'), t(`plan.cat.${plan.categoria}`)),
+      h('h3', { class: 'card__title' },
+        h('a', { class: 'card__link', href: `#/plan/${plan.id}`, 'data-plan': plan.id }, pick(plan.titulo))),
+      h('p', { class: 'card__place' }, icon('i-pin', 'icon icon--sm'),
+        h('span', {}, plan.direccion, distance != null ? [' · ', distanceTag(distance)] : null)),
+    ),
+  );
+}
+
 // `pos`: posición de la persona ([lat, lon]) o null. Con ella, distancia al punto más cercano
-// del recorrido; no filtra ni reordena.
+// del recorrido (o al lugar); no filtra ni reordena.
 function card(plan, pos) {
+  if (isPlace(plan)) return placeCard(plan, pos);
   const near = pos ? distanceToRoute(pos, plan.trazado) : null;
   return h('li', { class: 'card card--plan', 'data-cat': plan.tipo, 'data-id': plan.id },
     h('p', { class: 'card__lead', 'aria-hidden': 'true' }, icon(TYPE_ICON[plan.tipo], 'icon card__lead-icon')),
@@ -97,7 +122,7 @@ export function renderPlanLoading(container) {
   for (let i = 0; i < 3; i += 1) container.append(h('div', { class: 'skeleton', 'aria-hidden': 'true' }));
 }
 
-// Chip de tipo («Paseos»), con su contador. Sin marcar, se ven todos.
+// Chips de tipo («Paseos», «Imprescindibles»), con su contador. Sin marcar, se ven todos.
 export function renderPlanFilters(container, plans, state) {
   clear(container);
   for (const type of PLAN_TYPES) {
@@ -131,20 +156,23 @@ function attribution(plan) {
 }
 
 function actions(plan) {
-  const start = { coords: plan.salida.coords, lugar: plan.salida.nombre };
-  const directions = directionsUrl(start);
+  const place = isPlace(plan);
+  const target = place ? { coords: plan.coords, lugar: plan.titulo } : { coords: plan.salida.coords, lugar: plan.salida.nombre };
+  const directions = directionsUrl(target);
+  const label = t(place ? 'detail.directions' : 'plan.directions');
   return h('div', { class: 'detail__actions' },
     directions.startsWith('geo:')
-      ? h('a', { class: 'button', href: directions }, icon('i-route', 'icon icon--sm'), h('span', {}, t('plan.directions')))
-      : externalLink(directions, t('plan.directions'), 'i-route', 'button'),
-    externalLink(plan.gpx_url, t('plan.gpx'), 'i-file'),
+      ? h('a', { class: 'button', href: directions }, icon('i-route', 'icon icon--sm'), h('span', {}, label))
+      : externalLink(directions, label, 'i-route', 'button'),
+    place ? null : externalLink(plan.gpx_url, t('plan.gpx'), 'i-file'),
     h('button', { class: 'button button--ghost', type: 'button', 'data-action': 'share' }, icon('i-share', 'icon icon--sm'), h('span', {}, t('detail.share'))));
 }
 
 async function routeMap(container, plan, plans) {
   try {
-    const { renderRouteMap } = await import('./map.js?v=19');
-    await renderRouteMap(container, plan, stagesOf(plan, plans));
+    const { renderRouteMap, renderPlaceMap } = await import('./map.js?v=21');
+    if (isPlace(plan)) await renderPlaceMap(container, plan);
+    else await renderRouteMap(container, plan, stagesOf(plan, plans));
   } catch (error) {
     console.warn(error);
     container.remove();
@@ -155,8 +183,16 @@ function closeButton() {
   return h('button', { class: 'icon-button detail__close', type: 'button', 'data-action': 'close-detail', 'aria-label': t('detail.close') }, icon('i-close'));
 }
 
-// `plans`: null si no se han podido cargar (aviso con «Reintentar»).
-export function renderPlanDetail(container, plan, plans) {
+// Ficha de un imprescindible: categoría, nombre, dirección (y distancia), minimapa, «Cómo llegar»,
+// «Compartir» y atribución. Sin descripción: la fuente no la trae y no se inventa.
+function placeFacts(plan, pos) {
+  const distance = pos ? distanceMeters(pos, plan.coords) : null;
+  return h('dl', { class: 'detail__facts' },
+    row(t('detail.where'), h('span', {}, plan.direccion), distance != null ? h('span', {}, distanceTag(distance)) : null));
+}
+
+// `plans`: null si no se han podido cargar (aviso con «Reintentar»). `pos`: posición o null.
+export function renderPlanDetail(container, plan, plans, pos = null) {
   clear(container);
   if (!plan) {
     container.removeAttribute('data-cat');
@@ -170,15 +206,17 @@ export function renderPlanDetail(container, plan, plans) {
   }
 
   container.dataset.cat = plan.tipo;
-  const mapBox = h('div', { class: 'detail__map detail__map--route', 'aria-hidden': 'true' });
+  const place = isPlace(plan);
+  const mapBox = h('div', { class: `detail__map${place ? '' : ' detail__map--route'}`, 'aria-hidden': 'true' });
   const description = pick(plan.descripcion);
   container.append(
     h('header', { class: 'detail__header' },
-      h('p', { class: 'detail__cat' }, icon(TYPE_ICON[plan.tipo], 'icon icon--sm'), t(`plan.kind.${plan.tipo}`)),
+      h('p', { class: 'detail__cat' }, icon(TYPE_ICON[plan.tipo], 'icon icon--sm'),
+        t(place ? `plan.cat.${plan.categoria}` : `plan.kind.${plan.tipo}`)),
       closeButton()),
     h('div', { class: 'detail__content' },
       h('h2', { class: 'detail__title', id: 'detail-title', tabindex: '-1' }, pick(plan.titulo)),
-      h('dl', { class: 'detail__facts' },
+      place ? placeFacts(plan, pos) : h('dl', { class: 'detail__facts' },
         row(t('plan.distance'), plan.circular ? `${km(plan)} · ${t('plan.circular')}` : km(plan)),
         plan.desnivel_m != null ? row(t('plan.climbLabel'), `${number(plan.desnivel_m)} m`) : null,
         plan.altitud_min_m != null && plan.altitud_max_m != null

@@ -1,0 +1,469 @@
+{
+  "_comentario": "Imprescindibles (SPECS §7.3): selección curada a mano de «Lugares de interés turístico» del Ayuntamiento (RDF). `rdf`: nombre ES tal como viene en el RDF, para emparejar. `lugar`: id de data/lugares.json cuyas coordenadas (verificadas) se usan en vez de las del RDF. Los nombres en euskera están pendientes de revisión. Importar con pipeline/tools/importar_imprescindibles.py. `osm` y `osm_distancia_m`: objeto de OSM con el que se contrastaron las coordenadas convertidas del RDF y su distancia (13-12-2026); sin `osm` ni `lugar`, coordenadas sin contrastar.",
+  "imprescindibles": [
+    {
+      "id": "guggenheim",
+      "rdf": "MUSEO GUGGENHEIM BILBAO",
+      "titulo": {
+        "es": "Museo Guggenheim Bilbao",
+        "eu": "Guggenheim Bilbao Museoa"
+      },
+      "categoria": "museo",
+      "direccion": "Avenida Abandoibarra, 2",
+      "lugar": "guggenheim"
+    },
+    {
+      "id": "bellas-artes",
+      "rdf": "MUSEO DE BELLAS ARTES",
+      "titulo": {
+        "es": "Museo de Bellas Artes de Bilbao",
+        "eu": "Bilboko Arte Ederren Museoa"
+      },
+      "categoria": "museo",
+      "direccion": "Plaza del Museo, 2",
+      "lugar": "bellas-artes"
+    },
+    {
+      "id": "euskal-museoa",
+      "rdf": "MUSEO VASCO",
+      "titulo": {
+        "es": "Museo Vasco",
+        "eu": "Euskal Museoa"
+      },
+      "categoria": "museo",
+      "direccion": "Plaza Miguel de Unamuno, 4",
+      "lugar": "euskal-museoa"
+    },
+    {
+      "id": "arkeologi-museoa",
+      "rdf": "MUSEO ARQUEOLÓGICO",
+      "titulo": {
+        "es": "Museo Arqueológico",
+        "eu": "Arkeologi Museoa"
+      },
+      "categoria": "museo",
+      "direccion": "Calzadas de Mallona, 2",
+      "lugar": "arkeologi-museoa"
+    },
+    {
+      "id": "museo-diocesano",
+      "rdf": "MUSEO DIOCESANO ARTE SACRO",
+      "titulo": {
+        "es": "Museo Diocesano de Arte Sacro",
+        "eu": "Eleiz Museoa"
+      },
+      "categoria": "museo",
+      "direccion": "Plazuela de la Encarnación, 9 bis",
+      "lugar": "museo-diocesano"
+    },
+    {
+      "id": "museo-reproducciones",
+      "rdf": "REPRODUCCIONES ARTÍSTICAS",
+      "titulo": {
+        "es": "Museo de Reproducciones Artísticas",
+        "eu": "Bilboko Berreginen Museoa"
+      },
+      "categoria": "museo",
+      "direccion": "Calle San Francisco, 14",
+      "lugar": "museo-reproducciones"
+    },
+    {
+      "id": "itsasmuseum",
+      "rdf": "MUSEO MARÍTIMO RÍA DE BILBAO",
+      "titulo": {
+        "es": "Museo Marítimo de Bilbao",
+        "eu": "Itsasmuseum Bilbao"
+      },
+      "categoria": "museo",
+      "direccion": "Muelle de Ramón de la Sota, 1",
+      "lugar": "itsasmuseum"
+    },
+    {
+      "id": "museo-pasos",
+      "rdf": "MUSEO DE PASOS DE SEMANA SANTA",
+      "titulo": {
+        "es": "Museo de Pasos de Semana Santa",
+        "eu": "Pasio Irudien Museoa"
+      },
+      "categoria": "museo",
+      "direccion": "Calle Iturribide, 3",
+      "osm": "node/498483153",
+      "osm_distancia_m": 4
+    },
+    {
+      "id": "museo-taurino",
+      "rdf": "MUSEO TAURINO",
+      "titulo": {
+        "es": "Museo Taurino",
+        "eu": "Zezenketa Museoa"
+      },
+      "categoria": "museo",
+      "direccion": "Calle Vista Alegre, 1",
+      "osm": "node/3922519111",
+      "osm_distancia_m": 69
+    },
+    {
+      "id": "catedral-santiago",
+      "rdf": "CATEDRAL SANTIAGO",
+      "titulo": {
+        "es": "Catedral de Santiago",
+        "eu": "Santiago Katedrala"
+      },
+      "categoria": "iglesia",
+      "direccion": "Plazuela de Santiago, 1",
+      "osm": "relation/7560683",
+      "osm_distancia_m": 29
+    },
+    {
+      "id": "basilica-begona",
+      "rdf": "BASÍLICA DE BEGOÑA",
+      "titulo": {
+        "es": "Basílica de Begoña",
+        "eu": "Begoñako Basilika"
+      },
+      "categoria": "iglesia",
+      "direccion": "Calle Virgen de Begoña, 38",
+      "osm": "way/28463782",
+      "osm_distancia_m": 24
+    },
+    {
+      "id": "san-anton",
+      "rdf": "IGLESIA SAN ANTÓN",
+      "titulo": {
+        "es": "Iglesia de San Antón",
+        "eu": "San Anton eliza"
+      },
+      "categoria": "iglesia",
+      "direccion": "Calle Ribera, 24",
+      "osm": "way/41577091",
+      "osm_distancia_m": 10
+    },
+    {
+      "id": "san-nicolas",
+      "rdf": "IGLESIA SAN NICOLÁS DE BARI",
+      "titulo": {
+        "es": "Iglesia de San Nicolás de Bari",
+        "eu": "Bariko San Nikolas eliza"
+      },
+      "categoria": "iglesia",
+      "direccion": "Plazuela de San Nicolás, 1",
+      "osm": "way/41789694",
+      "osm_distancia_m": 16
+    },
+    {
+      "id": "santos-juanes",
+      "rdf": "IGLESIA DE LOS SANTOS JUANES",
+      "titulo": {
+        "es": "Iglesia de los Santos Juanes",
+        "eu": "Joan Santuen eliza"
+      },
+      "categoria": "iglesia",
+      "direccion": "Calle de la Cruz, 4",
+      "osm": "way/41525574",
+      "osm_distancia_m": 18
+    },
+    {
+      "id": "san-vicente",
+      "rdf": "IGLESIA SAN VICENTE MÁRTIR DE ABANDO",
+      "titulo": {
+        "es": "Iglesia de San Vicente Mártir de Abando",
+        "eu": "Abandoko Done Bikendi Martiriaren eliza"
+      },
+      "categoria": "iglesia",
+      "direccion": "Plaza de San Vicente, 1",
+      "osm": "way/28757167",
+      "osm_distancia_m": 50
+    },
+    {
+      "id": "encarnacion",
+      "rdf": "IGLESIA DE LA ENCARNACIÓN",
+      "titulo": {
+        "es": "Iglesia de la Encarnación",
+        "eu": "Enkarnazioaren eliza"
+      },
+      "categoria": "iglesia",
+      "direccion": "Plazuela de la Encarnación, 9",
+      "lugar": "iglesia-encarnacion-atxuri"
+    },
+    {
+      "id": "sagrado-corazon",
+      "rdf": "IGLESIA DEL SAGRADO CORAZÓN",
+      "titulo": {
+        "es": "Iglesia del Sagrado Corazón",
+        "eu": "Jesusen Bihotzaren eliza"
+      },
+      "categoria": "iglesia",
+      "direccion": "Calle Canciller Ayala, 3",
+      "osm": "way/110726474",
+      "osm_distancia_m": 32
+    },
+    {
+      "id": "san-francisco",
+      "rdf": "IGLESIA SAN FRANCISCO DE ASÍS",
+      "titulo": {
+        "es": "Iglesia de San Francisco de Asís",
+        "eu": "Asisko San Frantzisko eliza"
+      },
+      "categoria": "iglesia",
+      "direccion": "Calle Hurtado de Amézaga, 21",
+      "osm": "way/203275368",
+      "osm_distancia_m": 16
+    },
+    {
+      "id": "azkuna-zentroa",
+      "rdf": "ALHÓNDIGA BILBAO",
+      "titulo": {
+        "es": "Azkuna Zentroa",
+        "eu": "Azkuna Zentroa"
+      },
+      "categoria": "arquitectura",
+      "direccion": "Plaza Arriquíbar, 4",
+      "lugar": "azkuna-zentroa"
+    },
+    {
+      "id": "mercado-ribera",
+      "rdf": "MERCADO DE LA RIBERA",
+      "titulo": {
+        "es": "Mercado de la Ribera",
+        "eu": "Erriberako Merkatua"
+      },
+      "categoria": "arquitectura",
+      "direccion": "Calle Ribera, 20 bis",
+      "osm": "way/174495760",
+      "osm_distancia_m": 15
+    },
+    {
+      "id": "plaza-nueva",
+      "rdf": "PLAZA NUEVA",
+      "titulo": {
+        "es": "Plaza Nueva",
+        "eu": "Plaza Barria"
+      },
+      "categoria": "arquitectura",
+      "direccion": "Plaza Nueva, 1",
+      "osm": "way/133171870",
+      "osm_distancia_m": 53
+    },
+    {
+      "id": "estacion-abando",
+      "rdf": "ESTACIÓN ABANDO",
+      "titulo": {
+        "es": "Estación de Abando",
+        "eu": "Abandoko geltokia"
+      },
+      "categoria": "arquitectura",
+      "direccion": "Plaza Circular, 2",
+      "osm": "way/496205893",
+      "osm_distancia_m": 29
+    },
+    {
+      "id": "estacion-concordia",
+      "rdf": "ESTACIÓN LA CONCORDIA",
+      "titulo": {
+        "es": "Estación de La Concordia",
+        "eu": "La Concordia geltokia"
+      },
+      "categoria": "arquitectura",
+      "direccion": "Calle Bailén, 2",
+      "osm": "way/44113519",
+      "osm_distancia_m": 39
+    },
+    {
+      "id": "estacion-atxuri",
+      "rdf": "ESTACIÓN ATXURI",
+      "titulo": {
+        "es": "Estación de Atxuri",
+        "eu": "Atxuriko geltokia"
+      },
+      "categoria": "arquitectura",
+      "direccion": "Calle Atxuri, 4",
+      "osm": "node/4311285006",
+      "osm_distancia_m": 63
+    },
+    {
+      "id": "la-bolsa",
+      "rdf": "LA BOLSA",
+      "titulo": {
+        "es": "La Bolsa (Palacio Yohn)",
+        "eu": "Yohn jauregia (La Bolsa)"
+      },
+      "categoria": "arquitectura",
+      "direccion": "Calle Pelota, 10",
+      "lugar": "centro-ibaiondo"
+    },
+    {
+      "id": "bidebarrieta",
+      "rdf": "BIDEBARRIETA",
+      "titulo": {
+        "es": "Biblioteca de Bidebarrieta",
+        "eu": "Bidebarrietako liburutegia"
+      },
+      "categoria": "arquitectura",
+      "direccion": "Calle Bidebarrieta, 4",
+      "lugar": "bidebarrieta"
+    },
+    {
+      "id": "biblioteca-foral",
+      "rdf": "BIBLIOTECA FORAL",
+      "titulo": {
+        "es": "Biblioteca Foral de Bizkaia",
+        "eu": "Bizkaiko Foru Liburutegia"
+      },
+      "categoria": "arquitectura",
+      "direccion": "Calle Astarloa, 10",
+      "lugar": "biblioteca-foral"
+    },
+    {
+      "id": "universidad-deusto",
+      "rdf": "UNIVERSIDAD DE DEUSTO",
+      "titulo": {
+        "es": "Universidad de Deusto",
+        "eu": "Deustuko Unibertsitatea"
+      },
+      "categoria": "arquitectura",
+      "direccion": "Avenida de las Universidades, 24",
+      "osm": "way/205359426",
+      "osm_distancia_m": 140
+    },
+    {
+      "id": "torre-iberdrola",
+      "rdf": "TORRE IBERDROLA",
+      "titulo": {
+        "es": "Torre Iberdrola",
+        "eu": "Iberdrola dorrea"
+      },
+      "categoria": "arquitectura",
+      "direccion": "Plaza Euskadi, 5",
+      "osm": "way/172710744",
+      "osm_distancia_m": 55
+    },
+    {
+      "id": "isozaki-atea",
+      "rdf": "ISOZAKI ATEA",
+      "titulo": {
+        "es": "Isozaki Atea",
+        "eu": "Isozaki Atea"
+      },
+      "categoria": "arquitectura",
+      "direccion": "Paseo de Uribitarte, 10",
+      "osm": "way/174297483",
+      "osm_distancia_m": 4
+    },
+    {
+      "id": "bizkaia-aretoa",
+      "rdf": "BIZKAIA ARETOA",
+      "titulo": {
+        "es": "Bizkaia Aretoa",
+        "eu": "Bizkaia Aretoa"
+      },
+      "categoria": "arquitectura",
+      "direccion": "Avenida Abandoibarra, 3",
+      "lugar": "bizkaia-aretoa"
+    },
+    {
+      "id": "palacio-chavarri",
+      "rdf": "PALACIO CHÁVARRI",
+      "titulo": {
+        "es": "Palacio Chávarri",
+        "eu": "Txabarri jauregia"
+      },
+      "categoria": "arquitectura",
+      "direccion": "Plaza Moyúa, 5",
+      "osm": "node/811315601",
+      "osm_distancia_m": 49
+    },
+    {
+      "id": "palacio-ibaigane",
+      "rdf": "PALACIO IBAIGANE",
+      "titulo": {
+        "es": "Palacio Ibaigane",
+        "eu": "Ibaigane jauregia"
+      },
+      "categoria": "arquitectura",
+      "direccion": "Alameda Mazarredo, 23",
+      "osm": "way/110722986",
+      "osm_distancia_m": 41
+    },
+    {
+      "id": "palacio-olabarri",
+      "rdf": "PALACIO OLABARRI",
+      "titulo": {
+        "es": "Palacio Olabarri",
+        "eu": "Olabarri jauregia"
+      },
+      "categoria": "arquitectura",
+      "direccion": "Paseo del Campo de Volantín, 37",
+      "osm": "way/111403022",
+      "osm_distancia_m": 20
+    },
+    {
+      "id": "sociedad-bilbaina",
+      "rdf": "SOCIEDAD BILBAÍNA",
+      "titulo": {
+        "es": "Sociedad Bilbaína",
+        "eu": "Sociedad Bilbaína"
+      },
+      "categoria": "arquitectura",
+      "direccion": "Calle Navarra, 1",
+      "osm": "node/12039485260",
+      "osm_distancia_m": 15
+    },
+    {
+      "id": "la-equitativa",
+      "rdf": "LA EQUITATIVA",
+      "titulo": {
+        "es": "Edificio La Equitativa",
+        "eu": "La Equitativa eraikina"
+      },
+      "categoria": "arquitectura",
+      "direccion": "Alameda Mazarredo, 7"
+    },
+    {
+      "id": "kiosko-arenal",
+      "rdf": "KIOSKO ARENAL",
+      "titulo": {
+        "es": "Kiosko del Arenal",
+        "eu": "Areatzako kioskoa"
+      },
+      "categoria": "arquitectura",
+      "direccion": "Paseo del Arenal, 2",
+      "osm": "node/4040570090",
+      "osm_distancia_m": 5
+    },
+    {
+      "id": "casa-lezama-leguizamon",
+      "rdf": "CASA LEZAMA LEGUIZAMÓN",
+      "titulo": {
+        "es": "Casa Lezama Leguizamón",
+        "eu": "Lezama Leguizamon etxea"
+      },
+      "categoria": "arquitectura",
+      "direccion": "Gran Vía Don Diego López de Haro, 58",
+      "osm": "way/111363837",
+      "osm_distancia_m": 25
+    },
+    {
+      "id": "casa-misericordia",
+      "rdf": "CASA MISERICORDIA",
+      "titulo": {
+        "es": "Casa de Misericordia",
+        "eu": "Erruki Etxea"
+      },
+      "categoria": "arquitectura",
+      "direccion": "Avenida Sabino Arana, 2",
+      "lugar": "casa-misericordia"
+    },
+    {
+      "id": "hotel-carlton",
+      "rdf": "HOTEL CARLTON",
+      "titulo": {
+        "es": "Hotel Carlton",
+        "eu": "Carlton hotela"
+      },
+      "categoria": "arquitectura",
+      "direccion": "Plaza Moyúa, 2",
+      "osm": "node/560542447",
+      "osm_distancia_m": 6
+    }
+  ]
+}

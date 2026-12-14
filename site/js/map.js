@@ -1,11 +1,11 @@
 // Mapa con Leaflet (SPECS §4.5). Se carga de forma diferida: solo cuando se
 // muestra el mapa o una ficha con coordenadas.
 
-import { h, icon } from './dom.js?v=19';
-import { t, pick, plural } from './i18n.js?v=19';
+import { h, icon } from './dom.js?v=21';
+import { t, pick, plural } from './i18n.js?v=21';
 
-const LEAFLET_JS = 'vendor/leaflet/leaflet.js?v=19';
-const LEAFLET_CSS = 'vendor/leaflet/leaflet.css?v=19';
+const LEAFLET_JS = 'vendor/leaflet/leaflet.js?v=21';
+const LEAFLET_CSS = 'vendor/leaflet/leaflet.css?v=21';
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const BILBAO = [43.2603, -2.9334];
 
@@ -47,7 +47,9 @@ function planAttribution(sourceUrl) {
     + ` · ${t('footer.data')} <a href="${sourceUrl}" ${EXT}>${t('footer.source')}</a> (${nowrap(t('footer.license'))})`;
 }
 
-const PLAN_SOURCE = 'https://datos.gob.es/es/catalogo/l01480209-anillo-verde-de-bilbao';
+// En el mapa de «Planes» hay datos de varios conjuntos del Ayuntamiento (Anillo Verde, Lugares de
+// interés turístico): se enlaza su catálogo en datos.gob.es; cada ficha enlaza el suyo.
+const PLAN_SOURCE = 'https://datos.gob.es/es/catalogo?publisher_display_name=Ayuntamiento+de+Bilbao';
 
 function tileLayer(L) {
   return L.tileLayer(TILES, { maxZoom: 19 });
@@ -92,6 +94,13 @@ function popupContent(group) {
 function startElement(plan) {
   return h('span', { class: 'marker', 'data-cat': plan.tipo }, icon('i-planes', 'icon marker__icon'));
 }
+
+// Imprescindible: marcador más pequeño, porque en el centro hay muchos juntos.
+function placeElement(plan, small = true) {
+  return h('span', { class: small ? 'marker marker--sm' : 'marker', 'data-cat': plan.tipo }, icon('i-landmark', 'icon marker__icon'));
+}
+
+const placeIcon = (L, plan) => L.divIcon({ html: placeElement(plan), className: 'marker-wrap', iconSize: [28, 28], iconAnchor: [14, 14] });
 
 function routeLine(L, plan, index, extra = {}) {
   return L.polyline(plan.trazado, {
@@ -241,14 +250,21 @@ export async function createMainMap(container, { onHighlight, onLocate = null })
     partsOf = parts || (() => []);
     if (!drawn?.length) return;
     const bounds = L.latLngBounds([]);
-    drawn.forEach((plan, index) => {
-      const title = `${pick(plan.titulo)} — ${pick(plan.salida.nombre)}`;
-      const line = routeLine(L, plan, index).addTo(routes);
-      line.on('click', () => onOpen(plan.id));
-      line.on('mouseover', () => { highlightRoute(plan.id); onHighlight([plan.id]); });
-      line.on('mouseout', () => { highlightRoute(null); onHighlight([]); });
-      const marker = L.marker(plan.salida.coords, {
-        icon: L.divIcon({ html: startElement(plan), className: 'marker-wrap', iconSize: [36, 36], iconAnchor: [18, 18] }),
+    let routeIndex = 0;
+    drawn.forEach((plan) => {
+      const place = !plan.trazado;
+      const title = place ? pick(plan.titulo) : `${pick(plan.titulo)} — ${pick(plan.salida.nombre)}`;
+      let line = null;
+      if (!place) {
+        line = routeLine(L, plan, routeIndex).addTo(routes);
+        routeIndex += 1;
+        line.on('click', () => onOpen(plan.id));
+        line.on('mouseover', () => { highlightRoute(plan.id); onHighlight([plan.id]); });
+        line.on('mouseout', () => { highlightRoute(null); onHighlight([]); });
+      }
+      const marker = L.marker(place ? plan.coords : plan.salida.coords, {
+        icon: place ? placeIcon(L, plan)
+          : L.divIcon({ html: startElement(plan), className: 'marker-wrap', iconSize: [36, 36], iconAnchor: [18, 18] }),
         title,
         alt: title,
         riseOnHover: true,
@@ -265,7 +281,8 @@ export async function createMainMap(container, { onHighlight, onLocate = null })
       marker.getElement()?.addEventListener('focus', () => { highlightRoute(plan.id); onHighlight([plan.id]); });
       marker.getElement()?.addEventListener('blur', () => { highlightRoute(null); onHighlight([]); });
       lines.set(plan.id, { line, marker });
-      bounds.extend(line.getBounds());
+      if (line) bounds.extend(line.getBounds());
+      else bounds.extend(marker.getLatLng());
     });
     map.fitBounds(bounds, { padding: [24, 24] });
   }
@@ -275,19 +292,24 @@ export async function createMainMap(container, { onHighlight, onLocate = null })
   function highlightRoute(id, { fit = false } = {}) {
     const ids = id ? (lines.has(id) ? [id] : partsOf(id)) : [];
     for (const item of highlightedRoutes) {
-      item.line.getElement()?.classList.remove('route--hl');
+      item.line?.getElement()?.classList.remove('route--hl');
       item.marker.getElement()?.classList.remove('marker-wrap--hl');
     }
-    for (const item of lines.values()) item.line.getElement()?.classList.toggle('route--dim', ids.length > 0 && !ids.some((i) => lines.get(i) === item));
+    for (const item of lines.values()) item.line?.getElement()?.classList.toggle('route--dim', ids.length > 0 && !ids.some((i) => lines.get(i) === item));
     highlightedRoutes = ids.map((i) => lines.get(i)).filter(Boolean);
     const bounds = L.latLngBounds([]);
     for (const item of highlightedRoutes) {
-      item.line.getElement()?.classList.add('route--hl');
-      item.line.bringToFront();
+      item.line?.getElement()?.classList.add('route--hl');
+      item.line?.bringToFront();
       item.marker.getElement()?.classList.add('marker-wrap--hl');
-      bounds.extend(item.line.getBounds());
+      item.marker.setZIndexOffset(1000);
+      bounds.extend(item.line ? item.line.getBounds() : item.marker.getLatLng());
     }
-    if (fit && bounds.isValid()) map.fitBounds(bounds, { padding: [24, 24] });
+    for (const item of lines.values()) if (!highlightedRoutes.includes(item)) item.marker.setZIndexOffset(0);
+    if (!fit || !bounds.isValid()) return;
+    // Un lugar solo: se centra con un zoom de calle (fitBounds de un punto acercaría al máximo).
+    if (highlightedRoutes.length === 1 && !highlightedRoutes[0].line) map.setView(bounds.getCenter(), Math.max(map.getZoom(), 16));
+    else map.fitBounds(bounds, { padding: [24, 24] });
   }
 
   // Tras cambiar de idioma: atribución y títulos de los marcadores.
@@ -329,6 +351,24 @@ export async function renderMiniMap(container, event) {
   tileLayer(L).addTo(map);
   L.marker(event.coords, {
     icon: L.divIcon({ html: markerElement([event]), className: 'marker-wrap', iconSize: [36, 36], iconAnchor: [18, 18] }),
+    interactive: false,
+    keyboard: false,
+  }).addTo(map);
+}
+
+// Minimapa de la ficha de un imprescindible: el lugar. Estático, decorativo (la dirección está en texto).
+export async function renderPlaceMap(container, plan) {
+  const L = await loadLeaflet();
+  if (!container.isConnected) return;
+  const map = L.map(container, {
+    zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false,
+    boxZoom: false, keyboard: false, touchZoom: false, tap: false,
+  }).setView(plan.coords, 16);
+  map.attributionControl.setPrefix(false);
+  map.attributionControl.addAttribution(planAttribution(plan.fuente_url));
+  tileLayer(L).addTo(map);
+  L.marker(plan.coords, {
+    icon: L.divIcon({ html: placeElement(plan, false), className: 'marker-wrap', iconSize: [36, 36], iconAnchor: [18, 18] }),
     interactive: false,
     keyboard: false,
   }).addTo(map);

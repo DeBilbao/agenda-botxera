@@ -1,7 +1,7 @@
 // Fechas en Europe/Madrid. Los nombres de días y meses salen de i18n/*.json
 // (no se confía en Intl para el euskera, SPECS §5.6).
 
-import { t, list, getLang } from './i18n.js?v=19';
+import { t, list, getLang } from './i18n.js?v=21';
 
 const TZ = 'Europe/Madrid';
 

@@ -1,0 +1,52 @@
+<?xml version="1.0"?>
+<rdf:RDF
+    xmlns:loc="http://www.w3.org/2007/uwa/context/location.owl#"
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:vocab="http://namespace/vocab/"
+    xmlns:owl="http://www.w3.org/2002/07/owl#"
+    xmlns:xpb="http://www.morelab.deusto.es/ontologies/xpb#"
+    xmlns:geonames="http://www.geonames.org/ontology#"
+    xmlns:db="http://namespace/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+    xmlns:map="http://namespace/#"
+    xmlns:gsp="http://www.opengis.net/ont/geosparql#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:wgs84="http://www.w3.org/2003/01/geo/wgs84_pos#"
+  xml:base="http://namespace/" > 
+  <rdf:Description rdf:about="coordinates/MUSEO+GUGGENHEIM+BILBAO_15_2">
+    <loc:northing rdf:datatype="http://www.w3.org/2001/XMLSchema#double">505438.49</loc:northing>
+    <loc:easting rdf:datatype="http://www.w3.org/2001/XMLSchema#double">4790850.17</loc:easting>
+    <rdf:type rdf:resource="http://www.w3.org/2007/uwa/context/location.owl#UTMCoordinates"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="coordinates/CATEDRAL+SANTIAGO_8820_1">
+    <loc:northing rdf:datatype="http://www.w3.org/2001/XMLSchema#double">506277.93</loc:northing>
+    <loc:easting rdf:datatype="http://www.w3.org/2001/XMLSchema#double">4789613.79</loc:easting>
+    <rdf:type rdf:resource="http://www.w3.org/2007/uwa/context/location.owl#UTMCoordinates"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="place/CATEDRAL+SANTIAGO_8820_1">
+    <loc:utmCoordinates rdf:resource="coordinates/CATEDRAL+SANTIAGO_8820_1"/>
+    <geonames:name xml:lang="eu">SANTIAGO KATEDRALA</geonames:name>
+    <xpb:address>PLAZUELA SANTIAGO 1</xpb:address>
+    <geonames:name xml:lang="es">CATEDRAL SANTIAGO</geonames:name>
+    <rdf:type rdf:resource="http://www.morelab.deusto.es/ontologies/xpb#Religious_Monument"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="coordinates/SEDE+DE+EDP_3750_20">
+    <loc:northing rdf:datatype="http://www.w3.org/2001/XMLSchema#double">505358.85</loc:northing>
+    <loc:easting rdf:datatype="http://www.w3.org/2001/XMLSchema#double">4789757.28</loc:easting>
+    <rdf:type rdf:resource="http://www.w3.org/2007/uwa/context/location.owl#UTMCoordinates"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="place/MUSEO+GUGGENHEIM+BILBAO_15_2">
+    <loc:utmCoordinates rdf:resource="coordinates/MUSEO+GUGGENHEIM+BILBAO_15_2"/>
+    <geonames:name xml:lang="es">MUSEO GUGGENHEIM BILBAO</geonames:name>
+    <geonames:name xml:lang="eu">GUGGENHEIM BILBAO MUSEOA</geonames:name>
+    <xpb:address>AVENIDA ABANDOIBARRA 2</xpb:address>
+    <rdf:type rdf:resource="http://www.morelab.deusto.es/ontologies/xpb#Museum"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="place/SEDE+DE+EDP_3750_20">
+    <loc:utmCoordinates rdf:resource="coordinates/SEDE+DE+EDP_3750_20"/>
+    <xpb:address>CALLE CONCHA GENERAL 20</xpb:address>
+    <geonames:name xml:lang="eu"> EDP EGOITZA</geonames:name>
+    <geonames:name xml:lang="es">SEDE DE EDP</geonames:name>
+    <rdf:type rdf:resource="http://www.morelab.deusto.es/ontologies/xpb#Building"/>
+  </rdf:Description>
+</rdf:RDF>
