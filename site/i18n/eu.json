@@ -18,8 +18,8 @@
   "tab.manana.short": "Bihar",
   "tab.finde.short": "Asteburua",
   "tab.siempre.short": "Beti",
-  "tab.planes": {"texto": "Ibilbideak", "_revisar": true},
-  "tab.planes.short": {"texto": "Ibilbideak", "_revisar": true},
+  "tab.planes": {"texto": "Planak", "_revisar": true},
+  "tab.planes.short": {"texto": "Planak", "_revisar": true},
 
   "status.updated": "Datuak: {fecha}, {hora}",
   "status.stale": { "texto": "Kontuz: datu hauek {fecha} egunekoak dira. Baliteke gaurko ekitaldi batzuk falta izatea.", "_revisar": true },
@@ -134,7 +134,7 @@
   "detail.copied": "Esteka kopiatuta",
   "detail.copyFail": {"texto": "Ezin izan da esteka kopiatu", "_revisar": true},
 
-  "plan.filters.label": {"texto": "Ibilbide motak", "_revisar": true},
+  "plan.filters.label": {"texto": "Plan motak", "_revisar": true},
   "plan.type.paseo": {"texto": "Ibilaldiak", "_revisar": true},
   "plan.kind.paseo": {"texto": "Ibilaldia", "_revisar": true},
   "plan.circular": {"texto": "Zirkularra", "_revisar": true},
@@ -150,9 +150,9 @@
   "plan.directions": {"texto": "Nola iritsi irteerara", "_revisar": true},
   "plan.gpx": {"texto": "GPXa deskargatu", "_revisar": true},
   "plan.dataSheet": {"texto": "datu-fitxa", "_revisar": true},
-  "plan.notFound": {"texto": "Ez dugu ibilbide hau aurkitu.", "_revisar": true},
-  "plan.loadError": {"texto": "Ezin izan dira ibilbideak kargatu.", "_revisar": true},
-  "plan.mapLabel": {"texto": "Ibilbideen mapa", "_revisar": true},
+  "plan.notFound": {"texto": "Ez dugu plan hau aurkitu.", "_revisar": true},
+  "plan.loadError": {"texto": "Ezin izan dira planak kargatu.", "_revisar": true},
+  "plan.mapLabel": {"texto": "Planen mapa", "_revisar": true},
 
   "locate.button": {"texto": "Non nago", "_revisar": true},
   "locate.searching": {"texto": "Non zauden bilatzen…", "_revisar": true},

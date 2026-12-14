@@ -965,9 +965,25 @@ body.is-map-mode {
 .is-planes .quickbar,
 .is-planes .filters-button,
 .is-planes .results-bar { display: none; }
-.is-planes .chips--scroll, .is-planes .view-toggle { grid-row: 1; }
 .is-planes .list { padding-top: 1rem; }
-.is-planes .toolbar { padding-block: 0.5rem; }
+.is-planes .toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+  padding-block: 0.5rem;
+}
+
+#plan-filters { flex: 1 1 auto; }
+.plan-cats { flex: 1 0 100%; }
+
+@media (max-width: 39.99em) {
+  .is-planes .toolbar, .is-planes .chips { gap: 0.25rem; }
+  .is-planes .chip { gap: 0.25rem; padding-inline: 0.375rem; font-size: 0.875rem; }
+  #plan-filters .icon { display: none; }
+  .is-planes .chip:has(:checked)::before { content: none; }
+  .is-planes .chip:has(:checked) { background: var(--cat); color: var(--primary-contrast); }
+  .is-planes .view-toggle { margin-left: auto; }
+}
 
 /* ---------- Lista ---------- */
 
