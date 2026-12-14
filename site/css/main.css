@@ -289,10 +289,13 @@ html { -webkit-tap-highlight-color: transparent; }
   border-bottom: 1px solid var(--border);
 }
 
-/* Skyline de la ría: fondo muy tenue de la cabecera en todos los tamaños (a todo el ancho en el
-   móvil; desde tablet, con el alto de la cabecera y anclado a la derecha) y panorámica del pie */
+/* La cabecera y el pie comparten el dibujo y el tono de la ría. */
 .skyline {
   display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1440 / 174;
+  color: var(--primary);
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
@@ -300,16 +303,12 @@ html { -webkit-tap-highlight-color: transparent; }
   pointer-events: none;
 }
 
+.skyline use { opacity: 0.25; }
+
 .topbar__sky {
   position: absolute;
   left: 0;
   bottom: 0;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1200 / 170;
-  color: var(--primary);
-  opacity: 0.09;
-  --sky-stroke: 5;
 }
 
 .topbar__inner { position: relative; }
@@ -1268,14 +1267,7 @@ body.is-map-mode {
 }
 
 /* En pantallas estrechas se encuadra el tramo central sin deformar la ría. */
-.footer__sky {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1440 / 174;
-  min-height: 6rem;
-  background: var(--bg);
-  color: var(--primary);
-}
+.footer__sky { min-height: 6rem; background: var(--bg); }
 
 .footer__inner {
   display: grid;
