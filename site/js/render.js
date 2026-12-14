@@ -37,7 +37,7 @@ export function badges(event, day, { withPrice = true } = {}) {
   if (event.gratuito === true) items.push(h('li', { class: 'badge badge--free' }, t('badge.free')));
   const price = withPrice ? shortPrice(event) : null;
   if (price) items.push(h('li', { class: 'badge badge--price' }, h('span', { class: 'sr-only' }, `${t('detail.price')}: `), price));
-  if (event.idioma) items.push(h('li', { class: 'badge' }, t(`idioma.${event.idioma}`)));
+  if (event.idioma) items.push(h('li', { class: 'badge badge--lang' }, t(`idioma.${event.idioma}`)));
   if (day && !event.permanente && event.fin > day) items.push(h('li', { class: 'badge badge--until' }, formatUntil(event.fin)));
   return items.length ? h('ul', { class: 'badges' }, items) : null;
 }
@@ -66,11 +66,13 @@ function card(event, day, distance) {
   return h('li', { class: 'card', 'data-cat': event.categoria, 'data-id': event.id, 'data-estado': event.estado || null },
     cardTime(event, day),
     h('div', { class: 'card__body' },
-      h('p', { class: 'card__cat' }, icon(`cat-${event.categoria}`, 'icon icon--sm'), t(`cat.${event.categoria}`)),
       h('h3', { class: 'card__title' },
         h('a', { class: 'card__link', href: `#/evento/${event.id}`, 'data-event': event.id }, pick(event.titulo))),
       placeLine(event, distance),
-      badges(event, day),
+      h('div', { class: 'card__meta' },
+        h('p', { class: 'card__cat' }, icon(`cat-${event.categoria}`, 'icon icon--sm'), t(`cat.${event.categoria}`)),
+        badges(event, day),
+      ),
     ),
   );
 }
@@ -168,8 +170,7 @@ function group(legend, chips) {
   return h('fieldset', { class: 'filter-group' }, h('legend', { class: 'filter-group__legend' }, legend), h('div', { class: 'chips chips--wrap' }, chips));
 }
 
-// «Cerca de mí» en el panel: No · 500 m · 1 km · 2 km. Radios, con un nombre propio por panel
-// (la barra lateral y la hoja están a la vez en la página).
+// «Cerca de mí» en el panel: No · 500 m · 1 km · 2 km.
 function nearGroup(name) {
   const options = [0, ...NEAR_RADII].map((radius) => h('label', { class: 'chip chip--near' },
     h('input', { class: 'chip__input', type: 'radio', name, value: radius, 'data-near': '' }),
@@ -180,7 +181,7 @@ function nearGroup(name) {
     h('p', { class: 'filter-group__note' }, t('near.privacy')));
 }
 
-// Panel completo (barra lateral en escritorio y hoja inferior en móvil).
+// Panel completo de filtros.
 export function renderFilterPanel(container, districtList, { geo = false } = {}) {
   clear(container);
   container.append(
@@ -192,7 +193,7 @@ export function renderFilterPanel(container, districtList, { geo = false } = {})
   );
 }
 
-// Fila de chips rápida (móvil y tablet).
+// Fila de filtros rápidos.
 // El chip «Cerca de mí» es un botón (puede pedir permiso), no una casilla.
 export function renderQuickFilters(container, { geo = false } = {}) {
   clear(container);
@@ -200,7 +201,7 @@ export function renderQuickFilters(container, { geo = false } = {}) {
     geo ? h('button', { class: 'chip chip--near', type: 'button', 'data-action': 'near-toggle', 'aria-pressed': 'false' },
       icon('i-locate', 'icon icon--sm'), h('span', { class: 'chip__label' }, t('near.chip'))) : null,
     chip({ name: 'gratis', value: '1', label: t('filters.free') }),
-    ...QUICK_ORDER.map((c) => chip({ name: 'cat', value: c, cat: c, label: t(`cat.${c}`), iconName: `cat-${c}`, count: true })),
+    ...QUICK_ORDER.map((c) => chip({ name: 'cat', value: c, cat: c, label: t(`cat.${c}`), count: true })),
   );
 }
 

@@ -31,7 +31,6 @@ const els = {
   quick: $('#quick-filters'),
   planFilters: $('#plan-filters'),
   planCats: $('#plan-cats'),
-  sidebar: $('#filter-panel'),
   sheet: $('#filters-sheet'),
   sheetPanel: $('#filters-sheet-panel'),
   sheetShow: $('#filters-show'),
@@ -47,9 +46,6 @@ const els = {
 
 // A partir de 1024 px, lista y mapa a la vez (SPECS §5.2).
 const splitLayout = window.matchMedia('(min-width: 64em)');
-// Entre 1024 y 1439 px, buscador y chips en una barra fija que ocupa lista y mapa.
-// Desde 1440 px los filtros van en el panel lateral.
-const filterBar = window.matchMedia('(min-width: 64em) and (max-width: 89.99em)');
 let quickRow = null;
 
 let state = readState();
@@ -113,7 +109,8 @@ function renderStatus(today) {
     return;
   }
   const generated = madridParts(new Date(data.generado));
-  el.append(t('status.updated', { fecha: formatLong(generated.date), hora: generated.time }));
+  el.append(h('time', { datetime: data.generado, title: formatLong(generated.date) },
+    t('status.updated', { fecha: formatShort(generated.date), hora: generated.time })));
 }
 
 // ---------- Pintado principal ----------
@@ -396,7 +393,6 @@ function syncMap() {
 
 function renderFilterUIs() {
   const districtList = districts(events);
-  renderFilterPanel(els.sidebar, districtList, { geo: geoOn });
   renderFilterPanel(els.sheetPanel, districtList, { geo: geoOn });
   renderQuickFilters(els.quick, { geo: geoOn });
 }
@@ -771,7 +767,7 @@ function bindEvents() {
   els.list.addEventListener('focusin', (event) => highlightOnMap(cardId(event)));
   els.list.addEventListener('focusout', () => highlightOnMap(null));
   splitLayout.addEventListener('change', syncMap);
-  quickRow = enableDragScroll(els.quick, { isActive: () => filterBar.matches });
+  quickRow = enableDragScroll(els.quick, { isActive: () => splitLayout.matches });
   trackHeight($('.topbar'), '--topbar-h');
   trackHeight($('.toolbar'), '--filterbar-h');
   systemDark.addEventListener('change', syncThemeControls);
