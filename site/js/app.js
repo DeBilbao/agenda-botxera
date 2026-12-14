@@ -1,23 +1,24 @@
 // Punto de entrada: carga datos e idioma, conecta eventos y pinta.
 
-import { detectLang, loadLang, t, plural, pick, LANGS } from './i18n.js?v=21';
-import { madridNow, madridParts, formatLong, formatShort } from './dates.js?v=21';
-import { readState, writeState, clearFilters, VIEWS } from './state.js?v=21';
+import { detectLang, loadLang, t, plural, pick, LANGS } from './i18n.js?v=22';
+import { madridNow, madridParts, formatLong, formatShort } from './dates.js?v=22';
+import { readState, writeState, clearFilters, VIEWS } from './state.js?v=22';
 import {
   prepareEvents, buildView, categoryCounts, districts, viewCandidates, matches,
-} from './filters.js?v=21';
+} from './filters.js?v=22';
 import {
   renderList, renderError, renderResults, renderFilterPanel, renderQuickFilters, syncFilterControls, NEAR_DEFAULT,
-} from './render.js?v=21';
-import { geolocationAvailable, createLocator } from './locate.js?v=21';
-import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=21';
-import { renderDetail, fillDetail } from './detail.js?v=21';
+} from './render.js?v=22';
+import { geolocationAvailable, createLocator } from './locate.js?v=22';
+import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=22';
+import { renderDetail, fillDetail } from './detail.js?v=22';
 import {
-  loadPlans, visiblePlans, drawnPlans, stagesOf, renderPlanList, renderPlanLoading, renderPlanFilters, renderPlanDetail,
-} from './planes.js?v=21';
-import { h } from './dom.js?v=21';
-import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=21';
-import { enableDragScroll, trackHeight } from './dragscroll.js?v=21';
+  loadPlans, visiblePlans, drawnPlans, stagesOf, renderPlanList, renderPlanLoading, renderPlanFilters, renderPlanCategories, renderPlanDetail,
+  fillPlanDetail, loadPlanFicha, cachedPlanFicha,
+} from './planes.js?v=22';
+import { h } from './dom.js?v=22';
+import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=22';
+import { enableDragScroll, trackHeight } from './dragscroll.js?v=22';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -29,6 +30,7 @@ const els = {
   searchClear: $('#search-clear'),
   quick: $('#quick-filters'),
   planFilters: $('#plan-filters'),
+  planCats: $('#plan-cats'),
   sidebar: $('#filter-panel'),
   sheet: $('#filters-sheet'),
   sheetPanel: $('#filters-sheet-panel'),
@@ -126,7 +128,7 @@ function renderTabs() {
 }
 
 function viewKey(s) {
-  return JSON.stringify([s.vista, s.cats, s.gratis, s.idiomas, s.distritos, s.q, s.ahora, s.modo, s.perm, s.tipos]);
+  return JSON.stringify([s.vista, s.cats, s.gratis, s.idiomas, s.distritos, s.q, s.ahora, s.modo, s.perm, s.tipos, s.pcats]);
 }
 
 function activeFilterCount() {
@@ -236,6 +238,7 @@ function render() {
   const planes = state.vista === 'planes';
   document.body.classList.toggle('is-planes', planes);
   els.planFilters.hidden = !planes;
+  if (!planes) els.planCats.hidden = true;
   if (planes) {
     renderPlanes();
     return;
@@ -274,11 +277,13 @@ function renderPlanes() {
       renderPlanLoading(els.list);
     }
     els.planFilters.replaceChildren();
+    els.planCats.hidden = true;
     syncMap();
     return;
   }
   renderPlanList(els.list, visiblePlans(plans, state), anchorInArea() ? anchor : null);
   renderPlanFilters(els.planFilters, plans, state);
+  renderPlanCategories(els.planCats, plans, state);
   syncMap();
 }
 
@@ -320,7 +325,7 @@ function highlightCards(ids) {
 
 function ensureMap() {
   if (!mapLoading) {
-    mapLoading = import('./map.js?v=21')
+    mapLoading = import('./map.js?v=22')
       .then((module) => module.createMainMap(els.map, { onHighlight: highlightCards, onLocate: geoOn ? toggleLocate : null }))
       .then((ctl) => {
         mapCtl = ctl;
@@ -463,12 +468,26 @@ function syncPlanDetail() {
     if (!plansFailed) return; // se abre cuando lleguen los planes
   }
   const plan = findPlan(state.plan);
-  renderPlanDetail(els.detailBody, plan, plans, anchorInArea() ? anchor : null);
+  // Ficha ampliada (foto y texto): undefined mientras llega; sin `ficha`, la corta.
+  const ficha = plan?.ficha ? cachedPlanFicha(plan) : null;
+  renderPlanDetail(els.detailBody, plan, plans, anchorInArea() ? anchor : null, ficha);
   const opened = !els.detail.open;
   if (opened) els.detail.showModal();
   focusDialogStart(els.detail, { opened });
   els.detailBody.scrollTop = 0;
   if (plan) mapCtl?.highlightRoute(plan.id, { fit: true });
+  if (plan?.ficha && ficha === undefined) loadFicha(plan);
+}
+
+async function loadFicha(plan) {
+  let ficha = null;
+  try {
+    ficha = await loadPlanFicha(plan);
+  } catch (error) {
+    console.warn(error);
+  }
+  // Si mientras tanto se ha cerrado o cambiado la ficha, no se toca nada.
+  if (els.detail.open && state.plan === plan.id) fillPlanDetail(els.detailBody, plan, ficha, anchorInArea() ? anchor : null);
 }
 
 function syncDetail() {
@@ -657,11 +676,13 @@ function onFilterChange(input) {
     update({ gratis: input.checked });
     return;
   }
-  const key = { cat: 'cats', idioma: 'idiomas', distrito: 'distritos', tipo: 'tipos' }[filter];
+  const key = { cat: 'cats', idioma: 'idiomas', distrito: 'distritos', tipo: 'tipos', pcat: 'pcats' }[filter];
   const values = new Set(state[key]);
   if (input.checked) values.add(input.value);
   else values.delete(input.value);
-  update({ [key]: [...values] });
+  // Al desmarcar «Imprescindibles» se vacía su subselector por categoría.
+  const extra = filter === 'tipo' && !values.has('imprescindible') ? { pcats: [] } : {};
+  update({ [key]: [...values], ...extra });
 }
 
 function bindEvents() {
@@ -703,6 +724,12 @@ function bindEvents() {
       ensurePlans();
     } else if (target.dataset.action === 'toggle-theme') {
       toggleTheme();
+    } else if (target.dataset.action === 'retry-plan-ficha') {
+      const current = findPlan(state.plan);
+      if (current) {
+        fillPlanDetail(els.detailBody, current, undefined, anchorInArea() ? anchor : null);
+        loadFicha(current);
+      }
     } else if (target.dataset.action === 'retry-detail') {
       const current = findEvent(state.evento);
       if (current) {

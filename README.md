@@ -34,7 +34,7 @@ Web estática y bilingüe (castellano / euskera) para decidir rápido **qué hac
 - **Eventos con antelación:** «Mañana» y «Fin de semana» muestran la agenda completa de esos días, porque KulturKlik publica los eventos con hasta un mes de adelanto.
 - **Filtros y búsqueda:** categorías (música, teatro y danza, cine, exposiciones, festivales, bertsolarismo…), gratis, idioma del evento y distrito. La búsqueda no distingue mayúsculas ni acentos y mira en los dos idiomas.
 - **Barra de filtros cómoda en cualquier pantalla:** en el ordenador, los chips de categoría se arrastran con el ratón o se desplazan con la rueda.
-- **Planes para cualquier día:** la pestaña «Planes» reúne paseos, hoy el **Anillo Verde de Bilbao (GR 228)** completo y en dos etapas, con su trazado en el mapa, distancia, desnivel, cómo llegar a la salida y el GPX oficial, y los **Imprescindibles**: 40 museos, iglesias y edificios de la ciudad, con su sitio en el mapa y cómo llegar.
+- **Planes para cualquier día:** la pestaña «Planes» reúne paseos, hoy el **Anillo Verde de Bilbao (GR 228)** completo y en dos etapas, con su trazado en el mapa, distancia, desnivel, cómo llegar a la salida y el GPX oficial, y los **Imprescindibles**: 40 museos, iglesias y edificios de la ciudad, filtrables por categoría, con su sitio en el mapa, cómo llegar y, si tienen elemento en Wikidata, foto de Wikimedia Commons y texto de Wikipedia en castellano y euskera.
 - **Mapa** con Leaflet y OpenStreetMap. A partir de 1024 px, lista y mapa se ven a la vez y están sincronizados.
 - **«Dónde estoy» y «Cerca de mí»:** el punto azul en el mapa y un filtro de 500 m, 1 km o 2 km que pone primero lo que empieza en la próxima hora y, a igual hora, lo más cercano. La ubicación se pide solo al pulsar y se calcula en el navegador: no se guarda ni se envía.
 - **«Varios lugares»:** los festivales, programas y desfiles que se reparten por la ciudad lo dicen en vez de aparecer como «sin ubicación».
@@ -77,7 +77,7 @@ Los datos se descargan desde un ordenador y no desde GitHub Actions porque el se
 
 La web junta dos fuentes abiertas. El pie de la web y el mapa citan las dos con su licencia. El detalle completo está en [`SPECS.md`](SPECS.md) §2, §3 y §4.
 
-La pestaña «Planes» usa una tercera fuente, el **Anillo Verde de Bilbao (GR 228)** del Ayuntamiento (GPX y fichas en datos.gob.es, CC BY 3.0 ES). Se importa una vez, a mano, con `pipeline/tools/importar_anillo_verde.py`, porque sus datos son de 2020 y no cambian. Los **Imprescindibles** salen de **Lugares de interés turístico** del Ayuntamiento (RDF, CC BY 3.0 ES): una selección de 40 lugares curada a mano en `data/imprescindibles.json` e importada con `pipeline/tools/importar_imprescindibles.py`. Para cambiar la selección hay un formulario local: `python3 pipeline/tools/editar_imprescindibles.py` abre `http://127.0.0.1:8765/`.
+La pestaña «Planes» usa una tercera fuente, el **Anillo Verde de Bilbao (GR 228)** del Ayuntamiento (GPX y fichas en datos.gob.es, CC BY 3.0 ES). Se importa una vez, a mano, con `pipeline/tools/importar_anillo_verde.py`, porque sus datos son de 2020 y no cambian. Los **Imprescindibles** salen de **Lugares de interés turístico** del Ayuntamiento (RDF, CC BY 3.0 ES): una selección de 40 lugares curada a mano en `data/imprescindibles.json` e importada con `pipeline/tools/importar_imprescindibles.py`. Para cambiar la selección hay un formulario local: `python3 pipeline/tools/editar_imprescindibles.py` abre `http://127.0.0.1:8765/`. Las fichas ampliadas (foto, texto, web, año y arquitectos) salen de **Wikidata, Wikipedia y Wikimedia Commons** a partir de un QID revisado a mano, con `importar_imprescindibles.py --wikimedia`; textos CC BY-SA 4.0 y cada foto con su licencia y su autor, siempre visibles. Se copian a la web: la página no llama a Wikimedia.
 
 ### KulturKlik (Gobierno Vasco)
 
@@ -150,6 +150,7 @@ Las muestras reales que usan los tests están en `pipeline/tests/fixtures/`: las
 │   ├─ vendor/leaflet/       # Leaflet 1.9.4 copiado en local
 │   ├─ planes/planes.json    # pestaña «Planes» (Anillo Verde), importado una vez
 │   ├─ planes/imprescindibles.json # pestaña «Planes» (Imprescindibles), importado a mano
+│   ├─ planes/fichas/  planes/fotos/ # fichas ampliadas y fotos de los Imprescindibles (--wikimedia)
 │   └─ data/                 # generado por el pipeline (se versiona):
 │       ├─ agenda.json       #   índice ligero de todos los eventos
 │       └─ eventos/<id>.json #   ficha de cada evento, se lee al abrirla

@@ -1,16 +1,21 @@
 // Pestaña «Planes» (SPECS §5.2): planes para cualquier día (SPECS §4.4).
 // - Paseos (planes/planes.json): el Anillo Verde y sus dos etapas, con su trazado.
 // - Imprescindibles (planes/imprescindibles.json): museos, iglesias y arquitectura; un punto.
+//   Los que tienen `ficha` traen aparte (planes/fichas/<id>.json) foto, texto de Wikipedia y más.
 
-import { h, icon, clear } from './dom.js?v=21';
-import { t, pick, getLang } from './i18n.js?v=21';
-import { directionsUrl, externalLink } from './detail.js?v=21';
-import { distanceToRoute, distanceMeters, formatDistance } from './geo.js?v=21';
-import { distanceTag } from './render.js?v=21';
+import { h, icon, clear } from './dom.js?v=22';
+import { t, pick, getLang } from './i18n.js?v=22';
+import { directionsUrl, externalLink } from './detail.js?v=22';
+import { distanceToRoute, distanceMeters, formatDistance } from './geo.js?v=22';
+import { distanceTag } from './render.js?v=22';
 
 export const PLAN_TYPES = ['paseo', 'imprescindible'];
+// Categorías de los Imprescindibles, en el orden de CATEGORIES del importador.
+export const PLACE_CATEGORIES = ['museo', 'iglesia', 'arquitectura'];
+// ?v= con el que se ha cargado este módulo: las fotos se piden con él, como las fichas.
+const ASSET_QUERY = new URL(import.meta.url).search;
 const TYPE_ICON = { paseo: 'i-planes', imprescindible: 'i-landmark' };
-const FILES = ['planes/planes.json?v=21', 'planes/imprescindibles.json?v=21'];
+const FILES = ['planes/planes.json?v=22', 'planes/imprescindibles.json?v=22'];
 
 // Un plan de un solo punto (imprescindible) frente a un recorrido (paseo).
 export const isPlace = (plan) => !plan.trazado;
@@ -21,6 +26,8 @@ async function fetchPlans(url) {
   return (await res.json()).planes || [];
 }
 const LICENSE_URL = 'https://creativecommons.org/licenses/by/3.0/es/';
+// Textos de Wikipedia (extractos del resumen de cada artículo).
+const TEXT_LICENSE_URL = 'https://creativecommons.org/licenses/by-sa/4.0/deed.es';
 
 let loading = null;
 
@@ -48,8 +55,12 @@ export function drawnPlans(plans) {
   return plans.filter((p) => !stagesOf(p, plans).length);
 }
 
+// Tipos marcados (sin marcar, todos) y, con «Imprescindibles» marcado, sus categorías marcadas
+// (sin marcar, todas). Las categorías no afectan a los paseos.
 export function visiblePlans(plans, state) {
-  return state.tipos.length ? plans.filter((p) => state.tipos.includes(p.tipo)) : plans;
+  const byType = state.tipos.length ? plans.filter((p) => state.tipos.includes(p.tipo)) : plans;
+  const cats = state.tipos.includes('imprescindible') ? state.pcats || [] : [];
+  return cats.length ? byType.filter((p) => p.tipo !== 'imprescindible' || cats.includes(p.categoria)) : byType;
 }
 
 function number(value, digits = 0) {
@@ -122,18 +133,48 @@ export function renderPlanLoading(container) {
   for (let i = 0; i < 3; i += 1) container.append(h('div', { class: 'skeleton', 'aria-hidden': 'true' }));
 }
 
+// Repinta una fila de chips y devuelve el foco al mismo chip si lo tenía (teclado).
+function keepFocus(container, paint) {
+  const focused = container.contains(document.activeElement) ? document.activeElement : null;
+  const key = focused?.dataset.filter ? [focused.dataset.filter, focused.value] : null;
+  clear(container);
+  paint();
+  if (key) container.querySelector(`input[data-filter="${key[0]}"][value="${key[1]}"]`)?.focus();
+}
+
+function chip(filter, value, checked, cat, label, count, iconName = null) {
+  const input = h('input', { class: 'chip__input', type: 'checkbox', 'data-filter': filter, value });
+  input.checked = checked;
+  return h('label', { class: 'chip', 'data-cat': cat },
+    input, iconName ? icon(iconName, 'icon icon--sm') : null, h('span', {}, label),
+    h('span', { class: 'chip__count' }, count));
+}
+
 // Chips de tipo («Paseos», «Imprescindibles»), con su contador. Sin marcar, se ven todos.
 export function renderPlanFilters(container, plans, state) {
-  clear(container);
-  for (const type of PLAN_TYPES) {
-    const count = plans.filter((p) => p.tipo === type).length;
-    if (!count) continue;
-    const input = h('input', { class: 'chip__input', type: 'checkbox', 'data-filter': 'tipo', value: type });
-    input.checked = state.tipos.includes(type);
-    container.append(h('label', { class: 'chip', 'data-cat': type },
-      input, icon(TYPE_ICON[type], 'icon icon--sm'), h('span', {}, t(`plan.type.${type}`)),
-      h('span', { class: 'chip__count' }, count)));
+  keepFocus(container, () => {
+    for (const type of PLAN_TYPES) {
+      const count = plans.filter((p) => p.tipo === type).length;
+      if (count) container.append(chip('tipo', type, state.tipos.includes(type), type, t(`plan.type.${type}`), count, TYPE_ICON[type]));
+    }
+  });
+}
+
+// Subselector de los Imprescindibles (Museos, Iglesias, Arquitectura): solo con su chip marcado.
+export function renderPlanCategories(container, plans, state) {
+  const show = state.tipos.includes('imprescindible');
+  container.hidden = !show;
+  if (!show) {
+    clear(container);
+    return;
   }
+  const places = plans.filter((p) => p.tipo === 'imprescindible');
+  keepFocus(container, () => {
+    for (const cat of PLACE_CATEGORIES) {
+      const count = places.filter((p) => p.categoria === cat).length;
+      if (count) container.append(chip('pcat', cat, (state.pcats || []).includes(cat), 'imprescindible', t(`plan.cats.${cat}`), count));
+    }
+  });
 }
 
 // ---------- Ficha ----------
@@ -143,19 +184,25 @@ function row(label, ...content) {
 }
 
 function paragraphs(text) {
-  return text.split(/\n\s*\n/).map((p) => h('p', {}, p));
+  return text.split(/\n\s*\n|\n/).filter((p) => p.trim()).map((p) => h('p', {}, p));
 }
 
-function attribution(plan) {
+function link(href, text, rel = 'noopener noreferrer') {
+  return h('a', { href, target: '_blank', rel }, text);
+}
+
+// Fuentes: el Ayuntamiento (y su licencia) y, con ficha ampliada, Wikidata.
+function attribution(plan, ficha) {
   return h('p', { class: 'detail__source' },
     `${t('footer.data')} `,
-    h('a', { href: plan.fuente_url, target: '_blank', rel: 'noopener noreferrer' }, t('footer.source')),
-    ' (', h('a', { href: LICENSE_URL, target: '_blank', rel: 'license noopener noreferrer' }, plan.licencia), ')',
+    link(plan.fuente_url, t('footer.source')),
+    ' (', link(LICENSE_URL, plan.licencia, 'license noopener noreferrer'), ')',
     ' · ',
-    h('a', { href: plan.fuente_url, target: '_blank', rel: 'noopener noreferrer' }, t('plan.dataSheet')));
+    link(plan.fuente_url, t('plan.dataSheet')),
+    ficha?.wikidata_url ? [' · ', link(ficha.wikidata_url, t('plan.wikidata'))] : null);
 }
 
-function actions(plan) {
+function actions(plan, ficha = null) {
   const place = isPlace(plan);
   const target = place ? { coords: plan.coords, lugar: plan.titulo } : { coords: plan.salida.coords, lugar: plan.salida.nombre };
   const directions = directionsUrl(target);
@@ -165,12 +212,13 @@ function actions(plan) {
       ? h('a', { class: 'button', href: directions }, icon('i-route', 'icon icon--sm'), h('span', {}, label))
       : externalLink(directions, label, 'i-route', 'button'),
     place ? null : externalLink(plan.gpx_url, t('plan.gpx'), 'i-file'),
+    ficha?.web ? externalLink(ficha.web, t('plan.web'), 'i-external') : null,
     h('button', { class: 'button button--ghost', type: 'button', 'data-action': 'share' }, icon('i-share', 'icon icon--sm'), h('span', {}, t('detail.share'))));
 }
 
 async function routeMap(container, plan, plans) {
   try {
-    const { renderRouteMap, renderPlaceMap } = await import('./map.js?v=21');
+    const { renderRouteMap, renderPlaceMap } = await import('./map.js?v=22');
     if (isPlace(plan)) await renderPlaceMap(container, plan);
     else await renderRouteMap(container, plan, stagesOf(plan, plans));
   } catch (error) {
@@ -183,16 +231,87 @@ function closeButton() {
   return h('button', { class: 'icon-button detail__close', type: 'button', 'data-action': 'close-detail', 'aria-label': t('detail.close') }, icon('i-close'));
 }
 
-// Ficha de un imprescindible: categoría, nombre, dirección (y distancia), minimapa, «Cómo llegar»,
-// «Compartir» y atribución. Sin descripción: la fuente no la trae y no se inventa.
-function placeFacts(plan, pos) {
+// Dónde (y distancia) y, si la ficha ampliada los trae, el año y quién lo proyectó.
+function placeFacts(plan, pos, ficha) {
   const distance = pos ? distanceMeters(pos, plan.coords) : null;
+  const authors = (ficha?.arquitectos || []).map((a) => pick(a)).filter(Boolean);
   return h('dl', { class: 'detail__facts' },
-    row(t('detail.where'), h('span', {}, plan.direccion), distance != null ? h('span', {}, distanceTag(distance)) : null));
+    row(t('detail.where'), h('span', {}, plan.direccion), distance != null ? h('span', {}, distanceTag(distance)) : null),
+    ficha?.anio ? row(t('plan.year'), String(ficha.anio)) : null,
+    authors.length ? row(t('plan.by'), new Intl.ListFormat(getLang(), { type: 'conjunction' }).format(authors)) : null);
 }
 
+// Foto de Commons copiada en la web: decorativa (alt vacío, como en los eventos), con su autor,
+// su licencia y el enlace al fichero. Si no carga, se quita con su pie.
+function photo(foto) {
+  if (!foto) return null;
+  const figure = h('figure', { class: 'detail__image detail__photo' });
+  const img = h('img', { src: `${foto.src}${ASSET_QUERY}`, alt: '', width: foto.ancho, height: foto.alto, loading: 'lazy', decoding: 'async' });
+  img.addEventListener('error', () => figure.remove(), { once: true });
+  figure.append(img, h('figcaption', { class: 'detail__source' },
+    `${t('plan.photo')}: ${foto.autor} · `,
+    foto.licencia_url ? link(foto.licencia_url, foto.licencia, 'license noopener noreferrer') : foto.licencia,
+    ' · ', link(foto.fuente_url, t('plan.commons'))));
+  return figure;
+}
+
+// Texto de Wikipedia en el idioma de la web o, si no hay, en el otro (con su `lang`).
+function wikiText(texto) {
+  if (!texto) return null;
+  const lang = getLang();
+  const other = lang === 'es' ? 'eu' : 'es';
+  const textLang = texto[lang] ? lang : texto[other] ? other : null;
+  if (!textLang) return null;
+  const text = texto[textLang];
+  return h('section', { class: 'detail__section' },
+    h('h3', { class: 'detail__heading' }, t('detail.description')),
+    h('div', { class: 'detail__description prose', lang: textLang === lang ? null : textLang }, paragraphs(text.extracto)),
+    h('p', { class: 'detail__source' },
+      `${t('plan.text')}: ${t('plan.wikipedia')} (`, link(TEXT_LICENSE_URL, 'CC BY-SA 4.0', 'license noopener noreferrer'), ')',
+      text.recortado ? ` · ${t('plan.fragment')}` : '',
+      ' · ', link(text.url, t('plan.readMore'))));
+}
+
+// Zona de la ficha de un lugar que depende de la ficha ampliada.
+// `ficha`: undefined = cargando, null = no ha llegado (aviso con «Reintentar»), objeto = ya está;
+// sin `plan.ficha`, la ficha corta de siempre.
+export function fillPlanDetail(container, plan, ficha, pos = null) {
+  const more = container.querySelector('.detail__more');
+  if (!more) return;
+  const focused = more.contains(document.activeElement) ? document.activeElement.dataset.action : null;
+  container.querySelector('.detail__facts')?.replaceWith(placeFacts(plan, pos, ficha || null));
+  clear(more);
+  more.removeAttribute('aria-busy');
+  if (plan.ficha && ficha === undefined) {
+    more.setAttribute('aria-busy', 'true');
+    more.append(actions(plan), h('p', { class: 'muted detail__status', role: 'status' }, t('plan.loadingMore')), attribution(plan));
+  } else if (plan.ficha && ficha === null) {
+    more.append(actions(plan),
+      h('div', { class: 'detail__status detail__status--error', role: 'status' },
+        h('p', {}, t('plan.moreError')),
+        h('button', { class: 'button button--ghost', type: 'button', 'data-action': 'retry-plan-ficha' }, t('error.retry'))),
+      attribution(plan));
+  } else {
+    more.append(...[actions(plan, ficha), photo(ficha?.foto), wikiText(ficha?.texto), attribution(plan, ficha)].filter(Boolean));
+  }
+  if (focused) more.querySelector(`[data-action="${focused}"]`)?.focus();
+}
+
+// Ficha ampliada de un lugar (planes/fichas/<id>.json), una vez por sesión.
+const fichas = new Map();
+export async function loadPlanFicha(plan) {
+  if (fichas.has(plan.id)) return fichas.get(plan.id);
+  const res = await fetch(`planes/fichas/${encodeURIComponent(plan.id)}.json?v=22`);
+  if (!res.ok) throw new Error(`Ficha ${plan.id}: ${res.status}`);
+  const ficha = await res.json();
+  fichas.set(plan.id, ficha);
+  return ficha;
+}
+export const cachedPlanFicha = (plan) => fichas.get(plan.id);
+
 // `plans`: null si no se han podido cargar (aviso con «Reintentar»). `pos`: posición o null.
-export function renderPlanDetail(container, plan, plans, pos = null) {
+// `ficha` (lugares con ficha ampliada): undefined mientras llega, null si no ha llegado.
+export function renderPlanDetail(container, plan, plans, pos = null, ficha = undefined) {
   clear(container);
   if (!plan) {
     container.removeAttribute('data-cat');
@@ -216,7 +335,7 @@ export function renderPlanDetail(container, plan, plans, pos = null) {
       closeButton()),
     h('div', { class: 'detail__content' },
       h('h2', { class: 'detail__title', id: 'detail-title', tabindex: '-1' }, pick(plan.titulo)),
-      place ? placeFacts(plan, pos) : h('dl', { class: 'detail__facts' },
+      place ? placeFacts(plan, pos, null) : h('dl', { class: 'detail__facts' },
         row(t('plan.distance'), plan.circular ? `${km(plan)} · ${t('plan.circular')}` : km(plan)),
         plan.desnivel_m != null ? row(t('plan.climbLabel'), `${number(plan.desnivel_m)} m`) : null,
         plan.altitud_min_m != null && plan.altitud_max_m != null
@@ -225,12 +344,15 @@ export function renderPlanDetail(container, plan, plans, pos = null) {
         row(t('plan.start'), h('span', { class: 'detail__strong' }, pick(plan.salida.nombre))),
         plan.llegada ? row(t('plan.end'), pick(plan.llegada.nombre)) : null),
       mapBox,
-      actions(plan),
-      description ? h('section', { class: 'detail__section' },
-        h('h3', { class: 'detail__heading' }, t('detail.description')),
-        h('div', { class: 'detail__description prose' }, paragraphs(description))) : null,
-      attribution(plan),
+      place ? h('div', { class: 'detail__more' }) : [
+        actions(plan),
+        description ? h('section', { class: 'detail__section' },
+          h('h3', { class: 'detail__heading' }, t('detail.description')),
+          h('div', { class: 'detail__description prose' }, paragraphs(description))) : null,
+        attribution(plan),
+      ],
     ),
   );
+  if (place) fillPlanDetail(container, plan, ficha, pos);
   routeMap(mapBox, plan, plans);
 }
