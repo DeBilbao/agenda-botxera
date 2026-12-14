@@ -2,15 +2,15 @@
 // - Paseos (planes/planes.json): el Anillo Verde y sus dos etapas, con su trazado.
 // - Imprescindibles (planes/imprescindibles.json): museos, iglesias y arquitectura; un punto.
 
-import { h, icon, clear } from './dom.js?v=20';
-import { t, pick, getLang } from './i18n.js?v=20';
-import { directionsUrl, externalLink } from './detail.js?v=20';
-import { distanceToRoute, distanceMeters, formatDistance } from './geo.js?v=20';
-import { distanceTag } from './render.js?v=20';
+import { h, icon, clear } from './dom.js?v=21';
+import { t, pick, getLang } from './i18n.js?v=21';
+import { directionsUrl, externalLink } from './detail.js?v=21';
+import { distanceToRoute, distanceMeters, formatDistance } from './geo.js?v=21';
+import { distanceTag } from './render.js?v=21';
 
 export const PLAN_TYPES = ['paseo', 'imprescindible'];
 const TYPE_ICON = { paseo: 'i-planes', imprescindible: 'i-landmark' };
-const FILES = ['planes/planes.json?v=20', 'planes/imprescindibles.json?v=20'];
+const FILES = ['planes/planes.json?v=21', 'planes/imprescindibles.json?v=21'];
 
 // Un plan de un solo punto (imprescindible) frente a un recorrido (paseo).
 export const isPlace = (plan) => !plan.trazado;
@@ -170,7 +170,7 @@ function actions(plan) {
 
 async function routeMap(container, plan, plans) {
   try {
-    const { renderRouteMap, renderPlaceMap } = await import('./map.js?v=20');
+    const { renderRouteMap, renderPlaceMap } = await import('./map.js?v=21');
     if (isPlace(plan)) await renderPlaceMap(container, plan);
     else await renderRouteMap(container, plan, stagesOf(plan, plans));
   } catch (error) {

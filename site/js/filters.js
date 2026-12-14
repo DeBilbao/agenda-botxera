@@ -1,7 +1,7 @@
 // Selección de eventos por vista, filtros, búsqueda y agrupación (SPECS §5.2–5.3).
 
-import { addDays, weekendDays } from './dates.js?v=20';
-import { distanceMeters } from './geo.js?v=20';
+import { addDays, weekendDays } from './dates.js?v=21';
+import { distanceMeters } from './geo.js?v=21';
 
 export const CATEGORIES = [
   'musica', 'teatro-danza', 'cine', 'exposiciones', 'festival', 'fiestas', 'bertsolarismo',

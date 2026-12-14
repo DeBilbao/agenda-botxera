@@ -27,7 +27,7 @@
       "id": "euskal-museoa",
       "rdf": "MUSEO VASCO",
       "titulo": {
-        "es": "Euskal Museoa – Museo Vasco",
+        "es": "Museo Vasco",
         "eu": "Euskal Museoa"
       },
       "categoria": "museo",
@@ -38,7 +38,7 @@
       "id": "arkeologi-museoa",
       "rdf": "MUSEO ARQUEOLÓGICO",
       "titulo": {
-        "es": "Arkeologi Museoa – Museo Arqueológico",
+        "es": "Museo Arqueológico",
         "eu": "Arkeologi Museoa"
       },
       "categoria": "museo",
@@ -71,7 +71,7 @@
       "id": "itsasmuseum",
       "rdf": "MUSEO MARÍTIMO RÍA DE BILBAO",
       "titulo": {
-        "es": "Itsasmuseum Bilbao",
+        "es": "Museo Marítimo de Bilbao",
         "eu": "Itsasmuseum Bilbao"
       },
       "categoria": "museo",
@@ -83,7 +83,7 @@
       "rdf": "MUSEO DE PASOS DE SEMANA SANTA",
       "titulo": {
         "es": "Museo de Pasos de Semana Santa",
-        "eu": "Aste Santuko Pasoen Museoa"
+        "eu": "Pasio Irudien Museoa"
       },
       "categoria": "museo",
       "direccion": "Calle Iturribide, 3",
@@ -213,8 +213,8 @@
       "id": "azkuna-zentroa",
       "rdf": "ALHÓNDIGA BILBAO",
       "titulo": {
-        "es": "Azkuna Zentroa – Alhóndiga Bilbao",
-        "eu": "Azkuna Zentroa – Alhóndiga Bilbao"
+        "es": "Azkuna Zentroa",
+        "eu": "Azkuna Zentroa"
       },
       "categoria": "arquitectura",
       "direccion": "Plaza Arriquíbar, 4",
