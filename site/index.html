@@ -98,7 +98,15 @@
           <span data-i18n="filters.open"></span>
           <span id="filters-badge" class="count-badge" hidden></span>
         </button>
-        <div id="quick-filters" class="chips chips--scroll" role="group" data-i18n-aria="filters.label"></div>
+        <div class="quickbar">
+          <button type="button" class="icon-button quickbar__prev" data-scroll-filters="-1" aria-controls="quick-filters" data-i18n-aria="filters.previous">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="icons/sprite.svg#i-chevron"/></svg>
+          </button>
+          <div id="quick-filters" class="chips chips--scroll" role="group" data-i18n-aria="filters.label"></div>
+          <button type="button" class="icon-button quickbar__next" data-scroll-filters="1" aria-controls="quick-filters" data-i18n-aria="filters.next">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="icons/sprite.svg#i-chevron"/></svg>
+          </button>
+        </div>
         <div id="plan-filters" class="chips chips--scroll" role="group" data-i18n-aria="plan.filters.label" hidden></div>
         <div id="plan-cats" class="chips chips--scroll plan-cats" role="group" data-i18n-aria="plan.cats.label" hidden></div>
         <div class="view-toggle" role="group" data-i18n-aria="view.label">

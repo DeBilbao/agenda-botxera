@@ -734,6 +734,11 @@ function bindEvents() {
       }
     } else if (target.dataset.action === 'close-detail') {
       closeDetail();
+    } else if (target.dataset.scrollFilters) {
+      els.quick.scrollBy({
+        left: Number(target.dataset.scrollFilters) * els.quick.clientWidth * 0.7,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      });
     } else if (target.dataset.action === 'open-filters') {
       els.sheet.showModal();
       focusDialogStart(els.sheet, { opened: true });

@@ -1,7 +1,7 @@
 // Fila de chips desplazable con el ratón (arrastrando o con la rueda).
 // En táctil no se toca nada: el desplazamiento nativo ya funciona.
 // Marca con data-more-start / data-more-end el lado por el que queda contenido,
-// para que el CSS pinte el degradado solo ahí.
+// para que el CSS muestre el degradado y la flecha solo ahí.
 
 const DRAG_THRESHOLD = 6; // px: por debajo, es un clic normal
 
@@ -73,6 +73,11 @@ export function enableDragScroll(row, { isActive = () => true } = {}) {
     row.scrollLeft += delta;
   }, { passive: false });
 
+  // El navegador puede dar el foco a una casilla con parte de la etiqueta fuera de la fila.
+  row.addEventListener('focusin', (event) => {
+    if (!isActive() || !event.target.matches(':focus-visible')) return;
+    event.target.closest('.chip')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
   row.addEventListener('scroll', updateFades, { passive: true });
   new ResizeObserver(updateFades).observe(row);
   updateFades();

@@ -31,6 +31,8 @@
   "filters.open": "Iragazkiak",
   "filters.title": "Iragazkiak",
   "filters.label": "Iragazki azkarrak",
+  "filters.previous": { "texto": "Erakutsi aurreko iragazkiak", "_revisar": true },
+  "filters.next": { "texto": "Erakutsi iragazki gehiago", "_revisar": true },
   "filters.category": "Kategoria",
   "filters.price": "Prezioa",
   "filters.free": "Doan",
