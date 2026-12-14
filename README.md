@@ -33,7 +33,7 @@ Web estática y bilingüe (castellano / euskera) para decidir rápido **qué hac
 - **Vistas de tiempo:** Hoy, Mañana, Fin de semana y Siempre disponible. «Hoy» se agrupa por franjas (mañana, tarde, noche, todo el día), deja las exposiciones en su propia sección y pliega lo que ya ha empezado.
 - **Eventos con antelación:** «Mañana» y «Fin de semana» muestran la agenda completa de esos días, porque KulturKlik publica los eventos con hasta un mes de adelanto.
 - **Filtros y búsqueda:** categorías (música, teatro y danza, cine, exposiciones, festivales, bertsolarismo…), gratis, idioma del evento y distrito. La búsqueda no distingue mayúsculas ni acentos y mira en los dos idiomas.
-- **Barra de filtros cómoda en cualquier pantalla:** en el ordenador, los chips de categoría se arrastran con el ratón o se desplazan con la rueda.
+- **Barra de filtros cómoda en cualquier pantalla:** en el móvil, las categorías se deslizan con el dedo en la fila rápida; en el ordenador, llevan su icono, se arrastran con el ratón o la rueda y tienen flechas a los lados cuando quedan más.
 - **Planes para cualquier día:** la pestaña «Planes» reúne paseos, hoy el **Anillo Verde de Bilbao (GR 228)** completo y en dos etapas, con su trazado en el mapa, distancia, desnivel, cómo llegar a la salida y el GPX oficial, y los **Imprescindibles**: 40 museos, iglesias y edificios de la ciudad, filtrables por categoría, con su sitio en el mapa, cómo llegar y, si tienen elemento en Wikidata, foto de Wikimedia Commons y texto de Wikipedia en castellano y euskera.
 - **Mapa** con Leaflet y OpenStreetMap. A partir de 1024 px, lista y mapa se ven a la vez y están sincronizados.
 - **«Dónde estoy» y «Cerca de mí»:** el punto azul en el mapa y un filtro de 500 m, 1 km o 2 km que pone primero lo que empieza en la próxima hora y, a igual hora, lo más cercano. La ubicación se pide solo al pulsar y se calcula en el navegador: no se guarda ni se envía.
@@ -154,6 +154,7 @@ Las muestras reales que usan los tests están en `pipeline/tests/fixtures/`: las
 │   └─ data/                 # generado por el pipeline (se versiona):
 │       ├─ agenda.json       #   índice ligero de todos los eventos
 │       └─ eventos/<id>.json #   ficha de cada evento, se lee al abrirla
+├─ .github/CODEOWNERS       # todo PR pide la revisión de DeBilbao
 └─ .github/workflows/
     ├─ update.yml            # «Publicar»: tests + publicación en Pages
     ├─ tests.yml             # «Tests»: tests del pipeline en cada PR
@@ -205,7 +206,7 @@ Trucos para probar la web:
 
 - El estado va en la URL: `?lang=eu&vista=finde&cat=musica&gratis=1&q=jazz#/evento/<id>`.
 - Para probar con las fixtures a una hora concreta: `?ahora=2026-12-10T19:45`.
-- El service worker cachea la app: si cambias la lista de ficheros, sube `VERSION` en `site/sw.js`. Para ver cambios al momento, usa una ventana privada o «Update on reload» en las DevTools.
+- El service worker cachea la app: si cambias JS, CSS o la lista de ficheros, sube `VERSION` en `site/sw.js` y todos los `?v=` (lo exige `pipeline/tests/test_versions.py`). Para ver cambios al momento, usa una ventana privada o «Update on reload» en las DevTools.
 
 ## Actualizar la agenda
 
@@ -334,7 +335,7 @@ Cuando cambian `LABEL`, `LOG` y `SUGGESTED` en `scripts/programar-macos.sh`, el 
 
 Hay tres formas sencillas de ayudar:
 
-- **Revisar el euskera.** Las traducciones marcadas con `"_revisar": true` en `site/i18n/eu.json` necesitan que las revise un hablante.
+- **Revisar el euskera.** Las traducciones marcadas con `"_revisar": true` en `site/i18n/eu.json` necesitan que las revise un hablante. Al validar una, quita la marca y deja solo el texto. La lista está en [`SPECS.md`](SPECS.md) §8.
 - **Curar lugares.** El registro de cada actualización lista los lugares sin coordenadas. Para añadir uno a `data/lugares.json`, verifica sus coordenadas en OpenStreetMap (anota el elemento en `osm`) o en GeoBilbao (anota `fuente`, `capa` e `id_geobilbao`), y pon como `alias` el texto exacto con el que aparece en las fuentes (lugar o dirección, en ES y EU). Si no hay un punto claro, mejor dejarlo fuera. `data/geocache.json` lo genera el pipeline: no lo edites a mano.
 - **Avisar de errores** abriendo un issue.
 
@@ -345,7 +346,10 @@ Para cambios de código:
 - **Nada de terceros en tiempo de ejecución:** sin CDNs, Google Fonts, analítica ni cookies. Las excepciones son las teselas de OpenStreetMap y las imágenes de KulturKlik.
 - Los textos de la interfaz van solo en `site/i18n/*.json`, nunca en el código.
 - Las fechas se calculan siempre en Europe/Madrid.
-- Una rama por cambio (`fase-N-<tema>`, `fix/<tema>` o `docs/<tema>`) y un PR que fusiona el usuario; commits en castellano y en imperativo, y los tests tienen que pasar antes de cada commit.
+- Una rama por cambio (`fase-N-<tema>`, `fix/<tema>` o `docs/<tema>`), creada desde `main` actualizado, y un PR hacia `main`. **Todo PR necesita la aprobación de DeBilbao** (CODEOWNERS), que es quien fusiona. Commits en castellano y en imperativo, con tu identidad noreply de GitHub.
+- Los tests (`python3 -m unittest discover -s pipeline/tests`) tienen que pasar antes de cada commit; el workflow «Tests» los repite en cada PR.
+- Si tocas JS o CSS, sube `VERSION` y todos los `?v=`. Si otro PR abierto también los sube, el que se fusione en segundo lugar se pone al día con `main` (merge, no rebase) y sube a un número mayor que los dos. El detalle está en [`AGENTS.md`](AGENTS.md), «Colaboradores».
+- Los textos nuevos en euskera llevan `"_revisar": true` hasta que los revise un hablante.
 - Si tomas una decisión que no estaba en SPECS, anótala en el registro de decisiones (SPECS §12).
 
 ## Documentación del proyecto
@@ -370,6 +374,7 @@ El proyecto se ha desarrollado con agentes de IA siguiendo esas instrucciones:
    - Lugares nuevos de OpenStreetMap, de GeoBilbao y confirmados por el usuario: los eventos de hoy sin ubicación bajaron de 21 a 5.
    - Créditos de las dos fuentes en la web y este README.
 5. **Cierre de la fase 6:** precio, entradas, avisos de aplazado o cancelado, imágenes de KulturKlik y sección propia para las exposiciones en «Hoy».
+6. **Fases 7 y 8 (13 y 14-12-2026):** la capa Eventos de GeoBilbao para ubicar eventos, el nombre «Agenda Botxera», la alerta de datos caducados, la pestaña «Planes» con el Anillo Verde y los Imprescindibles (con fotos y textos de Wikimedia), «Dónde estoy» y «Cerca de mí», una interfaz más ligera y la llegada del primer colaborador.
 
 El registro detallado de cada decisión está en [`SPECS.md`](SPECS.md) §12.
 
@@ -383,6 +388,7 @@ El registro detallado de cada decisión está en [`SPECS.md`](SPECS.md) §12.
   - [Ayuntamiento de Bilbao — Open Data](https://www.bilbao.eus/opendata/es/catalogo/dato-agenda-cultural), [CC BY 3.0 ES](https://creativecommons.org/licenses/by/3.0/es/).
   - La web cita las dos fuentes en el pie y en el mapa.
 - **Paseos (pestaña «Planes»):** [Anillo Verde de Bilbao (GR 228)](https://datos.gob.es/es/catalogo/l01480209-anillo-verde-de-bilbao), del Ayuntamiento de Bilbao — Open Data, [CC BY 3.0 ES](https://creativecommons.org/licenses/by/3.0/es/): trazados GPX y descripciones, importados una vez. La ficha de cada paseo y el mapa de la pestaña lo citan.
+- **Imprescindibles (pestaña «Planes»):** [Lugares de interés turístico](https://datos.gob.es/es/catalogo/l01480209-lugares-de-interes-turistico) del Ayuntamiento de Bilbao — Open Data, [CC BY 3.0 ES](https://creativecommons.org/licenses/by/3.0/es/). Las fichas ampliadas usan datos de [Wikidata](https://www.wikidata.org) (CC0), textos de [Wikipedia](https://es.wikipedia.org) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es)) y fotos de [Wikimedia Commons](https://commons.wikimedia.org), cada una con su autor y su licencia en la ficha.
 - **Mapa:** © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Geocodificación con [Nominatim](https://nominatim.org/), con caché y como máximo una petición por segundo.
 - **Coordenadas de equipamientos municipales:** [GeoBilbao](https://www.geobilbao.eus), el geoportal del Ayuntamiento de Bilbao (capas de bibliotecas y centros municipales), anotadas lugar por lugar en `data/lugares.json`. Su capa Eventos (permisos de uso de la vía pública) ubica algunos eventos de KulturKlik que llegan sin lugar: de ella solo se toman el espacio, sus coordenadas y la hora.
 - **[Leaflet](https://leafletjs.com) 1.9.4:** licencia BSD-2-Clause, en `site/vendor/leaflet/LICENSE`.

@@ -34,7 +34,7 @@ El detalle está en SPECS §2 (fuentes), §3 (normalización) y §4 (arquitectur
 
 ## Reglas de oro
 
-1. **Encargos acotados.** Cada encargo va en su rama y su PR (CLAUDE.md). Al terminar, para, resume y espera al usuario. Cualquier PR necesita la aprobación de @DeBilbao (CODEOWNERS). Nadie fusiona salvo él.
+1. **Encargos acotados.** Cada encargo va en su rama y su PR (CLAUDE.md). Al terminar, para, resume y espera al usuario. Cualquier PR necesita la aprobación de @DeBilbao (CODEOWNERS). Nadie fusiona salvo él. Con más de una persona, mira «Colaboradores».
 2. **Si algo no está en SPECS o es ambiguo, pregunta** antes de decidir. Las decisiones nuevas se anotan en SPECS §12.
 3. **UX primero.** Ante la duda, elige lo que haga la web más rápida, clara y accesible en el móvil.
 4. **Sin dependencias nuevas sin permiso.** El pipeline usa solo la librería estándar de Python. El frontend es HTML, CSS y JS vanilla (módulos ES), sin bundler ni npm. La única excepción aprobada es **Leaflet**, copiado en `site/vendor/`.
@@ -44,6 +44,15 @@ El detalle está en SPECS §2 (fuentes), §3 (normalización) y §4 (arquitectur
 6. **No te hagas pasar por nadie.** No uses el escudo, el logo ni la marca del Ayuntamiento de Bilbao ni del Gobierno Vasco. Cita siempre las dos fuentes con su licencia (KulturKlik, CC BY 4.0; Ayuntamiento, CC BY 3.0 ES) e indica «Web no oficial».
 7. **Sé respetuoso con los servicios externos.** Pide cada feed o página una sola vez por ejecución. Con Nominatim, como máximo 1 petición por segundo y siempre con caché. Usa un `User-Agent` con el nombre del proyecto y la URL del repositorio, **nunca datos personales** (ni emails ni nombres). Excepción: a la API de KulturKlik no se le envía, porque la rechaza (SPECS §12, 13-12-2026).
 8. **No hagas push a `main`, no publiques y no cambies la configuración de GitHub** sin que el usuario lo pida expresamente. No hagas commit de secretos.
+
+## Colaboradores
+
+El repositorio tiene colaboradores con rol Write. Con más de una persona:
+
+- **Todo entra por un PR**, desde una rama del propio repositorio creada desde `main` actualizado (nombres en CLAUDE.md).
+- **Aprueba y fusiona DeBilbao.** CODEOWNERS (`* @DeBilbao`) le pide la revisión en cada PR; la aprobación es `gh pr review N --approve` y la fusión, `gh pr merge N --merge --delete-branch`. El ruleset de `main` debe exigir 1 aprobación de Code Owners y los tests en verde, con DeBilbao como única excepción. **Hoy solo impide borrar `main` y forzar el push** (SPECS §4.6 y §8): hasta que se complete, la regla se cumple por acuerdo.
+- **Dos PR que suben `VERSION` y `?v=`:** el que se fusiona en segundo lugar pone su rama al día con `main` (merge, no rebase), sube `VERSION` y todos los `?v=` a un número mayor que los dos y pasa `test_versions.py`. Los conflictos de SPECS §12 se resuelven igual: se conservan las filas de los dos lados.
+- **Los agentes de los colaboradores siguen las mismas reglas:** no fusionan, no hacen push a `main` y no cambian la configuración de GitHub (regla 8). Cada persona hace commit con su propia identidad noreply de GitHub, nunca con un email personal.
 
 ## Reglas de datos aprendidas
 
