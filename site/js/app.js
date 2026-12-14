@@ -235,7 +235,12 @@ function render() {
   const planes = state.vista === 'planes';
   document.body.classList.toggle('is-planes', planes);
   els.planFilters.hidden = !planes;
-  if (!planes) els.planCats.hidden = true;
+  if (!planes) {
+    // Sus chips no se quedan en el DOM de las vistas de eventos; renderPlanes() los vuelve a pintar.
+    els.planFilters.replaceChildren();
+    els.planCats.replaceChildren();
+    els.planCats.hidden = true;
+  }
   if (planes) {
     renderPlanes();
     return;
@@ -245,6 +250,9 @@ function render() {
   const view = buildView(events, state, now.date, now.time, state.lang, nearParam());
   renderList(els.list, view, state, anchorInArea() ? distanceTo : null);
   renderResults(els.results, view.total, state, Boolean(view.near));
+  // El mapa antes que los controles: si algo falla después, no se queda con la vista anterior.
+  mapItems = mapEvents(view, now.date);
+  syncMap();
   syncFilterControls(document, state, categoryCounts(view.candidates, state, view.near), { radius: nearRadius, busy: locateBusy && nearRadius > 0 });
   quickRow?.updateFades();
   const active = activeFilterCount();
@@ -253,8 +261,6 @@ function render() {
   els.sheetShow.textContent = t(view.total === 1 ? 'filters.show.one' : 'filters.show.other', { n: view.total });
   if (els.search.value !== state.q && document.activeElement !== els.search) els.search.value = state.q;
   els.searchClear.hidden = !els.search.value;
-  mapItems = mapEvents(view, now.date);
-  syncMap();
 }
 
 // ---------- Planes ----------
