@@ -34,7 +34,7 @@ El detalle está en SPECS §2 (fuentes), §3 (normalización) y §4 (arquitectur
 
 ## Reglas de oro
 
-1. **Encargos acotados.** Cada encargo va en su rama y su PR (CLAUDE.md). Al terminar, para, resume y espera al usuario.
+1. **Encargos acotados.** Cada encargo va en su rama y su PR (CLAUDE.md). Al terminar, para, resume y espera al usuario. Cualquier PR necesita la aprobación de @DeBilbao (CODEOWNERS). Nadie fusiona salvo él.
 2. **Si algo no está en SPECS o es ambiguo, pregunta** antes de decidir. Las decisiones nuevas se anotan en SPECS §12.
 3. **UX primero.** Ante la duda, elige lo que haga la web más rápida, clara y accesible en el móvil.
 4. **Sin dependencias nuevas sin permiso.** El pipeline usa solo la librería estándar de Python. El frontend es HTML, CSS y JS vanilla (módulos ES), sin bundler ni npm. La única excepción aprobada es **Leaflet**, copiado en `site/vendor/`.
