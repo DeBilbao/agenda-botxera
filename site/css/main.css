@@ -1026,12 +1026,10 @@ body.is-map-mode {
 
 .cards {
   display: grid;
+  gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
 }
 
 .card {
@@ -1040,11 +1038,11 @@ body.is-map-mode {
   grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
   padding: 1.125rem 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
-.card + .card { border-top: 1px solid var(--border); }
-.card:first-child { border-top-left-radius: inherit; border-top-right-radius: inherit; }
-.card:last-child { border-bottom-left-radius: inherit; border-bottom-right-radius: inherit; }
 .card:hover, .card--hl { background: color-mix(in srgb, var(--cat) 6%, var(--surface)); }
 .card--hl { box-shadow: inset 0.25rem 0 var(--cat); }
 .card:has(.card__link:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -1576,7 +1574,9 @@ dialog::backdrop { background: var(--backdrop); }
     height: auto;
     padding: 0;
     margin-inline: auto;
-    background: none;
+    /* Desvanece el dibujo de la ría antes de que llegue a los textos. */
+    background: var(--surface);
+    box-shadow: 0 0 0.75rem 0.5rem var(--surface);
     border: 0;
   }
 

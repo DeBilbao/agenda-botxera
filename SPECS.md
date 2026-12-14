@@ -647,8 +647,9 @@ Salvaguardas: si las coordenadas de Wikidata (P625) quedan a más de 300 m de la
 
 ### 5.4 Tarjeta de evento
 
+- Cada tarjeta tiene su propio borde y se separa de la siguiente por 0,75 rem (12 px con el tamaño de letra predeterminado).
 - Una franja o acento con el color de la categoría y su icono.
-- La **hora destacada**, o «Horario variable» si no hay hora.
+- La **hora destacada**, o «Horario variable» si no hay hora. Si la fecha acaba con la misma hora, se muestra solo la fecha junto a la hora destacada. Se conservan los horarios con varios pases y el texto íntegro en la ficha.
 - El título, con un máximo de 3 líneas y elipsis.
 - El lugar y el distrito, o «Varios lugares» (icono de ruta), o la marca «Sin ubicación en el mapa».
 - **Distancia** (fase 8): con la posición conocida («Dónde estoy» o «Cerca de mí») y coordenadas, al final de la línea del lugar y en negrita («Teatro Arriaga · Ibaiondo · **350 m**»), con «Distancia:» solo para lectores de pantalla. Formato propio en `geo.js`: por debajo de 1 km, múltiplos de 50 m (nunca «0 m»); desde 1 km, un decimal con coma («1,2 km»); desde 10 km, sin decimales. La ficha la muestra también junto al lugar.
@@ -707,7 +708,7 @@ Salvaguardas: si las coordenadas de Wikidata (P625) quedan a más de 300 m de la
 - **Estilo «botxero»:** rojo La Salve `#C0141B` como color principal (oscuro `#FF7A70`), fondo gris neutro y rojo oscuro `#8F0F14` para títulos de sección y «gratis». No hay verde dominante. El detalle está en §12, 10-12-2026.
 - **Tipografía:** Big Shoulders Display 800 (OFL), alojada en `site/fonts/`, para la marca, los títulos de sección y las horas. El resto usa las fuentes del sistema. **Nada de Google Fonts ni CDNs.**
 - **Logo** propio (el botxo en un círculo) y skyline de la ría como dibujo propio.
-- **Cabecera y pie.** Ambos muestran el nombre y el lema, y comparten la panorámica de la ría (`#ria`) al 25 % de opacidad con los bordes difuminados. En la cabecera ocupa todo el ancho en móvil y se ancla a la derecha desde tablet. En el pie ocupa todo el ancho de la ventana.
+- **Cabecera y pie.** Ambos muestran el nombre y el lema, y comparten la panorámica de la ría (`#ria`) al 25 % de opacidad con los bordes difuminados. En la cabecera ocupa todo el ancho en móvil y se ancla a la derecha desde tablet. En el pie ocupa todo el ancho de la ventana. Desde tablet, las pestañas tienen un fondo opaco de bordes difuminados para que el dibujo no dificulte la lectura.
 - **No se usan el escudo, el logo ni la marca del Ayuntamiento ni del Gobierno Vasco.**
 - **Pie:** «Datos: Ayuntamiento de Bilbao — Open Data (CC BY 3.0 ES) · KulturKlik — Gobierno Vasco (CC BY 4.0)», con enlace a cada catálogo y a cada licencia, y el aviso «Web no oficial, sin relación con el Ayuntamiento de Bilbao ni con el Gobierno Vasco».
 - **Mapa:** atribución con OSM y las dos fuentes abreviadas (§4.5).
@@ -1039,3 +1040,4 @@ Ideas que no están en el plan (§7) ni en los pendientes (§8):
 | 2026-12-14 | **Misma panorámica en la cabecera y el pie.** Ambos usan el dibujo de la ría con una opacidad del 25 % en los dos temas. Los textos y los enlaces del pie conservan su contraste. |
 | 2026-12-14 | **Bordes de la panorámica.** La ría se desvanece en los cuatro bordes de la cabecera y el pie. El fondo del pie cambia gradualmente del color de la página al de la superficie. |
 | 2026-12-14 | **Integración con los Imprescindibles (v23).** Se conserva «Planes» / «Planak» porque la pestaña reúne paseos y lugares de interés. «Paseos» sigue como filtro de tipo. En pantallas pequeñas los tipos y las categorías se ajustan a varias líneas para que se lean completos. Los botones de tema, idioma y lista/mapa conservan al menos 44 × 44 px incluso a 320 px de ancho. |
+| 2026-12-14 | **Revisión de la interfaz (v24).** A petición del usuario, vuelven las tarjetas independientes con 12 px de separación. En la lista se omite la hora repetida al final de la fecha. Las pestañas superiores llevan un fondo opaco para mantener el contraste. Sin geolocalización se omiten los controles de «Cerca de mí» sin insertar el texto «null». |

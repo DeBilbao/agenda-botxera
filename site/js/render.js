@@ -1,16 +1,22 @@
 // Pintado de la lista, las tarjetas, los filtros y los estados (SPECS §5.2–5.4, §5.7).
 
-import { h, icon, clear } from './dom.js?v=23';
-import { t, plural, pick } from './i18n.js?v=23';
-import { formatLong, formatUntil, capitalize } from './dates.js?v=23';
-import { CATEGORIES, QUICK_ORDER, EVENT_LANGS, dayTimes } from './filters.js?v=23';
-import { hasFilters } from './state.js?v=23';
-import { formatDistance } from './geo.js?v=23';
+import { h, icon, clear, append } from './dom.js?v=24';
+import { t, plural, pick } from './i18n.js?v=24';
+import { formatLong, formatUntil, capitalize } from './dates.js?v=24';
+import { CATEGORIES, QUICK_ORDER, EVENT_LANGS, dayTimes } from './filters.js?v=24';
+import { hasFilters } from './state.js?v=24';
+import { formatDistance } from './geo.js?v=24';
 
 export const NEAR_RADII = [500, 1000, 2000];
 export const NEAR_DEFAULT = 1000;
 
 // ---------- Tarjeta ----------
+
+// Solo se omite la hora repetida al final de una fecha. Los horarios con varios pases se conservan.
+function timeNote(text, time) {
+  const match = text?.match(/^([^:]+)[,:]\s*(\d{1,2}:\d{2})\s*$/);
+  return match && match[2].padStart(5, '0') === time ? match[1] : text;
+}
 
 function cardTime(event, day) {
   const { times, exact } = dayTimes(event, day);
@@ -20,7 +26,8 @@ function cardTime(event, day) {
   const main = event.hora_fin && !event.horas_dia
     ? [h('span', {}, `${times[0]}–${event.hora_fin}`)]
     : times.map((time) => h('span', {}, time));
-  return h('p', { class: 'card__time' }, h('time', {}, main), exact ? null : h('span', { class: 'card__time-note' }, event.hora_texto));
+  const note = exact ? null : timeNote(event.hora_texto, times[0]);
+  return h('p', { class: 'card__time' }, h('time', {}, main), note ? h('span', { class: 'card__time-note' }, note) : null);
 }
 
 // Precio breve para la tarjeta: solo un importe en euros corto («15 €», «15 / 18 €»).
@@ -188,25 +195,25 @@ function nearGroup(name) {
 // Panel completo de filtros.
 export function renderFilterPanel(container, districtList, { geo = false } = {}) {
   clear(container);
-  container.append(
+  append(container, [
     geo ? nearGroup(`near-${container.id}`) : null,
     group(t('filters.category'), CATEGORIES.map(categoryChip)),
     group(t('filters.price'), [chip({ name: 'gratis', value: '1', label: t('filters.free') })]),
     group(t('filters.language'), EVENT_LANGS.map((l) => chip({ name: 'idioma', value: l, label: t(`idioma.${l}`) }))),
     districtList.length ? group(t('filters.district'), districtList.map((d) => chip({ name: 'distrito', value: d, label: d }))) : null,
-  );
+  ]);
 }
 
 // Fila de filtros rápidos.
 // El chip «Cerca de mí» es un botón (puede pedir permiso), no una casilla.
 export function renderQuickFilters(container, { geo = false } = {}) {
   clear(container);
-  container.append(
+  append(container, [
     geo ? h('button', { class: 'chip chip--near', type: 'button', 'data-action': 'near-toggle', 'aria-pressed': 'false' },
       icon('i-locate', 'icon icon--sm'), h('span', { class: 'chip__label' }, t('near.chip'))) : null,
     chip({ name: 'gratis', value: '1', label: t('filters.free') }),
     ...QUICK_ORDER.map(categoryChip),
-  );
+  ]);
 }
 
 // Sincroniza todos los controles de filtro con el estado sin repintarlos.
