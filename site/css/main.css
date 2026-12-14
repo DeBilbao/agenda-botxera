@@ -1638,7 +1638,12 @@ dialog::backdrop { background: var(--backdrop); }
 /* ---------- Escritorio (≥ 64em / 1024 px) ---------- */
 
 @media (min-width: 64em) {
-  :root { scroll-padding-top: calc(var(--topbar-h) + var(--filterbar-h) + 3rem); }
+  /* Valores de reserva hasta que app.js mide las barras: sin ellos, las reglas que los usan no valen. */
+  :root {
+    --topbar-h: 4.5rem;
+    --filterbar-h: 4.75rem;
+    scroll-padding-top: calc(var(--topbar-h) + var(--filterbar-h) + 3rem);
+  }
 
   .layout {
     container-type: inline-size;
@@ -1680,6 +1685,11 @@ dialog::backdrop { background: var(--backdrop); }
     display: inline-grid;
     color: var(--primary);
   }
+  /* Con el foco del teclado, la flecha no desaparece al llegar al borde (el foco
+     se iría al principio de la página): se queda atenuada. */
+  .quickbar .icon-button:focus-visible { display: inline-grid; }
+  .quickbar__prev:focus-visible:not(:has(+ [data-more-start])),
+  #quick-filters:not([data-more-end]) + .quickbar__next:focus-visible { opacity: 0.4; }
   .quickbar__prev { grid-area: 1 / 1; }
   .quickbar__next { grid-area: 1 / 3; }
   .quickbar__prev .icon { transform: rotate(90deg); }
