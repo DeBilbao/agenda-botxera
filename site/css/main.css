@@ -924,14 +924,11 @@ button.chip { font: inherit; font-size: 0.9375rem; font-weight: 500; }
 .popup__cat { display: inline-flex; align-items: center; gap: 0.25rem; color: var(--cat); font-size: 0.75rem; font-weight: 700; }
 .popup__title { font-weight: 600; }
 
-/* Se atenúa solo el mapa base, sin alterar los marcadores ni los recorridos. */
-.leaflet-tile-pane { filter: saturate(0.35); }
-
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .leaflet-tile-pane { filter: brightness(0.72) contrast(1.15) saturate(0.35); }
+  :root:not([data-theme="light"]) .leaflet-tile-pane { filter: brightness(0.72) contrast(1.15) saturate(0.85); }
 }
 
-:root[data-theme="dark"] .leaflet-tile-pane { filter: brightness(0.72) contrast(1.15) saturate(0.35); }
+:root[data-theme="dark"] .leaflet-tile-pane { filter: brightness(0.72) contrast(1.15) saturate(0.85); }
 
 /* Modo mapa en móvil y tablet: el mapa ocupa el resto de la pantalla */
 body.is-map-mode {
