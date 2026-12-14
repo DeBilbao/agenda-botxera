@@ -18,8 +18,8 @@
   "tab.manana.short": "Mañana",
   "tab.finde.short": "Finde",
   "tab.siempre.short": "Siempre",
-  "tab.planes": "Planes",
-  "tab.planes.short": "Planes",
+  "tab.planes": "Rutas",
+  "tab.planes.short": "Rutas",
 
   "status.updated": "Datos del {fecha}, {hora}",
   "status.stale": "Ojo: estos datos son del {fecha}. Puede que falten eventos de hoy.",
@@ -134,7 +134,7 @@
   "detail.copied": "Enlace copiado",
   "detail.copyFail": "No se ha podido copiar el enlace",
 
-  "plan.filters.label": "Tipos de plan",
+  "plan.filters.label": "Tipos de ruta",
   "plan.type.paseo": "Paseos",
   "plan.kind.paseo": "Paseo",
   "plan.circular": "Circular",
@@ -150,9 +150,9 @@
   "plan.directions": "Cómo llegar a la salida",
   "plan.gpx": "Descargar GPX",
   "plan.dataSheet": "ficha de datos",
-  "plan.notFound": "No encontramos este plan.",
-  "plan.loadError": "No se han podido cargar los planes.",
-  "plan.mapLabel": "Mapa de los planes",
+  "plan.notFound": "No encontramos esta ruta.",
+  "plan.loadError": "No se han podido cargar las rutas.",
+  "plan.mapLabel": "Mapa de las rutas",
 
   "locate.button": "Dónde estoy",
   "locate.searching": "Buscando dónde estás…",

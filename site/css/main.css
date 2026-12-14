@@ -290,7 +290,7 @@ html { -webkit-tap-highlight-color: transparent; }
 }
 
 /* Skyline de la ría: fondo muy tenue de la cabecera en todos los tamaños (a todo el ancho en el
-   móvil; desde tablet, con el alto de la cabecera y anclado a la derecha) y, desde tablet, en el pie */
+   móvil; desde tablet, con el alto de la cabecera y anclado a la derecha) y panorámica del pie */
 .skyline {
   display: block;
   fill: none;
@@ -1261,21 +1261,43 @@ body.is-map-mode {
 /* ---------- Pie ---------- */
 
 .footer {
-  padding: 1.5rem var(--space);
-  border-top: 1px solid var(--border);
+  background: var(--surface);
   color: var(--muted);
   font-size: 0.8125rem;
   text-align: center;
 }
 
-.footer a { color: inherit; }
+/* En pantallas estrechas se encuadra el tramo central sin deformar la ría. */
+.footer__sky {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1440 / 174;
+  min-height: 6rem;
+  background: var(--bg);
+  color: var(--primary);
+}
+
+.footer__inner {
+  display: grid;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1rem var(--space) 1.75rem;
+}
+
+.footer__brand { display: grid; gap: 0.25rem; }
+.footer__credits { display: grid; gap: 0.625rem; text-wrap: pretty; }
+.footer__sources {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.375rem 1rem;
+  color: var(--text);
+}
+
+.footer__sources > :first-child { font-weight: 650; }
+.footer a { color: inherit; text-decoration-color: var(--border); }
+.footer a:hover, .footer a:focus-visible { color: var(--primary); text-decoration-color: currentColor; }
 .footer a[rel~="license"] { white-space: nowrap; }
-
-/* Nombre y lema: una línea discreta sobre las fuentes */
-.footer__brand { margin-bottom: 0.5rem; }
-.footer__brand strong { color: var(--text); font-weight: 700; }
-
-.footer__sky { display: none; }
 
 /* ---------- Diálogos ---------- */
 
@@ -1532,27 +1554,7 @@ dialog::backdrop { background: var(--backdrop); }
 
   .brand__tagline { font-size: 0.8125rem; }
 
-  .footer {
-    display: grid;
-    gap: 0.75rem;
-    padding-bottom: 0;
-    text-align: left;
-  }
-
-  .footer__brand { margin-bottom: 0; }
-
-  .footer__sky {
-    display: block;
-    width: 100%;
-    max-width: 44rem;
-    height: auto;
-    aspect-ratio: 1200 / 170;
-    margin: 0 auto;
-    color: var(--primary);
-    opacity: 0.55;
-    --sky-stroke: 3;
-    --sky-accent: var(--primary);
-  }
+  .footer__sources { flex-flow: row wrap; }
 
   .tabs {
     position: static;
@@ -1696,18 +1698,13 @@ dialog::backdrop { background: var(--backdrop); }
   .is-planes .map-panel__bar { display: none; }
   .is-planes .map-panel { padding-top: 1rem; }
 
-  .footer {
-    grid-template-columns: 1fr minmax(0, 38rem);
-    align-items: end;
-    gap: 2rem;
-    padding: 1rem 1.5rem 0;
+  .footer__inner {
+    grid-template-columns: auto 1fr;
+    padding: 1rem clamp(1.5rem, 3vw, 4rem) 2rem;
+    text-align: left;
   }
-
-  .footer p { padding-bottom: 1.25rem; }
-  .footer__sky { margin: 0; grid-column: 1; grid-row: 1 / span 2; }
-  .footer p { grid-column: 2; }
-  .footer .footer__brand { padding-bottom: 0; align-self: end; }
-  .footer { row-gap: 0.5rem; }
+  .footer__credits { gap: 0.25rem; text-align: right; }
+  .footer__sources { justify-content: flex-end; }
 }
 
 /* Aviso de arranque fallido (js/boot.js) */
