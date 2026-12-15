@@ -1459,6 +1459,24 @@ dialog::backdrop { background: var(--backdrop); }
 /* Foto de Commons de un Imprescindible: width y height reales en el HTML (sin saltos al cargar). */
 .detail__photo { display: grid; gap: 0.375rem; }
 .detail__photo img { height: auto; }
+/* Más fotos propias: una fila deslizable, con el mismo alto (sin saltos: width y height reales). */
+.detail__gallery {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  padding-bottom: 0.25rem;
+  border-radius: var(--radius);
+}
+.detail__photo .detail__gallery-item {
+  flex: 0 0 auto;
+  width: auto;
+  height: 8rem;
+  max-height: none;
+  object-fit: cover;
+  scroll-snap-align: start;
+}
 .detail__status { margin: 0; }
 .detail__status--error {
   display: grid;

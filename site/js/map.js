@@ -1,11 +1,11 @@
 // Mapa con Leaflet (SPECS §4.5). Se carga de forma diferida: solo cuando se
 // muestra el mapa o una ficha con coordenadas.
 
-import { h, icon } from './dom.js?v=32';
-import { t, pick, plural } from './i18n.js?v=32';
+import { h, icon } from './dom.js?v=33';
+import { t, pick, plural } from './i18n.js?v=33';
 
-const LEAFLET_JS = 'vendor/leaflet/leaflet.js?v=32';
-const LEAFLET_CSS = 'vendor/leaflet/leaflet.css?v=32';
+const LEAFLET_JS = 'vendor/leaflet/leaflet.js?v=33';
+const LEAFLET_CSS = 'vendor/leaflet/leaflet.css?v=33';
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const BILBAO = [43.2603, -2.9334];
 
@@ -41,7 +41,7 @@ function attribution() {
     + ` <a href="https://opendata.euskadi.eus/catalogo/-/kulturklik-agenda-cultural/" ${EXT}>${t('map.sourceKulturklik')}</a> (${nowrap(t('footer.licenseKulturklik'))})`;
 }
 
-// Solo las teselas: para el minimapa de un lugar propio, cuyos datos se citan en la ficha.
+// Solo las teselas: para los lugares propios, cuyos datos (selección y OSM) se citan en su ficha.
 function tilesAttribution() {
   return `<a href="https://www.openstreetmap.org/copyright" ${EXT}>${t('map.attribution')}</a>`;
 }
@@ -238,13 +238,20 @@ export async function createMainMap(container, { onHighlight, onLocate = null })
   let routesKey = '';
   let partsOf = () => [];
   let mode = 'eventos';
+  // ¿Hay en el mapa algún plan del Ayuntamiento (Imprescindibles del RDF o paseos)? Si solo hay
+  // lugares propios («Comer y beber»), se cita solo OSM; sus fichas citan su selección y OSM.
+  let cityPlans = true;
+
+  function refreshAttribution() {
+    map.attributionControl.removeAttribution(currentAttribution);
+    currentAttribution = mode !== 'planes' ? attribution() : cityPlans ? planAttribution(PLAN_SOURCE) : tilesAttribution();
+    map.attributionControl.addAttribution(currentAttribution);
+  }
 
   function setMode(next) {
     if (next === mode) return;
     mode = next;
-    map.attributionControl.removeAttribution(currentAttribution);
-    currentAttribution = mode === 'planes' ? planAttribution(PLAN_SOURCE) : attribution();
-    map.attributionControl.addAttribution(currentAttribution);
+    refreshAttribution();
   }
 
   function showRoutes(drawn, { parts, onOpen } = {}) {
@@ -254,6 +261,11 @@ export async function createMainMap(container, { onHighlight, onLocate = null })
     routes.clearLayers();
     lines = new Map();
     partsOf = parts || (() => []);
+    const fromCity = !drawn?.length || drawn.some((plan) => plan.fuente_url);
+    if (fromCity !== cityPlans) {
+      cityPlans = fromCity;
+      refreshAttribution();
+    }
     if (!drawn?.length) return;
     const bounds = L.latLngBounds([]);
     let routeIndex = 0;
@@ -324,9 +336,7 @@ export async function createMainMap(container, { onHighlight, onLocate = null })
       locate.button.setAttribute('aria-label', t('locate.button'));
       locate.button.title = t('locate.button');
     }
-    map.attributionControl.removeAttribution(currentAttribution);
-    currentAttribution = mode === 'planes' ? planAttribution(PLAN_SOURCE) : attribution();
-    map.attributionControl.addAttribution(currentAttribution);
+    refreshAttribution();
     // null y no '': '' es la clave de «nada que dibujar», y con ella update([]) y
     // showRoutes(null) saldrían sin limpiar los marcadores que siguen en el mapa.
     lastKey = null;

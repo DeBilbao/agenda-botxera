@@ -38,8 +38,9 @@ import importar_imprescindibles as imp  # noqa: E402
 import wikimedia  # noqa: E402
 from sources import SourceError, read_source  # noqa: E402
 
-KEY_ORDER = ("id", "rdf", "titulo", "categoria", "direccion", "lugar", "coords", "coords_origen", "osm", "osm_distancia_m",
-             "qid", "foto", "web", "horario", "nota", "nota_eu", "fuente_incidencia")
+KEY_ORDER = ("id", "rdf", "titulo", "categoria", "direccion", "direccion_origen", "lugar", "coords", "coords_origen", "osm",
+             "osm_distancia_m", "qid", "foto", "web", "horario", "telefono", "cocina", "terraza", "accesible", "nota",
+             "nota_eu", "fotos_propias", "fuente_incidencia")
 ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 
@@ -68,14 +69,21 @@ def clean_entry(raw: dict) -> dict:
             entry["coords"] = coords
         if str(raw.get("coords_origen") or "").strip():
             entry["coords_origen"] = str(raw["coords_origen"]).strip()
-        for key in ("web", "horario"):
+        for key in ("direccion_origen", "horario", "telefono", "accesible"):
             if str(raw.get(key) or "").strip():
                 entry[key] = str(raw[key]).strip()
+        if isinstance(raw.get("cocina"), list) and raw["cocina"]:
+            entry["cocina"] = [str(c) for c in raw["cocina"]]
+        if raw.get("terraza") is True:
+            entry["terraza"] = True
         if isinstance(raw.get("fuente_incidencia"), int):
             entry["fuente_incidencia"] = raw["fuente_incidencia"]
-    for key in ("nota", "nota_eu"):
+    for key in ("nota", "nota_eu", "web"):
         if str(raw.get(key) or "").strip():
             entry[key] = str(raw[key]).strip()
+    # Fotos de DeBilbao (de la cola): el formulario no las edita, solo las conserva.
+    if isinstance(raw.get("fotos_propias"), list) and raw["fotos_propias"]:
+        entry["fotos_propias"] = raw["fotos_propias"]
     if str(raw.get("lugar") or "").strip():
         entry["lugar"] = str(raw["lugar"]).strip()
     if str(raw.get("osm") or "").strip():
@@ -188,7 +196,7 @@ class Editor:
         result["guardado"] = str(self.selection_path)
         if publish:
             if fichas is not None:
-                imp.write_wikimedia(fichas, photos, self.fichas_dir, self.fotos_dir)
+                imp.write_wikimedia(fichas, photos, self.fichas_dir, self.fotos_dir, keep=imp.own_photo_files(data))
                 result["fichas"] = {pid: ficha_preview(f) for pid, f in fichas.items()}
             self.out_path.write_text(imp.serialize(data), encoding="utf-8")
             result["importado"] = str(self.out_path)

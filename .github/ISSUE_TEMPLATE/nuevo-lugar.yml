@@ -1,12 +1,23 @@
 name: Nuevo lugar
-description: Apunta un lugar para «Planes». Lo procesa el Mac en su siguiente pasada (docs/cola-lugares.md).
+description: Apunta, cambia o quita un lugar de «Planes». Lo procesa el Mac en su siguiente pasada (docs/cola-lugares.md).
 title: "Lugar: "
 labels: ["lugar-nuevo"]
 body:
   - type: markdown
     attributes:
       value: |
-        Solo se procesan las incidencias de DeBilbao. De Google y de Apple solo se toma el punto (y el nombre, como pista); el resto sale de OpenStreetMap y Wikimedia. Escribe el nombre en el título si quieres que se vea así.
+        Solo se procesan las incidencias de DeBilbao, y solo su texto: los comentarios no se leen. De Google y de Apple solo se toma el punto (y el nombre, como pista); el resto sale de OpenStreetMap y Wikimedia. Escribe el nombre en el título si quieres que se vea así.
+        Para cambiar un lugar que ya está, pega su enlace y rellena solo lo que cambie: lo que dejes vacío no se borra.
+  - type: dropdown
+    id: accion
+    attributes:
+      label: Qué hacer
+      options:
+        - Añadir o actualizar
+        - Quitar
+      default: 0
+    validations:
+      required: true
   - type: input
     id: enlace
     attributes:
@@ -19,11 +30,12 @@ body:
     id: enlaces
     attributes:
       label: Otros enlaces
-      description: Opcional. Web oficial (https), artículo de Wikipedia o elemento de Wikidata, uno por línea.
+      description: Opcional. Web oficial (https), artículo de Wikipedia o elemento de Wikidata, uno por línea. La web que pegues aquí manda sobre la de OpenStreetMap.
   - type: dropdown
     id: categoria
     attributes:
       label: Categoría
+      description: Hace falta para añadir; al cambiar o quitar, opcional.
       options:
         - Bar
         - Restaurante
@@ -31,8 +43,6 @@ body:
         - Museo
         - Iglesia
         - Arquitectura
-    validations:
-      required: true
   - type: textarea
     id: nota
     attributes:
@@ -43,3 +53,8 @@ body:
     attributes:
       label: Por qué ir, en euskera
       description: Opcional. Sin ella, en euskera se ve la nota en castellano.
+  - type: textarea
+    id: fotos
+    attributes:
+      label: Fotos
+      description: Opcional, como mucho 3. Fotos tuyas, sin personas reconocibles. Se publican sin la ubicación GPS (CC BY 4.0, «Agenda Botxera»). Al cambiar un lugar, las nuevas sustituyen a las de antes.
