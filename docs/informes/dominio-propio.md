@@ -1,6 +1,9 @@
 # Dominio propio: agendabotxera.eus
 
-**Fecha:** 15-12-2026. **Estado:** preparado. El puente de mudanza va en el PR «Prepara la mudanza a agendabotxera.eus (puente)». Los pasos manuales M0 a M9 están sin hacer. Las URL nuevas van en un segundo PR, después de M6.
+**Fecha:** 15-12-2026. **Estado:** en curso.
+
+- **Hecho el 15-12-2026:** M0 a M2 (sin sitio de usuario, dominio verificado en la cuenta, DNS creado), M3 (PR #38, el puente, fusionado) y M5 (dominio puesto en Pages, «DNS check successful»). **No se esperaron las 2-4 semanas de M4** porque la web aún no tenía usuarios (decisión de DeBilbao).
+- **Pendiente:** el certificado HTTPS de GitHub y «Enforce HTTPS» (M5.3 y M5.4), el resto de M6 y M7 a M9. Las URL nuevas van en el PR de la parte 2, «Publica la web en agendabotxera.eus», que solo se fusiona con el certificado emitido y «Enforce HTTPS» marcado.
 
 ## 1. Qué cambia
 
@@ -130,6 +133,8 @@ curl -s https://agendabotxera.eus/data/agenda.json | head -c 200
 Después, en el navegador, abre la **dirección vieja** en Safari del Mac y en el iPhone. Tiene que acabar en `agendabotxera.eus`, con el mismo idioma y tema, y con el aviso de mudanza.
 
 - **Si `debilbao.github.io/agenda-botxera/` no redirige** (da 200 o 404), para y avisa antes de seguir. El puente no hará nada y habrá que buscar otra salida.
+
+**Ya comprobado (15-12-2026):** `https://debilbao.github.io/agenda-botxera/` responde con un **301** y conserva la consulta (`?lang=eu`). Mientras no hay certificado, la redirección va a `http://agendabotxera.eus/`; cuando se marque «Enforce HTTPS», irá a `https://`. En ese rato el puente no muda a nadie, porque su comprobación del destino va por `https://`.
 
 **M7. Fusionar el PR de la parte 2**, que se prepara después de M6, y esperar a «Publicar». Luego, **Actions → Comprobar datos publicados → Run workflow**, sin URL, y comprobar que sale en verde.
 

@@ -2,9 +2,9 @@
 
 Web estática y bilingüe (castellano / euskera) para decidir rápido **qué hacer hoy, mañana o el fin de semana en Bilbao**. Reúne la agenda cultural de **KulturKlik** (Open Data Euskadi, del Gobierno Vasco), que publica los eventos con un mes de antelación, y la **agenda municipal del Ayuntamiento de Bilbao** (Open Data), que aporta la oferta permanente y los programas municipales. Se usa cómodamente en el móvil, la tablet y el ordenador.
 
-**Web:** <https://debilbao.github.io/agenda-botxera/>
+**Web:** <https://agendabotxera.eus/>
 
-[![Agenda Botxera en el ordenador: lista de eventos de hoy a la izquierda, barra de filtros arriba y mapa de Bilbao con los eventos a la derecha](docs/captura.png)](https://debilbao.github.io/agenda-botxera/)
+[![Agenda Botxera en el ordenador: lista de eventos de hoy a la izquierda, barra de filtros arriba y mapa de Bilbao con los eventos a la derecha](docs/captura.png)](https://agendabotxera.eus/)
 
 > Web no oficial, sin relación con el Ayuntamiento de Bilbao ni con el Gobierno Vasco. Datos: [KulturKlik — Gobierno Vasco](https://opendata.euskadi.eus/catalogo/-/kulturklik-agenda-cultural/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es)) y [Ayuntamiento de Bilbao — Open Data](https://www.bilbao.eus/opendata/es/catalogo/dato-agenda-cultural) ([CC BY 3.0 ES](https://creativecommons.org/licenses/by/3.0/es/)).
 
@@ -281,11 +281,13 @@ En una cuenta gratuita de GitHub, Pages solo funciona con repositorios **públic
 1. **Repositorio.** Crea un repositorio **público** y sube el código a `main`.
 2. **Activar Pages.** En **Settings → Pages → Build and deployment → Source**, elige «GitHub Actions». No hay que elegir rama.
 3. **Permisos de Actions.** En **Settings → Actions → General**, comprueba que Actions está permitido. El workflow declara sus propios permisos (`pages: write` e `id-token: write`).
-4. **URL pública.** Cambia la URL en `site/index.html` (los `hreflang`, `og:url` y `og:image`), en `SITE_URL` de `scripts/actualizar.sh` y en el `User-Agent` de `pipeline/sources.py`.
+4. **URL pública.** Cambia la URL en `site/index.html` (los `hreflang`, `og:url` y `og:image`), `site/robots.txt`, `site/sitemap.xml`, `pipeline/health.py`, `.github/workflows/salud.yml` y `scripts/actualizar.sh`. En un fork, cambia también la URL del repositorio en el `User-Agent` de `pipeline/sources.py` y `pipeline/tools/wikimedia.py`.
 5. **Primera ejecución.** Ve a **Actions → Publicar → Run workflow** (rama `main`). Al terminar, el job `deploy` muestra la URL de la web.
 6. **Datos.** Programa la actualización en un Mac con `scripts/programar-macos.sh` (ver [Automática, en un Mac](#automática-en-un-mac)), o ejecuta `scripts/actualizar.sh` cada día.
 
 ### Si se renombra el repositorio
+
+Con [dominio propio](#dominio-propio), renombrar el repositorio **ya no cambia la URL pública** de la web: solo cambia la dirección de `debilbao.github.io`, y la vieja deja de redirigir al dominio. Lo que sigue es cómo se hizo antes de tenerlo.
 
 La URL de Pages depende del nombre del repo (`https://<usuario>.github.io/<repo>/`) y **no se redirige**: la antigua da 404. El repo se llamó `bilbao-agenda-claude` y luego `bilbao-agenda` (web en `https://debilbao.github.io/bilbao-agenda/`); hoy es `agenda-botxera`. El último cambio se hizo así:
 
@@ -324,12 +326,19 @@ Cuando cambian `LABEL`, `LOG` y `SUGGESTED` en `scripts/programar-macos.sh`, el 
    ```
 5. Comprueba que solo queda la nueva: `launchctl list | grep debilbao`, `ls ~/Library/LaunchAgents | grep debilbao` y `ls ~/Library/Logs | grep -i agenda`.
 
-### Dominio propio (opcional)
+### Dominio propio
 
-1. En **Settings → Pages → Custom domain**, escribe tu dominio (por ejemplo, `agenda.example.org`) y guarda.
-2. En tu proveedor de DNS, crea un registro `CNAME` de ese subdominio apuntando a `debilbao.github.io`. Para un dominio raíz, usa los registros `A`/`AAAA` que indica la [documentación de GitHub](https://docs.github.com/pages/configuring-a-custom-domain-for-your-github-pages-site).
-3. Cuando GitHub verifique el dominio, activa **Enforce HTTPS**.
-4. Cambia la URL pública en los mismos ficheros que en el paso 4 de la guía.
+La web se sirve en **<https://agendabotxera.eus/>** con GitHub Pages:
+
+- **Dominio verificado** en la cuenta de GitHub (registro `TXT`), para que nadie más pueda usarlo en Pages.
+- **DNS:** registros `A` y `AAAA` de la raíz a las IP de Pages, y `www` con un `CNAME` a `debilbao.github.io`.
+- **Settings → Pages → Custom domain:** `agendabotxera.eus`, con **Enforce HTTPS**.
+- **Sin fichero `CNAME`** en el repositorio: se publica con Actions y el dominio vive en la configuración de Pages.
+- `https://debilbao.github.io/agenda-botxera/` **redirige** al dominio con un 301 y conserva la consulta (`?lang=eu`). Para quien tenía la app vieja en caché, `site/js/app.js` hace de puente (`checkMoved()`).
+
+Los pasos, las comprobaciones y la vuelta atrás están en [`docs/informes/dominio-propio.md`](docs/informes/dominio-propio.md).
+
+**¿Ves una versión antigua de la web?** Si usabas la dirección vieja, abre <https://agendabotxera.eus/> directamente o borra los datos del sitio `debilbao.github.io` en tu navegador. Si la tenías instalada en la pantalla de inicio, bórrala y vuelve a añadirla desde la dirección nueva.
 
 ## Cómo colaborar
 
