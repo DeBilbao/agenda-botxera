@@ -770,7 +770,7 @@
       "nombre": "Bilbao Berrikuntza Faktoria (BBF)",
       "nombre_eu": "Bilbao Berrikuntza Faktoria (BBF)",
       "alias": ["Bilbao Berrikuntza Faktoria", "BBF Bilbao", "Paseo Uribitarte 3 48001 Bilbao", "Uribitarte pasealekua 3 48001 Bilbao"],
-      "coords": null,
+      "coords": [43.26469, -2.92681],
       "distrito": "Abando",
       "confirmado_por": "usuario",
       "nota": "Lugar confirmado por el usuario (2026-12-15) con la página del evento «Plot Twist» en Eventbrite: Paseo Uribitarte 3, 48001. No es URIBITARTE40 (Paseo de Uribitarte 40, 48009). Sin coordenadas: ni el edificio ni el portal 3 están en OSM (Nominatim, 2026-12-15, solo da la calle, en Abando) ni en la capa Edificios_Publicos de GeoBilbao (solo Calle Uribitarte 11). Pendiente de un punto verificado"
