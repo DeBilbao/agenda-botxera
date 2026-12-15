@@ -1,25 +1,25 @@
 // Punto de entrada: carga datos e idioma, conecta eventos y pinta.
 
-import { detectLang, loadLang, t, plural, pick, LANGS } from './i18n.js?v=30';
-import { madridNow, madridParts, formatLong, formatShort } from './dates.js?v=30';
-import { readState, writeState, clearFilters, VIEWS } from './state.js?v=30';
+import { detectLang, loadLang, t, plural, pick, LANGS } from './i18n.js?v=31';
+import { madridNow, madridParts, formatLong, formatShort } from './dates.js?v=31';
+import { readState, writeState, clearFilters, VIEWS } from './state.js?v=31';
 import {
   prepareEvents, buildView, categoryCounts, districts, viewCandidates, matches,
-} from './filters.js?v=30';
+} from './filters.js?v=31';
 import {
   renderList, renderError, renderResults, renderFilterPanel, renderQuickFilters, syncFilterControls, NEAR_DEFAULT,
-} from './render.js?v=30';
-import { geolocationAvailable, createLocator } from './locate.js?v=30';
-import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=30';
-import { renderDetail, fillDetail } from './detail.js?v=30';
+} from './render.js?v=31';
+import { geolocationAvailable, createLocator } from './locate.js?v=31';
+import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=31';
+import { renderDetail, fillDetail } from './detail.js?v=31';
 import {
   loadPlans, visiblePlans, drawnPlans, stagesOf, renderPlanList, renderPlanLoading, renderPlanFilters, renderPlanCategories, renderPlanDetail,
   fillPlanDetail, loadPlanFicha, cachedPlanFicha,
-} from './planes.js?v=30';
-import { h } from './dom.js?v=30';
-import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=30';
-import { enableDragScroll, trackHeight } from './dragscroll.js?v=30';
-import { countView } from './stats.js?v=30';
+} from './planes.js?v=31';
+import { h } from './dom.js?v=31';
+import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=31';
+import { enableDragScroll, trackHeight } from './dragscroll.js?v=31';
+import { countView } from './stats.js?v=31';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -334,7 +334,7 @@ function highlightCards(ids) {
 
 function ensureMap() {
   if (!mapLoading) {
-    mapLoading = import('./map.js?v=30')
+    mapLoading = import('./map.js?v=31')
       .then((module) => module.createMainMap(els.map, { onHighlight: highlightCards, onLocate: geoOn ? toggleLocate : null }))
       .then((ctl) => {
         mapCtl = ctl;
