@@ -46,7 +46,7 @@ Web estática y bilingüe (castellano / euskera) para decidir rápido **qué hac
 - **Modo claro y oscuro**, que sigue al sistema y se puede cambiar a mano.
 - **PWA instalable** que funciona sin conexión tras la primera visita.
 - **Estado en la URL:** cualquier vista con filtros se puede compartir y el botón «atrás» funciona.
-- **Privacidad:** sin cookies y sin recursos de terceros, salvo las teselas del mapa, las imágenes de los eventos, que se cargan desde Open Data Euskadi solo al abrir una ficha y sin enviar de qué página vienen, y el recuento de visitas con [GoatCounter](https://www.goatcounter.com/), sin cookies ni datos personales: solo se envía qué vista o ficha se mira, nunca la búsqueda, los filtros ni la ubicación, y no cuenta si el navegador pide que no se rastree ([Recuento de visitas](#recuento-de-visitas)).
+- **Privacidad:** sin cookies y sin recursos de terceros, salvo las teselas del mapa, las imágenes de los eventos, que se cargan desde Open Data Euskadi solo al abrir una ficha y sin enviar de qué página vienen, y el recuento de visitas con [GoatCounter](https://www.goatcounter.com/), sin cookies ni datos personales: solo se envía qué vista o ficha se mira, nunca la búsqueda, los filtros ni la ubicación ([Recuento de visitas](#recuento-de-visitas)).
 - **Estilo «botxero»:** rojo La Salve, logo del botxo y skyline de la ría, todo de dibujo propio.
 
 ## Cómo funciona
@@ -351,7 +351,7 @@ Las visitas se cuentan con [GoatCounter](https://www.goatcounter.com/), sin cook
 - **Sin el script de GoatCounter:** `site/js/stats.js` llama directamente a `https://agendabotxera.goatcounter.com/count`, que es lo único de GoatCounter que admite la CSP.
 - **Qué se envía:** la vista (`/`, `/manana`, `/finde`, `/siempre`, `/planes`) o la ficha (`/evento/<id>`, `/plan/<id>`), su título, el ancho de pantalla y, en la primera vista, la web de la que se llega si es otra.
 - **Qué no se envía nunca:** la búsqueda, los filtros, el modo lista o mapa, el idioma ni nada de «Dónde estoy» o «Cerca de mí».
-- **Cuándo no cuenta:** fuera de `agendabotxera.eus` (en local, por ejemplo), en navegadores automatizados (`navigator.webdriver`), con `?ahora=`, con «No rastrear» o Global Privacy Control, y en los navegadores excluidos. Filtrar, buscar o cambiar de idioma no suma visitas.
+- **Cuándo no cuenta:** fuera de `agendabotxera.eus` (en local, por ejemplo), en navegadores automatizados (`navigator.webdriver`), con `?ahora=` y en los navegadores excluidos. «No rastrear» y Global Privacy Control no lo impiden: el recuento no usa cookies ni datos personales (SPECS §12). Filtrar, buscar o cambiar de idioma no suma visitas.
 - **No contar tus propias visitas:** abre <https://agendabotxera.eus/?contar=no> una vez en cada navegador (se guarda en ese navegador). Para volver a contarlas, <https://agendabotxera.eus/?contar=si>.
 
 ## Cómo colaborar

@@ -56,8 +56,11 @@ class StatsModuleTest(unittest.TestCase):
 
     def test_guards(self) -> None:
         self.assertIn("const SITE_HOST = 'agendabotxera.eus';", self.text)
-        for needle in ("navigator.webdriver", "doNotTrack", "globalPrivacyControl", "state.ahora", "agenda-botxera:no-contar"):
+        for needle in ("navigator.webdriver", "state.ahora", "agenda-botxera:no-contar"):
             self.assertIn(needle, self.text, needle)
+        # «No rastrear» y GPC no impiden contar (SPECS §12, 15-12-2026): que no vuelvan sin una decisión.
+        for needle in ("doNotTrack", "globalPrivacyControl"):
+            self.assertNotIn(needle, self.text, needle)
         self.assertNotIn("alert(", self.text)
 
     def test_no_query_parameter_sent(self) -> None:
@@ -101,6 +104,7 @@ class TextsTest(unittest.TestCase):
             self.assertIsInstance(es.get(key), str, key)
             self.assertIs(eu[key].get("_revisar"), True, key)
             self.assertTrue(eu[key].get("texto"), key)
+        self.assertNotIn("rastre", es["footer.stats"])
         self.assertIn('data-i18n="footer.stats"', read("index.html"))
         self.assertIn('href="https://www.goatcounter.com/help/gdpr" rel="noopener"', read("index.html"))
 

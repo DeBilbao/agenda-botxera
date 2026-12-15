@@ -34,7 +34,6 @@ function shouldCount(state) {
   if (window.location.hostname !== SITE_HOST) return false;
   if (navigator.webdriver) return false;
   if (state.ahora) return false;
-  if (navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true) return false;
   return !optedOut();
 }
 
