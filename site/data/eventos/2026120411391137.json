@@ -1,0 +1,35 @@
+{
+ "id": "2026120411391137",
+ "descripcion_html": {
+  "es": "<p>L’arannà es un grupo musical catalán que promueve la cultura y la lengua aranesa, propia del Valle de Arán. Su música combina el pop y la electrónica, creando un sonido moderno y original. A través de sus canciones dan a conocer la lengua, las tradiciones y la identidad del Valle de Arán.</p>",
+  "eu": "<p>L’arannà Kataluniako musika-taldea da, Aran haraneko kultura eta hizkuntza, aranera, sustatzen dituena. Bere musikan popa eta musika elektronikoa uztartzen dituzte, soinu moderno eta originala sortuz. Haien abestien bidez, Aran haraneko hizkuntza, tradizioak eta nortasuna ezagutarazten dituzte.</p>"
+ },
+ "enlaces": {
+  "es": [
+   {
+    "url": "http://www.cottonclubbilbao.es/",
+    "texto": "Cotton Club"
+   }
+  ],
+  "eu": [
+   {
+    "url": "http://www.cottonclubbilbao.es/",
+    "texto": "Cotton Club"
+   }
+  ]
+ },
+ "telefonos": [],
+ "programa_url": null,
+ "ficha_url": null,
+ "web_url": {
+  "es": "https://www.instagram.com/cottonbilbao/",
+  "eu": "https://www.instagram.com/cottonbilbao/"
+ },
+ "entradas_url": {
+  "es": "https://entradium.com/events/l-aranna-bilbao",
+  "eu": "https://entradium.com/events/l-aranna-bilbao"
+ },
+ "imagenes": [
+  "https://opendata.euskadi.eus/contenidos/evento/2026120411391137/es_def/images/112.jpg"
+ ]
+}

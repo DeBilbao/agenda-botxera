@@ -1,0 +1,35 @@
+{
+ "id": "2026110215304180",
+ "descripcion_html": {
+  "es": "<p>El 14 de enero, <strong>BRRRK</strong> actuará en el Kafe Antzokia de Bilbao, donde presentará su nuevo EP <em><strong>Madarikatu</strong></em>.</p>",
+  "eu": "<p>Urtarrilaren 14an, <strong>BRRRK </strong>Bilboko Kafe Antzokian arituko da, eta <em><strong>Madarikatu</strong></em>EP berria aurkeztuko du.</p>"
+ },
+ "enlaces": {
+  "es": [
+   {
+    "url": "http://www.kafeantzokia.eus",
+    "texto": "Bilboko Kafe Antzokia"
+   }
+  ],
+  "eu": [
+   {
+    "url": "http://www.kafeantzokia.eus",
+    "texto": "Bilboko Kafe Antzokia"
+   }
+  ]
+ },
+ "telefonos": [],
+ "programa_url": null,
+ "ficha_url": null,
+ "web_url": {
+  "es": "https://www.kafeantzokia.eus/es/agenda/barrrk-kafeantzokia-urtarril2027-bilbo/",
+  "eu": "https://www.kafeantzokia.eus/agenda/barrrk-kafeantzokia-urtarril2027-bilbo/"
+ },
+ "entradas_url": {
+  "es": "https://feverup.com/m/677159",
+  "eu": "https://feverup.com/m/677159"
+ },
+ "imagenes": [
+  "https://opendata.euskadi.eus/contenidos/evento/2026110215304180/es_def/images/99.jpg"
+ ]
+}

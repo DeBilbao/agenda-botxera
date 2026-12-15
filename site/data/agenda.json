@@ -1,8 +1,8 @@
 {
  "version": 2,
- "generado": "2026-12-14T13:30:34+01:00",
- "fecha_feed": "2026-12-14",
- "fecha_ayuntamiento": "2026-12-14",
+ "generado": "2026-12-15T07:30:57+01:00",
+ "fecha_feed": "2026-12-15",
+ "fecha_ayuntamiento": "2026-12-15",
  "fuente": {
   "nombre": "Ayuntamiento de Bilbao — Open Data",
   "url": "https://www.bilbao.eus/opendata/es/catalogo/dato-agenda-cultural",
@@ -127,43 +127,6 @@
    }
   },
   {
-   "id": "2026120312154954",
-   "id_eu": null,
-   "categoria": "conferencias",
-   "titulo": {
-    "es": "Club de lectura fácil: \"LA MÚSICA DEL VIENTO\" (Jordi Sierra i Fabra)",
-    "eu": "Irakurketa errezako kluba: \"LA MÚSICA DEL VIENTO\" (Jordi Sierra i Fabra)"
-   },
-   "lugar": {
-    "es": "Biblioteca de Bilbao (Ibaialde)",
-    "eu": "Bilboko Liburutegia (Ibaialde)"
-   },
-   "direccion": null,
-   "distrito": "Ibaiondo",
-   "coords": [
-    43.24221,
-    -2.92453
-   ],
-   "inicio": "2026-12-07",
-   "fin": "2026-12-14",
-   "permanente": false,
-   "hora_texto": "7 y 14 de diciembre, 11:00",
-   "hora_inicio": "11:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": "es",
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "Gratis (inscripción en la biblioteca)",
-    "eu": "Doan (izen-ematea liburutegian)"
-   }
-  },
-  {
    "id": "2026110310105930",
    "id_eu": null,
    "categoria": "otros",
@@ -272,6 +235,43 @@
    "precio": {
     "es": "6,50 €",
     "eu": "6,50 €"
+   }
+  },
+  {
+   "id": "2026113014524601",
+   "id_eu": null,
+   "categoria": "otros",
+   "titulo": {
+    "es": "recepción Olentzero y Mari Domingi 2026 en Teatro Arriaga Bilbao",
+    "eu": "Olentzero eta Mari Domingiri Arriaga Antzokian 2026ko harrera egiteko sarrerak"
+   },
+   "lugar": {
+    "es": "Teatro Arriaga",
+    "eu": "Arriaga Antzokia"
+   },
+   "direccion": null,
+   "distrito": "Ibaiondo",
+   "coords": [
+    43.25947,
+    -2.92501
+   ],
+   "inicio": "2026-12-24",
+   "fin": "2026-12-24",
+   "permanente": false,
+   "hora_texto": "11:00-14:00",
+   "hora_inicio": "11:00",
+   "hora_fin": "14:00",
+   "horas_dia": null,
+   "gratuito": true,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "Gratis (con invitación)",
+    "eu": "Doan (gonbidapenarekin)"
    }
   },
   {
@@ -1031,43 +1031,6 @@
     "es": "Gratis",
     "eu": "Doan"
    }
-  },
-  {
-   "id": "1279251826644",
-   "id_eu": "1279251826735",
-   "categoria": "otros",
-   "titulo": {
-    "es": "Sari banaketa / Entrega de premios. Premios “Bihotza” sariak. / Zinema. Gizazinea.",
-    "eu": "Sari banaketa / Entrega de premios. Premios “Bihotza” sariak. / Zinema. Gizazinea."
-   },
-   "lugar": {
-    "es": "Bilborock",
-    "eu": "Bilborock"
-   },
-   "direccion": {
-    "es": "Muelle Merced de la 1 48003 Bilbao",
-    "eu": "Kaia Mesedeetako 1 48003 Bilbao"
-   },
-   "distrito": "Ibaiondo",
-   "coords": [
-    43.25715,
-    -2.9276
-   ],
-   "inicio": "2026-12-14",
-   "fin": "2026-12-14",
-   "permanente": false,
-   "hora_texto": "13:00/19:00",
-   "hora_inicio": "13:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": "es",
-   "organiza": null,
-   "estado": null,
-   "precio": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "ayuntamiento"
   },
   {
    "id": "2026120109361715",
@@ -2840,43 +2803,6 @@
    }
   },
   {
-   "id": "2026120312010271",
-   "id_eu": null,
-   "categoria": "conferencias",
-   "titulo": {
-    "es": "Club de lectura: \"DATORREN UDAN EZ GARA HEMEN BIZIKO\"",
-    "eu": "Irakurketa Kluba: \"DATORREN UDAN EZ GARA HEMEN BIZIKO\""
-   },
-   "lugar": {
-    "es": "Biblioteca de Bilbao (Begoña)",
-    "eu": "Bilboko Liburutegia (Begoña)"
-   },
-   "direccion": null,
-   "distrito": "Begoña",
-   "coords": [
-    43.24986,
-    -2.90806
-   ],
-   "inicio": "2026-12-14",
-   "fin": "2026-12-14",
-   "permanente": false,
-   "hora_texto": "18:30",
-   "hora_inicio": "18:30",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": "eu",
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "Gratis (inscripción en la biblioteca)",
-    "eu": "Doan (izen-ematea liburutegian)"
-   }
-  },
-  {
    "id": "2026012114264848",
    "id_eu": null,
    "categoria": "teatro-danza",
@@ -3188,43 +3114,6 @@
    "precio": {
     "es": "18 €",
     "eu": "18 €"
-   }
-  },
-  {
-   "id": "2026120911335963",
-   "id_eu": null,
-   "categoria": "musica",
-   "titulo": {
-    "es": "\"Concierto lírico homenaje a Manuel de Falla (1876-1946)\"",
-    "eu": "\"Concierto lírico homenaje a Manuel de Falla (1876-1946)\""
-   },
-   "lugar": {
-    "es": "Conservatorio de Música Juan Crisóstomo de Arriaga",
-    "eu": "Juan Crisóstomo de Arriaga Musika Kontserbatorioa"
-   },
-   "direccion": null,
-   "distrito": "Deusto",
-   "coords": [
-    43.27517,
-    -2.95805
-   ],
-   "inicio": "2026-12-14",
-   "fin": "2026-12-14",
-   "permanente": false,
-   "hora_texto": "19:00",
-   "hora_inicio": "19:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": null,
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "Gratis",
-    "eu": "Doan"
    }
   },
   {
@@ -3580,40 +3469,6 @@
    }
   },
   {
-   "id": "2026121108115969",
-   "id_eu": null,
-   "categoria": "musica",
-   "titulo": {
-    "es": "Concierto de Navidad: Banda Municipal de Txistularis de Bilbao y Coros de Bilbao Musika",
-    "eu": "Gabonetako Kontzertua: Bilboko Udal Txistulari Banda eta Bilbao Musikako Abesbatzak"
-   },
-   "lugar": {
-    "es": "Teatro Campos Elíseos",
-    "eu": "Campos Elíseos Antzokia"
-   },
-   "direccion": null,
-   "distrito": "Abando",
-   "coords": [
-    43.25958,
-    -2.93152
-   ],
-   "inicio": "2026-12-14",
-   "fin": "2026-12-14",
-   "permanente": false,
-   "hora_texto": "19:00",
-   "hora_inicio": "19:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": null,
-   "idioma": null,
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": null
-  },
-  {
    "id": "2026120113220250",
    "id_eu": null,
    "categoria": "musica",
@@ -3674,34 +3529,6 @@
     "es": "Gratis",
     "eu": "Doan"
    }
-  },
-  {
-   "id": "1279251829154",
-   "id_eu": "1279251829400",
-   "categoria": "conferencias",
-   "titulo": {
-    "es": "Deustu. Udaltegia / Centro municipal. “Caudal de poesía. Miguel de Unamuno”. Valentina Sagredo. Idatzi-Irakurri elkartea / Asociación Escribe-Lee.",
-    "eu": "Deustu. Udaltegia / Centro municipal. “Caudal de poesía. Miguel de Unamuno”. Valentina Sagredo. Idatzi-Irakurri elkartea / Asociación Escribe-Lee."
-   },
-   "lugar": null,
-   "direccion": null,
-   "distrito": null,
-   "coords": null,
-   "inicio": "2026-12-14",
-   "fin": "2026-12-14",
-   "permanente": false,
-   "hora_texto": "19:00",
-   "hora_inicio": "19:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": "es",
-   "organiza": null,
-   "estado": null,
-   "precio": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "ayuntamiento"
   },
   {
    "id": "2026120312281893",
@@ -3809,68 +3636,6 @@
    }
   },
   {
-   "id": "1279251828762",
-   "id_eu": "1279251828928",
-   "categoria": "musica",
-   "titulo": {
-    "es": "Gabonetako kontzertua / Concierto de Navidad. Bilbao Musika. Bilbao Musika Eskolako koruak + Maider Legarreta + Gorka Aginaga + Bilboko Udal Txistulari Banda. Zuz. / Dir.: Gorka Zabaleta Agirre",
-    "eu": "Gabonetako kontzertua / Concierto de Navidad. Bilbao Musika. Bilbao Musika Eskolako koruak + Maider Legarreta + Gorka Aginaga + Bilboko Udal Txistulari Banda. Zuz. / Dir.: Gorka Zabaleta Agirre"
-   },
-   "lugar": null,
-   "direccion": null,
-   "distrito": null,
-   "coords": null,
-   "inicio": "2026-12-14",
-   "fin": "2026-12-14",
-   "permanente": false,
-   "hora_texto": "19:00",
-   "hora_inicio": "19:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": "es",
-   "organiza": null,
-   "estado": null,
-   "precio": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "ayuntamiento"
-  },
-  {
-   "id": "1279251827099",
-   "id_eu": "1279251827332",
-   "categoria": "conferencias",
-   "titulo": {
-    "es": "Hitzaldia / Charla. “Crimen, castigo y mujeres; relatos sobre violencia y control social”. Estíbaliz de Miguel.",
-    "eu": "Hitzaldia / Charla. “Crimen, castigo y mujeres; relatos sobre violencia y control social”. Estíbaliz de Miguel."
-   },
-   "lugar": {
-    "es": "La Sinsorga",
-    "eu": "La Sinsorga"
-   },
-   "direccion": null,
-   "distrito": "Ibaiondo",
-   "coords": [
-    43.2596,
-    -2.92196
-   ],
-   "inicio": "2026-12-14",
-   "fin": "2026-12-14",
-   "permanente": false,
-   "hora_texto": "19:00",
-   "hora_inicio": "19:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": "es",
-   "organiza": null,
-   "estado": null,
-   "precio": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "ayuntamiento"
-  },
-  {
    "id": "2026093014110685",
    "id_eu": null,
    "categoria": "cine",
@@ -3943,40 +3708,6 @@
     "es": "5 €",
     "eu": "5 €"
    }
-  },
-  {
-   "id": "1279251827827",
-   "id_eu": "1279251828552",
-   "categoria": "conferencias",
-   "titulo": {
-    "es": "Liburuaren aurkezpena / Presentación del libro. “Historias deportivas de Bilbao”. Esme Hernando",
-    "eu": "Liburuaren aurkezpena / Presentación del libro. “Historias deportivas de Bilbao”. Esme Hernando"
-   },
-   "lugar": {
-    "es": "Bidebarrieta Kulturgunea",
-    "eu": "Bidebarrieta Kulturgunea"
-   },
-   "direccion": null,
-   "distrito": "Ibaiondo",
-   "coords": [
-    43.25872,
-    -2.92496
-   ],
-   "inicio": "2026-12-14",
-   "fin": "2026-12-14",
-   "permanente": false,
-   "hora_texto": "19:00",
-   "hora_inicio": "19:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": "es",
-   "organiza": null,
-   "estado": null,
-   "precio": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "ayuntamiento"
   },
   {
    "id": "2026090213542635",
@@ -4463,6 +4194,43 @@
    }
   },
   {
+   "id": "2026060914474418",
+   "id_eu": null,
+   "categoria": "teatro-danza",
+   "titulo": {
+    "es": "\"Gula / Gola\"",
+    "eu": "\"Gula / Gola\""
+   },
+   "lugar": {
+    "es": "Teatro Arriaga",
+    "eu": "Arriaga Antzokia"
+   },
+   "direccion": null,
+   "distrito": "Ibaiondo",
+   "coords": [
+    43.25947,
+    -2.92501
+   ],
+   "inicio": "2027-01-14",
+   "fin": "2027-01-14",
+   "permanente": false,
+   "hora_texto": "19:30",
+   "hora_inicio": "19:30",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": "es",
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "14 / 26 €",
+    "eu": "14 / 26 €"
+   }
+  },
+  {
    "id": "2026060914330839",
    "id_eu": null,
    "categoria": "teatro-danza",
@@ -4830,46 +4598,6 @@
    "precio": {
     "es": "35€ / 39€",
     "eu": "35€ / 39€"
-   }
-  },
-  {
-   "id": "2026090809064982",
-   "id_eu": null,
-   "categoria": "musica",
-   "titulo": {
-    "es": "Navidad 2026-2027 en Euskalduna: Bilbao Orkestra Sinfonikoa (BOS): \"Grandes solistas en recital: Claire Huangci\"",
-    "eu": "2026-2027ko Gabonak Euskaldunan: Bilbao Orkestra Sinfonikoa (BOS): \"Bakarlari handiak errezitaldian: Claire Huangci\""
-   },
-   "lugar": {
-    "es": "Palacio Euskalduna",
-    "eu": "Euskalduna Jauregia"
-   },
-   "direccion": {
-    "es": "Avenida Abandoibarra 4 48011 Bilbao",
-    "eu": "Etorbidea Abandoibarra 4 48011 Bilbao"
-   },
-   "distrito": "Abando",
-   "coords": [
-    43.26703,
-    -2.94428
-   ],
-   "inicio": "2026-12-14",
-   "fin": "2026-12-14",
-   "permanente": false,
-   "hora_texto": "19:30",
-   "hora_inicio": "19:30",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": false,
-   "idioma": null,
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "12€",
-    "eu": "12€"
    }
   },
   {
@@ -5580,6 +5308,43 @@
    "precio": null
   },
   {
+   "id": "2026120411391137",
+   "id_eu": null,
+   "categoria": "musica",
+   "titulo": {
+    "es": "L'arannà",
+    "eu": "L'arannà"
+   },
+   "lugar": {
+    "es": "Cotton Club",
+    "eu": "Cotton Club"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.25981,
+    -2.94052
+   ],
+   "inicio": "2027-01-14",
+   "fin": "2027-01-14",
+   "permanente": false,
+   "hora_texto": "20:00",
+   "hora_inicio": "20:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "12 €",
+    "eu": "12 €"
+   }
+  },
+  {
    "id": "2026090113073207",
    "id_eu": null,
    "categoria": "musica",
@@ -5987,6 +5752,80 @@
    }
   },
   {
+   "id": "2026092810064229",
+   "id_eu": null,
+   "categoria": "musica",
+   "titulo": {
+    "es": "Williams & Zimmer: \"Cine Philharmonic Orchestra\"",
+    "eu": "Williams & Zimmer: \"Cine Philharmonic Orchestra\""
+   },
+   "lugar": {
+    "es": "Teatro Campos Elíseos",
+    "eu": "Campos Elíseos Antzokia"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.25958,
+    -2.93152
+   ],
+   "inicio": "2027-01-14",
+   "fin": "2027-01-14",
+   "permanente": false,
+   "hora_texto": "20:00",
+   "hora_inicio": "20:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "54 / 62 €",
+    "eu": "54 / 62 €"
+   }
+  },
+  {
+   "id": "2026110215304180",
+   "id_eu": null,
+   "categoria": "musica",
+   "titulo": {
+    "es": "Brrrk",
+    "eu": "Brrrk"
+   },
+   "lugar": {
+    "es": "Bilboko Kafe Antzokia",
+    "eu": "Bilboko Kafe Antzokia"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.26377,
+    -2.92781
+   ],
+   "inicio": "2027-01-14",
+   "fin": "2027-01-14",
+   "permanente": false,
+   "hora_texto": "20:15",
+   "hora_inicio": "20:15",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": "eu",
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "12 €",
+    "eu": "12 €"
+   }
+  },
+  {
    "id": "2026112610363743",
    "id_eu": null,
    "categoria": "musica",
@@ -6080,35 +5919,32 @@
    }
   },
   {
-   "id": "1279251829927",
-   "id_eu": "1279251830386",
+   "id": "2026110308485328",
+   "id_eu": null,
    "categoria": "musica",
    "titulo": {
-    "es": "Kontzertu korala. Gabonetako abesbatza kontzertuak / Conciertos corales de Navidad. Coro de Cámara Emitenia + Coro de Ingeniero",
-    "eu": "Kontzertu korala. Gabonetako abesbatza kontzertuak / Conciertos corales de Navidad. Coro de Cámara Emitenia + Coro de Ingeniero"
+    "es": "Tu-K",
+    "eu": "Tu-K (Bilbo)"
    },
-   "lugar": {
-    "es": "Errekalde. Nuestra Señora del Rosario Eliza",
-    "eu": "Errekalde. Nuestra Señora del Rosario Eliza"
-   },
+   "lugar": null,
    "direccion": null,
-   "distrito": "Rekalde",
+   "distrito": null,
    "coords": null,
-   "inicio": "2026-12-14",
-   "fin": "2026-12-14",
+   "inicio": "2027-01-14",
+   "fin": "2027-01-14",
    "permanente": false,
    "hora_texto": "20:15",
    "hora_inicio": "20:15",
    "hora_fin": null,
    "horas_dia": null,
-   "gratuito": true,
-   "idioma": "es",
+   "gratuito": null,
+   "idioma": "eu",
    "organiza": null,
-   "estado": null,
-   "precio": null,
    "varios_lugares": false,
    "lugar_deducido": false,
-   "fuente": "ayuntamiento"
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": null
   },
   {
    "id": "2026121109184503",
@@ -6298,6 +6134,43 @@
     "es": "Diego Arjona",
     "eu": "Diego Arjona"
    },
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "18 €",
+    "eu": "18 €"
+   }
+  },
+  {
+   "id": "2026101511315435",
+   "id_eu": null,
+   "categoria": "teatro-danza",
+   "titulo": {
+    "es": "Julen Axpe: \"Camino al éxiSto\"",
+    "eu": "Julen Axpe: \"Camino al éxiSto\""
+   },
+   "lugar": {
+    "es": "Teatro Campos Elíseos",
+    "eu": "Campos Elíseos Antzokia"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.25958,
+    -2.93152
+   ],
+   "inicio": "2027-01-14",
+   "fin": "2027-01-14",
+   "permanente": false,
+   "hora_texto": "20:30",
+   "hora_inicio": "20:30",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": "es",
+   "organiza": null,
    "varios_lugares": false,
    "lugar_deducido": false,
    "fuente": "kulturklik",
@@ -6984,6 +6857,43 @@
    }
   },
   {
+   "id": "2026082010324969",
+   "id_eu": null,
+   "categoria": "musica",
+   "titulo": {
+    "es": "SUPERCREMALLERAS",
+    "eu": "SUPERCREMALLERAS"
+   },
+   "lugar": {
+    "es": "Bilboko Kafe Antzokia",
+    "eu": "Bilboko Kafe Antzokia"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.26377,
+    -2.92781
+   ],
+   "inicio": "2027-01-14",
+   "fin": "2027-01-14",
+   "permanente": false,
+   "hora_texto": "21:30",
+   "hora_inicio": "21:30",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": "es",
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "12 / 15 €",
+    "eu": "12 / 15 €"
+   }
+  },
+  {
    "id": "2026093009473888",
    "id_eu": null,
    "categoria": "musica",
@@ -7448,6 +7358,40 @@
     "es": "Gratis",
     "eu": "Doan"
    }
+  },
+  {
+   "id": "1279251946348",
+   "id_eu": null,
+   "categoria": "otros",
+   "titulo": {
+    "es": "Concurso Carteles Carnavales 2027. Votación on-line",
+    "eu": "Concurso Carteles Carnavales 2027. Votación on-line"
+   },
+   "lugar": {
+    "es": "Bilbao",
+    "eu": "Bilbao"
+   },
+   "direccion": null,
+   "distrito": null,
+   "coords": null,
+   "inicio": "2026-12-14",
+   "fin": "2026-12-20",
+   "permanente": false,
+   "hora_texto": null,
+   "hora_inicio": null,
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": true,
+   "idioma": "bilingue",
+   "organiza": {
+    "es": "Área de Igualdad y Fiestas",
+    "eu": "Área de Igualdad y Fiestas"
+   },
+   "estado": null,
+   "precio": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "ayuntamiento"
   },
   {
    "id": "2026090411313287",
@@ -9606,80 +9550,6 @@
    "precio": {
     "es": "10 / 15 €",
     "eu": "10 / 15 €"
-   }
-  },
-  {
-   "id": "2026092213275236",
-   "id_eu": null,
-   "categoria": "cursos-talleres",
-   "titulo": {
-    "es": "\"Emakumeak eta literatura\"",
-    "eu": "\"Emakumeak eta literatura\""
-   },
-   "lugar": {
-    "es": "Biblioteca Foral de Bizkaia",
-    "eu": "Bizkaiko Foru Liburutegia"
-   },
-   "direccion": null,
-   "distrito": "Abando",
-   "coords": [
-    43.26149,
-    -2.93234
-   ],
-   "inicio": "2026-09-14",
-   "fin": "2026-12-14",
-   "permanente": true,
-   "hora_texto": "Lunes 18:00-20:00",
-   "hora_inicio": "18:00",
-   "hora_fin": "20:00",
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": "eu",
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "Gratis",
-    "eu": "Doan"
-   }
-  },
-  {
-   "id": "2026092213452705",
-   "id_eu": null,
-   "categoria": "cursos-talleres",
-   "titulo": {
-    "es": "\"Escritura creativa\"",
-    "eu": "\"Escritura creativa\""
-   },
-   "lugar": {
-    "es": "Biblioteca Foral de Bizkaia",
-    "eu": "Bizkaiko Foru Liburutegia"
-   },
-   "direccion": null,
-   "distrito": "Abando",
-   "coords": [
-    43.26149,
-    -2.93234
-   ],
-   "inicio": "2026-09-14",
-   "fin": "2026-12-14",
-   "permanente": true,
-   "hora_texto": "Lunes 18:00-20:00",
-   "hora_inicio": "18:00",
-   "hora_fin": "20:00",
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": "es",
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "Gratis",
-    "eu": "Doan"
    }
   },
   {

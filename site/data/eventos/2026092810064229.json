@@ -1,0 +1,35 @@
+{
+ "id": "2026092810064229",
+ "descripcion_html": {
+  "es": "<p><em>Un intenso recorrido por aquellas bandas sonoras que más nos han emocionado. Melodías universales que nos han hecho reír, llorar, soñar, sufrir y saltar de la butaca, que ya forman parte de la memoria colectiva y que hoy cobran vida propia fuera de las salas de proyección.</em></p><p><em>La heroicidad de Star Wars, la audacia de Indiana Jones y la magia de Harry Potter inspiraron a John Williams a crear algunas de las partituras de películas más queridas de todos los tiempos. Ha trabajado mano a mano con Steven Spielberg y ha compuesto la música que acompaña casi todas las obras del director.</em></p><p><em>Desde la década de 1980, Zimmer ha brindado maravillosa música para éxitos de taquilla, como Gladiator, Origen, Sherlock Holmes, Piratas del Caribe, la trilogía de The Dark Knight y el ganador del premio múltiple El Rey León, así como muchos otros proyectos de cine y televisión. Hans Zimmer ha creado mundos de sonido centelleantes que evocan épocas desde la Antigua Roma hasta el lejano futuro.</em></p>",
+  "eu": "<p><em>Un intenso recorrido por aquellas bandas sonoras que más nos han emocionado. Melodías universales que nos han hecho reír, llorar, soñar, sufrir y saltar de la butaca, que ya forman parte de la memoria colectiva y que hoy cobran vida propia fuera de las salas de proyección.</em></p><p><em>La heroicidad de Star Wars, la audacia de Indiana Jones y la magia de Harry Potter inspiraron a John Williams a crear algunas de las partituras de películas más queridas de todos los tiempos. Ha trabajado mano a mano con Steven Spielberg y ha compuesto la música que acompaña casi todas las obras del director.</em></p><p><em>Desde la década de 1980, Zimmer ha brindado maravillosa música para éxitos de taquilla, como Gladiator, Origen, Sherlock Holmes, Piratas del Caribe, la trilogía de The Dark Knight y el ganador del premio múltiple El Rey León, así como muchos otros proyectos de cine y televisión. Hans Zimmer ha creado mundos de sonido centelleantes que evocan épocas desde la Antigua Roma hasta el lejano futuro.</em></p>"
+ },
+ "enlaces": {
+  "es": [
+   {
+    "url": "http://www.teatrocampos.com/",
+    "texto": "Teatro Campos Elíseos"
+   }
+  ],
+  "eu": [
+   {
+    "url": "http://www.teatrocampos.com/",
+    "texto": "Campos Elíseos Antzokia"
+   }
+  ]
+ },
+ "telefonos": [],
+ "programa_url": null,
+ "ficha_url": null,
+ "web_url": {
+  "es": "https://www.teatrocampos.com/espectaculo/williams-zimmer/?utm_source=newsletter&utm_medium=email&utm_campaign=navidad&utm_source=Amigos+del+Teatro+Campos+El%C3%ADseos&utm_campaign=4b94bfe8b4-EMAIL_CAM",
+  "eu": "https://www.teatrocampos.com/espectaculo/williams-zimmer/?utm_source=newsletter&utm_medium=email&utm_campaign=navidad&utm_source=Amigos+del+Teatro+Campos+El%C3%ADseos&utm_campaign=4b94bfe8b4-EMAIL_CAM"
+ },
+ "entradas_url": {
+  "es": "https://entradas.teatrocampos.com/espectaculo/williams-038-zimmer/MCINE27",
+  "eu": "https://entradas.teatrocampos.com/espectaculo/williams-038-zimmer/MCINE27"
+ },
+ "imagenes": [
+  "https://opendata.euskadi.eus/contenidos/evento/2026092810064229/es_def/images/25.jpg"
+ ]
+}
