@@ -94,7 +94,7 @@ if [ "$QUEUE_ONLY" -eq 1 ]; then
     exit 0
   fi
   say "Publicando…"
-  git commit --quiet --allow-empty -m "Añade lugares de la cola ($(TZ=Europe/Madrid date +%F))" ${closes:+-m "$closes"}
+  git commit --quiet --allow-empty -m "Actualiza los lugares de la cola ($(TZ=Europe/Madrid date +%F))" ${closes:+-m "$closes"}
   git push --quiet || fail "No se ha podido hacer push. El commit está hecho en local: prueba git pull --rebase && git push."
   say "Hecho. La web se publicará en un par de minutos: $SITE_URL"
   exit 0

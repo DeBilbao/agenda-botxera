@@ -12,7 +12,9 @@ Las entradas de la selección con `rdf` salen del RDF del Ayuntamiento (abajo). 
 (lugares de la cola: bares, restaurantes, sitios de copas o lugares que no están en el RDF) traen
 sus propias `coords` y `coords_origen` (`osm:<tipo>/<id>` o `usuario:enlace-mapa`), y su fuente es
 «Selección de Agenda Botxera» (con OpenStreetMap si `osm`). Cualquiera puede llevar `nota`
-(«Por qué ir») y `nota_eu`; las de la cola, también `web` y `horario` (de OSM, formato simple).
+(«Por qué ir») y `nota_eu`, `web` (la que pega DeBilbao manda sobre la de la ficha ampliada) y
+`fotos_propias` (fotos de DeBilbao, CC BY 4.0, ya copiadas en site/planes/fotos/ por la cola); las de
+la cola, también `horario`, `telefono`, `cocina`, `terraza` y `accesible` (de OSM).
 
 Lee «Lugares de interés turístico» del Ayuntamiento (Open Data Bilbao, CC BY 3.0 ES) en RDF (el
 CSV llega vacío) con una sola petición, y se queda con la selección curada a mano de
@@ -47,6 +49,8 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fotos_propias  # noqa: E402
+import osm_lugar  # noqa: E402
 import wikimedia  # noqa: E402
 from sources import SourceError, read_source  # noqa: E402
 
@@ -71,6 +75,9 @@ SELECTION_SOURCE = "Selección de Agenda Botxera"
 ORIGIN_RE = re.compile(r"^(?:osm:(?:node|way|relation)/\d+|usuario:enlace-mapa)$")
 OSM_RE = re.compile(r"^(?:node|way|relation)/\d+$")
 NOTE_MAX = 400
+PHONE_RE = re.compile(r"^\+34 [6789]\d{2} \d{3} \d{3}$")
+ACCESSIBLE = ("si", "parcial")
+ADDRESS_ORIGINS = ("osm", "osm-portal-cercano", "enlace-mapa")  # las de OSM se citan en la ficha
 # Recuadro de validación de coordenadas (SPECS §4.5).
 BOX = {"lat": (43.21, 43.30), "lon": (-3.02, -2.87)}
 # Por encima de esta distancia entre el RDF y lugares.json, se avisa en el resumen.
@@ -185,8 +192,25 @@ def own_point(pid: str, entry: dict) -> tuple[Point, str]:
     return (float(coords[0]), float(coords[1])), origin
 
 
+def own_photos(pid: str, entry: dict) -> list[dict]:
+    """Fotos de DeBilbao, ya validadas (el fichero lo escribe la cola de lugares)."""
+    photos = entry.get("fotos_propias") or []
+    if not isinstance(photos, list) or len(photos) > fotos_propias.MAX_PHOTOS:
+        raise ImportError_(f"{pid}: «fotos_propias» debe ser una lista de {fotos_propias.MAX_PHOTOS} fotos como mucho")
+    out = []
+    for photo in photos:
+        if not (isinstance(photo, dict) and re.fullmatch(rf"planes/fotos/{re.escape(pid)}-[0-9a-f]{{8}}\.jpg", str(photo.get("src")))
+                and all(type(photo.get(k)) is int and 0 < photo[k] <= fotos_propias.MAX_SIDE for k in ("ancho", "alto"))
+                and photo.get("autor") == fotos_propias.AUTOR and photo.get("licencia") == fotos_propias.LICENCIA):
+            raise ImportError_(f"{pid}: foto propia mal descrita {photo!r}")
+        out.append({"src": photo["src"], "ancho": photo["ancho"], "alto": photo["alto"], "autor": photo["autor"],
+                    "licencia": photo["licencia"], "licencia_url": fotos_propias.LICENCIA_URL})
+    return out
+
+
 def extras(pid: str, entry: dict, own: bool) -> dict:
-    """Nota, web, horario y objeto de OSM, ya validados."""
+    """Nota, web y fotos propias (en todos) y, en los de la cola, horario, objeto de OSM, teléfono,
+    cocina, terraza y accesibilidad, ya validados."""
     out = {}
     nota = str(entry.get("nota") or "").strip()
     nota_eu = str(entry.get("nota_eu") or "").strip()
@@ -196,13 +220,34 @@ def extras(pid: str, entry: dict, own: bool) -> dict:
         raise ImportError_(f"{pid}: hay nota en euskera sin la de castellano")
     if nota:
         out["nota"] = {"es": nota, **({"eu": nota_eu} if nota_eu else {})}
-    if not own:
-        return out
     web = str(entry.get("web") or "").strip()
     if web:
         if not web.startswith("https://"):
             raise ImportError_(f"{pid}: la web debe ser https")
         out["web"] = web
+    photos = own_photos(pid, entry)
+    if photos:
+        out["fotos_propias"] = photos
+    if not own:
+        return out
+    if entry.get("direccion_origen"):
+        if entry["direccion_origen"] not in ADDRESS_ORIGINS:
+            raise ImportError_(f"{pid}: «direccion_origen» debe ser {', '.join(ADDRESS_ORIGINS)}")
+        out["direccion_origen"] = entry["direccion_origen"]
+    if entry.get("telefono"):
+        if not PHONE_RE.match(str(entry["telefono"])):
+            raise ImportError_(f"{pid}: teléfono mal escrito «{entry['telefono']}» (+34 999 999 999)")
+        out["telefono"] = entry["telefono"]
+    if entry.get("cocina"):
+        if not (isinstance(entry["cocina"], list) and set(entry["cocina"]) <= set(osm_lugar.CUISINES)):
+            raise ImportError_(f"{pid}: cocina desconocida {entry['cocina']!r}")
+        out["cocina"] = list(entry["cocina"])
+    if entry.get("terraza") is True:
+        out["terraza"] = True
+    if entry.get("accesible"):
+        if entry["accesible"] not in ACCESSIBLE:
+            raise ImportError_(f"{pid}: «accesible» debe ser si o parcial")
+        out["accesible"] = entry["accesible"]
     if entry.get("horario"):
         out["horario"] = str(entry["horario"])
     if entry.get("osm"):
@@ -309,15 +354,20 @@ def mark_existing_fichas(data: dict, selection: dict, fichas_dir: Path) -> list[
     return [f"  ⚠ {len(stale)} lugares con QID sin ficha al día ({', '.join(stale)}): importa con --wikimedia"] if stale else []
 
 
+def own_photo_files(data: dict) -> set[str]:
+    """Nombres de los ficheros de las fotos propias del índice: write_wikimedia no los borra nunca."""
+    return {photo["src"].rsplit("/", 1)[-1] for item in data["planes"] for photo in item.get("fotos_propias", [])}
+
+
 def write_wikimedia(fichas: dict, photos: dict, fichas_dir: Path, fotos_dir: Path, *, prune: bool = True,
-                    only: set[str] | None = None) -> None:
+                    only: set[str] | None = None, keep: set[str] = frozenset()) -> None:
     """Escribe las fichas y las fotos. Con `prune`, borra las que ya no se usan; con `only`
     (importación parcial, --solo), solo toca las de esos lugares: borra sus fichas y fotos viejas
-    y deja las demás como están."""
+    y deja las demás como están. Los ficheros de `keep` (fotos propias) no se borran nunca."""
     fichas_dir.mkdir(parents=True, exist_ok=True)
     fotos_dir.mkdir(parents=True, exist_ok=True)
     keep_fichas = {f"{pid}.json" for pid in fichas}
-    keep_fotos = {name for _, name, _, _ in photos.values()}
+    keep_fotos = {name for _, name, _, _ in photos.values()} | set(keep)
     for pid, ficha in fichas.items():
         (fichas_dir / f"{pid}.json").write_text(json.dumps(ficha, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for raw, name, _, _ in photos.values():
@@ -374,7 +424,7 @@ def write_import(data: dict, fichas: dict | None, photos: dict | None, out: Path
                  solo: set[str] | None = None) -> list[str]:
     lines = []
     if fichas is not None:
-        write_wikimedia(fichas, photos, fichas_dir, fotos_dir, only=solo)
+        write_wikimedia(fichas, photos, fichas_dir, fotos_dir, only=solo, keep=own_photo_files(data))
         size = sum(len(raw) for raw, *_ in photos.values())
         lines.append(f"Fichas: {len(fichas)} · fotos: {len(photos)} ({size / 1048576:.1f} MB)")
     out.parent.mkdir(parents=True, exist_ok=True)

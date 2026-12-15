@@ -2,6 +2,7 @@
 
 import json
 import sys
+import tempfile
 import unittest
 from datetime import datetime
 from pathlib import Path
@@ -14,6 +15,11 @@ import importar_imprescindibles as imp  # noqa: E402
 FIXTURE = ROOT / "pipeline" / "tests" / "fixtures" / "imprescindibles" / "lugares_interes_turistico.rdf"
 NOW = datetime(2026, 12, 13, 12, 0, tzinfo=ZoneInfo("Europe/Madrid"))
 PLACES = {"lugares": [{"id": "guggenheim", "nombre": "Museo Guggenheim Bilbao", "coords": [43.26843, -2.93406]}]}
+
+
+def PHOTO(pid):
+    return {"src": f"planes/fotos/{pid}-0123abcd.jpg", "ancho": 1280, "alto": 960, "autor": "Agenda Botxera",
+            "licencia": "CC BY 4.0"}
 
 
 def entry(**extra):
@@ -87,6 +93,37 @@ class ImprescindiblesTest(unittest.TestCase):
         data, _ = imp.build(None, {"imprescindibles": [own]}, PLACES, NOW)
         self.assertEqual(data["planes"][0]["id"], "bar-mugi")
 
+    def test_more_fields_and_own_photos(self):
+        own = {"id": "mugi", "categoria": "restaurante", "titulo": {"es": "Mugi", "eu": "Mugi"},
+               "direccion": "Licenciado Poza kalea, 55", "direccion_origen": "osm-portal-cercano",
+               "coords": [43.26, -2.94], "coords_origen": "usuario:enlace-mapa", "telefono": "+34 944 150 500",
+               "cocina": ["pintxos", "basque"], "terraza": True, "accesible": "parcial", "fotos_propias": [PHOTO("mugi")]}
+        data, _ = imp.build(self.rdf, {"imprescindibles": [entry(web="https://catedral.example/",
+                                                                 fotos_propias=[PHOTO("catedral-santiago")]), own]},
+                            PLACES, NOW)
+        cathedral, bar = data["planes"]
+        self.assertEqual(cathedral["web"], "https://catedral.example/")
+        self.assertEqual(cathedral["licencia"], "CC BY 3.0 ES")  # la de los datos; la de la foto va en la foto
+        self.assertEqual(cathedral["fotos_propias"][0]["licencia"], "CC BY 4.0")
+        for key, value in (("telefono", "+34 944 150 500"), ("cocina", ["pintxos", "basque"]), ("terraza", True),
+                           ("accesible", "parcial")):
+            self.assertEqual(bar[key], value, key)
+        self.assertEqual(bar["direccion_origen"], "osm-portal-cercano")
+        self.assertEqual(bar["fotos_propias"], [{**PHOTO("mugi"), "licencia_url": "https://creativecommons.org/licenses/by/4.0/deed.es"}])
+        self.assertEqual(imp.own_photo_files(data), {"catedral-santiago-0123abcd.jpg", "mugi-0123abcd.jpg"})
+
+    def test_wikimedia_never_deletes_own_photos(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fichas, fotos = Path(tmp) / "fichas", Path(tmp) / "fotos"
+            fotos.mkdir()
+            for name in ("mugi-0123abcd.jpg", "mugi-99999999.jpg", "viejo.jpg"):
+                (fotos / name).write_bytes(b"x")
+            imp.write_wikimedia({}, {}, fichas, fotos, keep={"mugi-0123abcd.jpg"})
+            self.assertEqual(sorted(p.name for p in fotos.iterdir()), ["mugi-0123abcd.jpg"])
+            (fotos / "mugi-99999999.jpg").write_bytes(b"x")
+            imp.write_wikimedia({}, {}, fichas, fotos, only={"mugi"}, keep={"mugi-0123abcd.jpg"})
+            self.assertEqual(sorted(p.name for p in fotos.iterdir()), ["mugi-0123abcd.jpg"])
+
     def test_own_places_are_validated(self):
         own = {"id": "x", "categoria": "copas", "titulo": {"es": "X", "eu": "X"}, "direccion": "Calle, 1",
                "coords": [43.26, -2.93], "coords_origen": "usuario:enlace-mapa"}
@@ -98,6 +135,14 @@ class ImprescindiblesTest(unittest.TestCase):
             "pasa de 400": {**own, "nota": "x" * 401},
             "sin la de castellano": {**own, "nota_eu": "Bai"},
             "hace falta el RDF": entry(),
+            "teléfono mal escrito": {**own, "telefono": "944 15 05 00"},
+            "cocina desconocida": {**own, "cocina": ["thai"]},
+            "si o parcial": {**own, "accesible": "yes"},
+            "direccion_origen": {**own, "direccion_origen": "google"},
+            "foto propia mal descrita": {**own, "fotos_propias": [{"src": "planes/fotos/otro-0123abcd.jpg", "ancho": 10,
+                                                                     "alto": 10, "autor": "Agenda Botxera",
+                                                                     "licencia": "CC BY 4.0"}]},
+            "como mucho": {**own, "fotos_propias": [PHOTO("x")] * 4},
         }
         for message, item in cases.items():
             with self.subTest(message=message):

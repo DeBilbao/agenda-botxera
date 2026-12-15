@@ -5,11 +5,11 @@
 //   imprescindibles.json no lleva ?v=: crece con la cola de lugares y el service worker lo pide
 //   a la red primero (SPECS §12, 15-12-2026).
 
-import { h, icon, clear } from './dom.js?v=32';
-import { t, pick, getLang } from './i18n.js?v=32';
-import { directionsUrl, externalLink } from './detail.js?v=32';
-import { distanceToRoute, distanceMeters, formatDistance } from './geo.js?v=32';
-import { distanceTag } from './render.js?v=32';
+import { h, icon, clear } from './dom.js?v=33';
+import { t, pick, getLang } from './i18n.js?v=33';
+import { directionsUrl, externalLink } from './detail.js?v=33';
+import { distanceToRoute, distanceMeters, formatDistance } from './geo.js?v=33';
+import { distanceTag } from './render.js?v=33';
 
 // Primero ver lugares, luego comer y tomar algo y después un paseo (chips y lista sin chips).
 export const PLAN_TYPES = ['imprescindible', 'comer', 'paseo'];
@@ -21,7 +21,7 @@ export const PLACE_CATEGORIES = {
 // ?v= con el que se ha cargado este módulo: las fotos se piden con él, como las fichas.
 const ASSET_QUERY = new URL(import.meta.url).search;
 export const TYPE_ICON = { paseo: 'i-planes', imprescindible: 'i-landmark', comer: 'i-comer' };
-const FILES = ['planes/imprescindibles.json', 'planes/planes.json?v=32'];
+const FILES = ['planes/imprescindibles.json', 'planes/planes.json?v=33'];
 const typeOrder = (plan) => PLAN_TYPES.indexOf(plan.tipo);
 
 // Un plan de un solo punto (imprescindible) frente a un recorrido (paseo).
@@ -213,14 +213,16 @@ function link(href, text, rel = 'noopener noreferrer') {
 }
 
 // Fuentes: el Ayuntamiento (y su licencia) o, en los lugares propios, «Selección de Agenda Botxera»
-// y OpenStreetMap (ODbL) si los datos salen de allí; con ficha ampliada, también Wikidata.
+// y OpenStreetMap (ODbL) si algo sale de allí (el objeto o, sin él, la dirección); con ficha
+// ampliada, también Wikidata.
 function attribution(plan, ficha) {
   const wikidata = ficha?.wikidata_url ? [' · ', link(ficha.wikidata_url, t('plan.wikidata'))] : null;
   if (!plan.fuente_url) {
+    const osm = plan.osm ? `https://www.openstreetmap.org/${plan.osm}`
+      : plan.direccion_origen?.startsWith('osm') ? OSM_LICENSE_URL : null;
     return h('p', { class: 'detail__source' },
       `${t('footer.data')} ${t('plan.selection')}`,
-      plan.osm ? [' · ', link(`https://www.openstreetmap.org/${plan.osm}`, t('plan.osm')),
-        ' (', link(OSM_LICENSE_URL, 'ODbL', 'license noopener noreferrer'), ')'] : null,
+      osm ? [' · ', link(osm, t('plan.osm')), ' (', link(OSM_LICENSE_URL, 'ODbL', 'license noopener noreferrer'), ')'] : null,
       wikidata);
   }
   return h('p', { class: 'detail__source' },
@@ -242,13 +244,14 @@ function actions(plan, ficha = null) {
       ? h('a', { class: 'button', href: directions }, icon('i-route', 'icon icon--sm'), h('span', {}, label))
       : externalLink(directions, label, 'i-route', 'button'),
     place ? null : externalLink(plan.gpx_url, t('plan.gpx'), 'i-file'),
-    ficha?.web || plan.web ? externalLink(ficha?.web || plan.web, t('plan.web'), 'i-external') : null,
+    // La web que pega DeBilbao (o la de OSM, en los de la cola) manda sobre la de Wikidata.
+    plan.web || ficha?.web ? externalLink(plan.web || ficha?.web, t('plan.web'), 'i-external') : null,
     h('button', { class: 'button button--ghost', type: 'button', 'data-action': 'share' }, icon('i-share', 'icon icon--sm'), h('span', {}, t('detail.share'))));
 }
 
 async function routeMap(container, plan, plans) {
   try {
-    const { renderRouteMap, renderPlaceMap } = await import('./map.js?v=32');
+    const { renderRouteMap, renderPlaceMap } = await import('./map.js?v=33');
     if (isPlace(plan)) await renderPlaceMap(container, plan);
     else await renderRouteMap(container, plan, stagesOf(plan, plans));
   } catch (error) {
@@ -261,14 +264,21 @@ function closeButton() {
   return h('button', { class: 'icon-button detail__close', type: 'button', 'data-action': 'close-detail', 'aria-label': t('detail.close') }, icon('i-close'));
 }
 
-// Dónde (y distancia) y, si la ficha ampliada los trae, el año y quién lo proyectó.
+// Dónde (y distancia), horario, teléfono, cocina y servicios (de OSM) y, si la ficha ampliada los
+// trae, el año y quién lo proyectó.
 function placeFacts(plan, pos, ficha) {
   const distance = pos ? distanceMeters(pos, plan.coords) : null;
   const authors = (ficha?.arquitectos || []).map((a) => pick(a)).filter(Boolean);
   const hours = openingHours(plan.horario);
+  const list = (items) => items.join(' · ');
+  const cuisine = (plan.cocina || []).map((c) => t(`plan.cuisine.${c}`));
+  const services = [plan.terraza ? t('plan.terrace') : null, plan.accesible ? t(`plan.accessible.${plan.accesible}`) : null].filter(Boolean);
   return h('dl', { class: 'detail__facts' },
     row(t('detail.where'), h('span', {}, plan.direccion), distance != null ? h('span', {}, distanceTag(distance)) : null),
     hours ? row(t('plan.hours'), hours) : null,
+    plan.telefono ? row(t('plan.phone'), h('a', { href: `tel:${plan.telefono.replaceAll(' ', '')}` }, plan.telefono)) : null,
+    cuisine.length ? row(t('plan.cuisine'), list(cuisine)) : null,
+    services.length ? row(t('plan.services'), list(services)) : null,
     ficha?.anio ? row(t('plan.year'), String(ficha.anio)) : null,
     authors.length ? row(t('plan.by'), new Intl.ListFormat(getLang(), { type: 'conjunction' }).format(authors)) : null);
 }
@@ -322,6 +332,24 @@ function photo(foto) {
   return figure;
 }
 
+// Fotos de DeBilbao (CC BY 4.0, copiadas en la web, sin metadatos): la primera grande, como la de
+// Commons, y las demás en una fila deslizable. Decorativas (alt vacío), con su autor y su licencia.
+function ownPhotos(photos) {
+  if (!photos?.length) return null;
+  const image = (foto, cls) => {
+    const img = h('img', { src: `${foto.src}${ASSET_QUERY}`, alt: '', width: foto.ancho, height: foto.alto, loading: 'lazy', decoding: 'async', class: cls });
+    img.addEventListener('error', () => img.remove(), { once: true });
+    return img;
+  };
+  const [first, ...rest] = photos;
+  return h('figure', { class: 'detail__image detail__photo' },
+    image(first),
+    rest.length ? h('div', { class: 'detail__gallery', role: 'group', 'aria-label': t('plan.morePhotos'), tabindex: '0' },
+      rest.map((foto) => image(foto, 'detail__gallery-item'))) : null,
+    h('figcaption', { class: 'detail__source' },
+      `${t('plan.photo')}: ${first.autor} · `, link(first.licencia_url, first.licencia, 'license noopener noreferrer')));
+}
+
 // Texto de Wikipedia en el idioma de la web o, si no hay, en el otro (con su `lang`).
 function wikiText(texto) {
   if (!texto) return null;
@@ -351,15 +379,18 @@ export function fillPlanDetail(container, plan, ficha, pos = null) {
   more.removeAttribute('aria-busy');
   if (plan.ficha && ficha === undefined) {
     more.setAttribute('aria-busy', 'true');
-    more.append(actions(plan), whyGo(plan), h('p', { class: 'muted detail__status', role: 'status' }, t('plan.loadingMore')), attribution(plan));
+    more.append(...[actions(plan), whyGo(plan), ownPhotos(plan.fotos_propias),
+      h('p', { class: 'muted detail__status', role: 'status' }, t('plan.loadingMore')), attribution(plan)].filter(Boolean));
   } else if (plan.ficha && ficha === null) {
-    more.append(actions(plan), whyGo(plan),
+    more.append(...[actions(plan), whyGo(plan), ownPhotos(plan.fotos_propias)].filter(Boolean),
       h('div', { class: 'detail__status detail__status--error', role: 'status' },
         h('p', {}, t('plan.moreError')),
         h('button', { class: 'button button--ghost', type: 'button', 'data-action': 'retry-plan-ficha' }, t('error.retry'))),
       attribution(plan));
   } else {
-    more.append(...[actions(plan, ficha), whyGo(plan), photo(ficha?.foto), wikiText(ficha?.texto), attribution(plan, ficha)].filter(Boolean));
+    // Con foto propia y de Commons a la vez, manda la propia.
+    const photos = plan.fotos_propias?.length ? ownPhotos(plan.fotos_propias) : photo(ficha?.foto);
+    more.append(...[actions(plan, ficha), whyGo(plan), photos, wikiText(ficha?.texto), attribution(plan, ficha)].filter(Boolean));
   }
   if (focused) more.querySelector(`[data-action="${focused}"]`)?.focus();
 }
@@ -368,7 +399,7 @@ export function fillPlanDetail(container, plan, ficha, pos = null) {
 const fichas = new Map();
 export async function loadPlanFicha(plan) {
   if (fichas.has(plan.id)) return fichas.get(plan.id);
-  const res = await fetch(`planes/fichas/${encodeURIComponent(plan.id)}.json?v=32`);
+  const res = await fetch(`planes/fichas/${encodeURIComponent(plan.id)}.json?v=33`);
   if (!res.ok) throw new Error(`Ficha ${plan.id}: ${res.status}`);
   const ficha = await res.json();
   fichas.set(plan.id, ficha);

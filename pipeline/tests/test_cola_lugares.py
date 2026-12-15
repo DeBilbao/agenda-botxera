@@ -23,9 +23,9 @@ NOW = datetime(2026, 12, 15, 12, 0, tzinfo=ZoneInfo("Europe/Madrid"))
 MUGI_GOOGLE = LINKS[0]["google"]
 
 
-def body(enlace="", enlaces="", categoria="Bar", nota="", nota_eu=""):
-    parts = [("Enlace del mapa", enlace), ("Otros enlaces", enlaces), ("Categoría", categoria),
-             ("Por qué ir", nota), ("Por qué ir, en euskera", nota_eu)]
+def body(enlace="", enlaces="", categoria="Bar", nota="", nota_eu="", fotos="", accion="Añadir o actualizar"):
+    parts = [("Qué hacer", accion), ("Enlace del mapa", enlace), ("Otros enlaces", enlaces), ("Categoría", categoria),
+             ("Por qué ir", nota), ("Por qué ir, en euskera", nota_eu), ("Fotos", fotos)]
     return "\n\n".join(f"### {label}\n\n{value or '_No response_'}" for label, value in parts)
 
 
@@ -46,13 +46,14 @@ def short_links(table):
 class FakeNominatim(osm_lugar.Nominatim):
     """Respuestas fijas de Nominatim por endpoint."""
 
-    def __init__(self, search=None, reverse=None, lookup=None):
+    def __init__(self, search=None, reverse=None, lookup=None, portal=None):
         super().__init__(sleep=lambda s: None)
-        self.answers = {"search": search or [], "reverse": reverse or {}, "lookup": lookup or []}
+        self.answers = {"search": search or [], "reverse": reverse or {}, "lookup": lookup or [], "portal": portal or {}}
         self.asked = []
 
         def fetch(url):
             endpoint = url.split("?")[0].rsplit("/", 1)[-1]
+            endpoint = "portal" if "layer=address" in url else endpoint
             self.asked.append(url)
             return self.answers[endpoint]
         self.fetch = fetch
@@ -226,6 +227,54 @@ class OsmTest(unittest.TestCase):
         self.assertEqual(place.direccion, "Calle del Licenciado Poza, 55")
         self.assertIsNone(place.osm)
 
+    def portal_case(self, road, meters):
+        """Mugi en OSM sin número; el portal más cercano, en `road` y a `meters` al norte."""
+        bare = {**MUGI_OSM, "address": {"road": "Licenciado Poza kalea"}}
+        portal = {"lat": str(43.26229 + meters / 111_320), "lon": "-2.94265",
+                  "address": {"road": road, "house_number": "57"}}
+        nominatim = FakeNominatim(search=[bare], portal=portal)
+        return osm_lugar.complete(nominatim, (43.2623443, -2.9423699), ["Bar Mugi"]), nominatim
+
+    def test_portal_same_street_close(self):
+        place, nominatim = self.portal_case("Calle Licenciado Poza", 12)
+        self.assertEqual(place.direccion, "Licenciado Poza kalea, 57")
+        self.assertEqual(place.direccion_origen, "osm-portal-cercano")
+        self.assertIn("layer=address", nominatim.asked[-1])
+        self.assertIn("zoom=18", nominatim.asked[-1])
+
+    def test_portal_other_street(self):
+        place, _ = self.portal_case("Calle Iparraguirre", 12)
+        self.assertEqual(place.direccion, "Licenciado Poza kalea")
+        self.assertEqual(place.direccion_origen, "osm")
+
+    def test_portal_too_far(self):
+        place, _ = self.portal_case("Calle Licenciado Poza", 40)
+        self.assertEqual(place.direccion, "Licenciado Poza kalea")
+
+    def test_no_portal_lookup_with_a_number(self):
+        nominatim = FakeNominatim(search=[MUGI_OSM])
+        place = osm_lugar.complete(nominatim, (43.2623443, -2.9423699), ["Bar Mugi"])
+        self.assertEqual((place.direccion, place.direccion_origen), ("Licenciado Poza kalea, 55", "osm"))
+        self.assertFalse(any("layer=address" in url for url in nominatim.asked))
+
+    def test_more_osm_tags(self):
+        tags = {"phone": "944 15 05 00", "cuisine": "pintxos;thai;Pinchos", "outdoor_seating": "yes", "wheelchair": "limited"}
+        place = osm_lugar.complete(FakeNominatim(search=[{**MUGI_OSM, "extratags": tags}]), (43.2623443, -2.9423699), ["Mugi"])
+        self.assertEqual(place.telefono, "+34 944 150 500")
+        self.assertEqual(place.cocina, ["pintxos"])
+        self.assertTrue(place.terraza)
+        self.assertEqual(place.accesible, "parcial")
+        bare = osm_lugar.complete(FakeNominatim(search=[{**MUGI_OSM, "extratags": {"phone": "+33 1 23 45 67 89",
+                                                                                      "wheelchair": "no"}}]),
+                                  (43.2623443, -2.9423699), ["Mugi"])
+        self.assertEqual((bare.telefono, bare.cocina, bare.terraza, bare.accesible), (None, [], False, None))
+
+    def test_every_cuisine_has_its_text(self):
+        for lang in ("es", "eu"):
+            texts = json.loads((ROOT / "site" / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
+            for cuisine in osm_lugar.CUISINES:
+                self.assertIn(f"plan.cuisine.{cuisine}", texts, lang)
+
     def test_simple_hours_only(self):
         self.assertEqual(osm_lugar.simple_hours("Mo-Fr 09:00-14:00,17:00-20:00; Sa 10:00-14:00; Su off"),
                          "Mo-Fr 09:00-14:00,17:00-20:00; Sa 10:00-14:00; Su off")
@@ -243,6 +292,23 @@ class OsmTest(unittest.TestCase):
             nominatim.search("Otro", (43.26, -2.94))
 
 
+CATEDRAL = (43.25731, -2.92387)
+CATEDRAL_LINK = f"https://www.google.com/maps/place/Catedral/data=!3d{CATEDRAL[0]}!4d{CATEDRAL[1]}"
+PHOTO = "https://github.com/user-attachments/assets/0f3c2a1b-1111-4222-8333-944455556666"
+
+
+def fake_download(url):
+    if not url.startswith("https://github.com/user-attachments/assets/"):
+        raise AssertionError(f"descarga inesperada: {url}")
+    return url.encode()
+
+
+def fake_process(raw):
+    if raw.endswith(b"000000000000"):  # un adjunto que no es una imagen
+        raise cola.fotos_propias.PhotoError("no es JPEG, PNG ni HEIC")
+    return b"\xff\xd8" + raw + b"\xff\xd9", 1280, 960
+
+
 class RunTest(unittest.TestCase):
     """De la incidencia a data/imprescindibles.json y site/planes/, en una carpeta temporal."""
 
@@ -258,7 +324,9 @@ class RunTest(unittest.TestCase):
 
     def run_queue(self, issues, nominatim, rdf_loader=lambda: RDF.read_bytes()):
         ctx = cola.Context(selection=json.loads(self.selection_path.read_text(encoding="utf-8")),
-                           fetch_location=short_links({MUGI_GOOGLE["enlace"]: MUGI_GOOGLE["final"]}), nominatim=nominatim)
+                           fetch_location=short_links({MUGI_GOOGLE["enlace"]: MUGI_GOOGLE["final"]}), nominatim=nominatim,
+                           published={"catedral-santiago": list(CATEDRAL)}, download_photo=fake_download,
+                           process_photo=fake_process)
         closed, wrote = cola.run(issues, ctx, rdf_loader=rdf_loader, places={"lugares": []}, now=NOW, out=self.out,
                                  selection_path=self.selection_path, fichas_dir=self.tmp / "fichas", fotos_dir=self.tmp / "fotos")
         return closed, wrote, ctx.log
@@ -304,6 +372,133 @@ class RunTest(unittest.TestCase):
         self.assertEqual((closed, wrote), ([], False))
         self.assertEqual(self.selection_path.read_text(encoding="utf-8"), before)
         self.assertFalse(self.out.exists())
+
+    def published(self):
+        return {p["id"]: p for p in json.loads(self.out.read_text(encoding="utf-8"))["planes"]}
+
+    def selected(self, pid):
+        return next(e for e in json.loads(self.selection_path.read_text(encoding="utf-8"))["imprescindibles"] if e["id"] == pid)
+
+    def add_mugi(self, **fields):
+        fields = {"enlace": MUGI_GOOGLE["enlace"], "nota": "Pintxos de siempre.", **fields}
+        closed, wrote, log = self.run_queue([issue(**fields)], FakeNominatim(search=[MUGI_OSM]))
+        self.assertEqual((closed, wrote), ([7], True), log)
+
+    def test_web_pasted_wins_over_osm(self):
+        self.add_mugi(enlaces="https://barmugi.example/")
+        self.assertEqual(self.selected("mugi")["web"], "https://barmugi.example/")
+
+    def test_photos_on_a_new_place(self):
+        fotos = f"![IMG_1](https://github.com/user-attachments/assets/0f3c2a1b-1111-4222-8333-944455556666)\n" \
+                f"<img alt=\"x\" src=\"https://github.com/user-attachments/assets/0f3c2a1b-1111-4222-8333-944455556667\">\n" \
+                f"![rota](https://github.com/user-attachments/assets/0f3c2a1b-1111-4222-8333-000000000000)\n" \
+                f"![fuera](https://example.com/a.jpg)"
+        closed, wrote, log = self.run_queue([issue(enlace=MUGI_GOOGLE["enlace"], fotos=fotos)], FakeNominatim(search=[MUGI_OSM]))
+        self.assertEqual((closed, wrote), ([7], True))
+        text = "\n".join(log)
+        self.assertIn("foto 3 descartada: no es JPEG, PNG ni HEIC", text)
+        self.assertIn("1 enlace(s) del campo «Fotos» no son adjuntos de GitHub", text)
+        photos = self.selected("mugi")["fotos_propias"]
+        self.assertEqual(len(photos), 2)
+        self.assertRegex(photos[0]["src"], r"^planes/fotos/mugi-[0-9a-f]{8}\.jpg$")
+        self.assertEqual((photos[0]["autor"], photos[0]["licencia"]), ("Agenda Botxera", "CC BY 4.0"))
+        for photo in photos:
+            self.assertTrue((self.tmp / "fotos" / photo["src"].rsplit("/", 1)[1]).exists())
+        self.assertEqual(self.published()["mugi"]["fotos_propias"][0]["licencia_url"],
+                         "https://creativecommons.org/licenses/by/4.0/deed.es")
+
+    def test_update_only_the_note(self):
+        self.add_mugi()
+        before = self.selected("mugi")
+        update = issue(number=9, title="Lugar:", enlace=MUGI_GOOGLE["enlace"], categoria="", nota="Ahora con terraza.")
+        closed, wrote, log = self.run_queue([update], FakeNominatim(search=[MUGI_OSM]))
+        self.assertEqual((closed, wrote), ([9], True), log)
+        after = self.selected("mugi")
+        self.assertEqual(after["nota"], "Ahora con terraza.")
+        self.assertEqual({k: v for k, v in after.items() if k != "nota"}, {k: v for k, v in before.items() if k != "nota"})
+        self.assertIn("mugi actualizado (nota)", "\n".join(log))
+
+    def test_failed_update_changes_nothing(self):
+        self.add_mugi()
+        before = self.selected("mugi")
+        update = issue(number=9, title="Lugar:", enlace=MUGI_GOOGLE["enlace"], categoria="Discoteca", nota="Otra frase.")
+        closed, wrote, log = self.run_queue([update], FakeNominatim(search=[MUGI_OSM]))
+        self.assertEqual((closed, wrote), ([], False))
+        self.assertIn("categoría desconocida", "\n".join(log))
+        self.assertEqual(self.selected("mugi"), before)
+
+    def test_two_candidates_stay_open(self):
+        selection = json.loads(self.selection_path.read_text(encoding="utf-8"))
+        for pid, lon in (("bar-a", -2.94236), ("bar-b", -2.94240)):
+            selection["imprescindibles"].append({"id": pid, "titulo": {"es": pid, "eu": pid}, "categoria": "bar",
+                                                 "direccion": "Calle X", "coords": [43.26234, lon],
+                                                 "coords_origen": "usuario:enlace-mapa"})
+        self.selection_path.write_text(json.dumps(selection), encoding="utf-8")
+        link = "https://www.google.com/maps/place/X/data=!3d43.26234!4d-2.94238"
+        closed, wrote, log = self.run_queue([issue(number=9, enlace=link, nota="x")],
+                                            FakeNominatim(reverse={"address": {"road": "Calle X"}}))
+        self.assertEqual((closed, wrote), ([], False))
+        self.assertIn("más de un lugar ahí (bar-a, bar-b)", "\n".join(log))
+
+    def test_neighbour_with_another_osm_object_is_a_new_place(self):
+        self.add_mugi()
+        neighbour = {**MUGI_OSM, "osm_id": 9999, "name": "Cork", "namedetails": {"name": "Cork"},
+                     "lat": "43.2623800", "lon": "-2.9426500"}  # a ~10 m de Mugi
+        link = "https://www.google.com/maps/place/Cork/data=!3d43.26238!4d-2.94265"
+        closed, wrote, log = self.run_queue([issue(number=8, title="Lugar: Cork", enlace=link)],
+                                            FakeNominatim(search=[neighbour]))
+        self.assertEqual((closed, wrote), ([8], True), log)
+        self.assertEqual(self.selected("cork")["osm"], "node/9999")
+
+    def test_remove_a_queue_place(self):
+        self.add_mugi(fotos=f"![a]({PHOTO})")
+        photo = self.tmp / "fotos" / self.selected("mugi")["fotos_propias"][0]["src"].rsplit("/", 1)[1]
+        (self.tmp / "fichas").mkdir(exist_ok=True)
+        (self.tmp / "fichas" / "mugi.json").write_text("{}", encoding="utf-8")
+        (self.tmp / "fotos" / "mugi-2-abcdef12.jpg").write_bytes(b"otro lugar")
+        self.assertTrue(photo.exists())
+        remove = issue(number=10, title="Lugar:", enlace=MUGI_GOOGLE["enlace"], categoria="", accion="Quitar")
+        closed, wrote, log = self.run_queue([remove], FakeNominatim(search=[MUGI_OSM]))
+        self.assertEqual((closed, wrote), ([10], True), log)
+        self.assertNotIn("mugi", self.published())
+        self.assertFalse(photo.exists())
+        self.assertFalse((self.tmp / "fichas" / "mugi.json").exists())
+        self.assertTrue((self.tmp / "fotos" / "mugi-2-abcdef12.jpg").exists())
+
+    def test_rdf_place_is_not_removed(self):
+        remove = issue(number=11, title="Lugar:", enlace=CATEDRAL_LINK, categoria="", accion="Quitar")
+        closed, wrote, log = self.run_queue([remove], FakeNominatim(reverse={"address": {"road": "Plazuela de Santiago"}}))
+        self.assertEqual((closed, wrote), ([], False))
+        self.assertIn("Imprescindible del Ayuntamiento: no se quita", "\n".join(log))
+
+    def test_edit_an_rdf_place_only_note_web_and_photos(self):
+        edit = issue(number=12, title="Lugar: Otro nombre", enlace=CATEDRAL_LINK, categoria="Museo",
+                     nota="Sube a la torre.", enlaces="https://catedral.example/", fotos=f"![a]({PHOTO})")
+        closed, wrote, log = self.run_queue([edit], FakeNominatim(reverse={"address": {"road": "Plazuela de Santiago"}}))
+        self.assertEqual((closed, wrote), ([12], True), log)
+        plan = self.published()["catedral-santiago"]
+        self.assertEqual(plan["nota"], {"es": "Sube a la torre."})
+        self.assertEqual(plan["web"], "https://catedral.example/")
+        self.assertEqual(len(plan["fotos_propias"]), 1)
+        self.assertEqual((plan["categoria"], plan["titulo"]["es"]), ("iglesia", "Catedral de Santiago"))
+        self.assertEqual(plan["fuente"], imp.FUENTE)
+        entry = self.selected("catedral-santiago")
+        self.assertNotIn("coords", entry)
+        text = "\n".join(log)
+        self.assertIn("la categoría de un Imprescindible del Ayuntamiento no se cambia", text)
+        self.assertIn("el nombre de un Imprescindible del Ayuntamiento no se cambia", text)
+
+    def test_new_photos_replace_the_old_ones(self):
+        self.add_mugi(fotos=f"![a]({PHOTO})")
+        old = self.tmp / "fotos" / self.selected("mugi")["fotos_propias"][0]["src"].rsplit("/", 1)[1]
+        other = PHOTO[:-1] + "7"
+        update = issue(number=13, title="Lugar:", enlace=MUGI_GOOGLE["enlace"], categoria="", fotos=f"![b]({other})")
+        closed, _, log = self.run_queue([update], FakeNominatim(search=[MUGI_OSM]))
+        self.assertEqual(closed, [13], log)
+        photos = self.selected("mugi")["fotos_propias"]
+        self.assertEqual(len(photos), 1)
+        self.assertFalse(old.exists())
+        self.assertTrue((self.tmp / "fotos" / photos[0]["src"].rsplit("/", 1)[1]).exists())
 
     def test_simple_list_for_first_load(self):
         issues = cola.entries_from_simple([{"enlace": MUGI_GOOGLE["final"], "categoria": "bar", "titulo": "Mugi"}])

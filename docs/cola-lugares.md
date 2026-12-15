@@ -1,12 +1,12 @@
 # Cola de lugares: apuntar un sitio desde el móvil
 
-Para añadir un bar, un restaurante, un sitio de copas o un Imprescindible a «Planes» sin abrir el editor del Mac. Decidido con DeBilbao el 15-12-2026 (SPECS §12).
+Para añadir, cambiar o quitar un bar, un restaurante, un sitio de copas o un Imprescindible de «Planes» sin abrir el editor del Mac, con fotos tuyas si quieres. Decidido con DeBilbao el 15-12-2026 (SPECS §12).
 
 ## Cómo funciona
 
 1. Desde el móvil se abre una **incidencia** (issue) de GitHub con el formulario **«Nuevo lugar»**: el enlace de compartir del mapa, la categoría y, si quieres, la web oficial, la Wikipedia y una nota («Por qué ir»).
 2. El Mac la procesa en su siguiente pasada: **cada hora en punto, de 8:00 a 23:00**, y también en las pasadas de la agenda (7:30, 10:30 y 13:30). Para no esperar, doble clic en `scripts/procesar-cola.command` (abajo).
-3. La pasada saca el punto del enlace y completa el lugar con OpenStreetMap y, si hay elemento de Wikidata, con Wikipedia y Commons (como los Imprescindibles). Hace commit y push a `main`, con `Closes #N` en el mensaje: **GitHub cierra la incidencia** al llegar el commit.
+3. La pasada saca el punto del enlace y completa el lugar con OpenStreetMap (dirección con el número del portal si se puede, web, horario, teléfono, cocina, terraza y accesibilidad) y, si hay elemento de Wikidata, con Wikipedia y Commons (como los Imprescindibles). Las fotos adjuntas se descargan, se giran, se reducen y se publican sin metadatos. Hace commit y push a `main`, con `Closes #N` en el mensaje: **GitHub cierra la incidencia** al llegar el commit.
 4. «Publicar» saca la web en un par de minutos. El lugar sale sin subir `VERSION`: `planes/imprescindibles.json` se pide a la red primero.
 
 Si algo falla (enlace raro, fuera de Bilbao, sin red), la incidencia **se queda abierta**, el motivo sale en el registro (`~/Library/Logs/agenda-botxera.log`) y se reintenta en la pasada siguiente. Para descartarla, ciérrala a mano.
@@ -19,6 +19,28 @@ Si algo falla (enlace raro, fuera de Bilbao, sin red), la incidencia **se queda 
 - Las incidencias ajenas **no se tocan** (ni se cierran ni se comentan): solo salen en el registro con su número. Ciérralas a mano si quieres.
 - Como mucho, **10 lugares por pasada**, los más antiguos primero; el resto espera a la siguiente y el registro lo dice.
 - Sin token: la cola está en este repositorio público y se lee sin credenciales.
+
+## Añadir, cambiar o quitar
+
+El desplegable **«Qué hacer»** del formulario tiene dos opciones:
+
+- **Añadir o actualizar** (la de siempre). Si el lugar ya está, se cambia; si no, se añade (y entonces hace falta la categoría). «Ya está» quiere decir:
+  1. que es el mismo objeto de OpenStreetMap, o, si no,
+  2. que hay uno del mismo tipo (Comer y beber o Imprescindible) a **25 m** como mucho. Un lugar de la cola con otro objeto de OSM es otro sitio, aunque esté pegado (dos bares vecinos).
+
+  Si hay más de uno, la incidencia **se queda abierta** con el motivo. Al cambiar, **solo cambia lo que rellenes** (frase, frase en euskera, web, categoría, fotos, nombre en el título); lo que dejes vacío no se borra. El identificador no cambia, así que los enlaces `#/plan/<id>` siguen valiendo.
+- **Quitar.** Pega el enlace del lugar. Se borran la entrada, sus fotos y su ficha. Solo los lugares que entraron por la cola: los 40 Imprescindibles del Ayuntamiento no se quitan por aquí (la incidencia se queda abierta con el motivo).
+
+En los **Imprescindibles del Ayuntamiento** solo se pueden cambiar la frase, la web y las fotos; el nombre, el punto y la categoría, no (si los cambias, el registro dice que se ignoran).
+
+## Fotos
+
+- Adjúntalas en el campo **«Fotos»** del formulario (como mucho **3**; 15 MB cada una). **Fotos tuyas, sin personas reconocibles.**
+- Se publican con licencia **CC BY 4.0**, autor «Agenda Botxera», con el enlace a la licencia debajo de la foto.
+- En el Mac, cada foto se descarga de GitHub sin token (solo adjuntos de GitHub: `github.com/user-attachments/…`; ninguna otra URL), se gira según su orientación, se reduce a 1280 px y se pasa a JPEG con `sips`, y se le quitan **todos los metadatos** (EXIF con el **GPS**, XMP, IPTC, comentarios). Vale JPEG, PNG o HEIC.
+- Si una foto falla, se descarta esa y el lugar sigue (el registro lo dice).
+- Al cambiar un lugar, las fotos nuevas **sustituyen** a las de antes (las viejas se borran).
+- En la ficha, la primera foto va grande y las demás, en una fila que se desliza. Si el lugar tiene foto de Commons, manda la tuya.
 
 ## Qué enlaces valen
 
