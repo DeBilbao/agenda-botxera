@@ -215,5 +215,8 @@
   "date.monthsShort": ["urt.", "ots.", "mar.", "api.", "mai.", "eka.", "uzt.", "abu.", "ira.", "urr.", "aza.", "abe."],
   "date.long": "{mesGen} {dia}a, {diaSemana}",
   "date.short": "{mesCorto} {dia}",
-  "date.until": { "texto": "{mesGen} {diaAlativo}", "_revisar": true }
+  "date.until": { "texto": "{mesGen} {diaAlativo}", "_revisar": true },
+  "mudanza.app": { "texto": "Aplikazioa agendabotxera.eus helbidera aldatu da. Hasierako pantailan bazenuen, ezabatu eta gehitu berriro hemendik.", "_revisar": true },
+  "mudanza.web": { "texto": "Helbide berria: agendabotxera.eus. Eguneratu zure laster-markak.", "_revisar": true },
+  "mudanza.cerrar": { "texto": "Ados", "_revisar": true }
 }

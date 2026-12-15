@@ -14,7 +14,7 @@
 
 // Al subirla, cambia también el ?v= de todas las URL de JS, CSS y JSON de la app
 // (index.html, los import de js/, i18n.js, planes.js, map.js y SHELL): lo vigila test_versions.py.
-const VERSION = 'v27'; // v27: categorías deslizables en móvil + arreglo mapa al volver de Planes
+const VERSION = 'v28'; // v28: puente de mudanza a agendabotxera.eus
 const SHELL_CACHE = `agenda-shell-${VERSION}`;
 const DATA_CACHE = 'agenda-data';
 const DATA_PATH = 'data/agenda.json';
@@ -24,27 +24,27 @@ const SHELL = [
   './',
   'index.html',
   'manifest.webmanifest',
-  'css/main.css?v=27',
-  'js/theme-init.js?v=27',
-  'js/boot.js?v=27',
-  'js/app.js?v=27',
-  'js/dates.js?v=27',
-  'js/detail.js?v=27',
-  'js/dom.js?v=27',
-  'js/dragscroll.js?v=27',
-  'js/filters.js?v=27',
-  'js/i18n.js?v=27',
-  'js/ics.js?v=27',
-  'js/map.js?v=27',
-  'js/geo.js?v=27',
-  'js/locate.js?v=27',
-  'js/planes.js?v=27',
-  'js/render.js?v=27',
-  'js/state.js?v=27',
-  'i18n/es.json?v=27',
-  'i18n/eu.json?v=27',
-  'planes/planes.json?v=27',
-  'planes/imprescindibles.json?v=27',
+  'css/main.css?v=28',
+  'js/theme-init.js?v=28',
+  'js/boot.js?v=28',
+  'js/app.js?v=28',
+  'js/dates.js?v=28',
+  'js/detail.js?v=28',
+  'js/dom.js?v=28',
+  'js/dragscroll.js?v=28',
+  'js/filters.js?v=28',
+  'js/i18n.js?v=28',
+  'js/ics.js?v=28',
+  'js/map.js?v=28',
+  'js/geo.js?v=28',
+  'js/locate.js?v=28',
+  'js/planes.js?v=28',
+  'js/render.js?v=28',
+  'js/state.js?v=28',
+  'i18n/es.json?v=28',
+  'i18n/eu.json?v=28',
+  'planes/planes.json?v=28',
+  'planes/imprescindibles.json?v=28',
   'icons/sprite.svg',
   'fonts/big-shoulders-display-800-latin.woff2',
   'icons/favicon.svg',
@@ -119,6 +119,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // Sonda del puente de mudanza (app.js, checkMoved): siempre a la red, nunca a la caché.
+  if (url.searchParams.has('mudanza')) return;
 
   if (url.pathname.endsWith(`/${DATA_PATH}`)) {
     event.respondWith(networkFirstData(event, request, DATA_PATH));

@@ -8,6 +8,12 @@ try {
     }
     localStorage.removeItem('agenda-bilbao:' + name);
   }
+  // Llegada desde la dirección vieja (puente de mudanza, app.js): ?tema= trae el tema de allí.
+  // Solo si aquí no hay uno guardado. Se puede quitar en junio de 2027, con el puente.
+  const moved = new URLSearchParams(location.search).get('tema');
+  if ((moved === 'light' || moved === 'dark') && localStorage.getItem('agenda-botxera:theme') === null) {
+    localStorage.setItem('agenda-botxera:theme', moved);
+  }
   const theme = localStorage.getItem('agenda-botxera:theme');
   if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
 } catch { /* sin localStorage: se sigue el sistema */ }

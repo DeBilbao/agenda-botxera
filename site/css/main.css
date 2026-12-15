@@ -696,6 +696,29 @@ button.chip { font: inherit; font-size: 0.9375rem; font-weight: 500; }
 
 .status { color: var(--muted); font-size: 0.8125rem; }
 
+/* Aviso de mudanza a agendabotxera.eus (puente; quitar en junio de 2027). En el flujo, entre la
+   cabecera y .layout, a lo ancho: no tapa nada ni cambia la rejilla de lista y mapa. */
+.moved {
+  box-sizing: border-box;
+  width: calc(100% - 2 * var(--space));
+  max-width: 87rem;
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-block: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--primary);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+}
+.moved[hidden] { display: none; }
+.moved__text { flex: 1 1 16rem; margin: 0; }
+.moved__close { flex: none; }
+
 .status--stale {
   display: inline-block;
   padding: 0.25rem 0.625rem;
@@ -1661,6 +1684,7 @@ dialog::backdrop { background: var(--backdrop); }
   }
 
   .main { padding: 0 0 2rem; }
+  .moved { width: calc(100% - 3rem); }
 
   /* Bajo la cabecera, una sola barra de búsqueda y filtros para la lista y el mapa. */
   .toolbar {

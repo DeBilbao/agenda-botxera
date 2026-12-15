@@ -19,7 +19,7 @@ export function detectLang(urlLang) {
 
 async function fetchDict(lang) {
   if (!dicts[lang]) {
-    const res = await fetch(`i18n/${lang}.json?v=27`);
+    const res = await fetch(`i18n/${lang}.json?v=28`);
     if (!res.ok) throw new Error(`i18n ${lang}: ${res.status}`);
     dicts[lang] = await res.json();
   }
