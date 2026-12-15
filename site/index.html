@@ -110,16 +110,11 @@
           </button>
         </div>
         <div id="plan-filters" class="chips chips--wrap" role="group" data-i18n-aria="plan.filters.label" hidden></div>
-        <div class="view-toggle" role="group" data-i18n-aria="view.label">
-          <button class="view-toggle__button" type="button" data-mode="lista" aria-pressed="true">
-            <svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="icons/sprite.svg#i-list"/></svg>
-            <span data-i18n="view.list"></span>
-          </button>
-          <button class="view-toggle__button" type="button" data-mode="mapa" aria-pressed="false">
-            <svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="icons/sprite.svg#i-map"/></svg>
-            <span data-i18n="view.map"></span>
-          </button>
-        </div>
+        <!-- Un solo botón que nombra la otra vista; syncMap() cambia el icono, el texto y el nombre accesible. -->
+        <button class="view-toggle" type="button" data-action="toggle-mode" data-i18n-aria="view.toMap">
+          <svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="icons/sprite.svg#i-map"/></svg>
+          <span data-i18n="view.map"></span>
+        </button>
         <div id="plan-cats" class="chips chips--wrap plan-cats" role="group" data-i18n-aria="plan.cats.label" hidden></div>
       </div>
 

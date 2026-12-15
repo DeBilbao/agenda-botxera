@@ -115,9 +115,12 @@
   "detail.range": "Del {desde} al {hasta}",
   "detail.opensNew": "(se abre en otra pestaña)",
 
-  "view.label": "Mostrar como",
   "view.list": "Lista",
   "view.map": "Mapa",
+  "view.toMap": "Mapa, ver los eventos en el mapa",
+  "view.toList": "Lista, ver los eventos en lista",
+  "view.toMapPlans": "Mapa, ver los planes en el mapa",
+  "view.toListPlans": "Lista, ver los planes en lista",
   "map.label": "Mapa de eventos",
   "place.various": "Varios lugares",
   "map.noLocation": "Sin ubicación en el mapa",

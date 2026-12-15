@@ -349,16 +349,27 @@ function ensureMap() {
   return mapLoading;
 }
 
+// El botón Lista/Mapa nombra la vista a la que lleva (no es un interruptor: sin aria-pressed).
+function syncModeButton(mapMode, planes) {
+  const button = document.querySelector('[data-action="toggle-mode"]');
+  if (!button) return;
+  const label = button.querySelector('[data-i18n]');
+  const aria = `${mapMode ? 'view.toList' : 'view.toMap'}${planes ? 'Plans' : ''}`;
+  label.dataset.i18n = mapMode ? 'view.list' : 'view.map';
+  label.textContent = t(label.dataset.i18n);
+  button.dataset.i18nAria = aria;
+  button.setAttribute('aria-label', t(aria));
+  button.querySelector('use').setAttribute('href', `icons/sprite.svg#${mapMode ? 'i-list' : 'i-map'}`);
+}
+
 function syncMap() {
   const split = splitLayout.matches;
   const mapMode = !split && state.modo === 'mapa';
   const showMap = split || mapMode;
   document.body.classList.toggle('is-map-mode', mapMode);
   els.mapPanel.hidden = !showMap;
-  for (const button of document.querySelectorAll('[data-mode]')) {
-    if (button.closest('.view-toggle')) button.setAttribute('aria-pressed', String(button.dataset.mode === (mapMode ? 'mapa' : 'lista')));
-  }
   const planes = state.vista === 'planes';
+  syncModeButton(mapMode, planes);
   if (!showMap || (!data && !planes)) return; // «Planes» no depende de la agenda
 
   els.mapPanel.setAttribute('aria-label', t(planes ? 'plan.mapLabel' : 'map.label'));
@@ -717,12 +728,14 @@ function bindEvents() {
     } else if (target.dataset.view) {
       event.preventDefault();
       goToView(target.dataset.view);
+    } else if (target.dataset.action === 'toggle-mode') {
+      update({ modo: state.modo === 'mapa' ? 'lista' : 'mapa' }, { push: true }); // el foco se queda en el botón
     } else if (target.dataset.action === 'home') {
       event.preventDefault();
       goHome();
     } else if (target.dataset.mode) {
       update({ modo: target.dataset.mode }, { push: true });
-      if (target.dataset.mode === 'lista' && !target.closest('.view-toggle')) els.list.focus();
+      if (target.dataset.mode === 'lista') els.list.focus(); // «Ver la lista» de la nota del mapa
     } else if (target.dataset.lang) {
       setLang(target.dataset.lang);
     } else if (target.dataset.action === 'clear-filters') {
