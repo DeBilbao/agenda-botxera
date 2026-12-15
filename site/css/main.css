@@ -1329,6 +1329,7 @@ body.is-map-mode {
 }
 
 .footer__sources > :first-child { font-weight: 650; }
+.footer__stats a { white-space: nowrap; }
 .footer a { color: inherit; text-decoration-color: var(--border); }
 .footer a:hover, .footer a:focus-visible { color: var(--primary); text-decoration-color: currentColor; }
 .footer a[rel~="license"] { white-space: nowrap; }

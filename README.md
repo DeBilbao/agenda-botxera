@@ -46,7 +46,7 @@ Web estática y bilingüe (castellano / euskera) para decidir rápido **qué hac
 - **Modo claro y oscuro**, que sigue al sistema y se puede cambiar a mano.
 - **PWA instalable** que funciona sin conexión tras la primera visita.
 - **Estado en la URL:** cualquier vista con filtros se puede compartir y el botón «atrás» funciona.
-- **Privacidad:** sin cookies, sin analítica y sin recursos de terceros, salvo las teselas del mapa y las imágenes de los eventos, que se cargan desde Open Data Euskadi solo al abrir una ficha y sin enviar de qué página vienen.
+- **Privacidad:** sin cookies y sin recursos de terceros, salvo las teselas del mapa, las imágenes de los eventos, que se cargan desde Open Data Euskadi solo al abrir una ficha y sin enviar de qué página vienen, y el recuento de visitas con [GoatCounter](https://www.goatcounter.com/), sin cookies ni datos personales: solo se envía qué vista o ficha se mira, nunca la búsqueda, los filtros ni la ubicación, y no cuenta si el navegador pide que no se rastree ([Recuento de visitas](#recuento-de-visitas)).
 - **Estilo «botxero»:** rojo La Salve, logo del botxo y skyline de la ría, todo de dibujo propio.
 
 ## Cómo funciona
@@ -344,6 +344,16 @@ Los pasos, las comprobaciones y la vuelta atrás están en [`docs/informes/domin
 
 **¿Ves una versión antigua de la web?** Si usabas la dirección vieja, abre <https://agendabotxera.eus/> directamente o borra los datos del sitio `debilbao.github.io` en tu navegador. Si la tenías instalada en la pantalla de inicio, bórrala y vuelve a añadirla desde la dirección nueva.
 
+### Recuento de visitas
+
+Las visitas se cuentan con [GoatCounter](https://www.goatcounter.com/), sin cookies y con datos agregados. El panel está en <https://agendabotxera.goatcounter.com/>.
+
+- **Sin el script de GoatCounter:** `site/js/stats.js` llama directamente a `https://agendabotxera.goatcounter.com/count`, que es lo único de GoatCounter que admite la CSP.
+- **Qué se envía:** la vista (`/`, `/manana`, `/finde`, `/siempre`, `/planes`) o la ficha (`/evento/<id>`, `/plan/<id>`), su título, el ancho de pantalla y, en la primera vista, la web de la que se llega si es otra.
+- **Qué no se envía nunca:** la búsqueda, los filtros, el modo lista o mapa, el idioma ni nada de «Dónde estoy» o «Cerca de mí».
+- **Cuándo no cuenta:** fuera de `agendabotxera.eus` (en local, por ejemplo), en navegadores automatizados (`navigator.webdriver`), con `?ahora=`, con «No rastrear» o Global Privacy Control, y en los navegadores excluidos. Filtrar, buscar o cambiar de idioma no suma visitas.
+- **No contar tus propias visitas:** abre <https://agendabotxera.eus/?contar=no> una vez en cada navegador (se guarda en ese navegador). Para volver a contarlas, <https://agendabotxera.eus/?contar=si>.
+
 ## Cómo colaborar
 
 Hay tres formas sencillas de ayudar:
@@ -356,7 +366,7 @@ Para cambios de código:
 
 - Lee antes [`SPECS.md`](SPECS.md) (qué se construye y por qué) y [`AGENTS.md`](AGENTS.md) (convenciones).
 - **Sin dependencias nuevas:** el pipeline usa solo la librería estándar de Python; el frontend es HTML, CSS y JS vanilla. La única excepción es Leaflet.
-- **Nada de terceros en tiempo de ejecución:** sin CDNs, Google Fonts, analítica ni cookies. Las excepciones son las teselas de OpenStreetMap y las imágenes de KulturKlik.
+- **Nada de terceros en tiempo de ejecución:** sin CDNs, Google Fonts, analítica con cookies ni cookies. Las excepciones son las teselas de OpenStreetMap, las imágenes de KulturKlik y el recuento de visitas (`/count` de GoatCounter, sin su script).
 - Los textos de la interfaz van solo en `site/i18n/*.json`, nunca en el código.
 - Las fechas se calculan siempre en Europe/Madrid.
 - Una rama por cambio (`fase-N-<tema>`, `fix/<tema>` o `docs/<tema>`), creada desde `main` actualizado, y un PR hacia `main`. **Todo PR necesita la aprobación de DeBilbao** (CODEOWNERS), que es quien fusiona. Commits en castellano y en imperativo, con tu identidad noreply de GitHub.

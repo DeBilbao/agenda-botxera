@@ -211,6 +211,8 @@
   "footer.sourceKulturklik": "KulturKlik — Eusko Jaurlaritza",
   "footer.licenseKulturklik": "CC BY 4.0",
   "footer.unofficial": "Web ez-ofiziala, Bilboko Udalarekin eta Eusko Jaurlaritzarekin zerikusirik gabea.",
+  "footer.stats": {"texto": "Bisitak GoatCounter-ekin zenbatzen ditugu, cookierik eta datu pertsonalik gabe. Ez dugu zure bilaketarik ez kokapenik bidaltzen, eta zure nabigatzaileak jarraipenik ez egiteko eskatzen badu, ez dugu zure bisita zenbatzen.", "_revisar": true},
+  "footer.statsLink": {"texto": "Nola dabilen", "_revisar": true},
 
   "date.today": "gaur",
   "date.days": ["igandea", "astelehena", "asteartea", "asteazkena", "osteguna", "ostirala", "larunbata"],
