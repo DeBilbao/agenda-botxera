@@ -112,10 +112,10 @@ class QueueGuardTest(unittest.TestCase):
             self.assertFalse(cola.is_allowed(issue(association=association)), association)
 
     def test_at_most_ten_per_run(self):
-        queue = [issue(number=n) for n in range(30, 17, -1)]  # 13, de la más nueva a la más antigua (como la API)
+        queue = [issue(number=n) for n in range(29, 17, -1)]  # 12, de la más nueva a la más antigua (como la API)
         issues, notes = cola.screen(queue)
         self.assertEqual([i["number"] for i in issues], list(range(18, 28)))
-        self.assertEqual(notes, ["3 esperan a la siguiente pasada (máximo 10 por pasada)"])
+        self.assertEqual(notes, ["2 esperan a la siguiente pasada (máximo 10 por pasada)"])
 
     def test_comments_are_never_read(self):
         """Una incidencia propia con un comentario ajeno que cambia el enlace: solo cuenta el cuerpo."""
