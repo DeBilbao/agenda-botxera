@@ -114,7 +114,7 @@ class MainTest(unittest.TestCase):
         code, out = self.run_main(reader)
         self.assertEqual(code, 0)
         self.assertEqual(len(urls), 1)
-        self.assertRegex(urls[0], r"^https://debilbao\.github\.io/agenda-botxera/data/agenda\.json\?t=\d+$")
+        self.assertRegex(urls[0], r"^https://agendabotxera\.eus/data/agenda\.json\?t=\d+$")
         self.assertNotIn("::error::", out)
 
     def test_errors_and_warnings_are_annotations(self):

@@ -19,7 +19,7 @@ on:
       url:
         description: "agenda.json que se comprueba"
         required: false
-        default: "https://debilbao.github.io/agenda-botxera/data/agenda.json"
+        default: "https://agendabotxera.eus/data/agenda.json"
 
 permissions:
   contents: read

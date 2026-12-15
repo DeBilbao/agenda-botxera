@@ -21,7 +21,7 @@ from zoneinfo import ZoneInfo
 from sources import SourceError, read_source
 
 MADRID = ZoneInfo("Europe/Madrid")
-PAGES_URL = "https://debilbao.github.io/agenda-botxera/data/agenda.json"
+PAGES_URL = "https://agendabotxera.eus/data/agenda.json"
 
 # Horas de la tarea del Mac (launchd, AGENTS.md «Actualización de los datos»): 7:30 y
 # 10:30 sin forzar, y 13:30 con --forzar. Desde AFTERNOON_CHECK se exige que la pasada

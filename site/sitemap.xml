@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://agendabotxera.eus/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://agendabotxera.eus/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://agendabotxera.eus/?lang=eu"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agendabotxera.eus/"/>
+  </url>
+  <url>
+    <loc>https://agendabotxera.eus/?lang=es</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://agendabotxera.eus/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://agendabotxera.eus/?lang=eu"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agendabotxera.eus/"/>
+  </url>
+  <url>
+    <loc>https://agendabotxera.eus/?lang=eu</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://agendabotxera.eus/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://agendabotxera.eus/?lang=eu"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agendabotxera.eus/"/>
+  </url>
+</urlset>
