@@ -9,13 +9,15 @@ import { directionsUrl, externalLink } from './detail.js?v=29';
 import { distanceToRoute, distanceMeters, formatDistance } from './geo.js?v=29';
 import { distanceTag } from './render.js?v=29';
 
-export const PLAN_TYPES = ['paseo', 'imprescindible'];
+// Lo más importante primero: los Imprescindibles, luego los paseos (chips y lista sin chips).
+export const PLAN_TYPES = ['imprescindible', 'paseo'];
 // Categorías de los Imprescindibles, en el orden de CATEGORIES del importador.
 export const PLACE_CATEGORIES = ['museo', 'iglesia', 'arquitectura'];
 // ?v= con el que se ha cargado este módulo: las fotos se piden con él, como las fichas.
 const ASSET_QUERY = new URL(import.meta.url).search;
 const TYPE_ICON = { paseo: 'i-planes', imprescindible: 'i-landmark' };
-const FILES = ['planes/planes.json?v=29', 'planes/imprescindibles.json?v=29'];
+// En el orden de PLAN_TYPES: sin chips marcados, la lista sale en este orden.
+const FILES = ['planes/imprescindibles.json?v=29', 'planes/planes.json?v=29'];
 
 // Un plan de un solo punto (imprescindible) frente a un recorrido (paseo).
 export const isPlace = (plan) => !plan.trazado;
