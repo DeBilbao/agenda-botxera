@@ -10,6 +10,8 @@ import unittest
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parents[2] / "site"
+# Sin ?v=: crece con la cola de lugares y el service worker lo pide a la red primero (SPECS §12, 15-12-2026).
+UNVERSIONED = {"planes/imprescindibles.json"}
 LOCAL_ASSET = re.compile(r"""(['"`])((?:\./|js/|css/|i18n/|planes/|vendor/)[^'"`?\s]*\.(?:js|css|json))(\?[^'"`\s]*)?\1""")
 
 
@@ -31,7 +33,10 @@ class VersionedUrlsTest(unittest.TestCase):
         self.assertTrue(found, f"{where}: no se ha encontrado ninguna URL")
         for path, query in found:
             with self.subTest(where=where, path=path):
-                self.assertEqual(query, self.query, f"{where}: {path} debe llevar {self.query}")
+                if path in UNVERSIONED:
+                    self.assertEqual(query, "", f"{where}: {path} no lleva ?v= (va network-first)")
+                else:
+                    self.assertEqual(query, self.query, f"{where}: {path} debe llevar {self.query}")
 
     def test_js_imports_fetches_and_leaflet(self) -> None:
         for path in sorted((SITE / "js").glob("*.js")):
@@ -61,6 +66,17 @@ class VersionedUrlsTest(unittest.TestCase):
         for path in (SITE / "js").glob("*.js"):
             with self.subTest(js=path.name):
                 self.assertIn(f"js/{path.name}", listed)
+        self.assertFalse(listed & UNVERSIONED, "imprescindibles.json no va en SHELL")
+
+    def test_places_index_is_network_first(self):
+        sw = (SITE / "sw.js").read_text(encoding="utf-8")
+        self.assertIn("const PLACES_PATH = 'planes/imprescindibles.json';", sw)
+        handler = sw[sw.index("addEventListener('fetch'"):]
+        branch = handler.index("endsWith(`/${PLACES_PATH}`)")
+        self.assertLess(branch, handler.index("request.mode === 'navigate'"))
+        self.assertIn("networkFirstData(event, request, PLACES_PATH)", handler[branch:branch + 160])
+        planes = (SITE / "js" / "planes.js").read_text(encoding="utf-8")
+        self.assertIn("'planes/imprescindibles.json'", planes)
 
 
 if __name__ == "__main__":

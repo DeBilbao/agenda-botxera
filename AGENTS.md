@@ -14,6 +14,7 @@ XML Agenda Municipal ES/EU (+ JSON para formato; complemento: permanentes y prog
 Capa Eventos de GeoBilbao (permisos de uso de la vía pública; solo para ubicar)
 Anillo Verde (GPX del Ayuntamiento; importación única → site/planes/planes.json, pestaña «Planes»)
 Lugares de interés turístico (RDF del Ayuntamiento + data/imprescindibles.json; importación a mano → site/planes/imprescindibles.json)
+Cola de lugares (incidencias «Nuevo lugar» de GitHub; el Mac cada hora: enlace del mapa → OSM → Wikimedia → data/imprescindibles.json)
 Wikidata, Wikipedia y Commons (con --wikimedia, desde el Mac → site/planes/fichas/ y site/planes/fotos/; la web no llama a Wikimedia)
         │  descarga desde un Mac (launchd → scripts/actualizar.sh)
         ▼
@@ -73,6 +74,7 @@ Están documentadas en SPECS §3 y §12. Estas son las que más fácil se rompen
   - los de KulturKlik con «programa», «egitaraua», «temporada», «denboraldia» o «Expodistrito» en cualquier posición del título, si el texto no nombra exactamente un lugar conocido.
 - **Lugar de GeoBilbao:** a un evento corto de KulturKlik que sigue sin lugar se le da el espacio, el centroide y, a veces, la hora del permiso de la capa Eventos de GeoBilbao, solo con mismo día, hora compatible y dos palabras del título en común. Un espacio → lugar deducido; espacios distintos en días distintos → «Varios lugares»; a la vez → sin ubicación (SPECS §4.5). **De la capa no se publica nunca nada más:** ni el solicitante (puede ser una persona), ni el expediente, ni el nombre del permiso.
 - **Correcciones a mano** (`data/correcciones.json`): por id exacto de evento, van antes que todo y mandan sobre alias, deducción y GeoBilbao. `lugar` es un id de `lugares.json`, o `null` para quitar un lugar equivocado. Solo con el lugar comprobado por una persona en otra fuente, anotada en `fuente`. Las caducadas salen en el log y se borran a mano (SPECS §4.5).
+- **Cola de lugares** (`pipeline/tools/cola_lugares.py`): solo incidencias de las cuentas de `AUTHORS` (hoy, DeBilbao); el cuerpo es texto no fiable, se parsea en Python y nunca pasa por la shell. De Google y Apple solo el punto (el pin `!3d!4d`, nunca el centro `@` si hay pin) y el nombre como pista; nada más. El QID, solo de la etiqueta `wikidata` de OSM o de un enlace de Wikidata o Wikipedia que pegue DeBilbao, **nunca por búsqueda de nombre**. Lo que no se resuelve se queda abierto y se reintenta (SPECS §4.4, §12).
 - **Mejor sin ubicación que en el sitio equivocado.** Las coordenadas que se añadan a `lugares.json` deben estar verificadas (en OSM o en GeoBilbao) o confirmadas por el usuario, y anotadas con su origen.
 - **Estado:** «(APLAZADO)» y «(CANCELADO)», y sus formas en euskera, se quitan del título y pasan al campo `estado`. Las entradas agotadas («AGOTADAS», «SOLD OUT», «AGORTUTA»…) también, pero solo si la marca va sola: «(viernes AGOTADAS)» es un pase de varios y no marca el evento.
 - **Respaldo:**
@@ -86,7 +88,9 @@ Están documentadas en SPECS §3 y §12. Estas son las que más fácil se rompen
 | XML y JSON de `www.bilbao.eus` | Sí | **No**: 403 en todo el dominio, con cualquier User-Agent (cortafuegos del Ayuntamiento, 10-12-2026) |
 | API de KulturKlik (`api.euskadi.eus`) e imágenes (`opendata.euskadi.eus`) | Sí. Sin nuestro User-Agent: con él, la API responde 404 desde el 13-12-2026 | **Sí**: HTTP 200, comprobado el 11-12-2026 con un workflow temporal que ya se ha retirado |
 | GeoBilbao WFS (`www.geobilbao.eus`) | Sí | **Sí**: HTTP 200, comprobado el 13-12-2026 con un paso temporal ya retirado. El pipeline descarga la capa Eventos (`OyS_UsoEspacioPublico`) en cada ejecución; las demás capas se consultan a mano para curar `lugares.json` |
-| Nominatim | Sí: con caché y como máximo 30 peticiones por ejecución | No se usa |
+| Nominatim | Sí: con caché y como máximo 30 peticiones por ejecución (en la cola de lugares, otras 30 y su propia caché, `data/osmcache.json`, que no se versiona) | No se usa |
+| API de GitHub (incidencias abiertas con la etiqueta `lugar-nuevo`) | Sí: una petición por pasada, sin token (repositorio público) | No se usa |
+| Enlaces cortos de Google Maps (`maps.app.goo.gl`) y Apple Maps (`maps.apple`) | Sí: solo se lee la cabecera `Location`, nunca la página. Google da una redirección HTTP a la URL con el pin; Apple, a una página sin coordenadas (15-12-2026) | No se usa |
 
 Como el XML municipal solo se puede descargar desde fuera de la nube, **todo se descarga desde el Mac**.
 
@@ -98,8 +102,9 @@ Como el XML municipal solo se puede descargar desde fuera de la nube, **todo se 
 - **Clon dedicado** en `~/Servicios/agenda-botxera`, en `main` y con la identidad de git local. **No se trabaja en él.**
 - **Registro** en `~/Library/Logs/agenda-botxera.log`, recortado a 5000 líneas.
 - **Alerta:** el workflow «Comprobar datos publicados» (`.github/workflows/salud.yml`) lee el `agenda.json` publicado en `https://agendabotxera.eus/` hacia las 11:17 y las 15:17 (una hora más tarde en verano) y falla si no tiene los datos de hoy o, por la tarde, los de la pasada de las 13:30. GitHub avisa del fallo por email (SPECS §4.6).
-- **Opciones:** `scripts/programar-macos.sh --probar` la lanza ahora y enseña el registro; `--quitar` la desinstala.
-- `actualizar.sh` pasa los tests, regenera los datos, hace commit de `site/data/` y `data/geocache.json` y hace push a `main`. Ese push dispara «Publicar».
+- **Cola de lugares:** un segundo LaunchAgent, `io.github.debilbao.agenda-botxera.cola`, lanza `actualizar.sh --solo-cola` cada hora en punto de 8:00 a 23:00. Con la cola vacía, una petición a la API de GitHub y una línea en el registro. `scripts/procesar-cola.command` la lanza a mano. Nunca corren dos pasadas a la vez (bloqueo en `.git/agenda-botxera.lock`): la de la cola sale y la de la agenda espera hasta 20 minutos.
+- **Opciones:** `scripts/programar-macos.sh --probar` lanza ahora la de la agenda y enseña el registro; `--quitar` quita las dos.
+- `actualizar.sh` pasa los tests, regenera los datos, procesa la cola de lugares, hace commit de `site/data/`, `data/geocache.json` y, si hay lugares nuevos, `data/imprescindibles.json` y `site/planes/` (con `Closes #N` por incidencia), y hace push a `main`. Ese push dispara «Publicar».
 
 ## Stack y estructura
 
@@ -133,6 +138,13 @@ python3 pipeline/tools/importar_anillo_verde.py
 python3 pipeline/tools/importar_imprescindibles.py
 # … y además las fichas ampliadas (texto de Wikipedia, foto de Commons; unas 160 peticiones a Wikimedia, ~2 min)
 python3 pipeline/tools/importar_imprescindibles.py --wikimedia
+# … o solo las de unos lugares (sin tocar las demás fichas)
+python3 pipeline/tools/importar_imprescindibles.py --wikimedia --solo mugi,cork
+
+# Cola de lugares (normalmente la procesa el Mac cada hora; docs/cola-lugares.md)
+python3 pipeline/tools/cola_lugares.py --pendientes /tmp/cola.json   # solo mira la cola
+python3 pipeline/tools/cola_lugares.py                               # la procesa (escribe; sin commit)
+scripts/actualizar.sh --solo-cola                                    # la procesa y publica
 
 # Editar data/imprescindibles.json con un formulario (http://127.0.0.1:8765/; guarda e importa)
 python3 pipeline/tools/editar_imprescindibles.py   # --rdf FICHERO para no descargar el RDF

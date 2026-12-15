@@ -34,7 +34,7 @@ Web estática y bilingüe (castellano / euskera) para decidir rápido **qué hac
 - **Eventos con antelación:** «Mañana» y «Fin de semana» muestran la agenda completa de esos días, porque KulturKlik publica los eventos con hasta un mes de adelanto.
 - **Filtros y búsqueda:** categorías (música, teatro y danza, cine, exposiciones, festivales, bertsolarismo…), gratis, idioma del evento y distrito. La búsqueda no distingue mayúsculas ni acentos y mira en los dos idiomas.
 - **Barra de filtros cómoda en cualquier pantalla:** en el móvil, las categorías se deslizan con el dedo en la fila rápida; en el ordenador, llevan su icono, se arrastran con el ratón o la rueda y tienen flechas a los lados cuando quedan más.
-- **Planes para cualquier día:** la pestaña «Planes» reúne paseos, hoy el **Anillo Verde de Bilbao (GR 228)** completo y en dos etapas, con su trazado en el mapa, distancia, desnivel, cómo llegar a la salida y el GPX oficial, y los **Imprescindibles**: 40 museos, iglesias y edificios de la ciudad, filtrables por categoría, con su sitio en el mapa, cómo llegar y, si tienen elemento en Wikidata, foto de Wikimedia Commons y texto de Wikipedia en castellano y euskera.
+- **Planes para cualquier día:** la pestaña «Planes» reúne paseos, hoy el **Anillo Verde de Bilbao (GR 228)** completo y en dos etapas, con su trazado en el mapa, distancia, desnivel, cómo llegar a la salida y el GPX oficial, y los **Imprescindibles**: 40 museos, iglesias y edificios de la ciudad, filtrables por categoría, con su sitio en el mapa, cómo llegar y, si tienen elemento en Wikidata, foto de Wikimedia Commons y texto de Wikipedia en castellano y euskera. Y **Comer y beber**: bares, restaurantes y sitios de copas elegidos por DeBilbao, con su «Por qué ir», dirección, web y horario de OpenStreetMap.
 - **Mapa** con Leaflet y OpenStreetMap. A partir de 1024 px, lista y mapa se ven a la vez y están sincronizados.
 - **«Dónde estoy» y «Cerca de mí»:** el punto azul en el mapa y un filtro de 500 m, 1 km o 2 km que pone primero lo que empieza en la próxima hora y, a igual hora, lo más cercano. La ubicación se pide solo al pulsar y se calcula en el navegador: no se guarda ni se envía.
 - **«Varios lugares»:** los festivales, programas y desfiles que se reparten por la ciudad lo dicen en vez de aparecer como «sin ubicación».
@@ -78,6 +78,8 @@ Los datos se descargan desde un ordenador y no desde GitHub Actions porque el se
 La web junta dos fuentes abiertas. El pie de la web y el mapa citan las dos con su licencia. El detalle completo está en [`SPECS.md`](SPECS.md) §2, §3 y §4.
 
 La pestaña «Planes» usa una tercera fuente, el **Anillo Verde de Bilbao (GR 228)** del Ayuntamiento (GPX y fichas en datos.gob.es, CC BY 3.0 ES). Se importa una vez, a mano, con `pipeline/tools/importar_anillo_verde.py`, porque sus datos son de 2020 y no cambian. Los **Imprescindibles** salen de **Lugares de interés turístico** del Ayuntamiento (RDF, CC BY 3.0 ES): una selección de 40 lugares curada a mano en `data/imprescindibles.json` e importada con `pipeline/tools/importar_imprescindibles.py`. Para cambiar la selección hay un formulario local: `python3 pipeline/tools/editar_imprescindibles.py` abre `http://127.0.0.1:8765/`. Las fichas ampliadas (foto, texto, web, año y arquitectos) salen de **Wikidata, Wikipedia y Wikimedia Commons** a partir de un QID revisado a mano, con `importar_imprescindibles.py --wikimedia`; textos CC BY-SA 4.0 y cada foto con su licencia y su autor, siempre visibles. Se copian a la web: la página no llama a Wikimedia.
+
+Los lugares de **Comer y beber** (y los Imprescindibles que no están en el RDF) se apuntan desde el móvil con una incidencia «Nuevo lugar» de GitHub, y el Mac los procesa en su siguiente pasada: el punto sale del enlace de compartir del mapa y el resto, de **OpenStreetMap** (dirección, web, horario; ODbL) y de Wikimedia. Cómo se usa: [`docs/cola-lugares.md`](docs/cola-lugares.md).
 
 ### KulturKlik (Gobierno Vasco)
 
@@ -140,20 +142,24 @@ Las muestras reales que usan los tests están en `pipeline/tests/fixtures/`: las
 ├─ data/
 │   ├─ lugares.json          # lugares curados a mano (OSM y GeoBilbao)
 │   ├─ correcciones.json     # lugar corregido a mano por evento
+│   ├─ imprescindibles.json  # lugares de «Planes» (Imprescindibles y Comer y beber), curados
 │   └─ geocache.json         # caché de Nominatim (la genera el pipeline)
 ├─ scripts/
 │   ├─ actualizar.sh         # actualización de los datos
 │   ├─ actualizar.command    # lo mismo con doble clic en macOS
+│   ├─ procesar-cola.command # procesa ya la cola de lugares (doble clic)
 │   └─ programar-macos.sh    # la programa en un Mac (launchd)
 ├─ docs/captura.png          # captura del README (no se publica)
 ├─ docs/informes/            # informes de fuentes de datos
+├─ docs/cola-lugares.md      # apuntar lugares desde el móvil (formulario y atajo del iPhone)
+├─ .github/ISSUE_TEMPLATE/nuevo-lugar.yml # formulario de la cola de lugares
 ├─ site/                     # lo que se publica en GitHub Pages
 │   ├─ index.html  manifest.webmanifest  sw.js
 │   ├─ css/  js/  i18n/  icons/  fonts/
 │   ├─ vendor/leaflet/       # Leaflet 1.9.4 copiado en local
 │   ├─ planes/planes.json    # pestaña «Planes» (Anillo Verde), importado una vez
-│   ├─ planes/imprescindibles.json # pestaña «Planes» (Imprescindibles), importado a mano
-│   ├─ planes/fichas/  planes/fotos/ # fichas ampliadas y fotos de los Imprescindibles (--wikimedia)
+│   ├─ planes/imprescindibles.json # pestaña «Planes» (Imprescindibles y Comer y beber): a mano o desde la cola
+│   ├─ planes/fichas/  planes/fotos/ # fichas ampliadas y fotos de los lugares (--wikimedia)
 │   └─ data/                 # generado por el pipeline (se versiona):
 │       ├─ agenda.json       #   índice ligero de todos los eventos
 │       └─ eventos/<id>.json #   ficha de cada evento, se lee al abrirla
@@ -232,7 +238,9 @@ Es el modo normal. En un Mac que esté siempre encendido, `scripts/programar-mac
 - **7:30 y 10:30:** sin `--forzar`. La de las 10:30 es un reintento: solo trabaja si la de las 7:30 falló o se publicó sin el feed municipal.
 - **13:30:** con `--forzar`, para recoger los eventos que el Ayuntamiento añade a lo largo de la mañana.
 
-Hay una sola tarea: como launchd no admite argumentos distintos por hora, el script decide según la hora a la que se ejecuta. Si se ejecuta a las 13:30 o más tarde (también con `--probar` o cuando el Mac despierta), la pasada es forzada.
+Como launchd no admite argumentos distintos por hora, el script decide según la hora a la que se ejecuta. Si se ejecuta a las 13:30 o más tarde (también con `--probar` o cuando el Mac despierta), la pasada es forzada.
+
+El mismo script instala una **segunda tarea**, `io.github.debilbao.agenda-botxera.cola`, para la **cola de lugares**: cada hora en punto, de 8:00 a 23:00, ejecuta `actualizar.sh --solo-cola`. Con la cola vacía solo hace una petición a la API de GitHub y deja una línea en el registro. Las pasadas de la agenda también procesan la cola. Nunca corren dos a la vez: si ya hay una en marcha, la de la cola sale sin hacer nada y la de la agenda espera. Para procesarla ya, doble clic en `scripts/procesar-cola.command` del clon de la tarea (se puede poner en el Dock). Detalles: [`docs/cola-lugares.md`](docs/cola-lugares.md).
 
 Se ejecuta desde un **clon dedicado** solo a esto, que no se usa para desarrollar. Tiene que estar fuera de Documentos, Escritorio, Descargas e iCloud, porque launchd no puede leer esas carpetas:
 
@@ -241,9 +249,9 @@ git clone https://github.com/DeBilbao/agenda-botxera.git ~/Servicios/agenda-botx
 cd ~/Servicios/agenda-botxera
 git config user.name "DeBilbao"
 git config user.email "33664199+DeBilbao@users.noreply.github.com"
-scripts/programar-macos.sh            # instala (o reinstala) la tarea
-scripts/programar-macos.sh --probar   # la lanza ahora, como launchd, y enseña el registro
-scripts/programar-macos.sh --quitar   # la desinstala
+scripts/programar-macos.sh            # instala (o reinstala) las dos tareas
+scripts/programar-macos.sh --probar   # lanza ahora la de la agenda, como launchd, y enseña el registro
+scripts/programar-macos.sh --quitar   # las desinstala
 ```
 
 Antes de instalar, el script comprueba que:
@@ -264,6 +272,7 @@ Si no hay un Mac encendido, o para repetir una actualización en el momento:
 ```bash
 scripts/actualizar.sh            # o doble clic en scripts/actualizar.command (macOS)
 scripts/actualizar.sh --forzar   # regenera aunque ya se haya hecho hoy
+scripts/actualizar.sh --solo-cola  # solo la cola de lugares (o doble clic en scripts/procesar-cola.command)
 ```
 
 El Ayuntamiento actualiza su agenda a lo largo de la mañana. Si se ejecuta muy temprano, puede que falten eventos municipales: más tarde se puede repetir con `--forzar`.
@@ -412,6 +421,7 @@ El registro detallado de cada decisión está en [`SPECS.md`](SPECS.md) §12.
   - La web cita las dos fuentes en el pie y en el mapa.
 - **Paseos (pestaña «Planes»):** [Anillo Verde de Bilbao (GR 228)](https://datos.gob.es/es/catalogo/l01480209-anillo-verde-de-bilbao), del Ayuntamiento de Bilbao — Open Data, [CC BY 3.0 ES](https://creativecommons.org/licenses/by/3.0/es/): trazados GPX y descripciones, importados una vez. La ficha de cada paseo y el mapa de la pestaña lo citan.
 - **Imprescindibles (pestaña «Planes»):** [Lugares de interés turístico](https://datos.gob.es/es/catalogo/l01480209-lugares-de-interes-turistico) del Ayuntamiento de Bilbao — Open Data, [CC BY 3.0 ES](https://creativecommons.org/licenses/by/3.0/es/). Las fichas ampliadas usan datos de [Wikidata](https://www.wikidata.org) (CC0), textos de [Wikipedia](https://es.wikipedia.org) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es)) y fotos de [Wikimedia Commons](https://commons.wikimedia.org), cada una con su autor y su licencia en la ficha.
+- **Comer y beber (pestaña «Planes»):** selección de Agenda Botxera. Dirección, web y horario de [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), citado en cada ficha. De Google Maps y Apple Maps solo se toma el punto del enlace que se comparte, nunca fotos, reseñas, horarios ni textos.
 - **Mapa:** © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Geocodificación con [Nominatim](https://nominatim.org/), con caché y como máximo una petición por segundo.
 - **Coordenadas de equipamientos municipales:** [GeoBilbao](https://www.geobilbao.eus), el geoportal del Ayuntamiento de Bilbao (capas de bibliotecas y centros municipales), anotadas lugar por lugar en `data/lugares.json`. Su capa Eventos (permisos de uso de la vía pública) ubica algunos eventos de KulturKlik que llegan sin lugar: de ella solo se toman el espacio, sus coordenadas y la hora.
 - **[Leaflet](https://leafletjs.com) 1.9.4:** licencia BSD-2-Clause, en `site/vendor/leaflet/LICENSE`.

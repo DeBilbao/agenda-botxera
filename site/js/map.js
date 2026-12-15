@@ -1,11 +1,11 @@
 // Mapa con Leaflet (SPECS §4.5). Se carga de forma diferida: solo cuando se
 // muestra el mapa o una ficha con coordenadas.
 
-import { h, icon } from './dom.js?v=31';
-import { t, pick, plural } from './i18n.js?v=31';
+import { h, icon } from './dom.js?v=32';
+import { t, pick, plural } from './i18n.js?v=32';
 
-const LEAFLET_JS = 'vendor/leaflet/leaflet.js?v=31';
-const LEAFLET_CSS = 'vendor/leaflet/leaflet.css?v=31';
+const LEAFLET_JS = 'vendor/leaflet/leaflet.js?v=32';
+const LEAFLET_CSS = 'vendor/leaflet/leaflet.css?v=32';
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const BILBAO = [43.2603, -2.9334];
 
@@ -39,6 +39,11 @@ function attribution() {
   return `<a href="https://www.openstreetmap.org/copyright" ${EXT}>${t('map.attribution')}</a>`
     + ` · ${t('footer.data')} <a href="https://www.bilbao.eus/opendata/es/catalogo/dato-agenda-cultural" ${EXT}>${t('map.sourceBilbao')}</a> (${nowrap(t('footer.license'))}),`
     + ` <a href="https://opendata.euskadi.eus/catalogo/-/kulturklik-agenda-cultural/" ${EXT}>${t('map.sourceKulturklik')}</a> (${nowrap(t('footer.licenseKulturklik'))})`;
+}
+
+// Solo las teselas: para el minimapa de un lugar propio, cuyos datos se citan en la ficha.
+function tilesAttribution() {
+  return `<a href="https://www.openstreetmap.org/copyright" ${EXT}>${t('map.attribution')}</a>`;
 }
 
 // En «Planes»: OSM y el Ayuntamiento, cuyos datos abiertos dan los recorridos (CC BY 3.0 ES).
@@ -95,9 +100,10 @@ function startElement(plan) {
   return h('span', { class: 'marker', 'data-cat': plan.tipo }, icon('i-planes', 'icon marker__icon'));
 }
 
-// Imprescindible: marcador más pequeño, porque en el centro hay muchos juntos.
+// Lugar (Imprescindible o «Comer y beber»): marcador más pequeño, porque en el centro hay muchos juntos.
 function placeElement(plan, small = true) {
-  return h('span', { class: small ? 'marker marker--sm' : 'marker', 'data-cat': plan.tipo }, icon('i-landmark', 'icon marker__icon'));
+  return h('span', { class: small ? 'marker marker--sm' : 'marker', 'data-cat': plan.tipo },
+    icon(plan.tipo === 'comer' ? 'i-comer' : 'i-landmark', 'icon marker__icon'));
 }
 
 const placeIcon = (L, plan) => L.divIcon({ html: placeElement(plan), className: 'marker-wrap', iconSize: [28, 28], iconAnchor: [14, 14] });
@@ -358,7 +364,8 @@ export async function renderMiniMap(container, event) {
   }).addTo(map);
 }
 
-// Minimapa de la ficha de un imprescindible: el lugar. Estático, decorativo (la dirección está en texto).
+// Minimapa de la ficha de un lugar: el punto. Estático, decorativo (la dirección está en texto).
+// Los lugares propios (sin `fuente_url`) no son del Ayuntamiento: solo la atribución de las teselas.
 export async function renderPlaceMap(container, plan) {
   const L = await loadLeaflet();
   if (!container.isConnected) return;
@@ -367,7 +374,7 @@ export async function renderPlaceMap(container, plan) {
     boxZoom: false, keyboard: false, touchZoom: false, tap: false,
   }).setView(plan.coords, 16);
   map.attributionControl.setPrefix(false);
-  map.attributionControl.addAttribution(planAttribution(plan.fuente_url));
+  map.attributionControl.addAttribution(plan.fuente_url ? planAttribution(plan.fuente_url) : tilesAttribution());
   tileLayer(L).addTo(map);
   L.marker(plan.coords, {
     icon: L.divIcon({ html: placeElement(plan, false), className: 'marker-wrap', iconSize: [36, 36], iconAnchor: [18, 18] }),

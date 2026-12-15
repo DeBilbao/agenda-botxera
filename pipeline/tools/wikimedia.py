@@ -12,6 +12,7 @@ corresponde al QID, sin ese texto; si una foto no trae autor o una licencia libr
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import math
@@ -365,7 +366,9 @@ def collect(places: list[dict], client: Client, today: str) -> tuple[dict, dict,
     """Fichas de los lugares con QID.
 
     `places`: [{id, qid, coords, foto?}] («foto»: fichero de Commons o False).
-    Devuelve (fichas por id, fotos por id: (bytes, ext, ancho, alto), líneas del resumen).
+    Devuelve (fichas por id, fotos por id: (bytes, fichero, ancho, alto), líneas del resumen).
+    El nombre del fichero lleva un hash corto del contenido: si la foto cambia, cambia la URL
+    (la web la guarda cache-first por URL).
     Lanza WikimediaError si falla la red o llega algo roto: entonces no se escribe nada.
     """
     lines: list[str] = []
@@ -446,8 +449,9 @@ def collect(places: list[dict], client: Client, today: str) -> tuple[dict, dict,
                     width, height, ext = image_size(data)
                 except (ValueError, struct.error) as exc:
                     raise WikimediaError(f"{pid}: foto no válida ({exc})") from exc
-                photos[pid] = (data, ext, width, height)
-                photo = {"src": f"planes/fotos/{pid}.{ext}", "ancho": width, "alto": height, **meta}
+                name = f"{pid}-{hashlib.sha1(data).hexdigest()[:8]}.{ext}"
+                photos[pid] = (data, name, width, height)
+                photo = {"src": f"planes/fotos/{name}", "ancho": width, "alto": height, **meta}
             else:
                 notes.append(f"foto «{files[pid]}»: {warning}; sin foto")
 

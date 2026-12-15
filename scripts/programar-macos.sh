@@ -6,15 +6,19 @@
 # launchd no admite argumentos distintos por hora: lo decide --ejecutar según la hora.
 # Si a esa hora el Mac está dormido, launchd lo ejecuta al despertar.
 #
+# Instala también un segundo LaunchAgent, el de la cola de lugares, que ejecuta
+# scripts/actualizar.sh --solo-cola cada hora en punto de 8:00 a 23:00. Si la cola está
+# vacía, solo pide la cola a GitHub y deja una línea en el registro.
+#
 # Tiene que ejecutarse desde un clon dedicado solo a esto, fuera de Documentos,
 # Escritorio, Descargas e iCloud (launchd no puede leer esas carpetas). Por ejemplo:
 #
 #   git clone https://github.com/DeBilbao/agenda-botxera.git ~/Servicios/agenda-botxera
 #   ~/Servicios/agenda-botxera/scripts/programar-macos.sh
 #
-# Uso:  scripts/programar-macos.sh            # instala (o reinstala) la tarea
-#       scripts/programar-macos.sh --probar   # la lanza ahora y enseña el registro
-#       scripts/programar-macos.sh --quitar   # la desinstala (el registro se conserva)
+# Uso:  scripts/programar-macos.sh            # instala (o reinstala) las dos tareas
+#       scripts/programar-macos.sh --probar   # lanza ahora la de la agenda y enseña el registro
+#       scripts/programar-macos.sh --quitar   # quita las dos (el registro se conserva)
 #
 # Registro: ~/Library/Logs/agenda-botxera.log
 #
@@ -29,6 +33,9 @@ LOG="$HOME/Library/Logs/agenda-botxera.log"
 LOG_MAX_LINES=5000
 HOURS=("7:30" "10:30" "13:30")
 FORCE_FROM="13:30" # desde esta hora (la del Mac), la pasada usa --forzar
+QUEUE_LABEL="$LABEL.cola"
+QUEUE_PLIST="$HOME/Library/LaunchAgents/$QUEUE_LABEL.plist"
+QUEUE_HOURS=(8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23) # a en punto
 SUGGESTED="$HOME/Servicios/agenda-botxera"
 # Nombres anteriores al 13-12-2026: install() y --quitar quitan esa tarea; install() junta su registro.
 OLD_LABEL="io.github.debilbao.bilbao-agenda"
@@ -53,11 +60,8 @@ is_force_time() { [ "$((10#$(date +%H%M)))" -ge "$((10#${FORCE_FROM/:/}))" ]; }
 # ---------- Ejecución programada (la lanza launchd, no se usa a mano) ----------
 
 run_scheduled() {
-  mkdir -p "$(dirname "$LOG")"
   # El registro no crece sin límite: se quedan las últimas líneas.
-  if [ -f "$LOG" ] && [ "$(wc -l <"$LOG")" -gt "$LOG_MAX_LINES" ]; then
-    tail -n "$LOG_MAX_LINES" "$LOG" >"$LOG.tmp" && mv "$LOG.tmp" "$LOG"
-  fi
+  trim_log
   local args=() mode="reintento"
   if is_force_time; then
     args=(--forzar); mode="forzada"
@@ -69,6 +73,30 @@ run_scheduled() {
     printf '===== fin (código %s) =====\n' "$status"
   } >>"$LOG" 2>&1
   exit "${status:-0}"
+}
+
+trim_log() {
+  mkdir -p "$(dirname "$LOG")"
+  if [ -f "$LOG" ] && [ "$(wc -l <"$LOG")" -gt "$LOG_MAX_LINES" ]; then
+    tail -n "$LOG_MAX_LINES" "$LOG" >"$LOG.tmp" && mv "$LOG.tmp" "$LOG"
+  fi
+}
+
+# Cola de lugares: con la cola vacía (una línea de salida), una sola línea en el registro.
+run_queue() {
+  trim_log
+  local out status=0
+  out="$(cd "$ROOT" && GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="ssh -o BatchMode=yes" scripts/actualizar.sh --solo-cola 2>&1)" || status=$?
+  if [ "$status" -eq 0 ] && [ "$(printf '%s\n' "$out" | wc -l)" -le 1 ]; then
+    printf '%s · %s\n' "$(TZ=Europe/Madrid date '+%F %T %Z')" "$out" >>"$LOG"
+  else
+    {
+      printf '\n===== %s · cola de lugares =====\n' "$(TZ=Europe/Madrid date '+%F %T %Z')"
+      printf '%s\n' "$out"
+      printf '===== fin (código %s) =====\n' "$status"
+    } >>"$LOG"
+  fi
+  exit "$status"
 }
 
 # ---------- Comprobaciones ----------
@@ -159,25 +187,27 @@ merge_old_log() {
   ok "Registro antiguo ($OLD_LOG) unido a $LOG."
 }
 
+# write_plist ETIQUETA FICHERO ORDEN HORA:MINUTO…
 write_plist() {
-  local intervals="" h m
-  for t in "${HOURS[@]}"; do
+  local label="$1" plist="$2" command="$3" intervals="" h m t
+  shift 3
+  for t in "$@"; do
     h="${t%%:*}"; m="${t##*:}"
     intervals+="    <dict><key>Hour</key><integer>$h</integer><key>Minute</key><integer>$((10#$m))</integer></dict>
 "
   done
-  mkdir -p "$(dirname "$PLIST")" "$(dirname "$LOG")"
-  cat >"$PLIST" <<EOF
+  mkdir -p "$(dirname "$plist")" "$(dirname "$LOG")"
+  cat >"$plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>Label</key><string>$LABEL</string>
+  <key>Label</key><string>$label</string>
   <key>ProgramArguments</key>
   <array>
     <string>/bin/bash</string>
     <string>$SELF</string>
-    <string>--ejecutar</string>
+    <string>$command</string>
   </array>
   <key>WorkingDirectory</key><string>$ROOT</string>
   <key>EnvironmentVariables</key>
@@ -195,7 +225,7 @@ $intervals  </array>
 </dict>
 </plist>
 EOF
-  plutil -lint -s "$PLIST" || fail "El plist generado no es válido: $PLIST"
+  plutil -lint -s "$plist" || fail "El plist generado no es válido: $plist"
 }
 
 install() {
@@ -210,11 +240,18 @@ install() {
   say "Instalando la tarea programada…"
   remove_old_task
   merge_old_log
-  write_plist
+  write_plist "$LABEL" "$PLIST" --ejecutar "${HOURS[@]}"
   if is_loaded; then launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true; fi
   launchctl bootstrap "$DOMAIN" "$PLIST" || fail "launchctl no ha podido cargar $PLIST"
   launchctl enable "$DOMAIN/$LABEL"
   ok "Tarea $LABEL instalada: todos los días a las ${HOURS[*]} (desde las $FORCE_FROM, con --forzar)."
+  local queue_times=() hour
+  for hour in "${QUEUE_HOURS[@]}"; do queue_times+=("$hour:00"); done
+  write_plist "$QUEUE_LABEL" "$QUEUE_PLIST" --ejecutar-cola "${queue_times[@]}"
+  if is_loaded "$QUEUE_LABEL"; then launchctl bootout "$DOMAIN/$QUEUE_LABEL" 2>/dev/null || true; fi
+  launchctl bootstrap "$DOMAIN" "$QUEUE_PLIST" || fail "launchctl no ha podido cargar $QUEUE_PLIST"
+  launchctl enable "$DOMAIN/$QUEUE_LABEL"
+  ok "Tarea $QUEUE_LABEL instalada: la cola de lugares, cada hora en punto de ${QUEUE_HOURS[0]}:00 a ${QUEUE_HOURS[${#QUEUE_HOURS[@]}-1]}:00."
   ok "Registro: $LOG"
   echo
   echo "Para probarla ahora:  $SELF --probar"
@@ -254,6 +291,8 @@ uninstall() {
   remove_old_task
   if is_loaded; then launchctl bootout "$DOMAIN/$LABEL" && ok "Tarea descargada."; fi
   if [ -f "$PLIST" ]; then rm "$PLIST" && ok "Borrado $PLIST."; fi
+  if is_loaded "$QUEUE_LABEL"; then launchctl bootout "$DOMAIN/$QUEUE_LABEL" && ok "Tarea de la cola descargada."; fi
+  if [ -f "$QUEUE_PLIST" ]; then rm "$QUEUE_PLIST" && ok "Borrado $QUEUE_PLIST."; fi
   ok "Tarea quitada. El registro se conserva en $LOG."
 }
 
@@ -264,5 +303,6 @@ case "${1:-}" in
   --probar) probe ;;
   --quitar) uninstall ;;
   --ejecutar) run_scheduled ;;
+  --ejecutar-cola) run_queue ;;
   *) usage ;;
 esac

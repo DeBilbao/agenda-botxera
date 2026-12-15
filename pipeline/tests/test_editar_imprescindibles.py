@@ -43,7 +43,7 @@ class CleanAndValidateTest(unittest.TestCase):
         entries, data, summary, errors = ed.validate([CATHEDRAL], rdf, PLACES)
         self.assertEqual(errors, [])
         self.assertEqual(data["planes"][0]["coords_origen"], "rdf-ed50")
-        self.assertIn("1 imprescindibles", summary[0])
+        self.assertIn("1 lugares (1 de 3 del RDF", summary[0])
         for bad, message in (({**CATHEDRAL, "id": "Catedral Santiago"}, "minúsculas"),
                              ({**CATHEDRAL, "rdf": "NO EXISTE"}, "no está en el RDF")):
             with self.subTest(message=message):
@@ -145,12 +145,12 @@ class ServerTest(unittest.TestCase):
         result = json.loads(data)
         self.assertTrue(result["ok"], result)
         preview = result["fichas"]["catedral-santiago"]
-        self.assertEqual(preview["foto"]["src"], "/fotos/catedral-santiago.jpg")
+        self.assertRegex(preview["foto"]["src"], r"^/fotos/catedral-santiago-[0-9a-f]{8}\.jpg$")
         self.assertEqual(preview["foto"]["autor"], "Patxi952")
         self.assertEqual(sorted(preview["texto"]), ["es", "eu"])
         self.assertTrue(json.loads(self.out.read_text(encoding="utf-8"))["planes"][0]["ficha"])
-        self.assertEqual(self.request("GET", "/fotos/catedral-santiago.jpg")[0], 200)
-        self.assertEqual(self.request("GET", "/fotos/catedral-santiago.jpg?t=1")[0], 200)
+        self.assertEqual(self.request("GET", preview["foto"]["src"])[0], 200)
+        self.assertEqual(self.request("GET", preview["foto"]["src"] + "?t=1")[0], 200)
         for bad in ("/fotos/../imprescindibles.json", "/fotos/%2e%2e/x.jpg", "/fotos/nada.jpg"):
             self.assertEqual(self.request("GET", bad)[0], 404, bad)
 
@@ -176,7 +176,7 @@ class ServerTest(unittest.TestCase):
 
     def test_invalid_selection_writes_nothing(self):
         before = self.selection.read_text(encoding="utf-8")
-        status, data = self.request("POST", "/api/guardar", {"seleccion": [{**CATHEDRAL, "categoria": "bar"}]}, token=self.editor.token)
+        status, data = self.request("POST", "/api/guardar", {"seleccion": [{**CATHEDRAL, "categoria": "discoteca"}]}, token=self.editor.token)
         result = json.loads(data)
         self.assertFalse(result["ok"])
         self.assertIn("categoría desconocida", result["errores"][0])
