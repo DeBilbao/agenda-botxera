@@ -211,6 +211,8 @@
   "footer.sourceKulturklik": "KulturKlik — Gobierno Vasco",
   "footer.licenseKulturklik": "CC BY 4.0",
   "footer.unofficial": "Web no oficial, sin relación con el Ayuntamiento de Bilbao ni con el Gobierno Vasco.",
+  "footer.stats": "Contamos las visitas con GoatCounter, sin cookies ni datos personales. No enviamos tus búsquedas ni tu ubicación, y si tu navegador pide que no te rastreen, no contamos tu visita.",
+  "footer.statsLink": "Cómo funciona",
 
   "date.today": "hoy",
   "date.days": ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],

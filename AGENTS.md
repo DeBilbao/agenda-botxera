@@ -38,9 +38,10 @@ El detalle está en SPECS §2 (fuentes), §3 (normalización) y §4 (arquitectur
 2. **Si algo no está en SPECS o es ambiguo, pregunta** antes de decidir. Las decisiones nuevas se anotan en SPECS §12.
 3. **UX primero.** Ante la duda, elige lo que haga la web más rápida, clara y accesible en el móvil.
 4. **Sin dependencias nuevas sin permiso.** El pipeline usa solo la librería estándar de Python. El frontend es HTML, CSS y JS vanilla (módulos ES), sin bundler ni npm. La única excepción aprobada es **Leaflet**, copiado en `site/vendor/`.
-5. **Nada de terceros en tiempo de ejecución:** sin CDNs, Google Fonts, analítica ni cookies. Solo hay dos excepciones, y las dos están en la CSP (`site/index.html`):
+5. **Nada de terceros en tiempo de ejecución:** sin CDNs, Google Fonts, analítica con cookies ni cookies. Solo hay tres excepciones, y las tres están en la CSP (`site/index.html`):
    - las teselas de OpenStreetMap;
-   - las imágenes de los eventos de KulturKlik, solo desde `https://opendata.euskadi.eus`.
+   - las imágenes de los eventos de KulturKlik, solo desde `https://opendata.euskadi.eus`;
+   - el recuento de visitas en `https://agendabotxera.goatcounter.com/count`, sin script de terceros (`js/stats.js`). Solo envía la vista o la ficha, nunca la búsqueda, los filtros ni la ubicación (SPECS §12, 15-12-2026).
 6. **No te hagas pasar por nadie.** No uses el escudo, el logo ni la marca del Ayuntamiento de Bilbao ni del Gobierno Vasco. Cita siempre las dos fuentes con su licencia (KulturKlik, CC BY 4.0; Ayuntamiento, CC BY 3.0 ES) e indica «Web no oficial».
 7. **Sé respetuoso con los servicios externos.** Pide cada feed o página una sola vez por ejecución. Con Nominatim, como máximo 1 petición por segundo y siempre con caché. Usa un `User-Agent` con el nombre del proyecto y la URL del repositorio, **nunca datos personales** (ni emails ni nombres). Excepción: a la API de KulturKlik no se le envía, porque la rechaza (SPECS §12, 13-12-2026).
 8. **No hagas push a `main`, no publiques y no cambies la configuración de GitHub** sin que el usuario lo pida expresamente. No hagas commit de secretos.

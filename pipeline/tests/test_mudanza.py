@@ -10,6 +10,7 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parents[2] / "site"
 NEW_ORIGIN = "https://agendabotxera.eus"
+GOATCOUNTER = "https://agendabotxera.goatcounter.com/count"  # recuento de visitas (test_estadisticas.py)
 KEYS = ("mudanza.app", "mudanza.web", "mudanza.cerrar")
 
 
@@ -35,7 +36,7 @@ class MudanzaTest(unittest.TestCase):
 
     def test_csp_allows_only_the_new_origin_for_connect(self) -> None:
         directives = csp_directives()
-        self.assertEqual(directives["connect-src"], ["'self'", NEW_ORIGIN])
+        self.assertEqual(directives["connect-src"], ["'self'", NEW_ORIGIN, GOATCOUNTER])
         others = [name for name, values in directives.items() if name != "connect-src" and NEW_ORIGIN in values]
         self.assertEqual(others, [], "el dominio propio solo va en connect-src")
 
