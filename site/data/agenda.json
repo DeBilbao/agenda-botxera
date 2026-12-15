@@ -1,6 +1,6 @@
 {
  "version": 2,
- "generado": "2026-12-15T13:30:32+01:00",
+ "generado": "2026-12-15T13:48:21+01:00",
  "fecha_feed": "2026-12-15",
  "fecha_ayuntamiento": "2026-12-15",
  "fuente": {
@@ -1685,10 +1685,16 @@
     "es": "\"Plot Twist\"",
     "eu": "\"Plot Twist\""
    },
-   "lugar": null,
+   "lugar": {
+    "es": "Bilbao Berrikuntza Faktoria (BBF)",
+    "eu": "Bilbao Berrikuntza Faktoria (BBF)"
+   },
    "direccion": null,
-   "distrito": null,
-   "coords": null,
+   "distrito": "Abando",
+   "coords": [
+    43.26469,
+    -2.92681
+   ],
    "inicio": "2026-11-24",
    "fin": "2026-12-17",
    "permanente": false,
