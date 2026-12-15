@@ -6,6 +6,7 @@ Uso (SPECS §4.2):
       [--json <url|fichero>] [--json-eu <url|fichero>]
       [--kulturklik api|<directorio>|'']
       [--geobilbao <url|fichero>|'']   # capa Eventos de GeoBilbao, solo para ubicar (SPECS §4.5)
+      [--correcciones data/correcciones.json]   # lugar corregido a mano por evento (SPECS §4.5)
       --out site/data/agenda.json [--offline] [--today AAAA-MM-DD]
 
 Si falla KulturKlik, no se escribe nada y se sale con código 1, para que la web
@@ -32,6 +33,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from corrections import CorrectionsError, PlaceCorrection, load_corrections  # noqa: E402
 import geobilbao  # noqa: E402
 from geocode import Geocoder, deduce_place, in_bilbao  # noqa: E402
 import kulturklik  # noqa: E402
@@ -82,6 +84,7 @@ DEFAULT_SOURCES = {
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_PLACES = REPO_ROOT / "data" / "lugares.json"
 DEFAULT_GEOCACHE = REPO_ROOT / "data" / "geocache.json"
+DEFAULT_CORRECTIONS = REPO_ROOT / "data" / "correcciones.json"
 
 SOURCE_INFO = {
     "nombre": "Ayuntamiento de Bilbao — Open Data",
@@ -121,6 +124,9 @@ class Report:
     geobilbao_placed: list[tuple[str, str]] = field(default_factory=list)  # título → espacio de GeoBilbao
     geobilbao_multi: list[str] = field(default_factory=list)
     geobilbao_ambiguous: list[str] = field(default_factory=list)
+    corrections_loaded: bool = False  # hay data/correcciones.json
+    corrections_applied: list[tuple[str, str]] = field(default_factory=list)  # título → lugar (o «sin lugar»)
+    corrections_stale: list[tuple[str, str]] = field(default_factory=list)  # (id, título) que ya no salen
     saved_municipal: tuple[str, int, int] | None = None  # feed ES caído: (fecha, reutilizados, terminados)
     warnings: list[str] = field(default_factory=list)
 
@@ -149,6 +155,13 @@ class Report:
             out.append(f"- En varios lugares (programas e itinerantes): {self.multi_venue}")
             out.append(f"- Lugar deducido del título o la descripción: {len(self.deduced)}")
             out += [f"  - «{t}» → {p}" for t, p in self.deduced]
+        if self.corrections_loaded:
+            out.append(f"- Correcciones: {len(self.corrections_applied)} aplicadas")
+            out += [f"  - «{t}» → {p}" for t, p in self.corrections_applied]
+            if self.corrections_stale:
+                out.append(f"- Correcciones caducadas (el evento ya no sale; bórralas a mano de data/correcciones.json): "
+                           f"{len(self.corrections_stale)}")
+                out += [f"  - {i} «{t}»" for i, t in self.corrections_stale]
         if self.geobilbao_permits is not None:
             out.append(f"- GeoBilbao (capa Eventos, {self.geobilbao_permits} permisos): "
                        f"{len(self.geobilbao_placed)} ubicados, {len(self.geobilbao_multi)} en varios lugares, "
@@ -408,13 +421,36 @@ def _deducible(event: dict) -> bool:
             and not any(is_route_title(t) for t in (event["titulo"] or {}).values()))
 
 
-def place_from_geobilbao(events: list[dict], permits: list[geobilbao.Permit], report: Report) -> None:
+def apply_correction(event: dict, correction: PlaceCorrection, places_by_id: dict[str, dict],
+                     geocoder: Geocoder) -> str:
+    """Aplica una corrección a mano (SPECS §4.5) y devuelve el nombre del lugar para el log.
+
+    Con lugar: el nombre curado, sus coordenadas y su distrito (la dirección del feed no se
+    toca); lo ha confirmado una persona, así que no es deducido. Con null: sin lugar ni ubicación.
+    """
+    event["varios_lugares"] = False
+    event["lugar_deducido"] = False
+    if correction.lugar is None:
+        event["lugar"] = event["direccion"] = event["coords"] = event["distrito"] = None
+        return "sin lugar"
+    place = places_by_id[correction.lugar]
+    event["lugar"] = _bilingual(place["nombre"], place.get("nombre_eu") or place["nombre"])
+    # Directamente del lugar, sin pasar por find_place: la dirección del feed podría ser de otro.
+    event["coords"] = place.get("coords")
+    if event["coords"] is None:
+        geocoder.mark_unresolved(event)
+    event["distrito"] = (place.get("distrito") if event["coords"] else None) or event.get("distrito")
+    return place["nombre"]
+
+
+def place_from_geobilbao(events: list[dict], permits: list[geobilbao.Permit], report: Report,
+                         skip: frozenset[str] = frozenset()) -> None:
     """Lugar, coordenadas y, a veces, hora de la capa Eventos de GeoBilbao para los eventos
     cortos de KulturKlik que siguen sin lugar (SPECS §4.5). Solo se copian el espacio, su
     centroide y la hora: ningún otro dato de la capa."""
     others = [e for e in events if e["lugar"]]
     for event in events:
-        if not (_deducible(event) and geobilbao.eligible(event)):
+        if event.get("id") in skip or not (_deducible(event) and geobilbao.eligible(event)):
             continue
         result = geobilbao.locate(event, permits, others)
         title = event["titulo"]["es"] if event["titulo"] else event["id"]
@@ -437,15 +473,27 @@ def place_from_geobilbao(events: list[dict], permits: list[geobilbao.Permit], re
 
 
 def locate_events(events: list[dict], geocoder: Geocoder, report: Report,
-                  permits: list[geobilbao.Permit] | None = None) -> None:
+                  permits: list[geobilbao.Permit] | None = None,
+                  corrections: dict[str, PlaceCorrection] | None = None) -> None:
     """Lugar y coordenadas de cada evento (SPECS §4.5).
 
+    Primero, las correcciones a mano de data/correcciones.json, por id exacto: mandan sobre
+    todo lo demás, y el evento corregido no pasa por la deducción ni por GeoBilbao.
     Un evento de KulturKlik sin lugar toma el lugar curado que nombre su título o su
     descripción, si nombran exactamente uno (y queda marcado como deducido). Si no, y es un
     programa o una temporada (`is_program_title`), es de «Varios lugares». Si sigue sin
     lugar, se busca en la capa Eventos de GeoBilbao (place_from_geobilbao).
     """
+    corrections = corrections or {}
+    places_by_id = {place.get("id"): place for place in geocoder.places.values()}
+    corrected: set[str] = set()
     for event in events:
+        correction = corrections.get(event.get("id"))
+        if correction:
+            name = apply_correction(event, correction, places_by_id, geocoder)
+            corrected.add(event["id"])
+            report.corrections_applied.append((event["titulo"]["es"] if event["titulo"] else event["id"], name))
+            continue
         event["varios_lugares"] = is_multi_venue(event)
         if _deducible(event):
             texts = [t for field_ in ("titulo", "descripcion_html") for t in (event[field_] or {}).values() if t]
@@ -458,8 +506,9 @@ def locate_events(events: list[dict], geocoder: Geocoder, report: Report,
                 # Programa o temporada sin lugar y sin un único lugar en el texto: se reparte por la ciudad
                 event["varios_lugares"] = True
         event["coords"], event["distrito"] = geocoder.locate(event)
+    report.corrections_stale = [(c.evento, c.titulo) for c in corrections.values() if c.evento not in corrected]
     if permits is not None:
-        place_from_geobilbao(events, permits, report)
+        place_from_geobilbao(events, permits, report, skip=frozenset(corrected))
     report.multi_venue = sum(1 for e in events if e["varios_lugares"])
 
 
@@ -475,6 +524,7 @@ def build_agenda(
     kk_items: list[dict] | None = None,
     saved: SavedMunicipal | None = None,
     permits: list[geobilbao.Permit] | None = None,
+    corrections: dict[str, PlaceCorrection] | None = None,
 ) -> dict:
     report.total_es = len(es_events)
     pairs = match_events(es_events, eu_events) if eu_events else [None] * len(es_events)
@@ -517,7 +567,7 @@ def build_agenda(
 
     if geocoder:
         report.geobilbao_permits = None if permits is None else len(permits)
-        locate_events(events, geocoder, report, permits)
+        locate_events(events, geocoder, report, permits, corrections)
 
     events.sort(key=_sort_key)
     report.published = len(events)
@@ -705,6 +755,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--geocache", type=Path, default=DEFAULT_GEOCACHE, help="caché de Nominatim (JSON)")
     parser.add_argument("--geobilbao", default=geobilbao.URL,
                         help="capa Eventos de GeoBilbao (URL o fichero), para ubicar eventos de KulturKlik sin lugar ('' para omitir)")
+    parser.add_argument("--correcciones", type=Path, default=DEFAULT_CORRECTIONS,
+                        help="correcciones a mano por evento (JSON); si no existe, no se aplica ninguna")
     parser.add_argument("--today", type=date.fromisoformat, help="fecha de referencia AAAA-MM-DD (Europe/Madrid por defecto)")
     args = parser.parse_args(argv)
 
@@ -750,6 +802,16 @@ def main(argv: list[str] | None = None) -> int:
         report.warnings.append(f"Geocodificación desactivada: {exc}")
         geocoder = None
 
+    corrections = None
+    if geocoder:  # sin lugares.json no hay a qué lugar corregir
+        try:
+            corrections = load_corrections(args.correcciones, {p.get("id") for p in geocoder.places.values()} - {None})
+        except (OSError, CorrectionsError) as exc:  # mejor no publicar que publicar sin la corrección
+            report.warnings.append(f"Correcciones: {exc}")
+            _write_summary(report, ok=False)
+            return 1
+        report.corrections_loaded = corrections is not None
+
     # Feed ES caído (y KulturKlik bien): se reutilizan los eventos municipales de la última publicación
     saved = saved_municipal(Path(args.out), today, report) if not es_events else None
     # Si GeoBilbao no responde, se publica igual, sin este paso
@@ -757,7 +819,7 @@ def main(argv: list[str] | None = None) -> int:
     if kk_items is not None and geocoder:
         permits = _load_optional(args.geobilbao, lambda raw: geobilbao.parse_permits(raw, in_bilbao), "GeoBilbao", report)
     agenda = build_agenda(es_events, eu_events, extras_es, extras_eu, today, now, report, geocoder, kk_items, saved,
-                          permits)
+                          permits, corrections)
     errors = validate_agenda(agenda)
     if errors or not agenda["eventos"]:
         report.warnings += errors or ["Ningún evento válido tras normalizar"]

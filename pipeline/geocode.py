@@ -231,16 +231,16 @@ class Geocoder:
             coords = place.get("coords")
             district = place.get("distrito") if coords else None
             if coords is None:
-                self._mark_unresolved(event)
+                self.mark_unresolved(event)
             return coords, district or event.get("distrito")
 
         address = (event.get("direccion") or {}).get("es")
         coords = self._from_nominatim(address) if address else None
         if coords is None and (event.get("lugar") or event.get("direccion")):
-            self._mark_unresolved(event)
+            self.mark_unresolved(event)
         return coords, event.get("distrito")
 
-    def _mark_unresolved(self, event: dict) -> None:
+    def mark_unresolved(self, event: dict) -> None:
         name = (event.get("lugar") or event.get("direccion") or {}).get("es")
         if name and name not in self.unresolved:
             self.unresolved.append(name)
