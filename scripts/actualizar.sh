@@ -78,7 +78,7 @@ if [ "$QUEUE_ONLY" -eq 1 ]; then
   # Una sola petición a la API: si la cola está vacía, una línea y nada más.
   python3 pipeline/tools/cola_lugares.py --pendientes "$TMP/cola.json" >"$TMP/salida" 2>&1 \
     || { cat "$TMP/salida"; exit 1; }
-  if grep -q "vacía" "$TMP/salida"; then cat "$TMP/salida"; exit 0; fi
+  if grep -q "^Cola de lugares: vacía" "$TMP/salida"; then cat "$TMP/salida"; exit 0; fi
   cat "$TMP/salida"
   say "Trayendo la última versión del repositorio…"
   git pull --ff-only --quiet || fail "No se ha podido hacer git pull. Resuelve el estado del repo y vuelve a intentarlo."

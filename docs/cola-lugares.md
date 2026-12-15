@@ -11,7 +11,14 @@ Para añadir un bar, un restaurante, un sitio de copas o un Imprescindible a «P
 
 Si algo falla (enlace raro, fuera de Bilbao, sin red), la incidencia **se queda abierta**, el motivo sale en el registro (`~/Library/Logs/agenda-botxera.log`) y se reintenta en la pasada siguiente. Para descartarla, ciérrala a mano.
 
-**Solo cuentan las incidencias de DeBilbao.** El repositorio es público y cualquiera puede abrir una: las demás se ignoran. La lista está en `AUTHORS`, en `pipeline/tools/cola_lugares.py`.
+**Solo cuentan las incidencias de DeBilbao.** El repositorio es público y cualquiera puede usar el formulario, así que:
+
+- Cuenta el **autor de la incidencia por su id numérico** (33664199, fijado en `AUTHOR_IDS` de `pipeline/tools/cola_lugares.py`), no por el login, que se puede cambiar y otra persona lo puede ocupar; y además tiene que ser **OWNER** del repositorio (`author_association`).
+- La etiqueta `lugar-nuevo` no da confianza (el formulario se la pone a cualquiera): solo sirve para pedir la cola.
+- **Nunca se leen los comentarios**, sean de quien sean: solo el cuerpo de la incidencia. Para corregir algo, edita el cuerpo.
+- Las incidencias ajenas **no se tocan** (ni se cierran ni se comentan): solo salen en el registro con su número. Ciérralas a mano si quieres.
+- Como mucho, **10 lugares por pasada**, los más antiguos primero; el resto espera a la siguiente y el registro lo dice.
+- Sin token: la cola está en este repositorio público y se lee sin credenciales.
 
 ## Qué enlaces valen
 

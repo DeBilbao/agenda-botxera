@@ -29,9 +29,9 @@ def body(enlace="", enlaces="", categoria="Bar", nota="", nota_eu=""):
     return "\n\n".join(f"### {label}\n\n{value or '_No response_'}" for label, value in parts)
 
 
-def issue(number=7, login="DeBilbao", title="Lugar: Mugi", **fields):
-    return {"number": number, "title": title, "user": {"login": login}, "labels": [{"name": "lugar-nuevo"}],
-            "body": body(**fields)}
+def issue(number=7, login="DeBilbao", title="Lugar: Mugi", user_id=33664199, association="OWNER", **fields):
+    return {"number": number, "title": title, "user": {"login": login, "id": user_id},
+            "author_association": association, "labels": [{"name": "lugar-nuevo"}], "body": body(**fields)}
 
 
 def short_links(table):
@@ -87,9 +87,54 @@ class FormTest(unittest.TestCase):
 
     def test_only_allowed_authors(self):
         self.assertTrue(cola.is_allowed(issue()))
-        self.assertFalse(cola.is_allowed(issue(login="cualquiera")))
+        self.assertFalse(cola.is_allowed(issue(login="cualquiera", user_id=1234)))
         self.assertFalse(cola.is_allowed({**issue(), "labels": []}))
         self.assertFalse(cola.is_allowed({**issue(), "pull_request": {}}))
+
+
+class QueueGuardTest(unittest.TestCase):
+    """El repositorio es público: cualquiera puede usar el formulario."""
+
+    def test_foreign_issue_with_the_label_is_ignored(self):
+        foreign = issue(number=9, login="alguien", user_id=555, association="NONE")
+        self.assertFalse(cola.is_allowed(foreign))
+        issues, notes = cola.screen([foreign, issue()])
+        self.assertEqual([i["number"] for i in issues], [7])
+        self.assertEqual(notes, ["ignoradas (no son de DeBilbao): #9"])
+
+    def test_same_login_with_another_id(self):
+        self.assertFalse(cola.is_allowed(issue(login="DeBilbao", user_id=99999999)))
+        self.assertFalse(cola.is_allowed(issue(user_id="33664199")))  # el id es un número, no un texto
+        self.assertFalse(cola.is_allowed({**issue(), "user": {"login": "DeBilbao"}}))
+
+    def test_owner_association_required(self):
+        for association in ("COLLABORATOR", "MEMBER", "CONTRIBUTOR", "NONE", None):
+            self.assertFalse(cola.is_allowed(issue(association=association)), association)
+
+    def test_at_most_ten_per_run(self):
+        queue = [issue(number=n) for n in range(30, 17, -1)]  # 13, de la más nueva a la más antigua (como la API)
+        issues, notes = cola.screen(queue)
+        self.assertEqual([i["number"] for i in issues], list(range(18, 28)))
+        self.assertEqual(notes, ["3 esperan a la siguiente pasada (máximo 10 por pasada)"])
+
+    def test_comments_are_never_read(self):
+        """Una incidencia propia con un comentario ajeno que cambia el enlace: solo cuenta el cuerpo."""
+        own = {**issue(enlace=MUGI_GOOGLE["enlace"]), "comments": 1,
+               "comments_url": "https://api.github.com/repos/DeBilbao/agenda-botxera/issues/7/comments"}
+        foreign_comment = [{"user": {"login": "alguien", "id": 555}, "author_association": "NONE",
+                            "body": "Enlace del mapa: https://www.google.com/maps/place/X/data=!3d43.25!4d-2.93"}]
+        asked = []
+
+        def opener(url):
+            asked.append(url)
+            return json.dumps([own] if url == cola.API_URL else foreign_comment).encode()
+        issues, _ = cola.screen(cola.fetch_issues(opener))
+        self.assertEqual(asked, [cola.API_URL])
+        ctx = cola.Context(selection={"imprescindibles": []}, nominatim=FakeNominatim(search=[MUGI_OSM]),
+                           fetch_location=short_links({MUGI_GOOGLE["enlace"]: MUGI_GOOGLE["final"]}))
+        entry = cola.build_entry(ctx, issues[0], set())
+        self.assertEqual(entry["osm"], "node/4321")
+        self.assertNotEqual(entry["coords"], [43.25, -2.93])
 
     def test_links(self):
         links = cola.urls_in("Web: https://mugi.example/es. Wiki: https://es.wikipedia.org/wiki/Bilbao_La_Vieja "

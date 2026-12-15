@@ -8,9 +8,13 @@ nuevo-lugar.yml) y el Mac lo procesa en su siguiente pasada (scripts/actualizar.
     python3 pipeline/tools/cola_lugares.py --desde-fichero F     # procesa F (respuesta de la API guardada
                                                                  #  o una lista de lugares) sin pedir la cola
 
-Una sola petición a la API de GitHub por pasada, sin token (el repositorio es público). Solo cuentan
-las incidencias de AUTHORS: cualquiera puede abrir una, y las demás se ignoran. El cuerpo es texto no
-fiable: se parsea aquí, nunca pasa por la shell, y la nota es texto plano con un límite.
+Una sola petición a la API de GitHub por pasada, sin token (el repositorio es público y cualquiera
+puede usar el formulario). Solo cuentan las incidencias cuyo autor tiene un id de AUTHOR_IDS (el id
+numérico, no el login, que se puede cambiar y ocupar) y author_association OWNER. La etiqueta solo
+filtra la consulta: el formulario se la pone a cualquiera. Las ajenas se ignoran sin tocarlas y solo
+salen en el registro con su número. Nunca se leen los comentarios, solo el cuerpo, que es texto no
+fiable: se parsea aquí, nunca pasa por la shell, y la nota es texto plano con un límite. Como mucho
+MAX_PER_RUN lugares por pasada (los más antiguos); el resto espera a la siguiente.
 
 Por incidencia: enlace del mapa → punto (enlaces_mapas.py) → OSM (osm_lugar.py) → QID (de OSM o de
 los enlaces que pegue DeBilbao, nunca por búsqueda de nombre) → entrada nueva en la selección. Luego
@@ -51,8 +55,11 @@ REPO = "DeBilbao/agenda-botxera"
 LABEL = "lugar-nuevo"
 API_URL = f"https://api.github.com/repos/{REPO}/issues?labels={LABEL}&state=open&per_page=100"
 USER_AGENT = "AgendaBotxera/1.0 (+https://github.com/DeBilbao/agenda-botxera)"
-# Solo estas cuentas pueden añadir lugares. Cambiarla es una decisión (SPECS §12).
-AUTHORS = ("DeBilbao",)
+# Solo estas cuentas pueden añadir lugares, por id numérico (33664199 = DeBilbao) y como OWNER del
+# repositorio. Cambiarlo es una decisión (SPECS §12).
+AUTHOR_IDS = (33664199,)
+AUTHOR_ASSOCIATION = "OWNER"
+MAX_PER_RUN = 10
 
 # Etiquetas del formulario (las de .github/ISSUE_TEMPLATE/nuevo-lugar.yml) → campo.
 FIELDS = {
@@ -132,11 +139,28 @@ def title_name(title: str | None) -> str | None:
     return name[:LIMITS["titulo"]] or None
 
 
-def is_allowed(issue: dict, authors=AUTHORS) -> bool:
-    """De una cuenta autorizada, con la etiqueta y que no sea un PR."""
+def is_allowed(issue: dict, author_ids=AUTHOR_IDS) -> bool:
+    """De una cuenta autorizada (id numérico y OWNER), con la etiqueta y que no sea un PR. El login no
+    cuenta: se puede cambiar y otra persona lo puede ocupar."""
     labels = {(label.get("name") if isinstance(label, dict) else label) for label in issue.get("labels") or []}
-    return ((issue.get("user") or {}).get("login") in authors and LABEL in labels
-            and "pull_request" not in issue and isinstance(issue.get("number"), int))
+    user_id = (issue.get("user") or {}).get("id")
+    return (type(user_id) is int and user_id in author_ids
+            and issue.get("author_association") == AUTHOR_ASSOCIATION and LABEL in labels
+            and "pull_request" not in issue and type(issue.get("number")) is int)
+
+
+def screen(issues: list[dict], limit: int = MAX_PER_RUN) -> tuple[list[dict], list[str]]:
+    """Las incidencias que cuentan (las más antiguas primero, como mucho `limit`) y las notas del registro:
+    las ajenas, solo con su número (no se tocan), y las que esperan a la pasada siguiente."""
+    allowed = sorted((i for i in issues if is_allowed(i)), key=lambda i: i["number"])
+    notes = []
+    ignored = [i.get("number") for i in issues if not is_allowed(i)]
+    if ignored:  # con un tope, por si alguien llena la cola de incidencias
+        shown = ", ".join(f"#{n}" for n in ignored[:20]) + (f" y {len(ignored) - 20} más" if len(ignored) > 20 else "")
+        notes.append(f"ignoradas (no son de DeBilbao): {shown}")
+    if len(allowed) > limit:
+        notes.append(f"{len(allowed) - limit} esperan a la siguiente pasada (máximo {limit} por pasada)")
+    return allowed[:limit], notes
 
 
 def slugify(text: str) -> str:
@@ -359,22 +383,27 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cerradas", type=Path, help="escribir aquí los números de las incidencias hechas")
     parser.add_argument("--rdf", type=Path, help="leer el RDF del Ayuntamiento de este fichero")
     args = parser.parse_args(argv)
+    notes: list[str] = []
     try:
         if args.desde_fichero:
             raw = json.loads(args.desde_fichero.read_text(encoding="utf-8"))
-            issues = [i for i in raw if is_allowed(i)] if raw and "body" in raw[0] and "user" in raw[0] \
-                else entries_from_simple(raw)
+            if raw and "body" in raw[0] and "user" in raw[0]:
+                issues, notes = screen(raw)
+            else:
+                issues = entries_from_simple(raw)[:MAX_PER_RUN]
         else:
-            issues = [i for i in fetch_issues() if is_allowed(i)]
+            issues, notes = screen(fetch_issues())
     except (OSError, ValueError) as exc:
         print(f"Cola de lugares: no se ha podido leer ({exc})")
         return 1
+    # Una sola línea: con la cola vacía, es lo único que queda en el registro.
+    status = (f"{len(issues)} pendiente(s)" if issues else "vacía") + "".join(f" · {n}" for n in notes)
     if args.pendientes:
         args.pendientes.write_text(json.dumps(issues, ensure_ascii=False), encoding="utf-8")
-        print(f"Cola de lugares: {len(issues)} pendiente(s)" if issues else "Cola de lugares: vacía")
+        print(f"Cola de lugares: {status}")
         return 0
     if not issues:
-        print("Cola de lugares: vacía")
+        print(f"Cola de lugares: {status}")
         if args.cerradas:
             args.cerradas.write_text("", encoding="utf-8")
         return 0
@@ -383,7 +412,7 @@ def main(argv: list[str] | None = None) -> int:
     nominatim = osm_lugar.Nominatim.from_file(OSM_CACHE)
     ctx = Context(selection=selection, nominatim=nominatim)
     rdf_loader = (lambda: args.rdf.read_bytes()) if args.rdf else (lambda: read_source(imp.RDF_URL))
-    print(f"Cola de lugares: {len(issues)} pendiente(s)")
+    print(f"Cola de lugares: {status}")
     closed, wrote = run(issues, ctx, rdf_loader=rdf_loader, places=places, now=datetime.now(ZoneInfo("Europe/Madrid")),
                         out=imp.OUT, selection_path=imp.SELECTION, fichas_dir=imp.FICHAS, fotos_dir=imp.FOTOS)
     nominatim.save(OSM_CACHE)
