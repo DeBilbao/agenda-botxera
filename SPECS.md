@@ -268,7 +268,7 @@ Mac siempre encendido (launchd: scripts/programar-macos.sh → scripts/actualiza
        descarga KulturKlik (API, de hoy a 30 días) + XML ES + XML EU (+ JSON ES/EU para formato)
        + capa Eventos de GeoBilbao (solo para ubicar)
        → normaliza → empareja ES/EU → fusiona XML y KulturKlik
-       → ubica (lugares.json → caché → Nominatim), «varios lugares», lugar deducido y GeoBilbao → valida
+       → ubica (correcciones a mano → lugares.json → caché → Nominatim), «varios lugares», lugar deducido y GeoBilbao → valida
        → escribe site/data/eventos/<id>.json (fichas) + site/data/agenda.json (índice)
        → commit de site/data y data/geocache.json, y push a main
 GitHub Actions «Publicar» (en cada push a main)
@@ -300,6 +300,7 @@ Navegador
 │   ├─ normalize.py          # fechas, horas, títulos, HTML, categorías, desfiles y rutas
 │   ├─ match.py              # emparejamiento ES/EU y XML ↔ KulturKlik
 │   ├─ geocode.py            # lugares.json → caché → Nominatim; lugar deducido
+│   ├─ corrections.py        # lee y valida data/correcciones.json (lugar corregido a mano por evento)
 │   ├─ geobilbao.py          # capa Eventos de GeoBilbao: lugar y hora de eventos de KulturKlik sin lugar
 │   ├─ health.py             # comprueba que la web publicada tiene los datos de hoy (workflow «Comprobar datos publicados»)
 │   ├─ tools/
@@ -313,6 +314,7 @@ Navegador
 │       └─ test_*.py         # unittest
 ├─ data/
 │   ├─ lugares.json          # curado: alias → nombre, coords, distrito y origen (osm, geobilbao, usuario)
+│   ├─ correcciones.json     # curado: lugar corregido a mano por id de evento (o null para quitarlo), §4.5
 │   ├─ imprescindibles.json  # curado: selección de Imprescindibles (nombres ES/EU, categoría, dirección, contraste con OSM, QID de Wikidata)
 │   └─ geocache.json         # caché automática de Nominatim (se versiona)
 ├─ scripts/
@@ -341,7 +343,7 @@ Navegador
 python3 pipeline/build_data.py \
   [--es <url|fichero>] [--eu <url|fichero>] [--json <url|fichero>] [--json-eu <url|fichero>] \
   [--kulturklik api|<directorio>|''] [--geobilbao <url|fichero>|''] \
-  [--lugares data/lugares.json] [--geocache data/geocache.json] \
+  [--lugares data/lugares.json] [--geocache data/geocache.json] [--correcciones data/correcciones.json] \
   --out site/data/agenda.json [--offline] [--today AAAA-MM-DD]
 ```
 
@@ -351,6 +353,7 @@ python3 pipeline/build_data.py \
   - un directorio lee las páginas en bruto (`kulturklik-AAAA-MM-pN.json`);
   - `''` omite KulturKlik.
 - `--geobilbao`: la capa Eventos de GeoBilbao (§2.4). Por defecto, el WFS; un fichero lee una descarga guardada; `''` omite el paso. Solo se usa si hay KulturKlik.
+- `--correcciones`: correcciones a mano por evento (§4.5). Si el fichero no existe, no se aplica ninguna; si no es válido, el build falla.
 - `--offline` no hace peticiones de geocodificación: usa solo `lugares.json` y la caché. La tarea del Mac **no** lo usa.
 - `--today` fija la fecha de referencia para los tests. Por defecto se usa la fecha de hoy en **Europe/Madrid**.
 - Antes de parsear se recortan los espacios y saltos iniciales: un feed llegó con líneas en blanco antes de `<?xml`. El parseo tolera errores.
@@ -522,15 +525,21 @@ Salvaguardas: si las coordenadas de Wikidata (P625) quedan a más de 300 m de la
 
 ### 4.5 Geocodificación y mapa
 
-- **Orden de búsqueda:**
-  1. `data/lugares.json`: lugares curados, con alias por nombre o dirección en ES y EU. Hoy tiene 83.
+- **Correcciones a mano, lo primero** (`data/correcciones.json`, `pipeline/corrections.py`): dicen «este evento es en este lugar» cuando la fuente no lo dice, o lo dice mal. Se emparejan por el **id exacto** del evento publicado (KulturKlik o municipal) y **mandan sobre todo lo demás**: alias, lugar deducido y GeoBilbao, que no se aplican al evento corregido.
+  - `"lugar": "<id de lugares.json>"`: lugar = `nombre` / `nombre_eu` del curado, con sus coordenadas y su distrito (tomados del lugar, no de la dirección del feed, que no se toca), `varios_lugares: false` y `lugar_deducido: false`, porque lo ha confirmado una persona.
+  - `"lugar": null`: quita un lugar equivocado; `lugar`, `direccion`, `coords` y `distrito` quedan a `null` («mejor sin lugar que equivocado»).
+  - `titulo`, `fuente`, `confirmado_por` y `fecha` son para quien lee el fichero; no se usan para emparejar.
+  - **El build falla** con un id de lugar que no existe, un evento repetido o un JSON mal formado. Sin fichero, no pasa nada.
+  - **Log:** «Correcciones: N aplicadas» (título → lugar) y, aparte, las **caducadas** (su evento ya no sale), que se borran a mano.
+- **Orden de búsqueda** (sin corrección):
+  1. `data/lugares.json`: lugares curados, con alias por nombre o dirección en ES y EU. Hoy tiene 84.
   2. `data/geocache.json`.
   3. Nominatim (OpenStreetMap).
 - **Origen de cada lugar en `lugares.json`:**
   - `osm`: elemento de OpenStreetMap verificado. Son 75.
   - `"fuente": "geobilbao"`, con `capa` e `id_geobilbao`. Son 6.
-  - `"confirmado_por": "usuario"`: seis lugares que el usuario conoce o cuya dirección ha dado. Cinco tienen coordenadas de OSM (del elemento o, si el lugar no está en OSM, del portal); URIBITARTE40 aún no.
-  - `coords: null`: pendiente de curar. No se consulta a Nominatim. Hoy quedan dos: la parroquia Birjinetxe de Txurdinaga y la sala URIBITARTE40 (Paseo de Uribitarte 40, sin portal en OSM ni en GeoBilbao).
+  - `"confirmado_por": "usuario"`: siete lugares que el usuario conoce o cuya dirección ha dado. Cinco tienen coordenadas de OSM (del elemento o, si el lugar no está en OSM, del portal); URIBITARTE40 y Bilbao Berrikuntza Faktoria (BBF) aún no.
+  - `coords: null`: pendiente de curar. No se consulta a Nominatim. Hoy quedan tres: la parroquia Birjinetxe de Txurdinaga, la sala URIBITARTE40 (Paseo de Uribitarte 40) y BBF (Paseo Uribitarte 3, 48001), sin elemento ni portal en OSM ni en la capa `Edificios_Publicos` de GeoBilbao.
 - **Campos opcionales de `lugares.json`:** `nombre_eu` (se usa si el lugar se deduce) y `"deducir": false` (el lugar cuenta para ver si hay varios, pero nunca se elige: el Ayuntamiento y El Arenal).
 - **Lugar deducido:** a un evento de KulturKlik sin lugar se le asigna el de `lugares.json` que nombren su título o su descripción, en ES o EU, como palabras completas, **si nombran exactamente uno**.
   - Si un alias está dentro de otro más largo, solo cuenta el largo.
@@ -845,7 +854,9 @@ Prioridad: **A**, lo siguiente que conviene hacer; **B**, importante sin prisa; 
 | **CRAI de la Universidad de Deusto** en los Imprescindibles | C | 8 | Por añadir con el editor (`pipeline/tools/editar_imprescindibles.py`), con coordenadas verificadas en OSM y su QID si lo tiene |
 | **Eventos «permanentes» de duración absurda** | B | — | KulturKlik trae exposiciones con fin en 2034, 2050, 2100 o 2206. La ficha muestra rangos sin año («Del 9 jul al 12 oct»), y el `.ics` crea un evento de hasta 180 años. **Propuesta:** si duran más de un año, la ficha dice «Exposición permanente» (eu, con `_revisar`), sin rango y sin «Añadir al calendario». Los rangos que cruzan de año muestran el año. Aviso en el registro si el fin queda a más de X años. Tests con los casos de 2100 y 2206 |
 | **Página con todo ordenado por fecha** (icono de calendario) | C | — | Una vista que liste todos los eventos publicados, día a día, desde un icono de calendario |
-| Los 5 eventos tipo **sin ubicación** (Candlelight, «Plot Twist», CVCEPHOTO…) | C | — | No traen lugar en KulturKlik ni nombran ninguno. No hay acción posible salvo un dato nuevo de las fuentes |
+| Los 5 eventos tipo **sin ubicación** (Candlelight, «Plot Twist», CVCEPHOTO…) | C | — | No traen lugar en KulturKlik ni nombran ninguno. Desde el 15-12-2026 se pueden ubicar con una corrección a mano (`data/correcciones.json`, §4.5) si alguien comprueba el lugar en otra fuente: «Plot Twist» ya tiene lugar (BBF, aún sin coordenadas) |
+| **Editor local de las correcciones** | C | 8 | Primera pieza de la futura administración: hoy `data/correcciones.json` se edita a mano. Un formulario local como el de los Imprescindibles (`editar_imprescindibles.py`) que busque el evento por título, elija el lugar de `lugares.json`, valide y avise de las caducadas |
+| **Coordenadas de BBF** (Bilbao Berrikuntza Faktoria, Paseo Uribitarte 3) | C | 8 | Ni el edificio ni el portal están en OSM ni en `Edificios_Publicos` (15-12-2026). Con un punto verificado (OSM o GeoBilbao), «Plot Twist» saldría en el mapa |
 | **Histórico diario de los datos en bruto** | C | 7 | Idea de la revisión inicial, sin hacer. Guardar cada día los XML y las páginas de KulturKlik ayudaría a depurar y a tener fixtures nuevas. **Propuesta, pendiente de que la apruebe el usuario:** guardarlos en una rama aparte, `datos-brutos`, que no se publica. Así no engordan `main` ni la web. «Sin histórico» (§1) se refiere a los eventos pasados en la web, así que no choca con ella |
 | **Páginas HTML estáticas** para buscadores y vistas previas al compartir | C | 8 | Sin hacer. Hoy todo es una única página: compartir un evento enseña la vista previa genérica |
 | **`<title>` según la vista** (y el evento abierto) | C | 8 | Sin hacer: `app.js` fija siempre `app.title` |
@@ -1061,3 +1072,4 @@ Ideas que no están en el plan (§7) ni en los pendientes (§8):
 | 2026-12-15 | **Dominio propio `agendabotxera.eus`, en la raíz, en dos PR (puente, v28).** La web funciona en la raíz sin cambios (sin build y con todas las rutas relativas); solo hay URL absolutas escritas a mano en `index.html`, `health.py`, `salud.yml`, `actualizar.sh` y la documentación, que cambian en un segundo PR después del cambio. El riesgo son quienes ya usan la web: cuando Pages redirija la dirección vieja, el navegador descartará el `sw.js` que redirige y el service worker viejo serviría la app de su caché para siempre, con el idioma y el tema en el `localStorage` del origen viejo. **Puente antes del cambio** (`checkMoved()` en `app.js`): **solo se muda con una redirección** (sonda `./?mudanza=…` con `redirect: 'manual'`, que `sw.js` deja ir a la red; un 404 no cuenta, puede ser un fallo pasajero) **y con el destino accesible** (`manifest.webmanifest` del dominio nuevo; si falla el DNS o el certificado, en la siguiente visita). Lleva `lang`, `tema`, `desde=github` y `app=1` (app instalada), da de baja el service worker y borra las cachés `agenda-*`, pero **no borra el `localStorage`**, para poder volver atrás. Al llegar, `theme-init.js` aplica `tema` sin parpadeo, `loadLang()` guarda el idioma y un aviso con `role="status"` (`mudanza.web` o `mudanza.app`, «Entendido» o Escape) dice la dirección nueva; `desde`, `tema` y `app` salen de la URL con la primera escritura del estado. El aviso va entre la cabecera y `.layout`, a lo ancho: dentro de `.main` desplazaba la barra de filtros respecto al mapa de escritorio. **CSP:** `connect-src 'self' https://agendabotxera.eus`; es el dominio propio del proyecto, no un tercero (AGENTS, regla 5). Coste mientras no hay mudanza: una petición sin caché a `index.html` (unos 12 KB) por visita en la dirección vieja. Se quita en junio de 2027 (§8). Plan, pasos manuales M0-M9 y vuelta atrás en `docs/informes/dominio-propio.md` |
 | 2026-12-15 | **La web pasa a `https://agendabotxera.eus/` el mismo día del puente, sin esperar las 2-4 semanas de M4, porque la web aún no tenía usuarios** (decisión de DeBilbao). URL absolutas cambiadas en `index.html` (`hreflang`, `og:url`, `og:image`), `health.py`, `salud.yml`, `actualizar.sh` y la documentación; el `User-Agent` (apunta al repositorio, que no cambia), el `UID` de los `.ics` y el puente de `app.js` se quedan como estaban. **`robots.txt` y `sitemap.xml` en la raíz**, que en `github.io/agenda-botxera/` no servían: el mapa lista la raíz, `?lang=es` y `?lang=eu` con los mismos `hreflang` que `index.html`, **sin `lastmod`** (cambiaría cada día con los datos) y fuera de `SHELL`. **Sin `canonical`:** la misma página sirve `?lang=es` y `?lang=eu`, y un `canonical` único a la raíz haría que los buscadores ignorasen la versión en euskera; los `hreflang` ya cumplen esa función. Sin subir `VERSION`: no cambia nada de lo que va en caché. `test_dominio.py` comprueba que todas las URL públicas son del dominio y que `site/` no nombra `debilbao.github.io`. El PR solo se fusiona con el certificado emitido y «Enforce HTTPS» marcado: si no, la alerta fallaría |
 | 2026-12-15 | **El logo lleva a la portada limpia, y Filtros y Lista/Mapa recuperan el texto en el móvil; en «Planes», los Imprescindibles primero (v29).** Antes era una pestaña más (`data-view="hoy"`): iba a «Hoy» pero conservaba la búsqueda, las categorías, «Gratis», «Cerca de mí» y el modo mapa, y en «Hoy» solo subía arriba; el usuario esperaba «la portada como al entrar». Ahora (`data-action="home"`) limpia los filtros de eventos como «Borrar filtros», apaga «Cerca de mí» y vuelve a modo lista, con `push` para que Atrás recupere lo anterior. No toca idioma, tema ni los chips de «Planes» (preferencias o estado de otra pestaña). Conserva `href` para abrirlo en otra pestaña. El foco se queda en el logo. `aria-label` «Agenda Botxera, ir a la portada», que empieza por el texto visible. **Botones con texto:** el #33 los dejó solo con icono por debajo de 576 px para ganar aire en la barra; el usuario pidió recuperar el texto. «Filtros» lo recupera desde 360 px (a 360 px en euskera, con «Iragazkiak», el buscador mide 182 px, por encima de los 170 px fijados). Lista y Mapa pasan a **un solo botón que nombra la otra vista**, también entre 576 y 1023 px: recupera el texto sin ocupar más que el par de iconos (unos 87 px) y deja un solo control y menos casos. Sin `aria-pressed`; `view.label` («Mostrar como») se borra. **Imprescindibles primero:** el usuario pidió que en «Planes» saliera primero lo más importante. `PLAN_TYPES` pasa a `['imprescindible', 'paseo']` (orden de los chips) y `FILES` carga primero `imprescindibles.json` (orden de la lista sin chips). Se mantiene «sin marcar, se ven todos»: marcar «Imprescindibles» por defecto escondería los paseos al entrar y cambiaría el significado de `?vista=planes` sin `tipo`. Los marcadores de los Imprescindibles son `L.marker` (panel de marcadores) y siguen por encima de los trazados. `test_interfaz.py` comprueba los tres cambios |
+| 2026-12-15 | **Correcciones a mano por evento** (`data/correcciones.json`, `pipeline/corrections.py`, opción `--correcciones`). «Plot Twist» (KulturKlik `2026111600200181`) no trae lugar, dirección ni descripción: ni los alias, ni la deducción ni GeoBilbao (dura más de 7 días) pueden ubicarlo, y DeBilbao comprobó en Eventbrite que es en Bilbao Berrikuntza Faktoria (BBF), Paseo Uribitarte 3, 48001 (no URIBITARTE40, que es el 40 de la misma calle). Hacía falta decir «este evento es en este lugar» cuando la fuente no lo dice. Por id exacto, **antes** de la deducción y de GeoBilbao, y mandan sobre todo lo demás; `null` quita un lugar equivocado. Las coordenadas y el distrito salen **del lugar**, no de `geocoder.locate()`: este busca primero por la dirección del feed, que podría ser de otro lugar y ganar a la corrección. `lugar_deducido: false`, porque lo ha confirmado una persona. El build falla con un lugar inexistente, un evento repetido o un JSON mal formado (mejor no publicar que publicar sin la corrección); las caducadas solo se listan en el log y se borran a mano. **BBF**, lugar nuevo de `lugares.json` con `coords: null`: el portal 3 no está en OSM (Nominatim, una petición, solo da la calle) ni en `Edificios_Publicos` (solo Calle Uribitarte 11, oficinas municipales). Con los datos reales del 15-12-2026, el alias no ubica ningún otro evento (los que dicen «berrikuntza», «innovación» en euskera, no nombran BBF). Primera pieza de la futura administración (editor local, §8) |

@@ -109,6 +109,7 @@ Un mismo concierto puede estar en las dos fuentes con títulos algo distintos (�
 
 ### De dónde salen las ubicaciones del mapa
 
+0. **`data/correcciones.json`:** correcciones a mano por evento, cuando la fuente no dice el lugar (o lo dice mal) y alguien lo ha comprobado en otra fuente. Van primero y mandan sobre todo lo demás. El registro lista las aplicadas y las caducadas (su evento ya no sale), que se borran a mano.
 1. **`data/lugares.json`:** unos 80 lugares revisados a mano, con los textos exactos con los que aparecen en las fuentes (en castellano y en euskera). Cada uno indica de dónde salen sus coordenadas:
    - **OpenStreetMap**, la mayoría, con el elemento de OSM (`osm`).
    - **[GeoBilbao](https://www.geobilbao.eus)**, el geoportal del Ayuntamiento, para bibliotecas y centros municipales que no están en OSM (`fuente`, `capa` e `id_geobilbao`).
@@ -131,12 +132,14 @@ Las muestras reales que usan los tests están en `pipeline/tests/fixtures/`: las
 │   ├─ normalize.py          # fechas, horas, títulos, HTML, categorías
 │   ├─ match.py              # emparejamiento ES/EU y XML/KulturKlik
 │   ├─ geocode.py            # lugares.json → caché → Nominatim
+│   ├─ corrections.py        # lee y valida data/correcciones.json
 │   ├─ geobilbao.py          # lugar de eventos sin lugar, desde la capa Eventos de GeoBilbao
 │   ├─ health.py             # comprueba que la web publicada tiene los datos de hoy
 │   ├─ tools/                # exploración e importaciones a mano (no las usa el pipeline): Anillo Verde
 │   └─ tests/                # unittest + fixtures reales
 ├─ data/
 │   ├─ lugares.json          # lugares curados a mano (OSM y GeoBilbao)
+│   ├─ correcciones.json     # lugar corregido a mano por evento
 │   └─ geocache.json         # caché de Nominatim (la genera el pipeline)
 ├─ scripts/
 │   ├─ actualizar.sh         # actualización de los datos
@@ -197,6 +200,7 @@ Opciones del pipeline (`python3 pipeline/build_data.py --help`):
 | `--kulturklik` | `api` (por defecto), una carpeta con las páginas guardadas, o `''` para omitirlo |
 | `--geobilbao` | La capa Eventos de GeoBilbao (SPECS §2.4). Por defecto, el WFS; un fichero lee una descarga guardada; `''` omite el paso. Solo se usa si hay KulturKlik |
 | `--out` | Fichero de salida (por defecto `site/data/agenda.json`) |
+| `--correcciones` | Correcciones a mano por evento (por defecto `data/correcciones.json`; si no existe, ninguna) |
 | `--offline` | No consulta Nominatim: usa solo `lugares.json` y la caché |
 | `--today` | Fecha de referencia `AAAA-MM-DD` (por defecto, hoy en Europe/Madrid) |
 
