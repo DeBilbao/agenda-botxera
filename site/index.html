@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://tile.openstreetmap.org https://opendata.euskadi.eus; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://tile.openstreetmap.org https://opendata.euskadi.eus; font-src 'self'; connect-src 'self' https://agendabotxera.eus; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Agenda Botxera — Qué hacer hoy en Bilbao</title>
   <meta name="description" content="Agenda cultural de Bilbao: qué hacer hoy, mañana y el fin de semana. Datos abiertos de KulturKlik (Gobierno Vasco) y del Ayuntamiento de Bilbao. Web no oficial.">
   <meta name="color-scheme" content="light dark">
@@ -24,11 +24,11 @@
   <link rel="preload" href="fonts/big-shoulders-display-800-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <script src="js/theme-init.js?v=27"></script>
-  <script src="js/boot.js?v=27"></script>
-  <link rel="stylesheet" href="css/main.css?v=27">
+  <script src="js/theme-init.js?v=28"></script>
+  <script src="js/boot.js?v=28"></script>
+  <link rel="stylesheet" href="css/main.css?v=28">
   <link rel="preload" href="data/agenda.json" as="fetch" crossorigin="anonymous">
-  <script type="module" src="js/app.js?v=27"></script>
+  <script type="module" src="js/app.js?v=28"></script>
 </head>
 <body>
   <a class="skip-link" href="#list" data-i18n="app.skip"></a>
@@ -81,6 +81,8 @@
       </div>
     </div>
   </header>
+
+  <div id="moved-notice" class="moved" role="status" hidden></div>
 
   <div class="layout">
     <main class="main" id="main">

@@ -1,24 +1,24 @@
 // Punto de entrada: carga datos e idioma, conecta eventos y pinta.
 
-import { detectLang, loadLang, t, plural, pick, LANGS } from './i18n.js?v=27';
-import { madridNow, madridParts, formatLong, formatShort } from './dates.js?v=27';
-import { readState, writeState, clearFilters, VIEWS } from './state.js?v=27';
+import { detectLang, loadLang, t, plural, pick, LANGS } from './i18n.js?v=28';
+import { madridNow, madridParts, formatLong, formatShort } from './dates.js?v=28';
+import { readState, writeState, clearFilters, VIEWS } from './state.js?v=28';
 import {
   prepareEvents, buildView, categoryCounts, districts, viewCandidates, matches,
-} from './filters.js?v=27';
+} from './filters.js?v=28';
 import {
   renderList, renderError, renderResults, renderFilterPanel, renderQuickFilters, syncFilterControls, NEAR_DEFAULT,
-} from './render.js?v=27';
-import { geolocationAvailable, createLocator } from './locate.js?v=27';
-import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=27';
-import { renderDetail, fillDetail } from './detail.js?v=27';
+} from './render.js?v=28';
+import { geolocationAvailable, createLocator } from './locate.js?v=28';
+import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=28';
+import { renderDetail, fillDetail } from './detail.js?v=28';
 import {
   loadPlans, visiblePlans, drawnPlans, stagesOf, renderPlanList, renderPlanLoading, renderPlanFilters, renderPlanCategories, renderPlanDetail,
   fillPlanDetail, loadPlanFicha, cachedPlanFicha,
-} from './planes.js?v=27';
-import { h } from './dom.js?v=27';
-import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=27';
-import { enableDragScroll, trackHeight } from './dragscroll.js?v=27';
+} from './planes.js?v=28';
+import { h } from './dom.js?v=28';
+import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=28';
+import { enableDragScroll, trackHeight } from './dragscroll.js?v=28';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -328,7 +328,7 @@ function highlightCards(ids) {
 
 function ensureMap() {
   if (!mapLoading) {
-    mapLoading = import('./map.js?v=27')
+    mapLoading = import('./map.js?v=28')
       .then((module) => module.createMainMap(els.map, { onHighlight: highlightCards, onLocate: geoOn ? toggleLocate : null }))
       .then((ctl) => {
         mapCtl = ctl;
@@ -867,6 +867,7 @@ async function init() {
     state.lang = await loadLang(state.lang);
     writeState(state);
     renderStaticTexts();
+    showMovedNotice();
     // boot.js espera esta marca: sin ella a los 8 s, enseña el aviso de arranque fallido.
     document.documentElement.dataset.ready = '1';
     syncThemeControls();
@@ -879,18 +880,111 @@ async function init() {
   }
 }
 
+// ---------- Mudanza a agendabotxera.eus (SPECS §12, 15-12-2026; quitar en junio de 2027, §8) ----------
+// Puente: mientras la dirección vieja sirva la web, no hace nada. Cuando GitHub Pages la redirija al
+// dominio propio, el service worker viejo no se puede actualizar (el navegador descarta un sw.js que
+// redirige) y seguiría sirviendo la app desde su caché. Entonces se lleva a la persona al dominio nuevo
+// con su idioma y su tema, y se da de baja el service worker de aquí. El localStorage no se borra:
+// si hubiera que volver atrás, ahí siguen el idioma y el tema.
+
+const NEW_ORIGIN = 'https://agendabotxera.eus';
+
+// Llegada desde la dirección vieja: se lee antes de que writeState() limpie la URL
+// (desde, tema y app no son parte del estado, así que la primera escritura los quita).
+const movedKind = (() => {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('desde') !== 'github') return null;
+  return params.get('app') === '1' ? 'app' : 'web';
+})();
+
+function showMovedNotice() {
+  const box = document.getElementById('moved-notice');
+  if (!movedKind || !box) return;
+  const key = movedKind === 'app' ? 'mudanza.app' : 'mudanza.web';
+  const close = h('button', { class: 'button button--ghost moved__close', type: 'button', 'data-i18n': 'mudanza.cerrar' }, t('mudanza.cerrar'));
+  const dismiss = () => {
+    const hadFocus = box.contains(document.activeElement);
+    box.replaceChildren();
+    box.hidden = true;
+    document.removeEventListener('keydown', onKey);
+    if (hadFocus) els.list.focus({ preventScroll: true });
+  };
+  // Escape lo cierra, salvo con una ficha o el panel de filtros abiertos (ahí cierra el diálogo).
+  const onKey = (event) => {
+    if (event.key === 'Escape' && !document.querySelector('dialog[open]')) dismiss();
+  };
+  close.addEventListener('click', dismiss);
+  document.addEventListener('keydown', onKey);
+  box.append(h('p', { class: 'moved__text', 'data-i18n': key }, t(key)), close);
+  box.hidden = false;
+}
+
+function savedPreference(name, allowed) {
+  try {
+    const value = localStorage.getItem(`agenda-botxera:${name}`);
+    return allowed.includes(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+// Devuelve true si se está mudando (la página se va a ir).
+async function checkMoved() {
+  if (window.location.origin === NEW_ORIGIN) return false;
+  try {
+    // Sonda: solo una redirección cuenta como mudanza. Un 404 puede ser un fallo pasajero de Pages.
+    let probe;
+    try {
+      probe = await fetch(`./?mudanza=${Date.now()}`, { redirect: 'manual', cache: 'no-store' });
+    } catch {
+      return false; // sin conexión
+    }
+    if (probe.type !== 'opaqueredirect') return false;
+    // El destino tiene que responder (DNS y certificado HTTPS listos); si no, en la próxima visita.
+    try {
+      await fetch(`${NEW_ORIGIN}/manifest.webmanifest?mudanza=${Date.now()}`, { mode: 'no-cors', cache: 'no-store' });
+    } catch {
+      return false;
+    }
+    const target = new URL(window.location.pathname.replace(/^\/agenda-botxera\//, '/'), NEW_ORIGIN);
+    target.search = window.location.search;
+    target.hash = window.location.hash;
+    const params = target.searchParams;
+    if (!LANGS.includes(params.get('lang'))) {
+      const lang = savedPreference('lang', LANGS);
+      if (lang) params.set('lang', lang);
+    }
+    const theme = savedPreference('theme', ['light', 'dark']);
+    if (theme) params.set('tema', theme);
+    params.set('desde', 'github');
+    if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) params.set('app', '1');
+    if ('serviceWorker' in navigator) {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(registrations.map((registration) => registration.unregister()));
+    }
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter((key) => key.startsWith('agenda-')).map((key) => caches.delete(key)));
+    }
+    window.location.replace(target.href);
+    return true;
+  } catch {
+    return false; // el puente nunca rompe la app
+  }
+}
+
 init();
 
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch((error) => console.warn('Service worker:', error));
-    // La web se publicaba en /bilbao-agenda/. Aquel service worker sigue sirviendo la app vieja
-    // desde su caché aunque la dirección dé 404, así que se da de baja (solo ese ámbito).
-    // Se puede quitar a partir de marzo de 2027.
-    navigator.serviceWorker.getRegistrations()
-      .then((registrations) => registrations
-        .filter((registration) => registration.scope.endsWith('/bilbao-agenda/'))
-        .forEach((registration) => registration.unregister()))
-      .catch(() => {});
-  });
-}
+window.addEventListener('load', async () => {
+  if (await checkMoved()) return;
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.register('sw.js').catch((error) => console.warn('Service worker:', error));
+  // La web se publicaba en /bilbao-agenda/. Aquel service worker sigue sirviendo la app vieja
+  // desde su caché aunque la dirección dé 404, así que se da de baja (solo ese ámbito).
+  // Se puede quitar a partir de marzo de 2027.
+  navigator.serviceWorker.getRegistrations()
+    .then((registrations) => registrations
+      .filter((registration) => registration.scope.endsWith('/bilbao-agenda/'))
+      .forEach((registration) => registration.unregister()))
+    .catch(() => {});
+});
