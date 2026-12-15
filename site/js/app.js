@@ -1,24 +1,24 @@
 // Punto de entrada: carga datos e idioma, conecta eventos y pinta.
 
-import { detectLang, loadLang, t, plural, pick, LANGS } from './i18n.js?v=28';
-import { madridNow, madridParts, formatLong, formatShort } from './dates.js?v=28';
-import { readState, writeState, clearFilters, VIEWS } from './state.js?v=28';
+import { detectLang, loadLang, t, plural, pick, LANGS } from './i18n.js?v=29';
+import { madridNow, madridParts, formatLong, formatShort } from './dates.js?v=29';
+import { readState, writeState, clearFilters, VIEWS } from './state.js?v=29';
 import {
   prepareEvents, buildView, categoryCounts, districts, viewCandidates, matches,
-} from './filters.js?v=28';
+} from './filters.js?v=29';
 import {
   renderList, renderError, renderResults, renderFilterPanel, renderQuickFilters, syncFilterControls, NEAR_DEFAULT,
-} from './render.js?v=28';
-import { geolocationAvailable, createLocator } from './locate.js?v=28';
-import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=28';
-import { renderDetail, fillDetail } from './detail.js?v=28';
+} from './render.js?v=29';
+import { geolocationAvailable, createLocator } from './locate.js?v=29';
+import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=29';
+import { renderDetail, fillDetail } from './detail.js?v=29';
 import {
   loadPlans, visiblePlans, drawnPlans, stagesOf, renderPlanList, renderPlanLoading, renderPlanFilters, renderPlanCategories, renderPlanDetail,
   fillPlanDetail, loadPlanFicha, cachedPlanFicha,
-} from './planes.js?v=28';
-import { h } from './dom.js?v=28';
-import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=28';
-import { enableDragScroll, trackHeight } from './dragscroll.js?v=28';
+} from './planes.js?v=29';
+import { h } from './dom.js?v=29';
+import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=29';
+import { enableDragScroll, trackHeight } from './dragscroll.js?v=29';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -121,6 +121,10 @@ function renderTabs() {
     if (link.dataset.view === state.vista) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
     link.href = `?${new URLSearchParams({ ...(state.lang ? { lang: state.lang } : {}), ...(link.dataset.view !== 'hoy' ? { vista: link.dataset.view } : {}) })}`;
+  }
+  // El logo enlaza a la portada, como «Hoy» (para abrirlo en otra pestaña).
+  for (const link of document.querySelectorAll('[data-action="home"]')) {
+    link.href = `?${new URLSearchParams(state.lang ? { lang: state.lang } : {})}`;
   }
 }
 
@@ -328,7 +332,7 @@ function highlightCards(ids) {
 
 function ensureMap() {
   if (!mapLoading) {
-    mapLoading = import('./map.js?v=28')
+    mapLoading = import('./map.js?v=29')
       .then((module) => module.createMainMap(els.map, { onHighlight: highlightCards, onLocate: geoOn ? toggleLocate : null }))
       .then((ctl) => {
         mapCtl = ctl;
@@ -345,16 +349,27 @@ function ensureMap() {
   return mapLoading;
 }
 
+// El botón Lista/Mapa nombra la vista a la que lleva (no es un interruptor: sin aria-pressed).
+function syncModeButton(mapMode, planes) {
+  const button = document.querySelector('[data-action="toggle-mode"]');
+  if (!button) return;
+  const label = button.querySelector('[data-i18n]');
+  const aria = `${mapMode ? 'view.toList' : 'view.toMap'}${planes ? 'Plans' : ''}`;
+  label.dataset.i18n = mapMode ? 'view.list' : 'view.map';
+  label.textContent = t(label.dataset.i18n);
+  button.dataset.i18nAria = aria;
+  button.setAttribute('aria-label', t(aria));
+  button.querySelector('use').setAttribute('href', `icons/sprite.svg#${mapMode ? 'i-list' : 'i-map'}`);
+}
+
 function syncMap() {
   const split = splitLayout.matches;
   const mapMode = !split && state.modo === 'mapa';
   const showMap = split || mapMode;
   document.body.classList.toggle('is-map-mode', mapMode);
   els.mapPanel.hidden = !showMap;
-  for (const button of document.querySelectorAll('[data-mode]')) {
-    if (button.closest('.view-toggle')) button.setAttribute('aria-pressed', String(button.dataset.mode === (mapMode ? 'mapa' : 'lista')));
-  }
   const planes = state.vista === 'planes';
+  syncModeButton(mapMode, planes);
   if (!showMap || (!data && !planes)) return; // «Planes» no depende de la agenda
 
   els.mapPanel.setAttribute('aria-label', t(planes ? 'plan.mapLabel' : 'map.label'));
@@ -654,6 +669,17 @@ function goToView(vista) {
   window.scrollTo({ top: 0 });
 }
 
+// El logo: la portada como al entrar (Hoy, sin filtros ni «Cerca de mí», en lista y arriba).
+// Conserva el idioma, el tema y los chips de «Planes»; el foco se queda en el logo.
+function goHome() {
+  clearTimeout(searchTimer);
+  els.search.value = '';
+  nearRadius = 0; // el punto de «Dónde estoy» se queda
+  if (els.sheet.open) els.sheet.close();
+  update({ ...clearFilters(state), vista: 'hoy', evento: null, plan: null, modo: 'lista' }, { push: true });
+  window.scrollTo({ top: 0 });
+}
+
 async function setLang(lang) {
   if (!LANGS.includes(lang) || lang === state.lang) return;
   state = { ...state, lang: await loadLang(lang) };
@@ -702,9 +728,14 @@ function bindEvents() {
     } else if (target.dataset.view) {
       event.preventDefault();
       goToView(target.dataset.view);
+    } else if (target.dataset.action === 'toggle-mode') {
+      update({ modo: state.modo === 'mapa' ? 'lista' : 'mapa' }, { push: true }); // el foco se queda en el botón
+    } else if (target.dataset.action === 'home') {
+      event.preventDefault();
+      goHome();
     } else if (target.dataset.mode) {
       update({ modo: target.dataset.mode }, { push: true });
-      if (target.dataset.mode === 'lista' && !target.closest('.view-toggle')) els.list.focus();
+      if (target.dataset.mode === 'lista') els.list.focus(); // «Ver la lista» de la nota del mapa
     } else if (target.dataset.lang) {
       setLang(target.dataset.lang);
     } else if (target.dataset.action === 'clear-filters') {

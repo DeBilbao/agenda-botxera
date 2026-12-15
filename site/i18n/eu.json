@@ -4,6 +4,7 @@
   "app.title": "Agenda Botxera — Zer egin gaur Bilbon",
   "app.description": "Bilboko kultur agenda: zer egin gaur, bihar eta asteburuan. KulturKlik-en (Eusko Jaurlaritza) eta Bilboko Udalaren datu irekiak. Web ez-ofiziala.",
   "app.skip": "Joan ekitaldien zerrendara",
+  "brand.home": {"texto": "Agenda Botxera, joan hasierara", "_revisar": true},
 
   "lang.label": "Webaren hizkuntza",
   "lang.es": "Castellano",
@@ -114,9 +115,12 @@
   "detail.range": "{desde} – {hasta}",
   "detail.opensNew": "(beste fitxa batean irekitzen da)",
 
-  "view.label": {"texto": "Erakutsi honela", "_revisar": true},
   "view.list": "Zerrenda",
   "view.map": "Mapa",
+  "view.toMap": {"texto": "Mapa, ikusi ekitaldiak mapan", "_revisar": true},
+  "view.toList": {"texto": "Zerrenda, ikusi ekitaldiak zerrendan", "_revisar": true},
+  "view.toMapPlans": {"texto": "Mapa, ikusi planak mapan", "_revisar": true},
+  "view.toListPlans": {"texto": "Zerrenda, ikusi planak zerrendan", "_revisar": true},
   "map.label": "Ekitaldien mapa",
   "place.various": "Hainbat leku",
   "map.noLocation": {"texto": "Mapan kokatu gabe", "_revisar": true},

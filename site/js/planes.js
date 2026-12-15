@@ -3,19 +3,21 @@
 // - Imprescindibles (planes/imprescindibles.json): museos, iglesias y arquitectura; un punto.
 //   Los que tienen `ficha` traen aparte (planes/fichas/<id>.json) foto, texto de Wikipedia y más.
 
-import { h, icon, clear } from './dom.js?v=28';
-import { t, pick, getLang } from './i18n.js?v=28';
-import { directionsUrl, externalLink } from './detail.js?v=28';
-import { distanceToRoute, distanceMeters, formatDistance } from './geo.js?v=28';
-import { distanceTag } from './render.js?v=28';
+import { h, icon, clear } from './dom.js?v=29';
+import { t, pick, getLang } from './i18n.js?v=29';
+import { directionsUrl, externalLink } from './detail.js?v=29';
+import { distanceToRoute, distanceMeters, formatDistance } from './geo.js?v=29';
+import { distanceTag } from './render.js?v=29';
 
-export const PLAN_TYPES = ['paseo', 'imprescindible'];
+// Lo más importante primero: los Imprescindibles, luego los paseos (chips y lista sin chips).
+export const PLAN_TYPES = ['imprescindible', 'paseo'];
 // Categorías de los Imprescindibles, en el orden de CATEGORIES del importador.
 export const PLACE_CATEGORIES = ['museo', 'iglesia', 'arquitectura'];
 // ?v= con el que se ha cargado este módulo: las fotos se piden con él, como las fichas.
 const ASSET_QUERY = new URL(import.meta.url).search;
 const TYPE_ICON = { paseo: 'i-planes', imprescindible: 'i-landmark' };
-const FILES = ['planes/planes.json?v=28', 'planes/imprescindibles.json?v=28'];
+// En el orden de PLAN_TYPES: sin chips marcados, la lista sale en este orden.
+const FILES = ['planes/imprescindibles.json?v=29', 'planes/planes.json?v=29'];
 
 // Un plan de un solo punto (imprescindible) frente a un recorrido (paseo).
 export const isPlace = (plan) => !plan.trazado;
@@ -218,7 +220,7 @@ function actions(plan, ficha = null) {
 
 async function routeMap(container, plan, plans) {
   try {
-    const { renderRouteMap, renderPlaceMap } = await import('./map.js?v=28');
+    const { renderRouteMap, renderPlaceMap } = await import('./map.js?v=29');
     if (isPlace(plan)) await renderPlaceMap(container, plan);
     else await renderRouteMap(container, plan, stagesOf(plan, plans));
   } catch (error) {
@@ -301,7 +303,7 @@ export function fillPlanDetail(container, plan, ficha, pos = null) {
 const fichas = new Map();
 export async function loadPlanFicha(plan) {
   if (fichas.has(plan.id)) return fichas.get(plan.id);
-  const res = await fetch(`planes/fichas/${encodeURIComponent(plan.id)}.json?v=28`);
+  const res = await fetch(`planes/fichas/${encodeURIComponent(plan.id)}.json?v=29`);
   if (!res.ok) throw new Error(`Ficha ${plan.id}: ${res.status}`);
   const ficha = await res.json();
   fichas.set(plan.id, ficha);

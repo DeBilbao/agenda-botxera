@@ -4,6 +4,7 @@
   "app.title": "Agenda Botxera — Qué hacer hoy en Bilbao",
   "app.description": "Agenda cultural de Bilbao: qué hacer hoy, mañana y el fin de semana. Datos abiertos de KulturKlik (Gobierno Vasco) y del Ayuntamiento de Bilbao. Web no oficial.",
   "app.skip": "Saltar a la lista de eventos",
+  "brand.home": "Agenda Botxera, ir a la portada",
 
   "lang.label": "Idioma de la web",
   "lang.es": "Castellano",
@@ -114,9 +115,12 @@
   "detail.range": "Del {desde} al {hasta}",
   "detail.opensNew": "(se abre en otra pestaña)",
 
-  "view.label": "Mostrar como",
   "view.list": "Lista",
   "view.map": "Mapa",
+  "view.toMap": "Mapa, ver los eventos en el mapa",
+  "view.toList": "Lista, ver los eventos en lista",
+  "view.toMapPlans": "Mapa, ver los planes en el mapa",
+  "view.toListPlans": "Lista, ver los planes en lista",
   "map.label": "Mapa de eventos",
   "place.various": "Varios lugares",
   "map.noLocation": "Sin ubicación en el mapa",
