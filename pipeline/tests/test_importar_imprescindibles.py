@@ -52,12 +52,12 @@ class ImprescindiblesTest(unittest.TestCase):
         self.assertEqual(museum["coords_origen"], "lugares.json:guggenheim")
         self.assertEqual(museum["licencia"], "CC BY 3.0 ES")
         self.assertEqual(data["generado"], "2026-12-13T12:00:00+01:00")
-        self.assertIn("2 imprescindibles", summary[0])
+        self.assertIn("2 lugares (2 de 3 del RDF, 0 propios)", summary[0])
 
     def test_build_rejects_bad_selection(self):
         cases = {
             "no está en el RDF": [entry(rdf="CATEDRAL DE NINGUNA PARTE")],
-            "categoría desconocida": [entry(categoria="bar")],
+            "categoría desconocida": [entry(categoria="discoteca")],
             "Id repetido": [entry(), entry()],
             "no está en lugares.json": [entry(lugar="no-existe")],
             "falta el nombre": [entry(titulo={"es": "Catedral de Santiago", "eu": ""})],
@@ -66,6 +66,43 @@ class ImprescindiblesTest(unittest.TestCase):
             with self.subTest(message=message):
                 with self.assertRaisesRegex(imp.ImportError_, message):
                     imp.build(self.rdf, {"imprescindibles": items}, PLACES, NOW)
+
+    def test_own_places_without_rdf(self):
+        own = {"id": "bar-mugi", "categoria": "bar", "titulo": {"es": "Mugi", "eu": {"texto": "Mugi", "_revisar": True}},
+               "direccion": "Licenciado Poza kalea, 55", "coords": [43.262236, -2.942679], "coords_origen": "osm:node/123",
+               "osm": "node/123", "osm_distancia_m": 12, "web": "https://mugi.example", "horario": "Mo-Su 09:00-23:00",
+               "nota": "Pintxos de siempre.", "fuente_incidencia": 7}
+        data, summary = imp.build(self.rdf, {"imprescindibles": [entry(nota="Gótico."), own]}, PLACES, NOW)
+        cathedral, bar = data["planes"]
+        self.assertEqual(cathedral["nota"], {"es": "Gótico."})
+        self.assertEqual(bar["tipo"], "comer")
+        self.assertEqual(bar["titulo"], {"es": "Mugi", "eu": "Mugi"})  # el _revisar no llega a la web
+        self.assertEqual(bar["fuente"], "Selección de Agenda Botxera")
+        self.assertNotIn("licencia", bar)
+        for key, value in (("osm", "node/123"), ("web", "https://mugi.example"), ("horario", "Mo-Su 09:00-23:00"),
+                           ("nota", {"es": "Pintxos de siempre."}), ("coords_origen", "osm:node/123")):
+            self.assertEqual(bar[key], value, key)
+        self.assertIn("1 propios", summary[0])
+        # Sin entradas del RDF, no hace falta el RDF.
+        data, _ = imp.build(None, {"imprescindibles": [own]}, PLACES, NOW)
+        self.assertEqual(data["planes"][0]["id"], "bar-mugi")
+
+    def test_own_places_are_validated(self):
+        own = {"id": "x", "categoria": "copas", "titulo": {"es": "X", "eu": "X"}, "direccion": "Calle, 1",
+               "coords": [43.26, -2.93], "coords_origen": "usuario:enlace-mapa"}
+        cases = {
+            "hacen falta «coords»": {**own, "coords": None},
+            "coords_origen": {**own, "coords_origen": "google"},
+            "fuera de Bilbao": {**own, "coords": [40.4, -3.7]},
+            "web debe ser https": {**own, "web": "http://x.example"},
+            "pasa de 400": {**own, "nota": "x" * 401},
+            "sin la de castellano": {**own, "nota_eu": "Bai"},
+            "hace falta el RDF": entry(),
+        }
+        for message, item in cases.items():
+            with self.subTest(message=message):
+                with self.assertRaisesRegex(imp.ImportError_, message):
+                    imp.build(None, {"imprescindibles": [item]}, PLACES, NOW)
 
     def test_curated_selection_matches_published_file(self):
         # data/imprescindibles.json (curado) y site/planes/imprescindibles.json (publicado) cuadran.

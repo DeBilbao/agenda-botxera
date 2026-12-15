@@ -38,7 +38,8 @@ import importar_imprescindibles as imp  # noqa: E402
 import wikimedia  # noqa: E402
 from sources import SourceError, read_source  # noqa: E402
 
-KEY_ORDER = ("id", "rdf", "titulo", "categoria", "direccion", "lugar", "osm", "osm_distancia_m", "qid", "foto")
+KEY_ORDER = ("id", "rdf", "titulo", "categoria", "direccion", "lugar", "coords", "coords_origen", "osm", "osm_distancia_m",
+             "qid", "foto", "web", "horario", "nota", "nota_eu", "fuente_incidencia")
 ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 
@@ -46,14 +47,35 @@ ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 def clean_entry(raw: dict) -> dict:
     """Entrada de la selección con las claves en su orden y sin campos vacíos."""
+    eu = raw.get("titulo", {}).get("eu", "")
+    if isinstance(eu, dict):  # nombre en euskera pendiente de revisión (cola de lugares)
+        text = str(eu.get("texto") or "").strip()
+        eu = {"texto": text, "_revisar": True} if text and eu.get("_revisar") else text
+    else:
+        eu = str(eu or "").strip()
     entry = {
         "id": str(raw.get("id", "")).strip(),
-        "rdf": str(raw.get("rdf", "")).strip(),
-        "titulo": {"es": str(raw.get("titulo", {}).get("es", "")).strip(),
-                   "eu": str(raw.get("titulo", {}).get("eu", "")).strip()},
+        "titulo": {"es": str(raw.get("titulo", {}).get("es", "")).strip(), "eu": eu},
         "categoria": str(raw.get("categoria", "")).strip(),
         "direccion": str(raw.get("direccion", "")).strip(),
     }
+    # Sin «rdf»: lugar propio (de la cola), con sus coordenadas.
+    if str(raw.get("rdf") or "").strip():
+        entry["rdf"] = str(raw["rdf"]).strip()
+    else:
+        coords = raw.get("coords")
+        if isinstance(coords, list) and len(coords) == 2 and all(isinstance(c, (int, float)) for c in coords):
+            entry["coords"] = coords
+        if str(raw.get("coords_origen") or "").strip():
+            entry["coords_origen"] = str(raw["coords_origen"]).strip()
+        for key in ("web", "horario"):
+            if str(raw.get(key) or "").strip():
+                entry[key] = str(raw[key]).strip()
+        if isinstance(raw.get("fuente_incidencia"), int):
+            entry["fuente_incidencia"] = raw["fuente_incidencia"]
+    for key in ("nota", "nota_eu"):
+        if str(raw.get(key) or "").strip():
+            entry[key] = str(raw[key]).strip()
     if str(raw.get("lugar") or "").strip():
         entry["lugar"] = str(raw["lugar"]).strip()
     if str(raw.get("osm") or "").strip():
@@ -350,7 +372,7 @@ PAGE = r"""<!DOCTYPE html>
 </main>
 <script>
 const TOKEN = '__TOKEN__';
-const NAMES = { museo: 'Museo', iglesia: 'Iglesia', arquitectura: 'Arquitectura' };
+const NAMES = { museo: 'Museo', iglesia: 'Iglesia', arquitectura: 'Arquitectura', bar: 'Bar (Comer y beber)', restaurante: 'Restaurante (Comer y beber)', copas: 'Copas (Comer y beber)' };
 let data = null, entries = [], results = {}, previews = {}, searches = {}, dirty = false;
 const $ = (s) => document.querySelector(s);
 
@@ -393,7 +415,8 @@ function markDirty() { dirty = true; status('Hay cambios sin guardar.'); }
 function field(label, input) { return el('label', {}, label, input); }
 
 function input(entry, key, sub, extra = {}) {
-  const value = sub ? entry[key]?.[sub] : entry[key];
+  let value = sub ? entry[key]?.[sub] : entry[key];
+  if (value && typeof value === 'object') value = value.texto; // nombre en euskera pendiente de revisión
   return el('input', { value: value ?? '', ...extra, oninput: (e) => {
     if (sub) entry[key] = { ...entry[key], [sub]: e.target.value }; else entry[key] = e.target.value;
     if (key === 'rdf') { delete entry.osm; delete entry.osm_distancia_m; }
@@ -404,12 +427,14 @@ function input(entry, key, sub, extra = {}) {
 function item(entry, index) {
   const res = results[entry.id];
   const rdf = data.rdf.find((r) => r.es === entry.rdf);
-  const coords = res?.coords || rdf?.coords;
+  const own = !entry.rdf && entry.coords;
+  const coords = res?.coords || rdf?.coords || entry.coords;
   const check = entry.lugar ? `lugares.json (${entry.lugar})`
+    : own ? `${entry.coords_origen === 'usuario:enlace-mapa' ? 'punto del enlace (confirmado por DeBilbao)' : `OSM ${entry.osm} a ${entry.osm_distancia_m ?? '?'} m del enlace`}`
     : entry.osm ? `RDF, contrastado con OSM ${entry.osm} a ${entry.osm_distancia_m ?? '?'} m` : null;
   const category = el('select', { onchange: (e) => { entry.categoria = e.target.value; markDirty(); } },
     data.categorias.map((c) => el('option', { value: c, selected: c === entry.categoria }, NAMES[c] || c)));
-  return el('li', { class: `item${rdf ? '' : ' bad'}`, 'data-id': entry.id },
+  return el('li', { class: `item${rdf || own ? '' : ' bad'}`, 'data-id': entry.id },
     el('div', { class: 'grid' },
       field('Nombre (castellano)', input(entry, 'titulo', 'es')),
       field('Nombre (euskera, pendiente de revisión)', input(entry, 'titulo', 'eu')),
@@ -421,7 +446,9 @@ function item(entry, index) {
       el('div', { class: 'qid' },
         field('QID de Wikidata (sin él, ficha sin foto ni texto)', input(entry, 'qid', null, { pattern: 'Q[1-9][0-9]*', placeholder: 'Q12345' })),
         entry.qid ? el('a', { href: `https://www.wikidata.org/wiki/${encodeURIComponent(entry.qid)}`, target: '_blank', rel: 'noopener' }, 'ver') : null),
-      photoField(entry)),
+      photoField(entry),
+      field('Por qué ir (castellano, opcional)', input(entry, 'nota', null, { maxlength: 400 })),
+      field('Por qué ir (euskera, opcional)', input(entry, 'nota_eu', null, { maxlength: 400 }))),
     el('div', { class: 'row' },
       el('button', { type: 'button', onclick: () => search(entry) }, 'Buscar en Wikidata'),
       el('span', {}, 'Comprueba el elemento en Wikidata antes de usarlo: hay homónimos (el puente, el barrio, la institución…).')),
@@ -429,7 +456,8 @@ function item(entry, index) {
     previewPanel(entry),
     el('div', { class: 'row' },
       el('span', {}, el('span', { class: 'num' }, `${index + 1}.`),
-        rdf ? `RDF: ${rdf.es} · ${rdf.direccion} · ${rdf.tipo}` : el('span', { class: 'warn' }, 'No está en el RDF'),
+        rdf ? `RDF: ${rdf.es} · ${rdf.direccion} · ${rdf.tipo}`
+          : own ? `Lugar propio${entry.fuente_incidencia ? ` (incidencia #${entry.fuente_incidencia})` : ''}` : el('span', { class: 'warn' }, 'No está en el RDF'),
         ' · ', check || el('span', { class: 'warn' }, 'coordenadas sin contrastar'),
         coords ? [' · ', el('a', { href: `https://www.openstreetmap.org/?mlat=${coords[0]}&mlon=${coords[1]}#map=18/${coords[0]}/${coords[1]}`, target: '_blank', rel: 'noopener' }, 'ver en OSM')] : null),
       el('span', { class: 'actions' },

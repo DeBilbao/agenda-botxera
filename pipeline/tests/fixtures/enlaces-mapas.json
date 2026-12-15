@@ -1,0 +1,90 @@
+{
+ "_info": "Enlaces de compartir de Google Maps y Apple Maps de 7 lugares (los dio DeBilbao) y la URL a la que redirige cada uno, resueltos una vez desde el Mac el 15-12-2026 leyendo solo la cabecera Location (pipeline/tools/enlaces_mapas.py). Apple, sin navegador, redirige a /place?place-id=… sin coordenadas; el enlace «apple_navegador» de Bar Mugi es el que se vio en un navegador.",
+ "lugares": [
+  {
+   "lugar": "Bar Mugi",
+   "categoria": "bar",
+   "google": {
+    "enlace": "https://maps.app.goo.gl/GokvHS1Ui6CyeARK6",
+    "final": "https://www.google.com/maps/place/Bar+Mugi/@43.2623443,-2.9449448,17z/data=!3m1!4b1!4m6!3m5!1s0xd4e50260478702f:0x9a907c970421d71d!8m2!3d43.2623443!4d-2.9423699!16s%2Fg%2F1th8381t!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIwOS4wIOC7DCoASAFQAw%3D%3D&skid=6821d719-0dcc-4a0f-b164-56930386a782"
+   },
+   "apple": {
+    "enlace": "https://maps.apple/p/1h5yDhU3ftturN",
+    "final": "https://maps.apple.com/place?place-id=I955E102E92A48F07&_provider=9902"
+   },
+   "apple_navegador": "https://maps.apple.com/place?place-id=I955E102E92A48F07&address=Calle+del+Licenciado+Poza%2C+55%2C+48013+Bilbao%2C+Bizkaia%2C+Spain&coordinate=43.262236%2C-2.942679&name=Mugi+taberna&_provider=9902"
+  },
+  {
+   "lugar": "Cork",
+   "categoria": "bar",
+   "google": {
+    "enlace": "https://maps.app.goo.gl/S424r3sdaVdto2DJ9",
+    "final": "https://www.google.com/maps/place/Cork/@43.2619646,-2.9433929,17z/data=!3m1!4b1!4m6!3m5!1s0xd4e50288e11e0a7:0xbd753a633eb6c5c4!8m2!3d43.2619646!4d-2.940818!16s%2Fg%2F1q5bpry91!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIwOS4wIOC7DCoASAFQAw%3D%3D&skid=f5643920-7922-4741-85ae-88ae30bf51e0"
+   },
+   "apple": {
+    "enlace": "https://maps.apple/p/SHJ8SwrmatNJBP",
+    "final": "https://maps.apple.com/place?place-id=I3D5054D0658CD8F2&_provider=9902"
+   }
+  },
+  {
+   "lugar": "Epelde",
+   "categoria": "bar",
+   "google": {
+    "enlace": "https://maps.app.goo.gl/UYPTrKX9D6d8Kh248",
+    "final": "https://www.google.com/maps/place/Bar+Epelde/@43.2573018,-2.9274575,17z/data=!3m1!4b1!4m6!3m5!1s0xd4e4fcc35dcc019:0xbc26883ece1bcfeb!8m2!3d43.2573018!4d-2.9248826!16s%2Fg%2F11gc_xxy2r!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIwOS4wIOC7DCoASAFQAw%3D%3D&skid=2f6eda05-d026-4e8e-b0b4-eacf4904b51d"
+   },
+   "apple": {
+    "enlace": "https://maps.apple/p/1Qb3fRFvWY4ZRS",
+    "final": "https://maps.apple.com/place?place-id=I49AABAF5B6F59555&_provider=9902"
+   }
+  },
+  {
+   "lugar": "Gatz",
+   "categoria": "bar",
+   "google": {
+    "enlace": "https://maps.app.goo.gl/Rh3eKduEeftwumjZ6",
+    "final": "https://www.google.com/maps/place/GATZ+BERRIA+SOCIEDAD+LIMITADA/@43.25819,-2.9285549,17z/data=!3m1!4b1!4m6!3m5!1s0xd4e4f6a634ea10d:0x971cc6ca7a092b83!8m2!3d43.25819!4d-2.92598!16s%2Fg%2F1tdybcqq!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIwOS4wIOC7DCoASAFQAw%3D%3D&skid=478fe6e6-a6d4-43fd-8cc8-591aba93441c"
+   },
+   "apple": {
+    "enlace": "https://maps.apple/p/mkfFoFwohqMk61",
+    "final": "https://maps.apple.com/place?place-id=I6F789C9AC689FC86&_provider=9902"
+   }
+  },
+  {
+   "lugar": "Taberna Basaras",
+   "categoria": "bar",
+   "google": {
+    "enlace": "https://maps.app.goo.gl/wzzzTApdKz4q1PSe8",
+    "final": "https://www.google.com/maps/place/Taberna+Basaras/@43.2571432,-2.9283071,17z/data=!3m1!4b1!4m6!3m5!1s0xd4e4fcdb8073733:0x882f2df06e8dd7f3!8m2!3d43.2571432!4d-2.9257322!16s%2Fg%2F11cns6skvp!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIwOS4wIOC7DCoASAFQAw%3D%3D&skid=e8a90e35-60db-4c03-baed-6ff6f6994377"
+   },
+   "apple": {
+    "enlace": "https://maps.apple/p/_eAYq6-sU7y33y",
+    "final": "https://maps.apple.com/place?place-id=I444AF4B331186113&_provider=9902"
+   }
+  },
+  {
+   "lugar": "Bilbao Berria",
+   "categoria": "restaurante",
+   "google": {
+    "enlace": "https://maps.app.goo.gl/RE5gbSMUXWfQw21H8",
+    "final": "https://www.google.com/maps/place/Bilbao+Berria+Ledesma+-+Restaurante+Bilbao/@43.2627458,-2.9330827,17z/data=!3m2!4b1!5s0xd4e4fd09b80607f:0xa98f54b01d7c737c!4m6!3m5!1s0xd4e4fd0864c9185:0x1ff2d5212bfd8a24!8m2!3d43.2627458!4d-2.9305078!16s%2Fg%2F11b6gglv01!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIwOS4wIOC7DCoASAFQAw%3D%3D&skid=0f92ea57-21ce-4c2d-af21-831935f5bd66"
+   },
+   "apple": {
+    "enlace": "https://maps.apple/p/c5UDbhYx2tLVDb",
+    "final": "https://maps.apple.com/place?place-id=IE6E0D48E941D5C19&_provider=9902"
+   }
+  },
+  {
+   "lugar": "Residence",
+   "categoria": "copas",
+   "google": {
+    "enlace": "https://maps.app.goo.gl/nMTgCnd77YDro4w36",
+    "final": "https://www.google.com/maps/place/RESIDENCE/@43.2659488,-2.9350724,18z/data=!3m1!5s0xd4e4fd09b80607f:0xa98f54b01d7c737c!4m6!3m5!1s0xd4e4fd96aaaaaab:0x7c20e26c55feb7d5!8m2!3d43.2660755!4d-2.9324548!16s%2Fg%2F1v941cgd!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIwOS4wIOC7DCoASAFQAw%3D%3D&skid=9d0ce78b-e4e6-4e70-96ec-13ed1754e0d5"
+   },
+   "apple": {
+    "enlace": "https://maps.apple/p/gzmVEm832vInRF",
+    "final": "https://maps.apple.com/place?place-id=IABC3413FF52A3526&_provider=9902"
+   }
+  }
+ ]
+}

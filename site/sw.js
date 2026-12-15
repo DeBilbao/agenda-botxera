@@ -5,47 +5,50 @@
 //   si no hay red, la última copia guardada, marcada con X-Agenda-Origen: cache.
 //   Sin conexión solo están las fichas que ya se han abierto. Al llegar un índice
 //   nuevo se borran de la caché las fichas de eventos que ya no están.
-// - Fichas y fotos de los Imprescindibles (planes/fichas/<id>.json, planes/fotos/): no van en
-//   SHELL; pasan por cache-first al abrirlas y se renuevan al subir VERSION (caché nueva).
+// - planes/imprescindibles.json (Imprescindibles y «Comer y beber»): network-first, sin ?v=,
+//   como el índice de la agenda: crece con la cola de lugares sin subir VERSION (SPECS §12,
+//   15-12-2026). Sin red, la última copia.
+// - Fichas y fotos de los lugares (planes/fichas/<id>.json, planes/fotos/): no van en SHELL;
+//   pasan por cache-first al abrirlas. Un lugar nuevo es una URL nueva y el nombre de cada foto
+//   lleva un hash de su contenido; las fichas se renuevan al subir VERSION (caché nueva).
 // - Teselas de OSM y otros orígenes: no pasan por aquí.
 // Sube VERSION al cambiar la lista SHELL o el formato de los datos, y al volver a importar
-// planes/planes.json (pipeline/tools/importar_anillo_verde.py) o planes/imprescindibles.json
-// (pipeline/tools/importar_imprescindibles.py, también con --wikimedia), que van en la caché de la app.
+// planes/planes.json (pipeline/tools/importar_anillo_verde.py), que va en la caché de la app.
 
 // Al subirla, cambia también el ?v= de todas las URL de JS, CSS y JSON de la app
 // (index.html, los import de js/, i18n.js, planes.js, map.js y SHELL): lo vigila test_versions.py.
-const VERSION = 'v31'; // v31: el recuento de visitas no se para con «No rastrear» ni GPC
+const VERSION = 'v32'; // v32: «Comer y beber» en Planes; imprescindibles.json network-first (cola de lugares)
 const SHELL_CACHE = `agenda-shell-${VERSION}`;
 const DATA_CACHE = 'agenda-data';
 const DATA_PATH = 'data/agenda.json';
 const DETAILS_DIR = 'data/eventos/';
+const PLACES_PATH = 'planes/imprescindibles.json';
 
 const SHELL = [
   './',
   'index.html',
   'manifest.webmanifest',
-  'css/main.css?v=31',
-  'js/theme-init.js?v=31',
-  'js/boot.js?v=31',
-  'js/app.js?v=31',
-  'js/dates.js?v=31',
-  'js/detail.js?v=31',
-  'js/dom.js?v=31',
-  'js/dragscroll.js?v=31',
-  'js/filters.js?v=31',
-  'js/i18n.js?v=31',
-  'js/ics.js?v=31',
-  'js/map.js?v=31',
-  'js/geo.js?v=31',
-  'js/locate.js?v=31',
-  'js/planes.js?v=31',
-  'js/render.js?v=31',
-  'js/state.js?v=31',
-  'js/stats.js?v=31',
-  'i18n/es.json?v=31',
-  'i18n/eu.json?v=31',
-  'planes/planes.json?v=31',
-  'planes/imprescindibles.json?v=31',
+  'css/main.css?v=32',
+  'js/theme-init.js?v=32',
+  'js/boot.js?v=32',
+  'js/app.js?v=32',
+  'js/dates.js?v=32',
+  'js/detail.js?v=32',
+  'js/dom.js?v=32',
+  'js/dragscroll.js?v=32',
+  'js/filters.js?v=32',
+  'js/i18n.js?v=32',
+  'js/ics.js?v=32',
+  'js/map.js?v=32',
+  'js/geo.js?v=32',
+  'js/locate.js?v=32',
+  'js/planes.js?v=32',
+  'js/render.js?v=32',
+  'js/state.js?v=32',
+  'js/stats.js?v=32',
+  'i18n/es.json?v=32',
+  'i18n/eu.json?v=32',
+  'planes/planes.json?v=32',
   'icons/sprite.svg',
   'fonts/big-shoulders-display-800-latin.woff2',
   'icons/favicon.svg',
@@ -125,6 +128,8 @@ self.addEventListener('fetch', (event) => {
 
   if (url.pathname.endsWith(`/${DATA_PATH}`)) {
     event.respondWith(networkFirstData(event, request, DATA_PATH));
+  } else if (url.pathname.endsWith(`/${PLACES_PATH}`)) {
+    event.respondWith(networkFirstData(event, request, PLACES_PATH));
   } else if (url.pathname.includes(`/${DETAILS_DIR}`)) {
     event.respondWith(networkFirstData(event, request, url.pathname));
   } else if (request.mode === 'navigate') {

@@ -175,7 +175,7 @@ class CollectTest(unittest.TestCase):
         self.assertEqual(sorted(fichas), ["arkeologi-museoa", "catedral-santiago", "guggenheim"])
         cathedral = fichas["catedral-santiago"]
         self.assertEqual(sorted(cathedral["texto"]), ["es", "eu"])
-        self.assertEqual(cathedral["foto"]["src"], "planes/fotos/catedral-santiago.jpg")
+        self.assertRegex(cathedral["foto"]["src"], r"^planes/fotos/catedral-santiago-[0-9a-f]{8}\.jpg$")
         self.assertEqual((cathedral["foto"]["ancho"], cathedral["foto"]["alto"]), (960, 640))
         self.assertIsNone(cathedral["anio"])
         self.assertEqual(cathedral["wikidata_url"], "https://www.wikidata.org/wiki/Q2350964")
@@ -269,13 +269,40 @@ class ImportWithWikimediaTest(unittest.TestCase):
         self.assertTrue(index["guggenheim"]["ficha"])
         self.assertNotIn("ficha", index["sede-edp"])
         self.assertEqual(sorted(p.name for p in self.fichas.iterdir()), ["catedral-santiago.json", "guggenheim.json"])
-        self.assertEqual([p.name for p in self.fotos.iterdir()], ["catedral-santiago.jpg"])  # la vieja se borra; guggenheim, sin foto
+        # La vieja se borra; guggenheim, sin foto. El nombre lleva un hash corto del contenido.
+        self.assertRegex(" ".join(p.name for p in self.fotos.iterdir()), r"^catedral-santiago-[0-9a-f]{8}\.jpg$")
         ficha = json.loads((self.fichas / "guggenheim.json").read_text(encoding="utf-8"))
         self.assertIsNone(ficha["foto"])
         # Sin --wikimedia se conserva la marca de las fichas que existen con el mismo QID.
         self.assertEqual(self.run_main(None), 0)
         index = {p["id"]: p for p in json.loads(self.out.read_text(encoding="utf-8"))["planes"]}
         self.assertTrue(index["catedral-santiago"]["ficha"])
+
+    def test_solo_touches_only_those_places(self):
+        self.assertEqual(self.run_main(FakeClient(), "--wikimedia"), 0)
+        guggenheim = (self.fichas / "guggenheim.json").read_text(encoding="utf-8")
+        (self.fotos / "otro-lugar.jpg").write_bytes(b"x")          # de otro lugar: no se toca
+        (self.fotos / "catedral-santiago-00000000.jpg").write_bytes(b"x")  # foto vieja de la catedral: se borra
+        asked = []
+
+        class Tracking(FakeClient):
+            def entities(self, ids, props, languages="es|eu"):
+                asked.extend(ids)
+                return super().entities(ids, props, languages)
+
+        self.assertEqual(self.run_main(Tracking(), "--wikimedia", "--solo", "catedral-santiago"), 0)
+        names = sorted(p.name for p in self.fotos.iterdir())
+        self.assertIn("otro-lugar.jpg", names)
+        self.assertNotIn("catedral-santiago-00000000.jpg", names)
+        self.assertEqual(len([n for n in names if n.startswith("catedral-santiago-")]), 1)
+        self.assertEqual((self.fichas / "guggenheim.json").read_text(encoding="utf-8"), guggenheim)
+        index = {p["id"]: p for p in json.loads(self.out.read_text(encoding="utf-8"))["planes"]}
+        self.assertTrue(index["guggenheim"]["ficha"])  # ficha que ya estaba, marcada sin pedirla
+        self.assertNotIn("Q179199", asked)  # a Wikidata solo se le pide la catedral
+
+    def test_solo_needs_known_ids(self):
+        self.assertEqual(self.run_main(FakeClient(), "--wikimedia", "--solo", "no-existe"), 1)
+        self.assertFalse(self.out.exists())
 
     def test_all_or_nothing(self):
         for step in ("entities", "summary", "imageinfo", "get"):

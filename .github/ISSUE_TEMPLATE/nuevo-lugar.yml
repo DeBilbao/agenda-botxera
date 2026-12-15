@@ -1,0 +1,45 @@
+name: Nuevo lugar
+description: Apunta un lugar para «Planes». Lo procesa el Mac en su siguiente pasada (docs/cola-lugares.md).
+title: "Lugar: "
+labels: ["lugar-nuevo"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Solo se procesan las incidencias de DeBilbao. De Google y de Apple solo se toma el punto (y el nombre, como pista); el resto sale de OpenStreetMap y Wikimedia. Escribe el nombre en el título si quieres que se vea así.
+  - type: input
+    id: enlace
+    attributes:
+      label: Enlace del mapa
+      description: Enlace de compartir de Google Maps u OpenStreetMap (los enlaces cortos de Apple Maps no traen el punto).
+      placeholder: https://maps.app.goo.gl/…
+    validations:
+      required: true
+  - type: textarea
+    id: enlaces
+    attributes:
+      label: Otros enlaces
+      description: Opcional. Web oficial (https), artículo de Wikipedia o elemento de Wikidata, uno por línea.
+  - type: dropdown
+    id: categoria
+    attributes:
+      label: Categoría
+      options:
+        - Bar
+        - Restaurante
+        - Copas
+        - Museo
+        - Iglesia
+        - Arquitectura
+    validations:
+      required: true
+  - type: textarea
+    id: nota
+    attributes:
+      label: Por qué ir
+      description: Opcional, como mucho 400 caracteres. Se ve en la ficha, en texto plano.
+  - type: textarea
+    id: nota_eu
+    attributes:
+      label: Por qué ir, en euskera
+      description: Opcional. Sin ella, en euskera se ve la nota en castellano.

@@ -1,8 +1,9 @@
 // Estado de la interfaz, reflejado en la URL (SPECS §5.3):
 //   ?lang=eu&vista=finde&cat=musica,teatro-danza&gratis=1&idioma=eu&distrito=Deusto&q=jazz&modo=mapa&perm=1#/evento/123
 // modo=mapa: mapa en lugar de lista (móvil y tablet). perm=1: el mapa incluye «Siempre disponible».
-// Planes: ?vista=planes&tipo=imprescindible&pcat=museo,iglesia#/plan/guggenheim (tipo: chips de tipo
-// de plan; pcat: categorías de Imprescindibles, solo con «Imprescindibles» marcado; cat es de eventos).
+// Planes: ?vista=planes&tipo=imprescindible,comer&pcat=museo,bar#/plan/guggenheim (tipo: chips de tipo
+// de plan; pcat: categorías de los lugares, solo con «Imprescindibles» o «Comer y beber» marcado; cat
+// es de eventos).
 // Las vistas y la ficha añaden una entrada al historial; los filtros y la búsqueda la sustituyen.
 
 export const VIEWS = ['hoy', 'manana', 'finde', 'siempre', 'planes'];
@@ -48,7 +49,7 @@ export function stateToUrl(state) {
   if (state.modo === 'mapa') params.set('modo', 'mapa');
   if (state.perm) params.set('perm', '1');
   if (state.tipos?.length) params.set('tipo', state.tipos.join(','));
-  if (state.pcats?.length && state.tipos?.includes('imprescindible')) params.set('pcat', state.pcats.join(','));
+  if (state.pcats?.length && state.tipos?.some((type) => type === 'imprescindible' || type === 'comer')) params.set('pcat', state.pcats.join(','));
   if (state.ahora) params.set('ahora', state.ahora);
   const query = params.toString().replace(/%2C/g, ',');
   const hash = state.evento ? `#/evento/${state.evento}` : state.plan ? `#/plan/${state.plan}` : '';

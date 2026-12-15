@@ -1,10 +1,18 @@
-"""Importa los «Imprescindibles» para la pestaña «Planes» (SPECS §2, §4.4, §7.3).
+"""Importa los «Imprescindibles» y «Comer y beber» para la pestaña «Planes» (SPECS §2, §4.4, §7.3).
 
-Se ejecuta a mano y rara vez (el conjunto apenas cambia), no desde actualizar.sh:
+Se ejecuta a mano, desde el editor local o desde la cola de lugares (cola_lugares.py):
 
     python3 pipeline/tools/importar_imprescindibles.py                  # descarga y escribe
     python3 pipeline/tools/importar_imprescindibles.py --rdf FICHERO    # con un RDF ya descargado
     python3 pipeline/tools/importar_imprescindibles.py --wikimedia      # y las fichas ampliadas
+    python3 pipeline/tools/importar_imprescindibles.py --wikimedia --solo bar-mugi,cork
+                                                    # solo esas fichas; las demás no se tocan
+
+Las entradas de la selección con `rdf` salen del RDF del Ayuntamiento (abajo). Las que no lo tienen
+(lugares de la cola: bares, restaurantes, sitios de copas o lugares que no están en el RDF) traen
+sus propias `coords` y `coords_origen` (`osm:<tipo>/<id>` o `usuario:enlace-mapa`), y su fuente es
+«Selección de Agenda Botxera» (con OpenStreetMap si `osm`). Cualquiera puede llevar `nota`
+(«Por qué ir») y `nota_eu`; las de la cola, también `web` y `horario` (de OSM, formato simple).
 
 Lee «Lugares de interés turístico» del Ayuntamiento (Open Data Bilbao, CC BY 3.0 ES) en RDF (el
 CSV llega vacío) con una sola petición, y se queda con la selección curada a mano de
@@ -21,8 +29,8 @@ ver wikimedia.py) y copia las fotos a site/planes/fotos/. Si falla la red o lleg
 escribe nada. Sin --wikimedia, fichas y fotos no se tocan y el índice marca `"ficha": true` en los
 lugares cuya ficha ya existe con el mismo QID.
 
-Tras volver a importar, sube VERSION en site/sw.js: imprescindibles.json va en la caché de la app,
-y las fichas y las fotos se renuevan con ella.
+imprescindibles.json no lleva ?v= y la web lo pide network-first: no hace falta subir VERSION.
+Las fichas y las fotos se guardan cache-first por URL; el nombre de cada foto lleva un hash corto.
 """
 
 from __future__ import annotations
@@ -55,7 +63,14 @@ FUENTE_URL = "https://datos.gob.es/es/catalogo/l01480209-lugares-de-interes-turi
 LICENCIA = "CC BY 3.0 ES"
 ACTUALIZADO_FUENTE = "2024-03-17"  # «modified» de la ficha en datos.gob.es (consultada el 13-12-2026)
 
-CATEGORIES = ("museo", "iglesia", "arquitectura")
+CATEGORIES = ("museo", "iglesia", "arquitectura", "bar", "restaurante", "copas")
+# Tipo de plan de cada categoría: los Imprescindibles y «Comer y beber».
+TYPE_OF = {"museo": "imprescindible", "iglesia": "imprescindible", "arquitectura": "imprescindible",
+           "bar": "comer", "restaurante": "comer", "copas": "comer"}
+SELECTION_SOURCE = "Selección de Agenda Botxera"
+ORIGIN_RE = re.compile(r"^(?:osm:(?:node|way|relation)/\d+|usuario:enlace-mapa)$")
+OSM_RE = re.compile(r"^(?:node|way|relation)/\d+$")
+NOTE_MAX = 400
 # Recuadro de validación de coordenadas (SPECS §4.5).
 BOX = {"lat": (43.21, 43.30), "lon": (-3.02, -2.87)}
 # Por encima de esta distancia entre el RDF y lugares.json, se avisa en el resumen.
@@ -153,9 +168,53 @@ def in_box(point: Point) -> bool:
     return BOX["lat"][0] <= point[0] <= BOX["lat"][1] and BOX["lon"][0] <= point[1] <= BOX["lon"][1]
 
 
-def build(rdf: bytes, selection: dict, places: dict, now: datetime) -> tuple[dict, list[str]]:
+def text_of(value) -> str:
+    """Nombre en euskera: texto, o {"texto": …, "_revisar": true} si está pendiente de revisión."""
+    if isinstance(value, dict):
+        return str(value.get("texto") or "").strip()
+    return str(value or "").strip()
+
+
+def own_point(pid: str, entry: dict) -> tuple[Point, str]:
+    """Coordenadas de una entrada sin RDF (cola de lugares)."""
+    coords, origin = entry.get("coords"), entry.get("coords_origen", "")
+    if not (isinstance(coords, list) and len(coords) == 2 and all(isinstance(c, (int, float)) for c in coords)):
+        raise ImportError_(f"{pid}: sin «rdf», hacen falta «coords» [lat, lon]")
+    if not ORIGIN_RE.match(str(origin)):
+        raise ImportError_(f"{pid}: «coords_origen» debe ser osm:<tipo>/<id> o usuario:enlace-mapa")
+    return (float(coords[0]), float(coords[1])), origin
+
+
+def extras(pid: str, entry: dict, own: bool) -> dict:
+    """Nota, web, horario y objeto de OSM, ya validados."""
+    out = {}
+    nota = str(entry.get("nota") or "").strip()
+    nota_eu = str(entry.get("nota_eu") or "").strip()
+    if len(nota) > NOTE_MAX or len(nota_eu) > NOTE_MAX:
+        raise ImportError_(f"{pid}: la nota pasa de {NOTE_MAX} caracteres")
+    if nota_eu and not nota:
+        raise ImportError_(f"{pid}: hay nota en euskera sin la de castellano")
+    if nota:
+        out["nota"] = {"es": nota, **({"eu": nota_eu} if nota_eu else {})}
+    if not own:
+        return out
+    web = str(entry.get("web") or "").strip()
+    if web:
+        if not web.startswith("https://"):
+            raise ImportError_(f"{pid}: la web debe ser https")
+        out["web"] = web
+    if entry.get("horario"):
+        out["horario"] = str(entry["horario"])
+    if entry.get("osm"):
+        if not OSM_RE.match(str(entry["osm"])):
+            raise ImportError_(f"{pid}: «osm» debe ser node/<id>, way/<id> o relation/<id>")
+        out["osm"] = entry["osm"]
+    return out
+
+
+def build(rdf: bytes | None, selection: dict, places: dict, now: datetime) -> tuple[dict, list[str]]:
     """Devuelve (imprescindibles.json, líneas del resumen). Lanza ImportError_ si algo no cuadra."""
-    rdf_places = parse_rdf(rdf)
+    rdf_places = parse_rdf(rdf) if rdf else {}
     known = {p["id"]: p for p in places["lugares"]}
     items, summary, seen, qids = [], [], set(), {}
     for entry in selection["imprescindibles"]:
@@ -174,8 +233,23 @@ def build(rdf: bytes, selection: dict, places: dict, now: datetime) -> tuple[dic
             raise ImportError_(f"{pid}: «foto» debe ser el nombre de un fichero de Commons o false")
         if entry["categoria"] not in CATEGORIES:
             raise ImportError_(f"{pid}: categoría desconocida «{entry['categoria']}»")
-        if not entry["titulo"].get("es") or not entry["titulo"].get("eu") or not entry.get("direccion"):
+        title = {"es": text_of(entry["titulo"].get("es")), "eu": text_of(entry["titulo"].get("eu"))}
+        if not title["es"] or not title["eu"] or not entry.get("direccion"):
             raise ImportError_(f"{pid}: falta el nombre ES/EU o la dirección")
+        own = not entry.get("rdf")
+        if own:
+            point, origin = own_point(pid, entry)
+            if not in_box(point):
+                raise ImportError_(f"{pid}: coordenadas fuera de Bilbao {point}")
+            items.append({
+                "id": pid, "tipo": TYPE_OF[entry["categoria"]], "categoria": entry["categoria"],
+                "titulo": title, "direccion": entry["direccion"],
+                "coords": [round(point[0], 6), round(point[1], 6)], "coords_origen": origin,
+                "fuente": SELECTION_SOURCE, **extras(pid, entry, own=True),
+            })
+            continue
+        if rdf is None:
+            raise ImportError_(f"{pid}: hace falta el RDF del Ayuntamiento")
         source = rdf_places.get(entry["rdf"])
         if source is None:
             raise ImportError_(f"{pid}: «{entry['rdf']}» no está en el RDF")
@@ -194,9 +268,9 @@ def build(rdf: bytes, selection: dict, places: dict, now: datetime) -> tuple[dic
             raise ImportError_(f"{pid}: coordenadas fuera de Bilbao {point}")
         items.append({
             "id": pid,
-            "tipo": "imprescindible",
+            "tipo": TYPE_OF[entry["categoria"]],
             "categoria": entry["categoria"],
-            "titulo": entry["titulo"],
+            "titulo": title,
             "direccion": entry["direccion"],
             "coords": list(point),
             "coords_origen": origin,
@@ -204,12 +278,14 @@ def build(rdf: bytes, selection: dict, places: dict, now: datetime) -> tuple[dic
             "fuente_url": FUENTE_URL,
             "licencia": LICENCIA,
             "actualizado_fuente": ACTUALIZADO_FUENTE,
+            **extras(pid, entry, own=False),
         })
     counts = {c: sum(1 for i in items if i["categoria"] == c) for c in CATEGORIES}
-    from_places = sum(1 for i in items if i["coords_origen"] != "rdf-ed50")
-    summary.insert(0, f"{len(items)} imprescindibles de {len(rdf_places)} lugares del RDF: "
-                      + ", ".join(f"{n} {c}" for c, n in counts.items())
-                      + f". Coordenadas: {from_places} de lugares.json, {len(items) - from_places} del RDF (ED50).")
+    with_rdf = [i for i in items if i["fuente"] == FUENTE]
+    from_places = sum(1 for i in with_rdf if i["coords_origen"] != "rdf-ed50")
+    summary.insert(0, f"{len(items)} lugares ({len(with_rdf)} de {len(rdf_places)} del RDF, {len(items) - len(with_rdf)} propios): "
+                      + ", ".join(f"{n} {c}" for c, n in counts.items() if n)
+                      + f". Coordenadas del RDF: {from_places} de lugares.json, {len(with_rdf) - from_places} del RDF (ED50).")
     return {"generado": now.isoformat(timespec="seconds"), "planes": items}, summary
 
 
@@ -233,16 +309,30 @@ def mark_existing_fichas(data: dict, selection: dict, fichas_dir: Path) -> list[
     return [f"  ⚠ {len(stale)} lugares con QID sin ficha al día ({', '.join(stale)}): importa con --wikimedia"] if stale else []
 
 
-def write_wikimedia(fichas: dict, photos: dict, fichas_dir: Path, fotos_dir: Path) -> None:
-    """Escribe las fichas y las fotos, y borra las que ya no se usan."""
+def write_wikimedia(fichas: dict, photos: dict, fichas_dir: Path, fotos_dir: Path, *, prune: bool = True,
+                    only: set[str] | None = None) -> None:
+    """Escribe las fichas y las fotos. Con `prune`, borra las que ya no se usan; con `only`
+    (importación parcial, --solo), solo toca las de esos lugares: borra sus fichas y fotos viejas
+    y deja las demás como están."""
     fichas_dir.mkdir(parents=True, exist_ok=True)
     fotos_dir.mkdir(parents=True, exist_ok=True)
     keep_fichas = {f"{pid}.json" for pid in fichas}
-    keep_fotos = {f"{pid}.{ext}" for pid, (_, ext, _, _) in photos.items()}
+    keep_fotos = {name for _, name, _, _ in photos.values()}
     for pid, ficha in fichas.items():
         (fichas_dir / f"{pid}.json").write_text(json.dumps(ficha, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    for pid, (raw, ext, _, _) in photos.items():
-        (fotos_dir / f"{pid}.{ext}").write_bytes(raw)
+    for raw, name, _, _ in photos.values():
+        (fotos_dir / name).write_bytes(raw)
+    if only is not None:
+        for pid in only:
+            ficha = fichas_dir / f"{pid}.json"
+            if ficha.name not in keep_fichas and ficha.exists():
+                ficha.unlink()
+            for path in fotos_dir.glob(f"{pid}*"):
+                if path.name not in keep_fotos and re.fullmatch(rf"{re.escape(pid)}(?:-[0-9a-f]{{8}})?\.\w+", path.name):
+                    path.unlink()
+        return
+    if not prune:
+        return
     for path in fichas_dir.glob("*.json"):
         if path.name not in keep_fichas:
             path.unlink()
@@ -258,16 +348,54 @@ def serialize(data: dict) -> str:
     return f'{head}, "planes": [\n{rows}\n]}}\n'
 
 
+def import_selection(rdf: bytes | None, selection: dict, places: dict, now: datetime, *, wikimedia_client=None,
+                     solo: set[str] | None = None, fichas_dir: Path = FICHAS) -> tuple[dict, dict | None, dict | None, list[str]]:
+    """Lo descarga y lo valida todo sin escribir nada: (índice, fichas, fotos, resumen).
+    Con `wikimedia_client`, fichas ampliadas (con `solo`, solo las de esos ids; las demás se marcan
+    como ya existentes). Lanza ImportError_ o wikimedia.WikimediaError."""
+    data, summary = build(rdf, selection, places, now)
+    if solo is not None:
+        unknown = solo - {p["id"] for p in data["planes"]}
+        if unknown:
+            raise ImportError_(f"--solo: no están en la selección: {', '.join(sorted(unknown))}")
+    fichas = photos = None
+    if wikimedia_client is not None:
+        fichas, photos, lines = collect_wikimedia(data, selection, wikimedia_client, now.date().isoformat(), solo)
+        summary += lines
+        if solo is not None:
+            others = {"imprescindibles": [e for e in selection["imprescindibles"] if e["id"] not in solo]}
+            summary += mark_existing_fichas(data, others, fichas_dir)
+    else:
+        summary += mark_existing_fichas(data, selection, fichas_dir)
+    return data, fichas, photos, summary
+
+
+def write_import(data: dict, fichas: dict | None, photos: dict | None, out: Path, fichas_dir: Path, fotos_dir: Path,
+                 solo: set[str] | None = None) -> list[str]:
+    lines = []
+    if fichas is not None:
+        write_wikimedia(fichas, photos, fichas_dir, fotos_dir, only=solo)
+        size = sum(len(raw) for raw, *_ in photos.values())
+        lines.append(f"Fichas: {len(fichas)} · fotos: {len(photos)} ({size / 1048576:.1f} MB)")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(serialize(data), encoding="utf-8")
+    return lines
+
+
 def main(argv: list[str] | None = None, client: wikimedia.Client | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Importa los Imprescindibles a site/planes/imprescindibles.json.")
+    parser = argparse.ArgumentParser(description="Importa los Imprescindibles y «Comer y beber» a site/planes/imprescindibles.json.")
     parser.add_argument("--rdf", type=Path, help="leer el RDF de este fichero en vez de descargarlo")
     parser.add_argument("--guardar", type=Path, help="guardar el RDF descargado en este fichero")
     parser.add_argument("--out", type=Path, default=OUT, help=f"fichero de salida (por defecto {OUT.relative_to(ROOT)})")
     parser.add_argument("--wikimedia", action="store_true",
                         help="descargar también las fichas ampliadas (Wikidata, Wikipedia y Commons)")
+    parser.add_argument("--solo", help="con --wikimedia, solo las fichas de estos ids (separados por comas); las demás no se tocan")
     parser.add_argument("--fichas", type=Path, default=FICHAS, help=argparse.SUPPRESS)
     parser.add_argument("--fotos", type=Path, default=FOTOS, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
+    solo = {x.strip() for x in args.solo.split(",") if x.strip()} if args.solo else None
+    if solo is not None and not args.wikimedia:
+        parser.error("--solo va con --wikimedia")
     try:
         raw = args.rdf.read_bytes() if args.rdf else read_source(RDF_URL)
         if args.guardar and not args.rdf:
@@ -275,31 +403,25 @@ def main(argv: list[str] | None = None, client: wikimedia.Client | None = None) 
         selection = json.loads(SELECTION.read_text(encoding="utf-8"))
         places = json.loads(PLACES.read_text(encoding="utf-8"))
         now = datetime.now(ZoneInfo("Europe/Madrid"))
-        data, summary = build(raw, selection, places, now)
-        if args.wikimedia:
-            fichas, photos, lines = collect_wikimedia(data, selection, client or wikimedia.Client(), now.date().isoformat())
-            summary += lines
-        else:
-            summary += mark_existing_fichas(data, selection, args.fichas)
+        data, fichas, photos, summary = import_selection(
+            raw, selection, places, now, wikimedia_client=(client or wikimedia.Client()) if args.wikimedia else None,
+            solo=solo, fichas_dir=args.fichas)
     except (ImportError_, SourceError, wikimedia.WikimediaError, OSError, ValueError, KeyError, ET.ParseError) as exc:
         print(f"✖ No se escribe nada. {exc}", file=sys.stderr)
         return 1
-    if args.wikimedia:
-        write_wikimedia(fichas, photos, args.fichas, args.fotos)
-        size = sum(len(raw) for raw, *_ in photos.values())
-        summary.append(f"Fichas: {len(fichas)} · fotos: {len(photos)} ({size / 1048576:.1f} MB)")
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(serialize(data), encoding="utf-8")
+    summary += write_import(data, fichas, photos, args.out, args.fichas, args.fotos, solo)
     print("\n".join(summary))
     print(f"Escrito {args.out}")
     return 0
 
 
-def collect_wikimedia(data: dict, selection: dict, client: wikimedia.Client, today: str) -> tuple[dict, dict, list[str]]:
-    """Fichas y fotos de los lugares con QID; marca `"ficha": true` en el índice."""
+def collect_wikimedia(data: dict, selection: dict, client: wikimedia.Client, today: str,
+                      solo: set[str] | None = None) -> tuple[dict, dict, list[str]]:
+    """Fichas y fotos de los lugares con QID (con `solo`, solo de esos); marca `"ficha": true`."""
     entries = {e["id"]: e for e in selection["imprescindibles"]}
     places = [{"id": p["id"], "coords": p["coords"], "qid": entries[p["id"]].get("qid"),
-               **({"foto": entries[p["id"]]["foto"]} if "foto" in entries[p["id"]] else {})} for p in data["planes"]]
+               **({"foto": entries[p["id"]]["foto"]} if "foto" in entries[p["id"]] else {})}
+              for p in data["planes"] if solo is None or p["id"] in solo]
     fichas, photos, lines = wikimedia.collect(places, client, today)
     for item in data["planes"]:
         if item["id"] in fichas:
