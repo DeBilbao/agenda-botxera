@@ -1,6 +1,6 @@
 {
  "version": 2,
- "generado": "2026-12-15T07:30:57+01:00",
+ "generado": "2026-12-15T13:30:32+01:00",
  "fecha_feed": "2026-12-15",
  "fecha_ayuntamiento": "2026-12-15",
  "fuente": {
@@ -1573,6 +1573,34 @@
    }
   },
   {
+   "id": "2026121419212573",
+   "id_eu": null,
+   "categoria": "otros",
+   "titulo": {
+    "es": "Psicomotricidad y Expresión Corporal (0-3 años) - Melani Mujica Studio en Potxolines Haur Eskola",
+    "eu": "Psikomotrizitatea eta Gorputz Adierazpena (0-3 urte) - Melani Mujica Studio, Potxolines Haurreskolan"
+   },
+   "lugar": null,
+   "direccion": null,
+   "distrito": null,
+   "coords": null,
+   "inicio": "2027-01-14",
+   "fin": "2027-01-28",
+   "permanente": false,
+   "hora_texto": "Los jueves: 17:30-18:30",
+   "hora_inicio": "17:30",
+   "hora_fin": "18:30",
+   "horas_dia": null,
+   "gratuito": null,
+   "idioma": "es",
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": null
+  },
+  {
    "id": "2026120410384034",
    "id_eu": null,
    "categoria": "cine",
@@ -1718,46 +1746,6 @@
    }
   },
   {
-   "id": "2026120311522845",
-   "id_eu": null,
-   "categoria": "teatro-danza",
-   "titulo": {
-    "es": "Cuentacuentos: \"DIN DAN DON BADATOR 2027\"",
-    "eu": "Ipuin-kontaketa: \"DIN DAN DON BADATOR 2027\""
-   },
-   "lugar": {
-    "es": "Biblioteca de Bilbao (Ibaialde)",
-    "eu": "Bilboko Liburutegia (Ibaialde)"
-   },
-   "direccion": null,
-   "distrito": "Ibaiondo",
-   "coords": [
-    43.24221,
-    -2.92453
-   ],
-   "inicio": "2026-12-16",
-   "fin": "2026-12-16",
-   "permanente": false,
-   "hora_texto": "18:00",
-   "hora_inicio": "18:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": "eu",
-   "organiza": {
-    "es": "Sorgina Txirulina",
-    "eu": "Sorgina Txirulina"
-   },
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "Gratis (inscripción en la biblioteca)",
-    "eu": "Doan (izen-ematea liburutegian)"
-   }
-  },
-  {
    "id": "2026120311434335",
    "id_eu": null,
    "categoria": "teatro-danza",
@@ -1867,46 +1855,6 @@
    "organiza": {
     "es": "Ixabel Agirresarobe",
     "eu": "Ixabel Agirresarobe"
-   },
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "Gratis (inscripción en la biblioteca)",
-    "eu": "Doan (izen-ematea liburutegian)"
-   }
-  },
-  {
-   "id": "2026120311350965",
-   "id_eu": null,
-   "categoria": "teatro-danza",
-   "titulo": {
-    "es": "Cuentacuentos: \"Olentzero, Mari Domingi eta Euskal Ipuinak\"",
-    "eu": "Ipuin-kontaketa: \"Olentzero, Mari Domingi eta Euskal Ipuinak\""
-   },
-   "lugar": {
-    "es": "Biblioteca de Bilbao (Basurto)",
-    "eu": "Bilboko Liburutegia (Basurtu)"
-   },
-   "direccion": null,
-   "distrito": "Basurto - Zorroza",
-   "coords": [
-    43.2567,
-    -2.94909
-   ],
-   "inicio": "2026-12-16",
-   "fin": "2026-12-16",
-   "permanente": false,
-   "hora_texto": "18:00",
-   "hora_inicio": "18:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": "eu",
-   "organiza": {
-    "es": "Ainhoa Etxebarria",
-    "eu": "Ainhoa Etxebarria"
    },
    "varios_lugares": false,
    "lugar_deducido": false,
@@ -2328,43 +2276,6 @@
    }
   },
   {
-   "id": "2026120311490566",
-   "id_eu": null,
-   "categoria": "conferencias",
-   "titulo": {
-    "es": "Presentación de libro: \"Dino amigos\" (Julieta Parajón)",
-    "eu": "Liburu-aurkezpena: \"Dino amigos\" (Julieta Parajón)"
-   },
-   "lugar": {
-    "es": "Biblioteca de Bilbao (Castaños)",
-    "eu": "Bilboko Liburutegia (Castaños)"
-   },
-   "direccion": null,
-   "distrito": "Uribarri",
-   "coords": [
-    43.26818,
-    -2.92658
-   ],
-   "inicio": "2026-12-17",
-   "fin": "2026-12-17",
-   "permanente": false,
-   "hora_texto": "18:00",
-   "hora_inicio": "18:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": "es",
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "Gratis (inscripción en la biblioteca)",
-    "eu": "Doan (izen-ematea liburutegian)"
-   }
-  },
-  {
    "id": "2026120109541468",
    "id_eu": null,
    "categoria": "festival",
@@ -2433,43 +2344,6 @@
    }
   },
   {
-   "id": "2026120311443160",
-   "id_eu": null,
-   "categoria": "otros",
-   "titulo": {
-    "es": "Talleres infantiles: \"BIRZIKLATZEKO SORKUNTZA TAILERRA\"",
-    "eu": "Haurrentzako tailerrak: \"BIRZIKLATZEKO SORKUNTZA TAILERRA\""
-   },
-   "lugar": {
-    "es": "Biblioteca de Bilbao (Irala)",
-    "eu": "Bilboko Liburutegia (Irala)"
-   },
-   "direccion": null,
-   "distrito": "Rekalde",
-   "coords": [
-    43.25104,
-    -2.93522
-   ],
-   "inicio": "2026-12-17",
-   "fin": "2026-12-17",
-   "permanente": false,
-   "hora_texto": "18:00",
-   "hora_inicio": "18:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": "eu",
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "Gratis (inscripción)",
-    "eu": "Doan (izen-ematea)"
-   }
-  },
-  {
    "id": "2026120311420638",
    "id_eu": null,
    "categoria": "otros",
@@ -2489,43 +2363,6 @@
    ],
    "inicio": "2026-12-17",
    "fin": "2026-12-17",
-   "permanente": false,
-   "hora_texto": "18:00",
-   "hora_inicio": "18:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": "eu",
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "Gratis (inscripción)",
-    "eu": "Doan (izen-ematea)"
-   }
-  },
-  {
-   "id": "2026120311494552",
-   "id_eu": null,
-   "categoria": "otros",
-   "titulo": {
-    "es": "Talleres infantiles: \"GABONETAKO TXARTEL MAGIKOAK\"",
-    "eu": "Haurrentzako tailerrak: \"GABONETAKO TXARTEL MAGIKOAK\""
-   },
-   "lugar": {
-    "es": "Biblioteca de Bilbao (Zabala)",
-    "eu": "Bilboko Liburutegia (Zabala)"
-   },
-   "direccion": null,
-   "distrito": "Ibaiondo",
-   "coords": [
-    43.25383,
-    -2.93198
-   ],
-   "inicio": "2026-12-16",
-   "fin": "2026-12-16",
    "permanente": false,
    "hora_texto": "18:00",
    "hora_inicio": "18:00",
@@ -3154,6 +2991,43 @@
    "precio": {
     "es": "19€",
     "eu": "19€"
+   }
+  },
+  {
+   "id": "2026121509585150",
+   "id_eu": null,
+   "categoria": "otros",
+   "titulo": {
+    "es": "\"María Zambrano y el asombro: Ilusionismo y filosofía\"",
+    "eu": "\"María Zambrano eta harridura: Magia eta filosofia\""
+   },
+   "lugar": {
+    "es": "La Sinsorga, kulturgune feminista",
+    "eu": "La Sinsorga, kulturgune feminista"
+   },
+   "direccion": null,
+   "distrito": "Ibaiondo",
+   "coords": [
+    43.2596,
+    -2.92196
+   ],
+   "inicio": "2026-12-29",
+   "fin": "2026-12-29",
+   "permanente": false,
+   "hora_texto": "19:00",
+   "hora_inicio": "19:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": "eu",
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "7 €",
+    "eu": "7 €"
    }
   },
   {
@@ -4191,6 +4065,37 @@
    "precio": {
     "es": "17 €",
     "eu": "17 €"
+   }
+  },
+  {
+   "id": "2026121416185289",
+   "id_eu": null,
+   "categoria": "musica",
+   "titulo": {
+    "es": "\"GABONAK TRABESTI\"",
+    "eu": "\"GABONAK TRABESTI\""
+   },
+   "lugar": null,
+   "direccion": null,
+   "distrito": null,
+   "coords": null,
+   "inicio": "2026-12-17",
+   "fin": "2026-12-17",
+   "permanente": false,
+   "hora_texto": "19:30",
+   "hora_inicio": "19:30",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": true,
+   "idioma": "eu",
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "Gratis",
+    "eu": "Doan"
    }
   },
   {
@@ -9551,6 +9456,34 @@
     "es": "10 / 15 €",
     "eu": "10 / 15 €"
    }
+  },
+  {
+   "id": "2026121419201267",
+   "id_eu": null,
+   "categoria": "otros",
+   "titulo": {
+    "es": "Música y Movimiento (0-3 años) - Melani Mujica Studio en Potxolines Haur Eskola",
+    "eu": "Musika eta Mugimendua (0-3 urte) - Melani Mujica Studio, Potxolines Haurreskolan"
+   },
+   "lugar": null,
+   "direccion": null,
+   "distrito": null,
+   "coords": null,
+   "inicio": "2026-12-16",
+   "fin": "2027-01-27",
+   "permanente": true,
+   "hora_texto": "Miércoles: 17:30-18:30",
+   "hora_inicio": "17:30",
+   "hora_fin": "18:30",
+   "horas_dia": null,
+   "gratuito": null,
+   "idioma": "es",
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": null
   },
   {
    "id": "2026092213504462",
