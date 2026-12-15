@@ -20,7 +20,10 @@
  },
  "telefonos": [],
  "programa_url": null,
- "ficha_url": null,
+ "ficha_url": {
+  "es": "https://www.bilbao.eus/cs/Satellite?c=BIO_Evento_FA&cid=1279251850971&language=es&pageid=1272990243152&pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento",
+  "eu": "https://www.bilbao.eus/cs/Satellite?c=BIO_Evento_FA&cid=1279251850971&language=es&pageid=1272990243152&pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"
+ },
  "web_url": {
   "es": "https://www.guggenheim-bilbao.eus/actividades/proyecciones-lets-go-to-the-movies-18-diciembre-2026",
   "eu": "https://www.guggenheim-bilbao.eus/eu/jarduerak/lets-go-to-the-movies-proiekzioak-18-2"

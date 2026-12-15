@@ -1,6 +1,6 @@
 {
  "version": 2,
- "generado": "2026-12-15T13:48:21+01:00",
+ "generado": "2026-12-15T19:31:52+01:00",
  "fecha_feed": "2026-12-15",
  "fecha_ayuntamiento": "2026-12-15",
  "fuente": {
@@ -51,6 +51,37 @@
     "es": "Gratis (con invitación)",
     "eu": "Doan (gonbidapenarekin)"
    }
+  },
+  {
+   "id": "1279251833985",
+   "id_eu": "1279251835959",
+   "categoria": "conferencias",
+   "titulo": {
+    "es": "Topaketa / Encuentro. “Construyendo las bases de una vida saludable”. Laura Lángara Charroalde.",
+    "eu": "Topaketa / Encuentro. “Construyendo las bases de una vida saludable”. Laura Lángara Charroalde."
+   },
+   "lugar": {
+    "es": "BBK Sasoiko",
+    "eu": "BBK Sasoiko"
+   },
+   "direccion": null,
+   "distrito": "Ibaiondo",
+   "coords": null,
+   "inicio": "2026-12-15",
+   "fin": "2026-12-15",
+   "permanente": false,
+   "hora_texto": "10:30",
+   "hora_inicio": "10:30",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": true,
+   "idioma": "es",
+   "organiza": null,
+   "estado": null,
+   "precio": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "ayuntamiento"
   },
   {
    "id": "2026112320501916",
@@ -1400,6 +1431,37 @@
    }
   },
   {
+   "id": "1279251836750",
+   "id_eu": "1279251836891",
+   "categoria": "conferencias",
+   "titulo": {
+    "es": "Topaketa / Encuentro. “Dumbphones y minimalismo digital. ¿Usas el móvil o el móvil te usa a ti?”.",
+    "eu": "Topaketa / Encuentro. “Dumbphones y minimalismo digital. ¿Usas el móvil o el móvil te usa a ti?”."
+   },
+   "lugar": {
+    "es": "BBK Sasoiko",
+    "eu": "BBK Sasoiko"
+   },
+   "direccion": null,
+   "distrito": "Ibaiondo",
+   "coords": null,
+   "inicio": "2026-12-15",
+   "fin": "2026-12-15",
+   "permanente": false,
+   "hora_texto": "17:00",
+   "hora_inicio": "17:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": "es",
+   "organiza": null,
+   "estado": null,
+   "precio": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "ayuntamiento"
+  },
+  {
    "id": "2026121310162644",
    "id_eu": null,
    "categoria": "conferencias",
@@ -1883,7 +1945,10 @@
     "es": "Biblioteca de Bilbao (Otxarkoaga)",
     "eu": "Bilboko Liburutegia (Otxarkoaga)"
    },
-   "direccion": null,
+   "direccion": {
+    "es": "Avenida Casals Pau 19 48004 Bilbao",
+    "eu": "Etorbidea Casals Pau 19 48004 Bilbao"
+   },
    "distrito": "Otxarkoaga - Txurdinaga",
    "coords": [
     43.25787,
@@ -2543,7 +2608,10 @@
     "es": "Museo Guggenheim Bilbao",
     "eu": "Guggenheim Bilbao Museoa"
    },
-   "direccion": null,
+   "direccion": {
+    "es": "Avenida Abandoibarra 2 48009 Bilbao",
+    "eu": "Avenida Abandoibarra 2 48009 Bilbao"
+   },
    "distrito": "Abando",
    "coords": [
     43.26843,
@@ -2881,6 +2949,37 @@
     "es": "6 €",
     "eu": "6 €"
    }
+  },
+  {
+   "id": "1279251837226",
+   "id_eu": "1279251837494",
+   "categoria": "musica",
+   "titulo": {
+    "es": "Kontzertua. Bilbao Musika. Bilboko Udal Musika Eskolako bandak / Bandas de la Escuela de Música Municipal de Bilbao.",
+    "eu": "Kontzertua. Bilbao Musika. Bilboko Udal Musika Eskolako bandak / Bandas de la Escuela de Música Municipal de Bilbao."
+   },
+   "lugar": {
+    "es": "Areatza / El Arenal. Kioskoa",
+    "eu": "Areatza / El Arenal. Kioskoa"
+   },
+   "direccion": null,
+   "distrito": "Ibaiondo",
+   "coords": null,
+   "inicio": "2026-12-15",
+   "fin": "2026-12-15",
+   "permanente": false,
+   "hora_texto": "18:30",
+   "hora_inicio": "18:30",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": true,
+   "idioma": "es",
+   "organiza": null,
+   "estado": null,
+   "precio": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "ayuntamiento"
   },
   {
    "id": "2026120908063693",
@@ -3812,6 +3911,34 @@
    }
   },
   {
+   "id": "1279251853761",
+   "id_eu": "1279251853876",
+   "categoria": "teatro-danza",
+   "titulo": {
+    "es": "Poesia errezitaldia / Recital de poesía. “Gabonak / Navidad”. Idatzi-Irakurri elkartea / Asociación Escribe-Lee.",
+    "eu": "Poesia errezitaldia / Recital de poesía. “Gabonak / Navidad”. Idatzi-Irakurri elkartea / Asociación Escribe-Lee."
+   },
+   "lugar": null,
+   "direccion": null,
+   "distrito": null,
+   "coords": null,
+   "inicio": "2026-12-15",
+   "fin": "2026-12-15",
+   "permanente": false,
+   "hora_texto": "19:00",
+   "hora_inicio": "19:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": true,
+   "idioma": "es",
+   "organiza": null,
+   "estado": null,
+   "precio": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "ayuntamiento"
+  },
+  {
    "id": "2026120111520238",
    "id_eu": null,
    "categoria": "conferencias",
@@ -4645,7 +4772,7 @@
    "hora_fin": null,
    "horas_dia": null,
    "gratuito": false,
-   "idioma": "es",
+   "idioma": null,
    "organiza": null,
    "varios_lugares": false,
    "lugar_deducido": false,
@@ -5806,9 +5933,12 @@
     "es": "Conciertos Corales de Navidad 2026: GAUDEAMUS HODIE + LAGUNDI",
     "eu": "Gabonetako Abesbatza Kontzertuak 2026: GAUDEAMUS HODIE + LAGUNDI"
    },
-   "lugar": null,
+   "lugar": {
+    "es": "Uribarri. Sagrada Familia Eliza",
+    "eu": "Uribarri. Sagrada Familia Eliza"
+   },
    "direccion": null,
-   "distrito": null,
+   "distrito": "Uribarri",
    "coords": null,
    "inicio": "2026-12-15",
    "fin": "2026-12-15",

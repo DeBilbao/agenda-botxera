@@ -1,0 +1,32 @@
+{
+ "id": "1279251833985",
+ "descripcion_html": {
+  "es": "<p>94 685 94 00 - <a href=\"http://www.bbk.eus/es/agenda/eventos/\" target=\"_blank\" rel=\"noopener noreferrer\">http://www.bbk.eus/es/agenda/eventos/</a></p>",
+  "eu": "<p>94 685 94 00 - <a href=\"http://www.bbk.eus/es/agenda/eventos/\" target=\"_blank\" rel=\"noopener noreferrer\">http://www.bbk.eus/es/agenda/eventos/</a></p>"
+ },
+ "enlaces": {
+  "es": [
+   {
+    "url": "http://www.bbk.eus/es/agenda/eventos/",
+    "texto": "http://www.bbk.eus/es/agenda/eventos/"
+   }
+  ],
+  "eu": [
+   {
+    "url": "http://www.bbk.eus/es/agenda/eventos/",
+    "texto": "http://www.bbk.eus/es/agenda/eventos/"
+   }
+  ]
+ },
+ "telefonos": [
+  "946859400"
+ ],
+ "programa_url": null,
+ "ficha_url": {
+  "es": "https://www.bilbao.eus/cs/Satellite?c=BIO_Evento_FA&cid=1279251833985&language=es&pageid=1272990243152&pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento",
+  "eu": "https://www.bilbao.eus/cs/Satellite?c=BIO_Evento_FA&cid=1279251835959&language=eu&pageid=1272990243152&pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"
+ },
+ "web_url": null,
+ "entradas_url": null,
+ "imagenes": []
+}

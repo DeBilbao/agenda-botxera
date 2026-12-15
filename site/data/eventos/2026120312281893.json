@@ -44,7 +44,10 @@
  },
  "telefonos": [],
  "programa_url": null,
- "ficha_url": null,
+ "ficha_url": {
+  "es": "https://www.bilbao.eus/cs/Satellite?c=BIO_Evento_FA&cid=1279251837763&language=es&pageid=1272990243152&pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento",
+  "eu": "https://www.bilbao.eus/cs/Satellite?c=BIO_Evento_FA&cid=1279251837996&language=eu&pageid=1272990243152&pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"
+ },
  "web_url": {
   "es": "https://www.bilbao.eus/cs/Satellite?c=BIO_Noticia_FA&cid=1279251900800&language=es&pageid=3000075248&pagename=Bilbaonet/BIO_Noticia_FA/BIO_Noticia",
   "eu": "https://www.bilbao.eus/cs/Satellite?c=BIO_Noticia_FA&cid=1279251900800&language=eu&pageid=3000075248&pagename=Bilbaonet/BIO_Noticia_FA/BIO_Noticia"
