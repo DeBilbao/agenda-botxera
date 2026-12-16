@@ -53,7 +53,7 @@ El detalle está en SPECS §2 (fuentes), §3 (normalización) y §4 (arquitectur
 El repositorio tiene colaboradores con rol Write. Con más de una persona:
 
 - **Todo entra por un PR**, desde una rama del propio repositorio creada desde `main` actualizado (nombres en CLAUDE.md).
-- **Aprueba y fusiona DeBilbao.** CODEOWNERS (`* @DeBilbao`) le pide la revisión en cada PR; la aprobación es `gh pr review N --approve` y la fusión, `gh pr merge N --merge --delete-branch`. El ruleset de `main` debe exigir 1 aprobación de Code Owners y los tests en verde, con DeBilbao como única excepción. **Hoy solo impide borrar `main` y forzar el push** (SPECS §4.6 y §8): hasta que se complete, la regla se cumple por acuerdo.
+- **Aprueba y fusiona DeBilbao.** CODEOWNERS (`* @DeBilbao`) le pide la revisión en cada PR; la aprobación es `gh pr review N --approve` y la fusión, `gh pr merge N --merge --delete-branch`. El ruleset de `main` exige PR, 1 aprobación de Code Owners y los tests en verde, con DeBilbao como única excepción (SPECS §4.6).
 - **Dos PR que suben `VERSION` y `?v=`:** el que se fusiona en segundo lugar pone su rama al día con `main` (merge, no rebase), sube `VERSION` y todos los `?v=` a un número mayor que los dos y pasa `test_versions.py`. Los conflictos de SPECS §12 se resuelven igual: se conservan las filas de los dos lados.
 - **Los agentes de los colaboradores siguen las mismas reglas:** no fusionan, no hacen push a `main` y no cambian la configuración de GitHub (regla 8). Cada persona hace commit con su propia identidad noreply de GitHub, nunca con un email personal.
 
