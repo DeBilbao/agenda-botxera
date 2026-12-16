@@ -113,6 +113,8 @@
   "detail.loadError": { "texto": "Ezin izan dira deskribapena eta estekak kargatu. Egiaztatu konexioa.", "_revisar": true },
   "detail.notFound": { "texto": "Ez dugu ekitaldi hau aurkitu. Baliteke amaituta egotea.", "_revisar": true },
   "detail.range": "{desde} – {hasta}",
+  "detail.permanentExhibition": { "texto": "Erakusketa iraunkorra", "_revisar": true },
+  "detail.permanent": { "texto": "Iraunkorra", "_revisar": true },
   "detail.opensNew": "(beste fitxa batean irekitzen da)",
 
   "view.list": "Zerrenda",
@@ -261,6 +263,7 @@
   "date.monthsShort": ["urt.", "ots.", "mar.", "api.", "mai.", "eka.", "uzt.", "abu.", "ira.", "urr.", "aza.", "abe."],
   "date.long": "{mesGen} {dia}a, {diaSemana}",
   "date.short": "{mesCorto} {dia}",
+  "date.shortYear": { "texto": "{anio}ko {mesCorto} {dia}", "_revisar": true },
   "date.until": { "texto": "{mesGen} {diaAlativo}", "_revisar": true },
   "mudanza.app": { "texto": "Aplikazioa agendabotxera.eus helbidera aldatu da. Hasierako pantailan bazenuen, ezabatu eta gehitu berriro hemendik.", "_revisar": true },
   "mudanza.web": { "texto": "Helbide berria: agendabotxera.eus. Eguneratu zure laster-markak.", "_revisar": true },

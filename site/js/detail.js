@@ -3,15 +3,15 @@
 // lugar, mapa); cuando llega la ficha (data/eventos/<id>.json), se rellena la zona
 // .detail__more con las acciones, la descripción y los enlaces.
 
-import { h, icon, clear } from './dom.js?v=36';
-import { t, pick, getLang } from './i18n.js?v=36';
-import { formatLong, formatShort, capitalize } from './dates.js?v=36';
-import { badges, distanceTag } from './render.js?v=36';
+import { h, icon, clear } from './dom.js?v=37';
+import { t, pick, getLang } from './i18n.js?v=37';
+import { formatLong, formatShort, formatShortYear, isLongRunning, capitalize } from './dates.js?v=37';
+import { badges, distanceTag } from './render.js?v=37';
 
 // El minimapa se carga aparte para no traer Leaflet si no hace falta.
 async function miniMap(container, event) {
   try {
-    const { renderMiniMap } = await import('./map.js?v=36');
+    const { renderMiniMap } = await import('./map.js?v=37');
     await renderMiniMap(container, event);
   } catch (error) {
     console.warn(error);
@@ -29,7 +29,13 @@ function formatPhone(tel) {
 }
 
 function dates(event) {
+  if (isLongRunning(event)) {
+    return t(event.categoria === 'exposiciones' ? 'detail.permanentExhibition' : 'detail.permanent');
+  }
   if (event.inicio === event.fin) return capitalize(formatLong(event.inicio));
+  if (event.inicio.slice(0, 4) !== event.fin.slice(0, 4)) {
+    return t('detail.range', { desde: formatShortYear(event.inicio), hasta: formatShortYear(event.fin) });
+  }
   return t('detail.range', { desde: formatShort(event.inicio), hasta: formatShort(event.fin) });
 }
 
@@ -84,7 +90,7 @@ function actions(event) {
     tickets && soldOut ? externalLink(tickets, t('detail.soldOut'), 'i-ticket') : null,
     tickets && !soldOut ? externalLink(tickets, t('detail.tickets'), 'i-ticket', 'button') : null,
     web && !(tickets && sameUrl(web, tickets)) ? externalLink(web, t('detail.web'), 'i-external') : null,
-    h('button', { class: tickets && !soldOut ? 'button button--ghost' : 'button', type: 'button', 'data-action': 'calendar' }, icon('i-calendar-plus', 'icon icon--sm'), h('span', {}, t('detail.calendar'))),
+    isLongRunning(event) ? null : h('button', { class: tickets && !soldOut ? 'button button--ghost' : 'button', type: 'button', 'data-action': 'calendar' }, icon('i-calendar-plus', 'icon icon--sm'), h('span', {}, t('detail.calendar'))),
     h('button', { class: 'button button--ghost', type: 'button', 'data-action': 'share' }, icon('i-share', 'icon icon--sm'), h('span', {}, t('detail.share'))),
   ];
   const directions = directionsUrl(event);

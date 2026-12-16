@@ -113,6 +113,8 @@
   "detail.loadError": "No se ha podido cargar la descripción ni los enlaces. Comprueba la conexión.",
   "detail.notFound": "No encontramos este evento. Puede que ya haya terminado.",
   "detail.range": "Del {desde} al {hasta}",
+  "detail.permanentExhibition": "Exposición permanente",
+  "detail.permanent": "Permanente",
   "detail.opensNew": "(se abre en otra pestaña)",
 
   "view.list": "Lista",
@@ -260,6 +262,7 @@
   "date.monthsShort": ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"],
   "date.long": "{diaSemana}, {dia} de {mes}",
   "date.short": "{dia} {mesCorto}",
+  "date.shortYear": "{dia} {mesCorto} {anio}",
   "date.until": "{dia} {mesCorto}",
   "mudanza.app": "La app se ha mudado a agendabotxera.eus. Si la tenías en la pantalla de inicio, bórrala y vuelve a añadirla desde aquí.",
   "mudanza.web": "Nueva dirección: agendabotxera.eus. Actualiza tus marcadores.",
