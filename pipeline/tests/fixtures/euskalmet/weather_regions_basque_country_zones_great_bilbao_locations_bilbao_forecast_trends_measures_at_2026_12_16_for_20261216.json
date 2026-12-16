@@ -1,0 +1,916 @@
+{
+  "oid" : "euskalmet/weather/regions/basque_country/zones/great_bilbao/locations/bilbao/forecast/trends/measures/at/2026/12/16/for/20261216",
+  "numericId" : 0,
+  "entityVersion" : 0,
+  "at" : "2026-12-16T10:21:46Z",
+  "for" : "2026-12-16T09:00:00Z",
+  "region" : {
+    "typeId" : "summarizedRegion",
+    "key" : "euskalmet/geo/regions/basque_country",
+    "regionId" : "basque_country"
+  },
+  "regionZone" : {
+    "typeId" : "summarizedRegionZone",
+    "key" : "euskalmet/geo/regions/basque_country/zones/great_bilbao",
+    "regionId" : "basque_country",
+    "regionZoneId" : "great_bilbao"
+  },
+  "regionZoneLocation" : {
+    "typeId" : "summarizedRegionZoneLocation",
+    "key" : "euskalmet/geo/regions/basque_country/zones/great_bilbao/locations/bilbao",
+    "regionId" : "basque_country",
+    "regionZoneId" : "great_bilbao",
+    "regionZoneLocationId" : "bilbao"
+  },
+  "trends" : {
+    "set" : [ {
+      "range" : "LocalTime:[23:00:00:000..23:59:59:999]",
+      "temperature" : {
+        "value" : 12.7,
+        "unit" : "CELSIUS_DEGREE"
+      },
+      "precipitation" : {
+        "value" : 0.0,
+        "unit" : "MILIMETERS"
+      },
+      "winddirection" : {
+        "value" : 216.0,
+        "unit" : "ANGLE_DEGREE",
+        "cardinalpoint" : "SOUTH_WEST"
+      },
+      "windspeed" : {
+        "value" : 5.6,
+        "unit" : "METERS_PER_SECOND"
+      },
+      "symbolSet" : {
+        "weather" : {
+          "id" : "01",
+          "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i01n.svg",
+          "nameByLang" : {
+            "SPANISH" : "Poco nuboso",
+            "BASQUE" : "Hodei gutxi"
+          },
+          "descriptionByLang" : {
+            "SPANISH" : "entre 1/8 y 2/8 de cielo cubierto",
+            "BASQUE" : "zeruaren 1/8etik 2/8era estalita"
+          }
+        }
+      },
+      "shortDescription" : {
+        "SPANISH" : "Poco nuboso",
+        "BASQUE" : "Hodei gutxi"
+      }
+    }, {
+      "range" : "LocalTime:[20:00:00:000..20:59:59:999]",
+      "temperature" : {
+        "value" : 11.9,
+        "unit" : "CELSIUS_DEGREE"
+      },
+      "precipitation" : {
+        "value" : 1.4,
+        "unit" : "MILIMETERS"
+      },
+      "winddirection" : {
+        "value" : 212.0,
+        "unit" : "ANGLE_DEGREE",
+        "cardinalpoint" : "SOUTH_SOUTH_WEST"
+      },
+      "windspeed" : {
+        "value" : 4.0,
+        "unit" : "METERS_PER_SECOND"
+      },
+      "symbolSet" : {
+        "weather" : {
+          "id" : "10",
+          "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i10n.svg",
+          "nameByLang" : {
+            "SPANISH" : "Chubascos débiles",
+            "BASQUE" : "Zaparrada txikiak"
+          },
+          "descriptionByLang" : {
+            "SPANISH" : "precipitación intensa y de corta duración, con cantidades inferiores a 15 mm/h",
+            "BASQUE" : "prezipitazio zakarra eta laburra, 15 mm/h-tik behera"
+          }
+        }
+      },
+      "shortDescription" : {
+        "SPANISH" : "Chubascos débiles",
+        "BASQUE" : "Zaparrada txikiak"
+      }
+    }, {
+      "range" : "LocalTime:[18:00:00:000..18:59:59:999]",
+      "temperature" : {
+        "value" : 13.1,
+        "unit" : "CELSIUS_DEGREE"
+      },
+      "precipitation" : {
+        "value" : 0.0,
+        "unit" : "MILIMETERS"
+      },
+      "winddirection" : {
+        "value" : 230.0,
+        "unit" : "ANGLE_DEGREE",
+        "cardinalpoint" : "SOUTH_WEST"
+      },
+      "windspeed" : {
+        "value" : 6.5,
+        "unit" : "METERS_PER_SECOND"
+      },
+      "symbolSet" : {
+        "weather" : {
+          "id" : "00",
+          "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i00n.svg",
+          "nameByLang" : {
+            "SPANISH" : "Despejado",
+            "BASQUE" : "Oskarbi"
+          },
+          "descriptionByLang" : {
+            "SPANISH" : "cielo sin nubosidad o 1/8 de cielo cubierto",
+            "BASQUE" : "zeruan hodeirik ez edo zeruaren 1/8a estalita"
+          }
+        }
+      },
+      "shortDescription" : {
+        "SPANISH" : "Despejado",
+        "BASQUE" : "Oskarbi"
+      }
+    }, {
+      "range" : "LocalTime:[16:00:00:000..16:59:59:999]",
+      "temperature" : {
+        "value" : 12.6,
+        "unit" : "CELSIUS_DEGREE"
+      },
+      "precipitation" : {
+        "value" : 0.0,
+        "unit" : "MILIMETERS"
+      },
+      "winddirection" : {
+        "value" : 217.0,
+        "unit" : "ANGLE_DEGREE",
+        "cardinalpoint" : "SOUTH_WEST"
+      },
+      "windspeed" : {
+        "value" : 7.3,
+        "unit" : "METERS_PER_SECOND"
+      },
+      "symbolSet" : {
+        "weather" : {
+          "id" : "00",
+          "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i00n.svg",
+          "nameByLang" : {
+            "SPANISH" : "Despejado",
+            "BASQUE" : "Oskarbi"
+          },
+          "descriptionByLang" : {
+            "SPANISH" : "cielo sin nubosidad o 1/8 de cielo cubierto",
+            "BASQUE" : "zeruan hodeirik ez edo zeruaren 1/8a estalita"
+          }
+        }
+      },
+      "shortDescription" : {
+        "SPANISH" : "Despejado",
+        "BASQUE" : "Oskarbi"
+      }
+    }, {
+      "range" : "LocalTime:[11:00:00:000..11:59:59:999]",
+      "temperature" : {
+        "value" : 13.8,
+        "unit" : "CELSIUS_DEGREE"
+      },
+      "precipitation" : {
+        "value" : 0.0,
+        "unit" : "MILIMETERS"
+      },
+      "winddirection" : {
+        "value" : 207.0,
+        "unit" : "ANGLE_DEGREE",
+        "cardinalpoint" : "SOUTH_SOUTH_WEST"
+      },
+      "windspeed" : {
+        "value" : 5.8,
+        "unit" : "METERS_PER_SECOND"
+      },
+      "symbolSet" : {
+        "weather" : {
+          "id" : "00",
+          "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i00d.svg",
+          "nameByLang" : {
+            "SPANISH" : "Despejado",
+            "BASQUE" : "Oskarbi"
+          },
+          "descriptionByLang" : {
+            "SPANISH" : "cielo sin nubosidad o 1/8 de cielo cubierto",
+            "BASQUE" : "zeruan hodeirik ez edo zeruaren 1/8a estalita"
+          }
+        }
+      },
+      "shortDescription" : {
+        "SPANISH" : "Despejado",
+        "BASQUE" : "Oskarbi"
+      }
+    }, {
+      "range" : "LocalTime:[10:00:00:000..10:59:59:999]",
+      "temperature" : {
+        "value" : 13.2,
+        "unit" : "CELSIUS_DEGREE"
+      },
+      "precipitation" : {
+        "value" : 0.0,
+        "unit" : "MILIMETERS"
+      },
+      "winddirection" : {
+        "value" : 212.0,
+        "unit" : "ANGLE_DEGREE",
+        "cardinalpoint" : "SOUTH_SOUTH_WEST"
+      },
+      "windspeed" : {
+        "value" : 5.6,
+        "unit" : "METERS_PER_SECOND"
+      },
+      "symbolSet" : {
+        "weather" : {
+          "id" : "00",
+          "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i00d.svg",
+          "nameByLang" : {
+            "SPANISH" : "Despejado",
+            "BASQUE" : "Oskarbi"
+          },
+          "descriptionByLang" : {
+            "SPANISH" : "cielo sin nubosidad o 1/8 de cielo cubierto",
+            "BASQUE" : "zeruan hodeirik ez edo zeruaren 1/8a estalita"
+          }
+        }
+      },
+      "shortDescription" : {
+        "SPANISH" : "Despejado",
+        "BASQUE" : "Oskarbi"
+      }
+    }, {
+      "range" : "LocalTime:[01:00:00:000..01:59:59:999]",
+      "temperature" : {
+        "value" : 10.3,
+        "unit" : "CELSIUS_DEGREE"
+      },
+      "precipitation" : {
+        "value" : 0.0,
+        "unit" : "MILIMETERS"
+      },
+      "winddirection" : {
+        "value" : 219.0,
+        "unit" : "ANGLE_DEGREE",
+        "cardinalpoint" : "SOUTH_WEST"
+      },
+      "windspeed" : {
+        "value" : 4.4,
+        "unit" : "METERS_PER_SECOND"
+      },
+      "symbolSet" : {
+        "weather" : {
+          "id" : "00",
+          "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i00n.svg",
+          "nameByLang" : {
+            "SPANISH" : "Despejado",
+            "BASQUE" : "Oskarbi"
+          },
+          "descriptionByLang" : {
+            "SPANISH" : "cielo sin nubosidad o 1/8 de cielo cubierto",
+            "BASQUE" : "zeruan hodeirik ez edo zeruaren 1/8a estalita"
+          }
+        }
+      },
+      "shortDescription" : {
+        "SPANISH" : "Despejado",
+        "BASQUE" : "Oskarbi"
+      }
+    }, {
+      "range" : "LocalTime:[08:00:00:000..08:59:59:999]",
+      "temperature" : {
+        "value" : 9.8,
+        "unit" : "CELSIUS_DEGREE"
+      },
+      "precipitation" : {
+        "value" : 0.0,
+        "unit" : "MILIMETERS"
+      },
+      "winddirection" : {
+        "value" : 199.0,
+        "unit" : "ANGLE_DEGREE",
+        "cardinalpoint" : "SOUTH_SOUTH_WEST"
+      },
+      "windspeed" : {
+        "value" : 5.1,
+        "unit" : "METERS_PER_SECOND"
+      },
+      "symbolSet" : {
+        "weather" : {
+          "id" : "00",
+          "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i00d.svg",
+          "nameByLang" : {
+            "SPANISH" : "Despejado",
+            "BASQUE" : "Oskarbi"
+          },
+          "descriptionByLang" : {
+            "SPANISH" : "cielo sin nubosidad o 1/8 de cielo cubierto",
+            "BASQUE" : "zeruan hodeirik ez edo zeruaren 1/8a estalita"
+          }
+        }
+      },
+      "shortDescription" : {
+        "SPANISH" : "Despejado",
+        "BASQUE" : "Oskarbi"
+      }
+    }, {
+      "range" : "LocalTime:[17:00:00:000..17:59:59:999]",
+      "temperature" : {
+        "value" : 12.5,
+        "unit" : "CELSIUS_DEGREE"
+      },
+      "precipitation" : {
+        "value" : 0.0,
+        "unit" : "MILIMETERS"
+      },
+      "winddirection" : {
+        "value" : 221.0,
+        "unit" : "ANGLE_DEGREE",
+        "cardinalpoint" : "SOUTH_WEST"
+      },
+      "windspeed" : {
+        "value" : 6.4,
+        "unit" : "METERS_PER_SECOND"
+      },
+      "symbolSet" : {
+        "weather" : {
+          "id" : "00",
+          "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i00n.svg",
+          "nameByLang" : {
+            "SPANISH" : "Despejado",
+            "BASQUE" : "Oskarbi"
+          },
+          "descriptionByLang" : {
+            "SPANISH" : "cielo sin nubosidad o 1/8 de cielo cubierto",
+            "BASQUE" : "zeruan hodeirik ez edo zeruaren 1/8a estalita"
+          }
+        }
+      },
+      "shortDescription" : {
+        "SPANISH" : "Despejado",
+        "BASQUE" : "Oskarbi"
+      }
+    }, {
+      "range" : "LocalTime:[19:00:00:000..19:59:59:999]",
+      "temperature" : {
+        "value" : 11.9,
+        "unit" : "CELSIUS_DEGREE"
+      },
+      "precipitation" : {
+        "value" : 1.0,
+        "unit" : "MILIMETERS"
+      },
+      "winddirection" : {
+        "value" : 219.0,
+        "unit" : "ANGLE_DEGREE",
+        "cardinalpoint" : "SOUTH_WEST"
+      },
+      "windspeed" : {
+        "value" : 4.6,
+        "unit" : "METERS_PER_SECOND"
+      },
+      "symbolSet" : {
+        "weather" : {
+          "id" : "10",
+          "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i10n.svg",
+          "nameByLang" : {
+            "SPANISH" : "Chubascos débiles",
+            "BASQUE" : "Zaparrada txikiak"
+          },
+          "descriptionByLang" : {
+            "SPANISH" : "precipitación intensa y de corta duración, con cantidades inferiores a 15 mm/h",
+            "BASQUE" : "prezipitazio zakarra eta laburra, 15 mm/h-tik behera"
+          }
+        }
+      },
+      "shortDescription" : {
+        "SPANISH" : "Chubascos débiles",
+        "BASQUE" : "Zaparrada txikiak"
+      }
+    }, {
+      "range" : "LocalTime:[22:00:00:000..22:59:59:999]",
+      "temperature" : {
+        "value" : 12.4,
+        "unit" : "CELSIUS_DEGREE"
+      },
+      "precipitation" : {
+        "value" : 0.0,
+        "unit" : "MILIMETERS"
+      },
+      "winddirection" : {
+        "value" : 204.0,
+        "unit" : "ANGLE_DEGREE",
+        "cardinalpoint" : "SOUTH_SOUTH_WEST"
+      },
+      "windspeed" : {
+        "value" : 5.6,
+        "unit" : "METERS_PER_SECOND"
+      },
+      "symbolSet" : {
+        "weather" : {
+          "id" : "01",
+          "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i01n.svg",
+          "nameByLang" : {
+            "SPANISH" : "Poco nuboso",
+            "BASQUE" : "Hodei gutxi"
+          },
+          "descriptionByLang" : {
+            "SPANISH" : "entre 1/8 y 2/8 de cielo cubierto",
+            "BASQUE" : "zeruaren 1/8etik 2/8era estalita"
+          }
+        }
+      },
+      "shortDescription" : {
+        "SPANISH" : "Poco nuboso",
+        "BASQUE" : "Hodei gutxi"
+      }
+    }, {
+      "range" : "LocalTime:[05:00:00:000..05:59:59:999]",
+      "temperature" : {
+        "value" : 10.0,
+        "unit" : "CELSIUS_DEGREE"
+      },
+      "precipitation" : {
+        "value" : 0.0,
+        "unit" : "MILIMETERS"
+      },
+      "winddirection" : {
+        "value" : 214.0,
+        "unit" : "ANGLE_DEGREE",
+        "cardinalpoint" : "SOUTH_WEST"
+      },
+      "windspeed" : {
+        "value" : 4.6,
+        "unit" : "METERS_PER_SECOND"
+      },
+      "symbolSet" : {
+        "weather" : {
+          "id" : "00",
+          "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i00n.svg",
+          "nameByLang" : {
+            "SPANISH" : "Despejado",
+            "BASQUE" : "Oskarbi"
+          },
+          "descriptionByLang" : {
+            "SPANISH" : "cielo sin nubosidad o 1/8 de cielo cubierto",
+            "BASQUE" : "zeruan hodeirik ez edo zeruaren 1/8a estalita"
+          }
+        }
+      },
+      "shortDescription" : {
+        "SPANISH" : "Despejado",
+        "BASQUE" : "Oskarbi"
+      }
+    }, {
+      "range" : "LocalTime:[06:00:00:000..06:59:59:999]",
+      "temperature" : {
+        "value" : 9.5,
+        "unit" : "CELSIUS_DEGREE"
+      },
+      "precipitation" : {
+        "value" : 0.0,
+        "unit" : "MILIMETERS"
+      },
+      "winddirection" : {
+        "value" : 203.0,
+        "unit" : "ANGLE_DEGREE",
+        "cardinalpoint" : "SOUTH_SOUTH_WEST"
+      },
+      "windspeed" : {
+        "value" : 4.2,
+        "unit" : "METERS_PER_SECOND"
+      },
+      "symbolSet" : {
+        "weather" : {
+          "id" : "00",
+          "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i00n.svg",
+          "nameByLang" : {
+            "SPANISH" : "Despejado",
+            "BASQUE" : "Oskarbi"
+          },
+          "descriptionByLang" : {
+            "SPANISH" : "cielo sin nubosidad o 1/8 de cielo cubierto",
+            "BASQUE" : "zeruan hodeirik ez edo zeruaren 1/8a estalita"
+          }
+        }
+      },
+      "shortDescription" : {
+        "SPANISH" : "Despejado",
+        "BASQUE" : "Oskarbi"
+      }
+    }, {
+      "range" : "LocalTime:[13:00:00:000..13:59:59:999]",
+      "temperature" : {
+        "value" : 15.2,
+        "unit" : "CELSIUS_DEGREE"
+      },
+      "precipitation" : {
+        "value" : 0.0,
+        "unit" : "MILIMETERS"
+      },
+      "winddirection" : {
+        "value" : 215.0,
+        "unit" : "ANGLE_DEGREE",
+        "cardinalpoint" : "SOUTH_WEST"
+      },
+      "windspeed" : {
+        "value" : 7.3,
+        "unit" : "METERS_PER_SECOND"
+      },
+      "symbolSet" : {
+        "weather" : {
+          "id" : "00",
+          "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i00d.svg",
+          "nameByLang" : {
+            "SPANISH" : "Despejado",
+            "BASQUE" : "Oskarbi"
+          },
+          "descriptionByLang" : {
+            "SPANISH" : "cielo sin nubosidad o 1/8 de cielo cubierto",
+            "BASQUE" : "zeruan hodeirik ez edo zeruaren 1/8a estalita"
+          }
+        }
+      },
+      "shortDescription" : {
+        "SPANISH" : "Despejado",
+        "BASQUE" : "Oskarbi"
+      }
+    }, {
+      "range" : "LocalTime:[02:00:00:000..02:59:59:999]",
+      "temperature" : {
+        "value" : 10.6,
+        "unit" : "CELSIUS_DEGREE"
+      },
+      "precipitation" : {
+        "value" : 0.0,
+        "unit" : "MILIMETERS"
+      },
+      "winddirection" : {
+        "value" : 218.0,
+        "unit" : "ANGLE_DEGREE",
+        "cardinalpoint" : "SOUTH_WEST"
+      },
+      "windspeed" : {
+        "value" : 4.7,
+        "unit" : "METERS_PER_SECOND"
+      },
+      "symbolSet" : {
+        "weather" : {
+          "id" : "00",
+          "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i00n.svg",
+          "nameByLang" : {
+            "SPANISH" : "Despejado",
+            "BASQUE" : "Oskarbi"
+          },
+          "descriptionByLang" : {
+            "SPANISH" : "cielo sin nubosidad o 1/8 de cielo cubierto",
+            "BASQUE" : "zeruan hodeirik ez edo zeruaren 1/8a estalita"
+          }
+        }
+      },
+      "shortDescription" : {
+        "SPANISH" : "Despejado",
+        "BASQUE" : "Oskarbi"
+      }
+    }, {
+      "range" : "LocalTime:[12:00:00:000..12:59:59:999]",
+      "temperature" : {
+        "value" : 14.6,
+        "unit" : "CELSIUS_DEGREE"
+      },
+      "precipitation" : {
+        "value" : 0.0,
+        "unit" : "MILIMETERS"
+      },
+      "winddirection" : {
+        "value" : 210.0,
+        "unit" : "ANGLE_DEGREE",
+        "cardinalpoint" : "SOUTH_SOUTH_WEST"
+      },
+      "windspeed" : {
+        "value" : 7.0,
+        "unit" : "METERS_PER_SECOND"
+      },
+      "symbolSet" : {
+        "weather" : {
+          "id" : "00",
+          "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i00d.svg",
+          "nameByLang" : {
+            "SPANISH" : "Despejado",
+            "BASQUE" : "Oskarbi"
+          },
+          "descriptionByLang" : {
+            "SPANISH" : "cielo sin nubosidad o 1/8 de cielo cubierto",
+            "BASQUE" : "zeruan hodeirik ez edo zeruaren 1/8a estalita"
+          }
+        }
+      },
+      "shortDescription" : {
+        "SPANISH" : "Despejado",
+        "BASQUE" : "Oskarbi"
+      }
+    }, {
+      "range" : "LocalTime:[14:00:00:000..14:59:59:999]",
+      "temperature" : {
+        "value" : 15.1,
+        "unit" : "CELSIUS_DEGREE"
+      },
+      "precipitation" : {
+        "value" : 0.0,
+        "unit" : "MILIMETERS"
+      },
+      "winddirection" : {
+        "value" : 214.0,
+        "unit" : "ANGLE_DEGREE",
+        "cardinalpoint" : "SOUTH_WEST"
+      },
+      "windspeed" : {
+        "value" : 7.1,
+        "unit" : "METERS_PER_SECOND"
+      },
+      "symbolSet" : {
+        "weather" : {
+          "id" : "00",
+          "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i00d.svg",
+          "nameByLang" : {
+            "SPANISH" : "Despejado",
+            "BASQUE" : "Oskarbi"
+          },
+          "descriptionByLang" : {
+            "SPANISH" : "cielo sin nubosidad o 1/8 de cielo cubierto",
+            "BASQUE" : "zeruan hodeirik ez edo zeruaren 1/8a estalita"
+          }
+        }
+      },
+      "shortDescription" : {
+        "SPANISH" : "Despejado",
+        "BASQUE" : "Oskarbi"
+      }
+    }, {
+      "range" : "LocalTime:[07:00:00:000..07:59:59:999]",
+      "temperature" : {
+        "value" : 9.9,
+        "unit" : "CELSIUS_DEGREE"
+      },
+      "precipitation" : {
+        "value" : 0.0,
+        "unit" : "MILIMETERS"
+      },
+      "winddirection" : {
+        "value" : 199.0,
+        "unit" : "ANGLE_DEGREE",
+        "cardinalpoint" : "SOUTH_SOUTH_WEST"
+      },
+      "windspeed" : {
+        "value" : 5.0,
+        "unit" : "METERS_PER_SECOND"
+      },
+      "symbolSet" : {
+        "weather" : {
+          "id" : "00",
+          "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i00n.svg",
+          "nameByLang" : {
+            "SPANISH" : "Despejado",
+            "BASQUE" : "Oskarbi"
+          },
+          "descriptionByLang" : {
+            "SPANISH" : "cielo sin nubosidad o 1/8 de cielo cubierto",
+            "BASQUE" : "zeruan hodeirik ez edo zeruaren 1/8a estalita"
+          }
+        }
+      },
+      "shortDescription" : {
+        "SPANISH" : "Despejado",
+        "BASQUE" : "Oskarbi"
+      }
+    }, {
+      "range" : "LocalTime:[04:00:00:000..04:59:59:999]",
+      "temperature" : {
+        "value" : 10.3,
+        "unit" : "CELSIUS_DEGREE"
+      },
+      "precipitation" : {
+        "value" : 0.0,
+        "unit" : "MILIMETERS"
+      },
+      "winddirection" : {
+        "value" : 217.0,
+        "unit" : "ANGLE_DEGREE",
+        "cardinalpoint" : "SOUTH_WEST"
+      },
+      "windspeed" : {
+        "value" : 4.6,
+        "unit" : "METERS_PER_SECOND"
+      },
+      "symbolSet" : {
+        "weather" : {
+          "id" : "00",
+          "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i00n.svg",
+          "nameByLang" : {
+            "SPANISH" : "Despejado",
+            "BASQUE" : "Oskarbi"
+          },
+          "descriptionByLang" : {
+            "SPANISH" : "cielo sin nubosidad o 1/8 de cielo cubierto",
+            "BASQUE" : "zeruan hodeirik ez edo zeruaren 1/8a estalita"
+          }
+        }
+      },
+      "shortDescription" : {
+        "SPANISH" : "Despejado",
+        "BASQUE" : "Oskarbi"
+      }
+    }, {
+      "range" : "LocalTime:[00:00:00:000..00:59:59:999]",
+      "temperature" : {
+        "value" : 10.5,
+        "unit" : "CELSIUS_DEGREE"
+      },
+      "precipitation" : {
+        "value" : 0.0,
+        "unit" : "MILIMETERS"
+      },
+      "winddirection" : {
+        "value" : 215.0,
+        "unit" : "ANGLE_DEGREE",
+        "cardinalpoint" : "SOUTH_WEST"
+      },
+      "windspeed" : {
+        "value" : 4.3,
+        "unit" : "METERS_PER_SECOND"
+      },
+      "symbolSet" : {
+        "weather" : {
+          "id" : "00",
+          "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i00n.svg",
+          "nameByLang" : {
+            "SPANISH" : "Despejado",
+            "BASQUE" : "Oskarbi"
+          },
+          "descriptionByLang" : {
+            "SPANISH" : "cielo sin nubosidad o 1/8 de cielo cubierto",
+            "BASQUE" : "zeruan hodeirik ez edo zeruaren 1/8a estalita"
+          }
+        }
+      },
+      "shortDescription" : {
+        "SPANISH" : "Despejado",
+        "BASQUE" : "Oskarbi"
+      }
+    }, {
+      "range" : "LocalTime:[21:00:00:000..21:59:59:999]",
+      "temperature" : {
+        "value" : 12.1,
+        "unit" : "CELSIUS_DEGREE"
+      },
+      "precipitation" : {
+        "value" : 0.6,
+        "unit" : "MILIMETERS"
+      },
+      "winddirection" : {
+        "value" : 200.0,
+        "unit" : "ANGLE_DEGREE",
+        "cardinalpoint" : "SOUTH_SOUTH_WEST"
+      },
+      "windspeed" : {
+        "value" : 4.8,
+        "unit" : "METERS_PER_SECOND"
+      },
+      "symbolSet" : {
+        "weather" : {
+          "id" : "10",
+          "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i10n.svg",
+          "nameByLang" : {
+            "SPANISH" : "Chubascos débiles",
+            "BASQUE" : "Zaparrada txikiak"
+          },
+          "descriptionByLang" : {
+            "SPANISH" : "precipitación intensa y de corta duración, con cantidades inferiores a 15 mm/h",
+            "BASQUE" : "prezipitazio zakarra eta laburra, 15 mm/h-tik behera"
+          }
+        }
+      },
+      "shortDescription" : {
+        "SPANISH" : "Chubascos débiles",
+        "BASQUE" : "Zaparrada txikiak"
+      }
+    }, {
+      "range" : "LocalTime:[09:00:00:000..09:59:59:999]",
+      "temperature" : {
+        "value" : 10.9,
+        "unit" : "CELSIUS_DEGREE"
+      },
+      "precipitation" : {
+        "value" : 0.0,
+        "unit" : "MILIMETERS"
+      },
+      "winddirection" : {
+        "value" : 203.0,
+        "unit" : "ANGLE_DEGREE",
+        "cardinalpoint" : "SOUTH_SOUTH_WEST"
+      },
+      "windspeed" : {
+        "value" : 4.6,
+        "unit" : "METERS_PER_SECOND"
+      },
+      "symbolSet" : {
+        "weather" : {
+          "id" : "00",
+          "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i00d.svg",
+          "nameByLang" : {
+            "SPANISH" : "Despejado",
+            "BASQUE" : "Oskarbi"
+          },
+          "descriptionByLang" : {
+            "SPANISH" : "cielo sin nubosidad o 1/8 de cielo cubierto",
+            "BASQUE" : "zeruan hodeirik ez edo zeruaren 1/8a estalita"
+          }
+        }
+      },
+      "shortDescription" : {
+        "SPANISH" : "Despejado",
+        "BASQUE" : "Oskarbi"
+      }
+    }, {
+      "range" : "LocalTime:[15:00:00:000..15:59:59:999]",
+      "temperature" : {
+        "value" : 14.0,
+        "unit" : "CELSIUS_DEGREE"
+      },
+      "precipitation" : {
+        "value" : 0.0,
+        "unit" : "MILIMETERS"
+      },
+      "winddirection" : {
+        "value" : 207.0,
+        "unit" : "ANGLE_DEGREE",
+        "cardinalpoint" : "SOUTH_SOUTH_WEST"
+      },
+      "windspeed" : {
+        "value" : 6.9,
+        "unit" : "METERS_PER_SECOND"
+      },
+      "symbolSet" : {
+        "weather" : {
+          "id" : "00",
+          "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i00d.svg",
+          "nameByLang" : {
+            "SPANISH" : "Despejado",
+            "BASQUE" : "Oskarbi"
+          },
+          "descriptionByLang" : {
+            "SPANISH" : "cielo sin nubosidad o 1/8 de cielo cubierto",
+            "BASQUE" : "zeruan hodeirik ez edo zeruaren 1/8a estalita"
+          }
+        }
+      },
+      "shortDescription" : {
+        "SPANISH" : "Despejado",
+        "BASQUE" : "Oskarbi"
+      }
+    }, {
+      "range" : "LocalTime:[03:00:00:000..03:59:59:999]",
+      "temperature" : {
+        "value" : 10.3,
+        "unit" : "CELSIUS_DEGREE"
+      },
+      "precipitation" : {
+        "value" : 0.0,
+        "unit" : "MILIMETERS"
+      },
+      "winddirection" : {
+        "value" : 214.0,
+        "unit" : "ANGLE_DEGREE",
+        "cardinalpoint" : "SOUTH_WEST"
+      },
+      "windspeed" : {
+        "value" : 4.3,
+        "unit" : "METERS_PER_SECOND"
+      },
+      "symbolSet" : {
+        "weather" : {
+          "id" : "00",
+          "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i00n.svg",
+          "nameByLang" : {
+            "SPANISH" : "Despejado",
+            "BASQUE" : "Oskarbi"
+          },
+          "descriptionByLang" : {
+            "SPANISH" : "cielo sin nubosidad o 1/8 de cielo cubierto",
+            "BASQUE" : "zeruan hodeirik ez edo zeruaren 1/8a estalita"
+          }
+        }
+      },
+      "shortDescription" : {
+        "SPANISH" : "Despejado",
+        "BASQUE" : "Oskarbi"
+      }
+    } ]
+  }
+}

@@ -1,15 +1,23 @@
 # Publica site/ en GitHub Pages (SPECS §4.6).
 #
-# Modo actual: actualización MANUAL. El servidor del Ayuntamiento devuelve 403 a
-# las IPs de GitHub Actions, así que los datos se generan desde un ordenador con
-# scripts/actualizar.sh, que hace push a main y dispara esta publicación.
-# El workflow con descarga programada está en el historial de git
-# (commit 15a0991), por si el Ayuntamiento permite el acceso en el futuro.
+# Los datos de la agenda los genera el Mac con scripts/actualizar.sh, que hace push a
+# main y dispara esta publicación: el servidor del Ayuntamiento devuelve 403 a las IPs
+# de GitHub Actions. El workflow con descarga programada de la agenda está en el
+# historial de git (commit 15a0991), por si el Ayuntamiento permite el acceso.
+#
+# El tiempo (site/data/tiempo.json, Euskalmet) sí se genera aquí, en cada despliegue y
+# cada hora, y no se versiona (SPECS §2.5). La clave privada vive en los secretos del
+# entorno «github-pages», que solo ve un job de main.
 name: Publicar
 
 on:
   push:
     branches: [main]
+  schedule:
+    # Cada hora, en el minuto 20 (UTC 6:20–22:20: de 7:20 a 23:20 en invierno y de 8:20
+    # a 0:20 en verano). Lejos del minuto 30 de las pasadas de la agenda en el Mac y del
+    # minuto 0 de la cola de lugares, que hacen push y lanzan su propio despliegue.
+    - cron: "20 6-22 * * *"
   workflow_dispatch:
 
 permissions:
@@ -17,15 +25,23 @@ permissions:
   pages: write
   id-token: write
 
+# Una publicación a la vez; GitHub deja como mucho una pendiente (la más nueva sustituye
+# a la anterior). Como el build hace checkout de la punta de main al empezar (no del
+# commit que lo lanzó), un despliegue del cron nunca publica un main más viejo que el
+# de un push que ya se ha publicado: ese push, si llega después, espera y se publica.
 concurrency:
   group: agenda-pages
   cancel-in-progress: false
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    environment: github-pages
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main
 
       - uses: actions/setup-python@v7
         with:
@@ -33,6 +49,14 @@ jobs:
 
       - name: Tests del pipeline
         run: python -m unittest discover -s pipeline/tests -v
+
+      # Nunca tumba la publicación: si Euskalmet falla, deja el tiempo.json publicado (o
+      # ninguno) y avisa con una anotación. Solo falla con un error de programación.
+      - name: El tiempo (Euskalmet)
+        env:
+          EUSKALMET_CLAVE_PRIVADA: ${{ secrets.EUSKALMET_CLAVE_PRIVADA }}
+          EUSKALMET_HUELLA: ${{ secrets.EUSKALMET_HUELLA }}
+        run: python pipeline/tiempo.py --out site/data/tiempo.json
 
       - uses: actions/configure-pages@v6
 
@@ -49,3 +73,29 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # Lanzado a mano en otra rama: comprueba que Euskalmet responde desde Actions, sin
+  # secretos (los del entorno solo los ve main) y sin desplegar nada.
+  prueba:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Tests del pipeline
+        run: python -m unittest discover -s pipeline/tests
+
+      - name: ¿Responde Euskalmet desde Actions? (sin token, espera 403 NULL_JWT_BEARER)
+        run: |
+          code=$(curl -sS -o respuesta.json -w '%{http_code}' https://api.euskadi.eus/euskalmet/stations)
+          echo "HTTP $code"; head -c 300 respuesta.json; echo
+          test "$code" = 403 && grep -q NULL_JWT_BEARER respuesta.json
+
+      - name: El tiempo sin clave (respaldo con el publicado)
+        run: python pipeline/tiempo.py --out "$RUNNER_TEMP/tiempo.json"

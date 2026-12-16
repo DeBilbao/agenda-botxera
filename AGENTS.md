@@ -16,6 +16,7 @@ Anillo Verde (GPX del Ayuntamiento; importación única → site/planes/planes.j
 Lugares de interés turístico (RDF del Ayuntamiento + data/imprescindibles.json; importación a mano → site/planes/imprescindibles.json)
 Cola de lugares (incidencias «Nuevo lugar» de GitHub; el Mac cada hora: enlace del mapa → OSM → Wikimedia → data/imprescindibles.json)
 Wikidata, Wikipedia y Commons (con --wikimedia, desde el Mac → site/planes/fichas/ y site/planes/fotos/; la web no llama a Wikimedia)
+Euskalmet (el tiempo; desde GitHub Actions, no desde el Mac → site/data/tiempo.json, sin versionar)
         │  descarga desde un Mac (launchd → scripts/actualizar.sh)
         ▼
 pipeline/ (Python, solo librería estándar)
@@ -25,7 +26,7 @@ pipeline/ (Python, solo librería estándar)
   → valida → site/data/agenda.json (índice) + site/data/eventos/<id>.json (fichas)
         │  commit y push a main
         ▼
-GitHub Actions «Publicar» (cada push a main): tests → site/ a GitHub Pages
+GitHub Actions «Publicar» (cada push a main y cada hora): tests → el tiempo (Euskalmet) → site/ a GitHub Pages
         │  (dos veces al día, «Comprobar datos publicados» avisa por email si la web está desfasada)
         ▼
 Navegador: site/ estático (HTML, CSS y JS vanilla, módulos ES, sin build) + Leaflet
@@ -44,7 +45,7 @@ El detalle está en SPECS §2 (fuentes), §3 (normalización) y §4 (arquitectur
    - las imágenes de los eventos de KulturKlik, solo desde `https://opendata.euskadi.eus`;
    - el recuento de visitas en `https://agendabotxera.goatcounter.com/count`, sin script de terceros (`js/stats.js`). Solo envía la vista o la ficha, nunca la búsqueda, los filtros ni la ubicación (SPECS §12, 15-12-2026).
 6. **No te hagas pasar por nadie.** No uses el escudo, el logo ni la marca del Ayuntamiento de Bilbao ni del Gobierno Vasco. Cita siempre las dos fuentes con su licencia (KulturKlik, CC BY 4.0; Ayuntamiento, CC BY 3.0 ES) e indica «Web no oficial».
-7. **Sé respetuoso con los servicios externos.** Pide cada feed o página una sola vez por ejecución. Con Nominatim, como máximo 1 petición por segundo y siempre con caché. Usa un `User-Agent` con el nombre del proyecto y la URL del repositorio, **nunca datos personales** (ni emails ni nombres). Excepción: a la API de KulturKlik no se le envía, porque la rechaza (SPECS §12, 13-12-2026).
+7. **Sé respetuoso con los servicios externos.** Pide cada feed o página una sola vez por ejecución. Con Nominatim, como máximo 1 petición por segundo y siempre con caché. Usa un `User-Agent` con el nombre del proyecto y la URL del repositorio, **nunca datos personales** (ni emails ni nombres). Excepciones: a la API de KulturKlik no se le envía, porque la rechaza (SPECS §12, 13-12-2026), ni a la de Euskalmet, que va por el mismo `api.euskadi.eus`. `tiempo.py` sí lo usa al leer el `tiempo.json` publicado.
 8. **No hagas push a `main`, no publiques y no cambies la configuración de GitHub** sin que el usuario lo pida expresamente. No hagas commit de secretos.
 
 ## Colaboradores
@@ -77,6 +78,11 @@ Están documentadas en SPECS §3 y §12. Estas son las que más fácil se rompen
 - **Cola de lugares** (`pipeline/tools/cola_lugares.py`): solo incidencias cuyo autor tiene un id de `AUTHOR_IDS` (33664199, DeBilbao; **por id numérico, nunca por login**) y `author_association` OWNER; la etiqueta solo filtra la consulta. **Nunca se leen los comentarios**, solo el cuerpo, que es texto no fiable: se parsea en Python y nunca pasa por la shell. Las ajenas no se tocan (solo su número en el registro). Como mucho 10 por pasada. Sin token. De Google y Apple solo el punto (el pin `!3d!4d`, nunca el centro `@` si hay pin) y el nombre como pista; nada más. El QID, solo de la etiqueta `wikidata` de OSM o de un enlace de Wikidata o Wikipedia que pegue DeBilbao, **nunca por búsqueda de nombre**. El número del portal, solo si es de la misma calle y está a ≤ 25 m. Para editar o quitar, el lugar se reconoce por su objeto de OSM o a ≤ 25 m con el mismo tipo; con dos candidatos, se queda abierta. Los del RDF no se quitan y solo cambian frase, web y fotos. **Fotos:** solo adjuntos de GitHub (`fotos_propias.py`), sin token, y siempre sin metadatos (`strip_metadata`, sin GPS) antes de publicarlas; CC BY 4.0, «Agenda Botxera». Lo que no se resuelve se queda abierto y se reintenta (SPECS §4.4, §12).
 - **Mejor sin ubicación que en el sitio equivocado.** Las coordenadas que se añadan a `lugares.json` deben estar verificadas (en OSM o en GeoBilbao) o confirmadas por el usuario, y anotadas con su origen.
 - **Estado:** «(APLAZADO)» y «(CANCELADO)», y sus formas en euskera, se quitan del título y pasan al campo `estado`. Las entradas agotadas («AGOTADAS», «SOLD OUT», «AGORTUTA»…) también, pero solo si la marca va sola: «(viernes AGOTADAS)» es un pase de varios y no marca el evento.
+- **El tiempo (Euskalmet):**
+  - **La clave nunca** en la web, en el repositorio, en un log, en un PR ni en el chat. Vive en los secretos del entorno `github-pages` (`EUSKALMET_CLAVE_PRIVADA`, `EUSKALMET_HUELLA`) y, en el Mac, en `~/.config/agenda-botxera/`. Un agente no lee ni imprime esos ficheros: las órdenes que los usan las lanza DeBilbao. `*.pem` está en `.gitignore`. Ni la clave ni la huella salen en `tiempo.json` ni en el log (test).
+  - **Nunca tumba la publicación:** si falla, se queda el `tiempo.json` publicado (o ninguno), con `::warning::` y código 0.
+  - El texto de la previsión, solo el de Euskalmet; **nunca traducido a máquina**. El cielo sale del nombre en castellano del símbolo; uno desconocido es `desconocido`, con aviso.
+  - El «ahora» es la previsión de la hora en curso: las lecturas de hoy de la estación de Deusto (C039) dan 404 (SPECS §2.5, §8).
 - **Respaldo:**
   - Si falla KulturKlik, no se publica nada y la web sigue con los últimos datos buenos.
   - Si falla el XML municipal, se publica con KulturKlik y con los eventos municipales de la última publicación, si tiene 7 días o menos.
@@ -88,6 +94,7 @@ Están documentadas en SPECS §3 y §12. Estas son las que más fácil se rompen
 | XML y JSON de `www.bilbao.eus` | Sí | **No**: 403 en todo el dominio, con cualquier User-Agent (cortafuegos del Ayuntamiento, 10-12-2026) |
 | API de KulturKlik (`api.euskadi.eus`) e imágenes (`opendata.euskadi.eus`) | Sí. Sin nuestro User-Agent: con él, la API responde 404 desde el 13-12-2026 | **Sí**: HTTP 200, comprobado el 11-12-2026 con un workflow temporal que ya se ha retirado |
 | GeoBilbao WFS (`www.geobilbao.eus`) | Sí | **Sí**: HTTP 200, comprobado el 13-12-2026 con un paso temporal ya retirado. El pipeline descarga la capa Eventos (`OyS_UsoEspacioPublico`) en cada ejecución; las demás capas se consultan a mano para curar `lugares.json` |
+| API meteorológica de Euskalmet (`api.euskadi.eus/euskalmet/…`) | Sí (las capturas de las fixtures se hicieron desde el Mac; DeBilbao lanza las órdenes que usan la clave) | **Sí**, y es desde donde se usa: 403 `NULL_JWT_BEARER` sin token, comprobado el 16-12-2026 con el job `prueba`. Una vez falló la conexión por tiempo y la repetición fue bien. Sin User-Agent propio. Como mucho 8 peticiones por pasada |
 | Nominatim | Sí: con caché y como máximo 30 peticiones por ejecución (en la cola de lugares, otras 30 y su propia caché, `data/osmcache.json`, que no se versiona) | No se usa |
 | API de GitHub (incidencias abiertas con la etiqueta `lugar-nuevo`) | Sí: una petición por pasada, sin token (repositorio público) | No se usa |
 | Adjuntos de las incidencias (`github.com/user-attachments/assets/…`) | Sí, sin token: redirigen al almacén S3 de GitHub (`github-production-user-asset-6210df.s3.amazonaws.com`, URL firmada de 5 minutos; comprobado el 15-12-2026). Solo se siguen 3 redirecciones a ese host o a `*.githubusercontent.com`; 3 fotos y 15 MB por lugar | No se usa |
@@ -152,6 +159,10 @@ python3 pipeline/tools/editar_imprescindibles.py   # --rdf FICHERO para no desca
 
 # Actualizar los datos publicados a mano (normalmente lo hace la tarea del Mac)
 scripts/actualizar.sh            # no hace nada si ya se actualizó hoy; --forzar para repetir
+
+# El tiempo a partir de las fixtures (sin red ni clave)
+python3 pipeline/tiempo.py --respuestas pipeline/tests/fixtures/euskalmet \
+  --ahora 2026-12-16T13:20 --out /tmp/agenda-prueba/tiempo.json
 
 # Servir la web en local
 python3 -m http.server 8000 -d site   # → http://localhost:8000

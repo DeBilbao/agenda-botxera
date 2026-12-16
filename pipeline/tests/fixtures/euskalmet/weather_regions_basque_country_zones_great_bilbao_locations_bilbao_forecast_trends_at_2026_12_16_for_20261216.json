@@ -1,0 +1,161 @@
+{
+  "oid" : "euskalmet/weather/regions/basque_country/zones/great_bilbao/locations/bilbao/forecast/trends/at/2026/12/16/for/20261216",
+  "numericId" : 0,
+  "entityVersion" : 0,
+  "at" : "2026-12-16T10:21:46Z",
+  "for" : "2026-12-16T09:00:00Z",
+  "region" : {
+    "typeId" : "summarizedRegion",
+    "key" : "euskalmet/geo/regions/basque_country",
+    "regionId" : "basque_country"
+  },
+  "regionZone" : {
+    "typeId" : "summarizedRegionZone",
+    "key" : "euskalmet/geo/regions/basque_country/zones/great_bilbao",
+    "regionId" : "basque_country",
+    "regionZoneId" : "great_bilbao"
+  },
+  "regionZoneLocation" : {
+    "typeId" : "summarizedRegionZoneLocation",
+    "key" : "euskalmet/geo/regions/basque_country/zones/great_bilbao/locations/bilbao",
+    "regionId" : "basque_country",
+    "regionZoneId" : "great_bilbao",
+    "regionZoneLocationId" : "bilbao"
+  },
+  "trendsByDate" : {
+    "set" : [ {
+      "weather" : {
+        "id" : "12",
+        "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i12d.svg",
+        "nameByLang" : {
+          "SPANISH" : "Lluvia débil",
+          "BASQUE" : "Euri txikia"
+        },
+        "descriptionByLang" : {
+          "SPANISH" : "precipitación de agua líquida, con cantidades inferiores a 15 mm/h",
+          "BASQUE" : "ur likidozko prezipitazioa, 15 mm/h-tik behera"
+        }
+      },
+      "date" : "2026-12-21T23:00:00Z",
+      "temperatureRange" : {
+        "min" : 10.4,
+        "max" : 14.7,
+        "unit" : "CELSIUS_DEGREE"
+      }
+    }, {
+      "weather" : {
+        "id" : "10",
+        "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i10d.svg",
+        "nameByLang" : {
+          "SPANISH" : "Chubascos débiles",
+          "BASQUE" : "Zaparrada txikiak"
+        },
+        "descriptionByLang" : {
+          "SPANISH" : "precipitación intensa y de corta duración, con cantidades inferiores a 15 mm/h",
+          "BASQUE" : "prezipitazio zakarra eta laburra, 15 mm/h-tik behera"
+        }
+      },
+      "date" : "2026-12-18T23:00:00Z",
+      "temperatureRange" : {
+        "min" : 11.9,
+        "max" : 16.1,
+        "unit" : "CELSIUS_DEGREE"
+      }
+    }, {
+      "weather" : {
+        "id" : "10",
+        "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i10d.svg",
+        "nameByLang" : {
+          "SPANISH" : "Chubascos débiles",
+          "BASQUE" : "Zaparrada txikiak"
+        },
+        "descriptionByLang" : {
+          "SPANISH" : "precipitación intensa y de corta duración, con cantidades inferiores a 15 mm/h",
+          "BASQUE" : "prezipitazio zakarra eta laburra, 15 mm/h-tik behera"
+        }
+      },
+      "date" : "2026-12-20T23:00:00Z",
+      "temperatureRange" : {
+        "min" : 9.5,
+        "max" : 11.2,
+        "unit" : "CELSIUS_DEGREE"
+      }
+    }, {
+      "weather" : {
+        "id" : "10",
+        "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i10d.svg",
+        "nameByLang" : {
+          "SPANISH" : "Chubascos débiles",
+          "BASQUE" : "Zaparrada txikiak"
+        },
+        "descriptionByLang" : {
+          "SPANISH" : "precipitación intensa y de corta duración, con cantidades inferiores a 15 mm/h",
+          "BASQUE" : "prezipitazio zakarra eta laburra, 15 mm/h-tik behera"
+        }
+      },
+      "date" : "2026-12-16T23:00:00Z",
+      "temperatureRange" : {
+        "min" : 7.7,
+        "max" : 12.6,
+        "unit" : "CELSIUS_DEGREE"
+      }
+    }, {
+      "weather" : {
+        "id" : "10",
+        "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i10d.svg",
+        "nameByLang" : {
+          "SPANISH" : "Chubascos débiles",
+          "BASQUE" : "Zaparrada txikiak"
+        },
+        "descriptionByLang" : {
+          "SPANISH" : "precipitación intensa y de corta duración, con cantidades inferiores a 15 mm/h",
+          "BASQUE" : "prezipitazio zakarra eta laburra, 15 mm/h-tik behera"
+        }
+      },
+      "date" : "2026-12-17T23:00:00Z",
+      "temperatureRange" : {
+        "min" : 9.3,
+        "max" : 13.9,
+        "unit" : "CELSIUS_DEGREE"
+      }
+    }, {
+      "weather" : {
+        "id" : "10",
+        "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i10d.svg",
+        "nameByLang" : {
+          "SPANISH" : "Chubascos débiles",
+          "BASQUE" : "Zaparrada txikiak"
+        },
+        "descriptionByLang" : {
+          "SPANISH" : "precipitación intensa y de corta duración, con cantidades inferiores a 15 mm/h",
+          "BASQUE" : "prezipitazio zakarra eta laburra, 15 mm/h-tik behera"
+        }
+      },
+      "date" : "2026-12-15T23:00:00Z",
+      "temperatureRange" : {
+        "min" : 9.5,
+        "max" : 15.2,
+        "unit" : "CELSIUS_DEGREE"
+      }
+    }, {
+      "weather" : {
+        "id" : "13",
+        "url" : "https://www.euskalmet.euskadi.eus/media/assets/icons/euskalmet/webmet00-i13d.svg",
+        "nameByLang" : {
+          "SPANISH" : "Lluvia fuerte",
+          "BASQUE" : "Euri handia"
+        },
+        "descriptionByLang" : {
+          "SPANISH" : "precipitación de agua líquida, con cantidades superiores a 15 mm/h",
+          "BASQUE" : "ur likidozko prezipitazioa, 15 mm/h-tik gora"
+        }
+      },
+      "date" : "2026-12-19T23:00:00Z",
+      "temperatureRange" : {
+        "min" : 9.8,
+        "max" : 11.8,
+        "unit" : "CELSIUS_DEGREE"
+      }
+    } ]
+  }
+}

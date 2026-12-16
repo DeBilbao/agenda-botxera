@@ -11,44 +11,48 @@
 // - Fichas y fotos de los lugares (planes/fichas/<id>.json, planes/fotos/): no van en SHELL;
 //   pasan por cache-first al abrirlas. Un lugar nuevo es una URL nueva y el nombre de cada foto
 //   lleva un hash de su contenido; las fichas se renuevan al subir VERSION (caché nueva).
+// - data/tiempo.json (el tiempo, Euskalmet): network-first, como el índice; sin red, la última
+//   copia (la web decide si aún sirve por su «generado», js/tiempo.js).
 // - Teselas de OSM y otros orígenes: no pasan por aquí.
 // Sube VERSION al cambiar la lista SHELL o el formato de los datos, y al volver a importar
 // planes/planes.json (pipeline/tools/importar_anillo_verde.py), que va en la caché de la app.
 
 // Al subirla, cambia también el ?v= de todas las URL de JS, CSS y JSON de la app
 // (index.html, los import de js/, i18n.js, planes.js, map.js y SHELL): lo vigila test_versions.py.
-const VERSION = 'v33'; // v33: fichas de lugares con teléfono, cocina, servicios y fotos propias; atribución del mapa de Planes por fuente
+const VERSION = 'v34'; // v34: el tiempo (indicador en la cabecera y página «Tiempo», Euskalmet) y selector de idioma desplegable
 const SHELL_CACHE = `agenda-shell-${VERSION}`;
 const DATA_CACHE = 'agenda-data';
 const DATA_PATH = 'data/agenda.json';
 const DETAILS_DIR = 'data/eventos/';
 const PLACES_PATH = 'planes/imprescindibles.json';
+const WEATHER_PATH = 'data/tiempo.json';
 
 const SHELL = [
   './',
   'index.html',
   'manifest.webmanifest',
-  'css/main.css?v=33',
-  'js/theme-init.js?v=33',
-  'js/boot.js?v=33',
-  'js/app.js?v=33',
-  'js/dates.js?v=33',
-  'js/detail.js?v=33',
-  'js/dom.js?v=33',
-  'js/dragscroll.js?v=33',
-  'js/filters.js?v=33',
-  'js/i18n.js?v=33',
-  'js/ics.js?v=33',
-  'js/map.js?v=33',
-  'js/geo.js?v=33',
-  'js/locate.js?v=33',
-  'js/planes.js?v=33',
-  'js/render.js?v=33',
-  'js/state.js?v=33',
-  'js/stats.js?v=33',
-  'i18n/es.json?v=33',
-  'i18n/eu.json?v=33',
-  'planes/planes.json?v=33',
+  'css/main.css?v=34',
+  'js/theme-init.js?v=34',
+  'js/boot.js?v=34',
+  'js/app.js?v=34',
+  'js/dates.js?v=34',
+  'js/detail.js?v=34',
+  'js/dom.js?v=34',
+  'js/dragscroll.js?v=34',
+  'js/filters.js?v=34',
+  'js/i18n.js?v=34',
+  'js/ics.js?v=34',
+  'js/map.js?v=34',
+  'js/geo.js?v=34',
+  'js/locate.js?v=34',
+  'js/planes.js?v=34',
+  'js/render.js?v=34',
+  'js/state.js?v=34',
+  'js/stats.js?v=34',
+  'js/tiempo.js?v=34',
+  'i18n/es.json?v=34',
+  'i18n/eu.json?v=34',
+  'planes/planes.json?v=34',
   'icons/sprite.svg',
   'fonts/big-shoulders-display-800-latin.woff2',
   'icons/favicon.svg',
@@ -84,8 +88,9 @@ async function pruneDetails(cache, index) {
 
 async function networkFirstData(event, request, cacheKey) {
   const cache = await caches.open(DATA_CACHE);
+  let response = null;
   try {
-    const response = await fetch(request, { cache: 'no-cache' });
+    response = await fetch(request, { cache: 'no-cache' });
     if (response.ok) {
       await cache.put(cacheKey, response.clone());
       if (cacheKey === DATA_PATH) {
@@ -96,7 +101,11 @@ async function networkFirstData(event, request, cacheKey) {
     throw new Error(`HTTP ${response.status}`);
   } catch (error) {
     const cached = await cache.match(cacheKey);
-    if (!cached) throw error;
+    // Sin copia: la respuesta tal cual (un 404, p. ej. sin tiempo.json) o el fallo de red.
+    if (!cached) {
+      if (response) return response;
+      throw error;
+    }
     const headers = new Headers(cached.headers);
     headers.set('X-Agenda-Origen', 'cache');
     return new Response(cached.body, { status: 200, statusText: 'OK', headers });
@@ -128,6 +137,8 @@ self.addEventListener('fetch', (event) => {
 
   if (url.pathname.endsWith(`/${DATA_PATH}`)) {
     event.respondWith(networkFirstData(event, request, DATA_PATH));
+  } else if (url.pathname.endsWith(`/${WEATHER_PATH}`)) {
+    event.respondWith(networkFirstData(event, request, WEATHER_PATH));
   } else if (url.pathname.endsWith(`/${PLACES_PATH}`)) {
     event.respondWith(networkFirstData(event, request, PLACES_PATH));
   } else if (url.pathname.includes(`/${DETAILS_DIR}`)) {

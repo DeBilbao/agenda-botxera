@@ -6,7 +6,8 @@
 // es de eventos).
 // Las vistas y la ficha añaden una entrada al historial; los filtros y la búsqueda la sustituyen.
 
-export const VIEWS = ['hoy', 'manana', 'finde', 'siempre', 'planes'];
+// «tiempo» es una página sin pestaña: se llega desde el indicador de la cabecera (SPECS §5.2).
+export const VIEWS = ['hoy', 'manana', 'finde', 'siempre', 'planes', 'tiempo'];
 const EVENT_HASH = /^#\/evento\/([\w-]+)$/;
 const PLAN_HASH = /^#\/plan\/([\w-]+)$/;
 
