@@ -101,7 +101,7 @@ def download(client: Client, now: datetime, log: Log, *, station: str | None = S
     raw["tendencia"] = _optional(client, euskalmet.trends_path(issued, today), log)
     days = [today] + ([today + timedelta(days=1)] if now.hour >= 12 else [])
     raw["horas"] = [(day, _optional(client, euskalmet.hourly_path(issued, day), log)) for day in days]
-    raw["estacion"] = _optional(client, euskalmet.station_current_path(station), log) if station else None
+    raw["estacion"] = _optional(client, euskalmet.station_readings_path(station, today), log) if station else None
     return raw
 
 
@@ -234,10 +234,41 @@ def parse_days(trends, dailies, today: date, log: Log) -> list[dict]:
     return [days[key] for key in sorted(days) if key >= today.isoformat()]
 
 
+SLOT_RE = re.compile(r"LocalTime:\[(\d{2}):(\d{2})")
+
+
 def parse_station(data, now: datetime, log: Log) -> dict | None:
-    """Lectura de la estación; None si no hay una de la última hora y media."""
-    log.warn("lectura de la estación aún sin interpretar")
-    return None
+    """Última temperatura del aire de la estación; None si no hay una de la última hora y media.
+
+    Cada lectura cubre 10 minutos («LocalTime:[10:00..10:09]»): su hora es la del final del
+    tramo (10:10), como en la web de Euskalmet.
+    """
+    if not isinstance(data, dict):
+        return None
+    day = _madrid(data.get("date"))
+    if day is None:
+        return None
+    latest: tuple[datetime, float] | None = None
+    for item in data.get("items") or []:
+        if not isinstance(item, dict) or (item.get("measureType"), item.get("measureId")) != (
+                "measuresForAir", "temperature"):
+            continue
+        for reading in item.get("readings") or []:
+            slots, values = reading.get("slots") or [], reading.get("values") or []
+            for slot, value in zip(slots, values):
+                match = SLOT_RE.match(str((slot or {}).get("range", "")))
+                if not match or not isinstance(value, (int, float)) or isinstance(value, bool):
+                    continue
+                start = datetime(day.year, day.month, day.day, int(match.group(1)),
+                                 int(match.group(2)), tzinfo=MADRID)
+                moment = start + timedelta(minutes=10)
+                if moment <= now + timedelta(minutes=5) and (latest is None or moment > latest[0]):
+                    latest = (moment, float(value))
+        break  # solo el primer sensor de temperatura
+    if latest is None or now - latest[0] > READING_MAX_AGE:
+        log.info("Sin lectura reciente de la estación: «ahora» sale de la previsión")
+        return None
+    return {"temperatura": round(latest[1], 1), "hora": _iso(latest[0])}
 
 
 def current(station: dict | None, hours: list[dict], now: datetime) -> dict | None:
