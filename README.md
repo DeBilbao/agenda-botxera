@@ -358,7 +358,7 @@ Los pasos, las comprobaciones y la vuelta atrás están en [`docs/informes/domin
 Las visitas se cuentan con [GoatCounter](https://www.goatcounter.com/), sin cookies y con datos agregados. El panel está en <https://agendabotxera.goatcounter.com/>.
 
 - **Sin el script de GoatCounter:** `site/js/stats.js` llama directamente a `https://agendabotxera.goatcounter.com/count`, que es lo único de GoatCounter que admite la CSP.
-- **Qué se envía:** la vista (`/`, `/manana`, `/finde`, `/siempre`, `/planes`) o la ficha (`/evento/<id>`, `/plan/<id>`), su título, el ancho de pantalla y, en la primera vista, la web de la que se llega si es otra.
+- **Qué se envía:** la vista (`/`, `/manana`, `/finde`, `/siempre`, `/planes`) o la ficha (`/evento/<id>`, `/plan/<id>`), su título, el ancho de pantalla y, en la primera vista, solo el dominio de la web de la que se llega, si es otra.
 - **Qué no se envía nunca:** la búsqueda, los filtros, el modo lista o mapa, el idioma ni nada de «Dónde estoy» o «Cerca de mí».
 - **Cuándo no cuenta:** fuera de `agendabotxera.eus` (en local, por ejemplo), en navegadores automatizados (`navigator.webdriver`), con `?ahora=` y en los navegadores excluidos. «No rastrear» y Global Privacy Control no lo impiden: el recuento no usa cookies ni datos personales (SPECS §12). Filtrar, buscar o cambiar de idioma no suma visitas.
 - **No contar tus propias visitas:** abre <https://agendabotxera.eus/?contar=no> una vez en cada navegador (se guarda en ese navegador). Para volver a contarlas, <https://agendabotxera.eus/?contar=si>.

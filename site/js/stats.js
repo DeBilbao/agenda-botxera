@@ -46,7 +46,10 @@ function pathOf(state) {
 function externalReferrer() {
   try {
     const ref = document.referrer;
-    return ref && new URL(ref).origin !== window.location.origin ? ref : '';
+    if (!ref) return '';
+    const url = new URL(ref);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return '';
+    return url.origin !== window.location.origin ? url.origin : '';
   } catch {
     return '';
   }
