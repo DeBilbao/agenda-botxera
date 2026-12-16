@@ -7,7 +7,7 @@
 
 import { h, icon, clear } from './dom.js?v=38';
 import { t, pickLang, getLang, langIfOther } from './i18n.js?v=38';
-import { directionsUrl, externalLink, translateHintText } from './detail.js?v=38';
+import { directionsUrl, externalLink, hintElement, titleBlock, translateHintText, translateHintTextForLang } from './detail.js?v=38';
 import { distanceToRoute, distanceMeters, formatDistance } from './geo.js?v=38';
 import { distanceTag } from './render.js?v=38';
 
@@ -233,16 +233,13 @@ function link(href, text, rel = 'noopener noreferrer') {
 // ampliada, también Wikidata.
 function attribution(plan, ficha) {
   const wikidata = ficha?.wikidata_url ? [' · ', link(ficha.wikidata_url, t('plan.wikidata'))] : null;
-  const hint = translateHintText(ficha?.texto || plan.descripcion || plan.nota || plan.titulo);
-  const translate = hint ? [' · ', h('span', { class: 'detail__translate-hint' }, hint)] : null;
   if (!plan.fuente_url) {
     const osm = plan.osm ? `https://www.openstreetmap.org/${plan.osm}`
       : plan.direccion_origen?.startsWith('osm') ? OSM_LICENSE_URL : null;
     return h('p', { class: 'detail__source' },
       `${t('footer.data')} ${t('plan.selection')}`,
       osm ? [' · ', link(osm, t('plan.osm')), ' (', link(OSM_LICENSE_URL, 'ODbL', 'license noopener noreferrer'), ')'] : null,
-      wikidata,
-      translate);
+      wikidata);
   }
   return h('p', { class: 'detail__source' },
     `${t('footer.data')} `,
@@ -250,8 +247,7 @@ function attribution(plan, ficha) {
     ' (', link(LICENSE_URL, plan.licencia, 'license noopener noreferrer'), ')',
     ' · ',
     link(plan.fuente_url, t('plan.dataSheet')),
-    wikidata,
-    translate);
+    wikidata);
 }
 
 function actions(plan, ficha = null) {
@@ -388,12 +384,36 @@ function wikiText(texto) {
       ' · ', link(text.url, t('plan.readMore'))));
 }
 
+// Aviso de traducir del plan: solo si la nota, la descripción o el extracto de Wikipedia se
+// muestran en un idioma distinto del de la interfaz. Mientras llega la ficha, se sabe que un
+// lugar con ficha ampliada tendrá extracto (en castellano o euskera).
+function planHintText(plan, ficha) {
+  const fields = [ficha?.texto, plan.nota, plan.descripcion];
+  for (const field of fields) {
+    const text = translateHintText(field);
+    if (text) return text;
+  }
+  if (ficha === undefined && plan.ficha && !fields.some(Boolean)) return translateHintTextForLang('es');
+  return null;
+}
+
+function updatePlanHint(container, plan, ficha) {
+  const block = container.querySelector('.detail__title-block');
+  if (!block) return;
+  const existing = block.querySelector('.detail__translate-hint');
+  const text = planHintText(plan, ficha);
+  if (existing && text) existing.textContent = text;
+  else if (existing) existing.remove();
+  else if (text) block.append(hintElement(text));
+}
+
 // Zona de la ficha de un lugar que depende de la ficha ampliada.
 // `ficha`: undefined = cargando, null = no ha llegado (aviso con «Reintentar»), objeto = ya está;
 // sin `plan.ficha`, la ficha corta de siempre.
 export function fillPlanDetail(container, plan, ficha, pos = null) {
   const more = container.querySelector('.detail__more');
   if (!more) return;
+  updatePlanHint(container, plan, ficha);
   const focused = more.contains(document.activeElement) ? document.activeElement.dataset.action : null;
   container.querySelector('.detail__facts')?.replaceWith(placeFacts(plan, pos, ficha || null));
   clear(more);
@@ -448,6 +468,7 @@ export function renderPlanDetail(container, plan, plans, pos = null, ficha = und
   const mapBox = h('div', { class: `detail__map${place ? '' : ' detail__map--route'}`, 'aria-hidden': 'true' });
   const description = pickLang(plan.descripcion);
   const title = pickLang(plan.titulo);
+  const hint = planHintText(plan, ficha);
   const start = plan.salida ? pickLang(plan.salida.nombre) : null;
   const end = plan.llegada ? pickLang(plan.llegada.nombre) : null;
   container.append(
@@ -456,7 +477,7 @@ export function renderPlanDetail(container, plan, plans, pos = null, ficha = und
         t(place ? `plan.cat.${plan.categoria}` : `plan.kind.${plan.tipo}`)),
       closeButton()),
     h('div', { class: 'detail__content' },
-      h('h2', { class: 'detail__title', id: 'detail-title', tabindex: '-1', lang: langIfOther(title?.lang) }, title?.text ?? ''),
+      titleBlock(title, hint ? hintElement(hint) : null),
       place ? placeFacts(plan, pos, null) : h('dl', { class: 'detail__facts' },
         row(t('plan.distance'), plan.circular ? `${km(plan)} · ${t('plan.circular')}` : km(plan)),
         plan.desnivel_m != null ? row(t('plan.climbLabel'), `${number(plan.desnivel_m)} m`) : null,

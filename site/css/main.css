@@ -1467,6 +1467,8 @@ dialog::backdrop { background: var(--backdrop); }
 /* Destino del foco al abrir la ficha con puntero (no se dibuja; ver focusDialogStart en app.js) */
 .detail__title:focus { outline: none; }
 
+.detail__title-block { display: grid; gap: 0.25rem; }
+
 .detail__title {
   font-size: 1.5rem;
   line-height: 1.25;
@@ -1565,7 +1567,7 @@ dialog::backdrop { background: var(--backdrop); }
 .detail__map--route { height: 14rem; }
 .detail__source { color: var(--muted); font-size: 0.8125rem; }
 .detail__source a { color: inherit; }
-.detail__translate-hint { color: var(--muted); font-size: 0.8125rem; }
+.detail__translate-hint { color: var(--muted); font-size: 0.8125rem; margin: 0; }
 
 .detail__heading {
   font-size: 0.8125rem;

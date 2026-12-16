@@ -122,18 +122,32 @@ function links(event) {
 }
 
 // Aviso de traducir: solo en la ficha, en inglés o francés y si el texto principal está en otro
-// idioma. Una línea corta, sin icono ni recuadro, con el estilo de la línea de la fuente.
-export function translateHintText(field) {
+// idioma. Una línea corta, sin icono ni recuadro, debajo del título.
+export function translateHintTextForLang(lang) {
   const ui = getLang();
-  if (ui === 'es' || ui === 'eu') return null;
-  const picked = pickLang(field);
-  if (!picked?.lang || picked.lang === ui) return null;
+  if (ui === 'es' || ui === 'eu' || !lang || lang === ui) return null;
   return t('content.translateHint');
+}
+
+export function translateHintText(field) {
+  return translateHintTextForLang(pickLang(field)?.lang);
 }
 
 export function translateHint(field) {
   const text = translateHintText(field);
   return text ? h('p', { class: 'detail__source detail__translate-hint' }, text) : null;
+}
+
+// Título de la ficha con el aviso debajo, si lo hay. Así el aviso sale al abrir la ficha, sin
+// esperar a que llegue la descripción o la ficha ampliada.
+export function hintElement(text) {
+  return h('p', { class: 'detail__source detail__translate-hint' }, text);
+}
+
+export function titleBlock(title, hint = null) {
+  return h('div', { class: 'detail__title-block' },
+    h('h2', { class: 'detail__title', id: 'detail-title', tabindex: '-1', lang: langIfOther(title?.lang) }, title?.text ?? ''),
+    hint);
 }
 
 // Imagen de KulturKlik (SPECS §5.5): solo de opendata.euskadi.eus, con carga diferida.
@@ -193,7 +207,6 @@ export function fillDetail(container, event, details) {
       descriptionEl ? h('section', { class: 'detail__section' }, h('h3', { class: 'detail__heading' }, t('detail.description')), descriptionEl) : null,
       organizer,
       links(full),
-      translateHint(full.descripcion_html || full.titulo),
     ].filter(Boolean));
   }
   if (focused) more.querySelector(`[data-action="${focused}"]`)?.focus();
@@ -221,7 +234,7 @@ export function renderDetail(container, event, details, distance = null) {
       h('p', { class: 'detail__cat' }, icon(`cat-${event.categoria}`, 'icon icon--sm'), t(`cat.${event.categoria}`)),
       close),
     h('div', { class: 'detail__content' },
-      h('h2', { class: 'detail__title', id: 'detail-title', tabindex: '-1', lang: langIfOther(title?.lang) }, title?.text ?? ''),
+      titleBlock(title, translateHint(event.titulo)),
       statusNotice(event),
       badges(event, null, { withPrice: false }),
       h('dl', { class: 'detail__facts' },

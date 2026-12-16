@@ -74,6 +74,44 @@ class DiccionariosTest(unittest.TestCase):
         self.assertEqual(texto(fr["date.short"]), "{dia} {mesCorto}")
 
 
+class AvisoTraducirTest(unittest.TestCase):
+    def test_evento_debajo_del_titulo_y_no_en_fill_detail(self) -> None:
+        detail = read("js/detail.js")
+        render = detail[detail.index("export function renderDetail("):]
+        self.assertRegex(render, r"titleBlock\(title,\s*translateHint\(event\.titulo\)\)")
+        self.assertLess(render.index("titleBlock("), render.index("statusNotice(event)"))
+        self.assertLess(render.index("statusNotice(event)"), render.index("badges(event"))
+        fill = detail[detail.index("export function fillDetail("):]
+        fill = fill[: fill.index("\n}\n")]
+        self.assertNotIn("translateHint", fill)
+
+    def test_plan_debajo_del_titulo_y_fuera_de_fuentes(self) -> None:
+        planes = read("js/planes.js")
+        attr = planes[planes.index("function attribution("):]
+        attr = attr[: attr.index("\n}\n")]
+        self.assertNotIn("translateHint", attr)
+        self.assertNotIn("detail__translate-hint", attr)
+        render = planes[planes.index("export function renderPlanDetail("):]
+        self.assertRegex(render, r"titleBlock\(title,\s*hint \? hintElement\(hint\) : null\)")
+        hint_fn = planes[planes.index("function planHintText("):]
+        hint_fn = hint_fn[: hint_fn.index("\n}\n")]
+        self.assertIn("ficha?.texto", hint_fn)
+        self.assertIn("plan.nota", hint_fn)
+        self.assertIn("plan.descripcion", hint_fn)
+        self.assertNotIn("plan.titulo", hint_fn)
+
+    def test_estilo_discreto(self) -> None:
+        css = read("css/main.css")
+        self.assertIn(".detail__title-block { display: grid; gap: 0.25rem; }", css)
+        match = re.search(r"\.detail__translate-hint\s*\{([^}]*)\}", css)
+        self.assertIsNotNone(match)
+        rule = match.group(1)
+        self.assertIn("color: var(--muted)", rule)
+        self.assertIn("font-size: 0.8125rem", rule)
+        self.assertIn("margin: 0", rule)
+        self.assertNotRegex(rule, r"background|border|animation")
+
+
 class ListaDeIdiomasTest(unittest.TestCase):
     def test_un_solo_sitio_para_la_lista(self) -> None:
         expected = ["es", "eu", "en", "fr"]
