@@ -152,6 +152,7 @@ Las muestras reales que usan los tests están en `pipeline/tests/fixtures/`: las
 ├─ docs/captura.png          # captura del README (no se publica)
 ├─ docs/informes/            # informes de fuentes de datos
 ├─ docs/cola-lugares.md      # apuntar lugares desde el móvil (formulario y atajo del iPhone)
+├─ docs/arquitectura.md      # diagrama de arquitectura (Mermaid)
 ├─ .github/ISSUE_TEMPLATE/nuevo-lugar.yml # formulario de la cola de lugares
 ├─ site/                     # lo que se publica en GitHub Pages
 │   ├─ index.html  manifest.webmanifest  sw.js
@@ -389,6 +390,7 @@ Para cambios de código:
 | Documento | Para qué sirve |
 |---|---|
 | [`SPECS.md`](SPECS.md) | Misión, fuentes, arquitectura, UX, plan por fases, pendientes y **registro de decisiones** (§12) |
+| [docs/arquitectura.md](docs/arquitectura.md) | Diagrama de arquitectura: fuentes, Mac, GitHub, Actions y navegador, y los cinco relojes |
 | [`AGENTS.md`](AGENTS.md) | Reglas técnicas para cualquier agente de IA (y útiles para personas): arquitectura, reglas de datos, acceso a las fuentes y actualización |
 | [`CLAUDE.md`](CLAUDE.md) | Cómo trabaja Claude Code en el repositorio: encargos, flujo de git y verificación |
 

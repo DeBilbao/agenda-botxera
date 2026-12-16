@@ -278,6 +278,8 @@ Todo el HTML se limpia **en el pipeline** con la librería estándar de Python (
 
 ## 4. Arquitectura
 
+Diagrama de conjunto: [docs/arquitectura.md](docs/arquitectura.md).
+
 ```
 Mac siempre encendido (launchd: scripts/programar-macos.sh → scripts/actualizar.sh)
   └─ pipeline Python (solo librería estándar)
@@ -308,6 +310,7 @@ Navegador
 /
 ├─ AGENTS.md  CLAUDE.md  SPECS.md  README.md  LICENSE
 ├─ docs/captura.png          # captura del README
+├─ docs/arquitectura.md     # diagrama de arquitectura (Mermaid); se actualiza en el mismo PR que la cambie
 ├─ docs/informes/            # informes de fuentes (p. ej. lugares-interes-turistico.md); no se publican
 ├─ pipeline/
 │   ├─ build_data.py         # CLI: descarga, fusión, ubicación, validación y escritura
@@ -1207,3 +1210,4 @@ Ideas que no están en el plan (§7) ni en los pendientes (§8):
 | 2026-12-16 | **Del referente, solo el dominio (v36)**, por decisión de DeBilbao, a propuesta de la valoración de OpenCode: el referente completo podía llevar la ruta o la búsqueda de la web que enlaza. Matiza la fila del 15-12 (GoatCounter, `r`). |
 | 2026-12-16 | **Script para subir `VERSION`** (`pipeline/tools/subir_version.py`), a propuesta de la valoración de OpenCode: cambia `VERSION` de `sw.js` y todos los `?v=` de `site/` (sin `data/`, `vendor/` ni `planes/`) de una vez, guarda una nota en el comentario (las tres últimas versiones) y no escribe nada si encuentra un `?v=` desfasado. `--a N` para dos PR que suben `VERSION` a la vez; `--comprobar` y `--simular` no escriben. Desde ahora no se editan a mano. |
 | 2026-12-16 | **«Exposición permanente» en la ficha (v37).** Los eventos de más de un año (`fin − inicio > 366` días; KulturKlik trae fines en 2034, 2050, 2100 y 2206) no muestran el rango en la ficha sino «Exposición permanente» (categoría exposiciones) o «Permanente» (las demás, como un taller hasta 2033), y no ofrecen «Añadir al calendario». Los rangos que cruzan de año muestran el año. Se decide en la web, sin cambiar el modelo de datos ni el pipeline. Se descarta el aviso en el registro por fines lejanos que proponía §8: saldría a diario por los mismos cuatro eventos y no lleva a ninguna acción. |
+| 2026-12-16 | **Diagrama de arquitectura en `docs/arquitectura.md`**, en Mermaid (GitHub lo dibuja solo, sin dependencias ni imágenes). Se actualiza en el mismo PR que cambie una fuente, un horario, un workflow o un tercero de la CSP (regla en CLAUDE.md, «Textos y decisiones»). |

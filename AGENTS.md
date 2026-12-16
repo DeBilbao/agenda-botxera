@@ -32,7 +32,7 @@ GitHub Actions «Publicar» (cada push a main y cada hora): tests → el tiempo 
 Navegador: site/ estático (HTML, CSS y JS vanilla, módulos ES, sin build) + Leaflet
 ```
 
-El detalle está en SPECS §2 (fuentes), §3 (normalización) y §4 (arquitectura y modelo de datos).
+El detalle está en SPECS §2 (fuentes), §3 (normalización) y §4 (arquitectura y modelo de datos). El diagrama completo está en [`docs/arquitectura.md`](docs/arquitectura.md).
 
 ## Reglas de oro
 
