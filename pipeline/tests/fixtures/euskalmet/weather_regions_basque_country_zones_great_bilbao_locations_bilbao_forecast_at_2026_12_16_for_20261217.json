@@ -1,0 +1,38 @@
+{
+  "oid" : "euskalmet/weather/regions/basque_country/zones/great_bilbao/locations/bilbao/forecast/at/2026/12/16/for/20261217",
+  "numericId" : 0,
+  "entityVersion" : 0,
+  "at" : "2026-12-16T10:21:46Z",
+  "for" : "2026-12-17T09:00:00Z",
+  "region" : {
+    "typeId" : "summarizedRegion",
+    "key" : "euskalmet/geo/regions/basque_country",
+    "regionId" : "basque_country"
+  },
+  "regionZone" : {
+    "typeId" : "summarizedRegionZone",
+    "key" : "euskalmet/geo/regions/basque_country/zones/great_bilbao",
+    "regionId" : "basque_country",
+    "regionZoneId" : "great_bilbao"
+  },
+  "regionZoneLocation" : {
+    "typeId" : "summarizedRegionZoneLocation",
+    "key" : "euskalmet/geo/regions/basque_country/zones/great_bilbao/locations/bilbao",
+    "regionId" : "basque_country",
+    "regionZoneId" : "great_bilbao",
+    "regionZoneLocationId" : "bilbao"
+  },
+  "temperature" : {
+    "value" : 10.15,
+    "unit" : "CELSIUS_DEGREE"
+  },
+  "temperatureRange" : {
+    "min" : 7.7,
+    "max" : 12.6,
+    "unit" : "CELSIUS_DEGREE"
+  },
+  "forecastText" : {
+    "SPANISH" : "Cielos muy nubosos durante la primera mitad del día; disminución de la nubosidad durante la tarde. Lluvias débiles, localmente moderadas; remitiendo durante la tarde.  Viento flojo a moderado de oeste-noroeste, con algunas rachas fuertes en el litoral. Durante la tarde girando a suroeste y arreciando. Temperaturas mínimas en ligero a moderado ascenso y máximas en ligero a moderado descenso.",
+    "BASQUE" : "Egunaren lehenengo partean zerua oso hodeitsu egongo da; arratsaldean hodeiak gutxitu egingo dira. Euri txikia egingo du, zenbait lekutan ertaina; arratsaldean atertuz joango da. Mendebal/ipar-mendebaldeko haize ahul-bizia ibiliko da, bolada gogor batzuekin kostaldean. Arratsaldean hego-mendebaldera aldatu eta indartu egingo da. Tenperatura minimoak gutxi edo nahikoa igoko dira eta maximoak gutxi edo nahikoa jaitsiko dira."
+  }
+}

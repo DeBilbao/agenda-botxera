@@ -34,13 +34,10 @@ from sources import USER_AGENT  # noqa: E402
 MADRID = ZoneInfo("Europe/Madrid")
 PUBLISHED = "https://agendabotxera.eus/data/tiempo.json"
 
-# Estación de «ahora»: Deusto (C039), la única meteorológica del municipio con nombre de
-# barrio céntrico (la otra es Zorrotza, C03A); lista pública de estaciones de Euskalmet,
-# 16-12-2026 (SPECS §2.5).
-STATION = "C039"
-STATION_NAME = "Deusto"
+# «Ahora» sale de la previsión de la hora en curso: la API no da las lecturas del día
+# de la estación de Deusto (C039, sensor R0GB) hasta que no se cierra (404 el 16-12-2026,
+# por horas y agregadas). SPECS §2.5 y §8.
 FORECAST_TEXT_DAYS = 3  # la previsión diaria con texto llega a hoy y dos días más
-READING_MAX_AGE = timedelta(minutes=90)
 
 # Bilbao, para saber si es de noche (salida y puesta del sol).
 LAT, LON = 43.263, -2.935
@@ -83,8 +80,8 @@ def token_from_env(env: dict, now: datetime) -> str:
 
 # --- Descarga -----------------------------------------------------------------
 
-def download(client: Client, now: datetime, log: Log, *, station: str | None = STATION) -> dict:
-    """Pide lo necesario: 8 peticiones como mucho. Devuelve las respuestas en bruto."""
+def download(client: Client, now: datetime, log: Log) -> dict:
+    """Pide lo necesario: 7 peticiones como mucho. Devuelve las respuestas en bruto."""
     today = now.date()
     raw: dict = {"emitido_dia": today}
     try:
@@ -101,7 +98,6 @@ def download(client: Client, now: datetime, log: Log, *, station: str | None = S
     raw["tendencia"] = _optional(client, euskalmet.trends_path(issued, today), log)
     days = [today] + ([today + timedelta(days=1)] if now.hour >= 12 else [])
     raw["horas"] = [(day, _optional(client, euskalmet.hourly_path(issued, day), log)) for day in days]
-    raw["estacion"] = _optional(client, euskalmet.station_readings_path(station, today), log) if station else None
     return raw
 
 
@@ -234,60 +230,14 @@ def parse_days(trends, dailies, today: date, log: Log) -> list[dict]:
     return [days[key] for key in sorted(days) if key >= today.isoformat()]
 
 
-SLOT_RE = re.compile(r"LocalTime:\[(\d{2}):(\d{2})")
-
-
-def parse_station(data, now: datetime, log: Log) -> dict | None:
-    """Última temperatura del aire de la estación; None si no hay una de la última hora y media.
-
-    Cada lectura cubre 10 minutos («LocalTime:[10:00..10:09]»): su hora es la del final del
-    tramo (10:10), como en la web de Euskalmet.
-    """
-    if not isinstance(data, dict):
-        return None
-    day = _madrid(data.get("date"))
-    if day is None:
-        return None
-    latest: tuple[datetime, float] | None = None
-    for item in data.get("items") or []:
-        if not isinstance(item, dict) or (item.get("measureType"), item.get("measureId")) != (
-                "measuresForAir", "temperature"):
-            continue
-        for reading in item.get("readings") or []:
-            slots, values = reading.get("slots") or [], reading.get("values") or []
-            for slot, value in zip(slots, values):
-                match = SLOT_RE.match(str((slot or {}).get("range", "")))
-                if not match or not isinstance(value, (int, float)) or isinstance(value, bool):
-                    continue
-                start = datetime(day.year, day.month, day.day, int(match.group(1)),
-                                 int(match.group(2)), tzinfo=MADRID)
-                moment = start + timedelta(minutes=10)
-                if moment <= now + timedelta(minutes=5) and (latest is None or moment > latest[0]):
-                    latest = (moment, float(value))
-        break  # solo el primer sensor de temperatura
-    if latest is None or now - latest[0] > READING_MAX_AGE:
-        log.info("Sin lectura reciente de la estación: «ahora» sale de la previsión")
-        return None
-    return {"temperatura": round(latest[1], 1), "hora": _iso(latest[0])}
-
-
-def current(station: dict | None, hours: list[dict], now: datetime) -> dict | None:
-    start = now.replace(minute=0, second=0, microsecond=0)
-    hour = next((h for h in hours if h["hora"] == _iso(start)), None)
-    if station is not None:
-        now_data = {"temperatura": station["temperatura"], "origen": "medida",
-                    "estacion": STATION_NAME, "hora": station["hora"]}
-        if hour:
-            now_data.update(cielo=hour["cielo"], noche=hour["noche"])
-        return now_data
+def current(hours: list[dict], now: datetime) -> dict | None:
+    """La previsión de la hora en curso."""
+    start = _iso(now.replace(minute=0, second=0, microsecond=0))
+    hour = next((h for h in hours if h["hora"] == start), None)
     if hour is None:
         return None
-    now_data = {"temperatura": hour["temperatura"], "cielo": hour["cielo"], "noche": hour["noche"],
-                "origen": "prevision", "hora": hour["hora"]}
-    for key in ("viento_kmh", "viento_dir"):
-        if key in hour:
-            now_data[key] = hour[key]
-    return now_data
+    keys = ("temperatura", "cielo", "noche", "hora", "viento_kmh", "viento_dir")
+    return {"origen": "prevision", **{key: hour[key] for key in keys if key in hour}}
 
 
 def build(raw: dict, now: datetime, log: Log) -> dict:
@@ -295,9 +245,8 @@ def build(raw: dict, now: datetime, log: Log) -> dict:
     days = parse_days(raw.get("tendencia"), raw.get("diarias", []), now.date(), log)
     if not hours and not days:
         raise EuskalmetError("las respuestas no traen ninguna previsión reconocible")
-    station = parse_station(raw.get("estacion"), now, log) if raw.get("estacion") else None
     data = {"generado": _iso(now)}
-    ahora = current(station, hours, now)
+    ahora = current(hours, now)
     if ahora:
         data["ahora"] = ahora
     data["horas"] = hours

@@ -1,0 +1,38 @@
+{
+  "oid" : "euskalmet/weather/regions/basque_country/zones/great_bilbao/locations/bilbao/forecast/at/2026/12/16/for/20261216",
+  "numericId" : 0,
+  "entityVersion" : 0,
+  "at" : "2026-12-16T10:21:46Z",
+  "for" : "2026-12-16T09:00:00Z",
+  "region" : {
+    "typeId" : "summarizedRegion",
+    "key" : "euskalmet/geo/regions/basque_country",
+    "regionId" : "basque_country"
+  },
+  "regionZone" : {
+    "typeId" : "summarizedRegionZone",
+    "key" : "euskalmet/geo/regions/basque_country/zones/great_bilbao",
+    "regionId" : "basque_country",
+    "regionZoneId" : "great_bilbao"
+  },
+  "regionZoneLocation" : {
+    "typeId" : "summarizedRegionZoneLocation",
+    "key" : "euskalmet/geo/regions/basque_country/zones/great_bilbao/locations/bilbao",
+    "regionId" : "basque_country",
+    "regionZoneId" : "great_bilbao",
+    "regionZoneLocationId" : "bilbao"
+  },
+  "temperature" : {
+    "value" : 12.35,
+    "unit" : "CELSIUS_DEGREE"
+  },
+  "temperatureRange" : {
+    "min" : 9.5,
+    "max" : 15.2,
+    "unit" : "CELSIUS_DEGREE"
+  },
+  "forecastText" : {
+    "SPANISH" : "Cielo poco nuboso o despejado, con algunas nubes altas; durante la segunda mitad del día aumentará la nubosidad y por la noche quedará muy nuboso. A partir de la noche lluvia débil, ocasionalmente moderada. Viento flojo a moderado del sur-suroeste, con rachas fuertes. Temperaturas máximas sin cambios.",
+    "BASQUE" : "Zerua hodei gutxirekin edo oskarbi egongo da, goi-hodei batzuekin; egunaren bigarren partean hodeiak ugaritu egingo dira eta gauean zerua oso hodeitsu geratuko da. Gauean prezipitazio txikia egingo du, zenbait lekutan ertaina. Hego/hego-mendebaldeko haize ahul-bizia ibiliko da, bolada gogorrekin. Tenperatura maximoetan aldaketarik ez."
+  }
+}

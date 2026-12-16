@@ -191,14 +191,6 @@ def hourly_path(issued: date, day: date) -> str:
     return f"{LOCATION}/forecast/trends/measures/at/{_ymd(issued)}/for/{day:%Y%m%d}"
 
 
-def station_readings_path(station: str, day: date) -> str:
-    """Todas las lecturas del día de la estación, cada 10 minutos (una sola petición).
-
-    «/stations/{id}/current» no sirve: da los datos de la estación, no sus lecturas.
-    """
-    return f"/euskalmet/readings/aggregated/byDay/forStation/{station}/at/{_ymd(day)}"
-
-
 def file_name(path: str) -> str:
     """Nombre de fichero de una respuesta guardada: la ruta sin el prefijo y con «_»."""
     return path.removeprefix("/euskalmet/").replace("/", "_") + ".json"

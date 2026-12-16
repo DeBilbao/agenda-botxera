@@ -24,11 +24,11 @@
   <link rel="preload" href="fonts/big-shoulders-display-800-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <script src="js/theme-init.js?v=33"></script>
-  <script src="js/boot.js?v=33"></script>
-  <link rel="stylesheet" href="css/main.css?v=33">
+  <script src="js/theme-init.js?v=34"></script>
+  <script src="js/boot.js?v=34"></script>
+  <link rel="stylesheet" href="css/main.css?v=34">
   <link rel="preload" href="data/agenda.json" as="fetch" crossorigin="anonymous">
-  <script type="module" src="js/app.js?v=33"></script>
+  <script type="module" src="js/app.js?v=34"></script>
 </head>
 <body>
   <a class="skip-link" href="#list" data-i18n="app.skip"></a>
@@ -71,13 +71,28 @@
         </a>
       </nav>
 
+      <!-- El tiempo (js/tiempo.js): el hueco está reservado desde el principio; se ve cuando llega
+           data/tiempo.json con datos frescos. Sin ellos, sigue invisible (sin saltos de diseño). -->
+      <a id="weather-chip" class="weather-chip" href="./?vista=tiempo" data-view="tiempo" data-empty>
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="icons/sprite.svg#sky-desconocido"/></svg>
+        <span class="weather-chip__temp" aria-hidden="true"></span>
+      </a>
+
       <button class="icon-button theme-toggle" type="button" data-action="toggle-theme" data-i18n-aria="theme.dark" aria-pressed="false">
         <svg class="icon" aria-hidden="true" focusable="false"><use href="icons/sprite.svg#i-moon"/></svg>
       </button>
 
-      <div class="lang" role="group" data-i18n-aria="lang.label">
-        <button class="lang__button" type="button" data-lang="es" lang="es" aria-label="ES · Castellano" aria-pressed="false">ES</button>
-        <button class="lang__button" type="button" data-lang="eu" lang="eu" aria-label="EUS · Euskara" aria-pressed="false">EUS</button>
+      <!-- Idioma: un botón con el código del activo que despliega la lista (patrón disclosure,
+           SPECS §5.6). Añadir un idioma es añadir aquí su opción y su código a LANGS (i18n.js). -->
+      <div class="lang-menu" data-lang-menu>
+        <button class="lang-menu__button" type="button" data-action="toggle-lang" aria-expanded="false" aria-controls="lang-list">
+          <span class="lang-menu__code" data-lang-code>ES</span>
+          <svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="icons/sprite.svg#i-chevron"/></svg>
+        </button>
+        <ul id="lang-list" class="lang-menu__list" data-i18n-aria="lang.label" hidden>
+          <li><button class="lang-menu__option" type="button" data-lang="es" data-code="ES" lang="es"><span>Castellano</span><span class="lang-menu__option-code" aria-hidden="true">ES</span></button></li>
+          <li><button class="lang-menu__option" type="button" data-lang="eu" data-code="EUS" lang="eu"><span>Euskara</span><span class="lang-menu__option-code" aria-hidden="true">EUS</span></button></li>
+        </ul>
       </div>
     </div>
   </header>
@@ -166,6 +181,10 @@
           <span>
             <a href="https://opendata.euskadi.eus/catalogo/-/kulturklik-agenda-cultural/" rel="noopener" data-i18n="footer.sourceKulturklik"></a>
             (<a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener" data-i18n="footer.licenseKulturklik"></a>)
+          </span>
+          <span>
+            <a href="https://www.euskalmet.euskadi.eus/" rel="noopener" data-i18n="footer.sourceEuskalmet"></a>
+            (<a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener" data-i18n="footer.licenseEuskalmet"></a>)
           </span>
         </p>
         <p data-i18n="footer.unofficial"></p>

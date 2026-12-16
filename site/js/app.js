@@ -1,25 +1,26 @@
 // Punto de entrada: carga datos e idioma, conecta eventos y pinta.
 
-import { detectLang, loadLang, t, plural, pick, LANGS } from './i18n.js?v=33';
-import { madridNow, madridParts, formatLong, formatShort } from './dates.js?v=33';
-import { readState, writeState, clearFilters, VIEWS } from './state.js?v=33';
+import { detectLang, loadLang, t, plural, pick, LANGS } from './i18n.js?v=34';
+import { madridNow, madridParts, formatLong, formatShort } from './dates.js?v=34';
+import { readState, writeState, clearFilters, VIEWS } from './state.js?v=34';
 import {
   prepareEvents, buildView, categoryCounts, districts, viewCandidates, matches,
-} from './filters.js?v=33';
+} from './filters.js?v=34';
 import {
   renderList, renderError, renderResults, renderFilterPanel, renderQuickFilters, syncFilterControls, NEAR_DEFAULT,
-} from './render.js?v=33';
-import { geolocationAvailable, createLocator } from './locate.js?v=33';
-import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=33';
-import { renderDetail, fillDetail } from './detail.js?v=33';
+} from './render.js?v=34';
+import { geolocationAvailable, createLocator } from './locate.js?v=34';
+import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=34';
+import { renderDetail, fillDetail } from './detail.js?v=34';
 import {
   loadPlans, visiblePlans, drawnPlans, stagesOf, renderPlanList, renderPlanLoading, renderPlanFilters, renderPlanCategories, renderPlanDetail,
   fillPlanDetail, loadPlanFicha, cachedPlanFicha, activeCategories,
-} from './planes.js?v=33';
-import { h } from './dom.js?v=33';
-import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=33';
-import { enableDragScroll, trackHeight } from './dragscroll.js?v=33';
-import { countView } from './stats.js?v=33';
+} from './planes.js?v=34';
+import { h } from './dom.js?v=34';
+import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=34';
+import { enableDragScroll, trackHeight } from './dragscroll.js?v=34';
+import { countView } from './stats.js?v=34';
+import { loadWeather, usableWeather, renderWeatherChip, renderWeatherPage } from './tiempo.js?v=34';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -43,6 +44,10 @@ const els = {
   mapNote: $('#map-note'),
   mapPerm: $('#map-perm'),
   mapPermInput: $('[data-map-perm]'),
+  weatherChip: $('#weather-chip'),
+  langMenu: $('[data-lang-menu]'),
+  langButton: $('[data-action="toggle-lang"]'),
+  langList: $('#lang-list'),
 };
 
 // A partir de 1024 px, lista y mapa a la vez (SPECS §5.2).
@@ -61,6 +66,9 @@ let mapItems = [];
 let mapCtl = null;
 let mapLoading = null;
 let dataFromCache = false;
+let agendaFailed = false;
+let weather = null; // data/tiempo.json (js/tiempo.js); null si no hay o aún no ha llegado
+let weatherLoaded = false;
 
 // Última forma de interactuar: 'pointer' (ratón o dedo) o 'keyboard'. No se usa click,
 // porque Intro sobre un botón también lo genera.
@@ -87,9 +95,61 @@ function renderStaticTexts() {
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
   for (const el of document.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', t(el.dataset.i18nAria));
   for (const el of document.querySelectorAll('[data-i18n-placeholder]')) el.setAttribute('placeholder', t(el.dataset.i18nPlaceholder));
-  for (const button of document.querySelectorAll('[data-lang]')) {
-    button.setAttribute('aria-pressed', String(button.dataset.lang === state.lang));
+  renderLangMenu();
+  renderWeather();
+}
+
+// ---------- Idioma: botón con el código del activo que despliega la lista (SPECS §5.6) ----------
+
+function renderLangMenu() {
+  const active = els.langList.querySelector(`[data-lang="${state.lang}"]`);
+  for (const option of els.langList.querySelectorAll('[data-lang]')) {
+    if (option === active) option.setAttribute('aria-current', 'true');
+    else option.removeAttribute('aria-current');
   }
+  if (!active) return;
+  els.langMenu.querySelector('[data-lang-code]').textContent = active.dataset.code;
+  els.langButton.setAttribute('aria-label', t('lang.current', { idioma: active.textContent.replace(active.dataset.code, '').trim(), codigo: active.dataset.code }));
+}
+
+function placeLangList() {
+  // La cabecera recorta lo que sobresale (overflow: hidden, por el dibujo de la ría): la lista va
+  // con position: fixed, debajo del botón y alineada a su borde derecho.
+  const rect = els.langButton.getBoundingClientRect();
+  els.langList.style.top = `${Math.round(rect.bottom + 4)}px`;
+  els.langList.style.right = `${Math.max(8, Math.round(document.documentElement.clientWidth - rect.right))}px`;
+}
+
+function setLangMenu(open, { focusButton = false } = {}) {
+  if (open === !els.langList.hidden) {
+    if (!open && focusButton) els.langButton.focus();
+    return;
+  }
+  els.langButton.setAttribute('aria-expanded', String(open));
+  els.langList.hidden = !open;
+  if (open) placeLangList();
+  if (!open && focusButton) els.langButton.focus();
+}
+
+// ---------- El tiempo (js/tiempo.js) ----------
+
+function renderWeather() {
+  els.weatherChip.href = `?${new URLSearchParams({ ...(state.lang ? { lang: state.lang } : {}), vista: 'tiempo' })}`;
+  renderWeatherChip(els.weatherChip, usableWeather(weather, madridNow(state.ahora)));
+}
+
+function renderTiempo() {
+  els.status.replaceChildren();
+  mapItems = [];
+  els.list.removeAttribute('aria-busy');
+  return renderWeatherPage(els.list, weather, madridNow(state.ahora), { loading: !weatherLoaded });
+}
+
+async function startWeather() {
+  weather = await loadWeather();
+  weatherLoaded = true;
+  renderWeather();
+  if (state.vista === 'tiempo') render();
 }
 
 function renderStatus(today) {
@@ -239,7 +299,19 @@ function render() {
   renderTabs();
   trackView();
   const planes = state.vista === 'planes';
+  const tiempo = state.vista === 'tiempo';
   document.body.classList.toggle('is-planes', planes);
+  document.body.classList.toggle('is-tiempo', tiempo);
+  renderWeather();
+  if (tiempo) {
+    els.planFilters.hidden = true;
+    els.planFilters.replaceChildren();
+    els.planCats.replaceChildren();
+    els.planCats.hidden = true;
+    renderTiempo();
+    syncMap();
+    return;
+  }
   els.planFilters.hidden = !planes;
   if (!planes) {
     // Sus chips no se quedan en el DOM de las vistas de eventos; renderPlanes() los vuelve a pintar.
@@ -252,7 +324,11 @@ function render() {
     return;
   }
   renderStatus(now.date);
-  if (!data) return;
+  if (!data) {
+    // Si la agenda falló mientras se veía «Planes» o el tiempo, el error sale al volver.
+    if (agendaFailed) renderAgendaError();
+    return;
+  }
   const view = buildView(events, state, now.date, now.time, state.lang, nearParam());
   renderList(els.list, view, state, anchorInArea() ? distanceTo : null);
   renderResults(els.results, view.total, state, Boolean(view.near));
@@ -334,7 +410,7 @@ function highlightCards(ids) {
 
 function ensureMap() {
   if (!mapLoading) {
-    mapLoading = import('./map.js?v=33')
+    mapLoading = import('./map.js?v=34')
       .then((module) => module.createMainMap(els.map, { onHighlight: highlightCards, onLocate: geoOn ? toggleLocate : null }))
       .then((ctl) => {
         mapCtl = ctl;
@@ -365,6 +441,12 @@ function syncModeButton(mapMode, planes) {
 }
 
 function syncMap() {
+  if (state.vista === 'tiempo') {
+    // Página sin mapa ni lista de eventos.
+    document.body.classList.remove('is-map-mode');
+    els.mapPanel.hidden = true;
+    return;
+  }
   const split = splitLayout.matches;
   const mapMode = !split && state.modo === 'mapa';
   const showMap = split || mapMode;
@@ -677,6 +759,8 @@ function goToView(vista) {
   if (!VIEWS.includes(vista)) return;
   update({ vista, evento: null, plan: null }, { push: true });
   window.scrollTo({ top: 0 });
+  // La página del tiempo no tiene pestaña: el foco va a su título, para leerla desde arriba.
+  if (vista === 'tiempo') $('#weather-title')?.focus({ preventScroll: true });
 }
 
 // El logo: la portada como al entrar (Hoy, sin filtros ni «Cerca de mí», en lista y arriba).
@@ -746,7 +830,10 @@ function bindEvents() {
     } else if (target.dataset.mode) {
       update({ modo: target.dataset.mode }, { push: true });
       if (target.dataset.mode === 'lista') els.list.focus(); // «Ver la lista» de la nota del mapa
+    } else if (target.dataset.action === 'toggle-lang') {
+      setLangMenu(els.langList.hidden);
     } else if (target.dataset.lang) {
+      setLangMenu(false, { focusButton: true });
       setLang(target.dataset.lang);
     } else if (target.dataset.action === 'clear-filters') {
       els.search.value = '';
@@ -797,6 +884,21 @@ function bindEvents() {
       els.search.focus();
     }
   });
+
+  // Lista de idiomas: Esc la cierra y devuelve el foco al botón; un toque o el foco fuera, la cierran.
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !els.langList.hidden) {
+      event.preventDefault();
+      setLangMenu(false, { focusButton: true });
+    }
+  });
+  document.addEventListener('pointerdown', (event) => {
+    if (!els.langList.hidden && !els.langMenu.contains(event.target)) setLangMenu(false);
+  });
+  els.langMenu.addEventListener('focusout', (event) => {
+    if (event.relatedTarget && !els.langMenu.contains(event.relatedTarget)) setLangMenu(false);
+  });
+  window.addEventListener('resize', () => setLangMenu(false));
 
   document.addEventListener('change', (event) => {
     if (event.target.matches('input[data-filter]')) onFilterChange(event.target);
@@ -883,6 +985,7 @@ async function loadData() {
 async function start(pending = loadData()) {
   try {
     const loaded = await pending;
+    agendaFailed = false;
     data = loaded.json;
     dataFromCache = loaded.cached;
     events = prepareEvents(data.eventos || []);
@@ -893,11 +996,16 @@ async function start(pending = loadData()) {
     syncDetail();
   } catch (error) {
     console.error(error);
-    renderError(els.list, () => {
-      els.list.setAttribute('aria-busy', 'true');
-      start();
-    });
+    agendaFailed = true;
+    if (state.vista !== 'planes' && state.vista !== 'tiempo') renderAgendaError();
   }
+}
+
+function renderAgendaError() {
+  renderError(els.list, () => {
+    els.list.setAttribute('aria-busy', 'true');
+    start();
+  });
 }
 
 async function init() {
@@ -914,6 +1022,7 @@ async function init() {
     syncThemeControls();
     bindEvents();
     render();
+    startWeather(); // petición aparte: no retrasa la agenda
     await start(pending);
   } catch (error) {
     console.error(error);
