@@ -1,6 +1,6 @@
 # Agenda Botxera
 
-Web estática y bilingüe (castellano / euskera) para decidir rápido **qué hacer en Bilbao**: hoy, mañana, el fin de semana o, con «Planes», cualquier día. Reúne la agenda cultural de **KulturKlik** (Open Data Euskadi, del Gobierno Vasco), que publica los eventos con un mes de antelación, y la **agenda municipal del Ayuntamiento de Bilbao** (Open Data), que aporta la oferta permanente y los programas municipales. Se usa cómodamente en el móvil, la tablet y el ordenador.
+Web estática con interfaz en castellano, euskera, inglés y francés y contenidos en castellano y euskera, para decidir rápido **qué hacer en Bilbao**: hoy, mañana, el fin de semana o, con «Planes», cualquier día. Reúne la agenda cultural de **KulturKlik** (Open Data Euskadi, del Gobierno Vasco), que publica los eventos con un mes de antelación, y la **agenda municipal del Ayuntamiento de Bilbao** (Open Data), que aporta la oferta permanente y los programas municipales. Se usa cómodamente en el móvil, la tablet y el ordenador.
 
 **Web:** <https://agendabotxera.eus/>
 
@@ -42,7 +42,7 @@ Web estática y bilingüe (castellano / euskera) para decidir rápido **qué hac
 - **Precio a la vista:** la tarjeta muestra el precio cuando es un importe breve («15 €», «15 / 18 €»); si no, está en la ficha.
 - **Avisos de «Aplazado», «Cancelado» y «Agotadas»** en la tarjeta y en la ficha. Un evento cancelado no muestra el botón de entradas, y en uno agotado el botón lleva a la web de venta para comprobarlo.
 - **Web del evento:** la ficha enlaza la página del evento en la web del teatro, la sala o el organizador.
-- **Bilingüe de verdad:** interfaz, categorías y fechas en castellano y en euskera.
+- **Interfaz en cuatro idiomas:** castellano, euskera, inglés y francés; el idioma se elige según el del dispositivo o en el selector. Los contenidos de los eventos y planes siguen en castellano y euskera (en inglés y francés se marcan con su `lang` y un aviso discreto sugiere traducirlos con el navegador).
 - **Modo claro y oscuro**, que sigue al sistema y se puede cambiar a mano.
 - **PWA instalable** que funciona sin conexión tras la primera visita.
 - **Estado en la URL:** cualquier vista con filtros se puede compartir y el botón «atrás» funciona.
@@ -368,7 +368,7 @@ Las visitas se cuentan con [GoatCounter](https://www.goatcounter.com/), sin cook
 
 Hay tres formas sencillas de ayudar:
 
-- **Revisar el euskera.** Las traducciones marcadas con `"_revisar": true` en `site/i18n/eu.json` necesitan que las revise un hablante. Al validar una, quita la marca y deja solo el texto. La lista está en [`SPECS.md`](SPECS.md) §8.
+- **Revisar las traducciones.** Las traducciones marcadas con `"_revisar": true` en `site/i18n/eu.json`, `en.json` y `fr.json` necesitan que las revise una persona. Al validar una, quita la marca y deja solo el texto. Las listas de días y meses y los textos del aviso de arranque de `site/js/boot.js` no admiten la marca; también hay que revisarlos. La lista está en [`SPECS.md`](SPECS.md) §8.
 - **Curar lugares.** El registro de cada actualización lista los lugares sin coordenadas. Para añadir uno a `data/lugares.json`, verifica sus coordenadas en OpenStreetMap (anota el elemento en `osm`) o en GeoBilbao (anota `fuente`, `capa` e `id_geobilbao`), y pon como `alias` el texto exacto con el que aparece en las fuentes (lugar o dirección, en ES y EU). Si no hay un punto claro, mejor dejarlo fuera. `data/geocache.json` lo genera el pipeline: no lo edites a mano.
 - **Avisar de errores** abriendo un issue.
 
@@ -377,12 +377,12 @@ Para cambios de código:
 - Lee antes [`SPECS.md`](SPECS.md) (qué se construye y por qué) y [`AGENTS.md`](AGENTS.md) (convenciones).
 - **Sin dependencias nuevas:** el pipeline usa solo la librería estándar de Python; el frontend es HTML, CSS y JS vanilla. La única excepción es Leaflet.
 - **Nada de terceros en tiempo de ejecución:** sin CDNs, Google Fonts, analítica con cookies ni cookies. Las excepciones son las teselas de OpenStreetMap, las imágenes de KulturKlik y el recuento de visitas (`/count` de GoatCounter, sin su script).
-- Los textos de la interfaz van solo en `site/i18n/*.json`, nunca en el código.
+- Los textos de la interfaz van solo en `site/i18n/*.json` (castellano, euskera, inglés y francés), nunca en el código; cada clave nueva va en todos los diccionarios.
 - Las fechas se calculan siempre en Europe/Madrid.
 - Una rama por cambio (`fase-N-<tema>`, `fix/<tema>` o `docs/<tema>`), creada desde `main` actualizado, y un PR hacia `main`. **Todo PR necesita la aprobación de DeBilbao** (CODEOWNERS), que es quien fusiona. Commits en castellano y en imperativo, con tu identidad noreply de GitHub.
 - Los tests (`python3 -m unittest discover -s pipeline/tests`) tienen que pasar antes de cada commit; el workflow «Tests» los repite en cada PR.
 - Si tocas JS o CSS, sube `VERSION` y todos los `?v=` (con `python3 pipeline/tools/subir_version.py`). Si otro PR abierto también los sube, el que se fusione en segundo lugar se pone al día con `main` (merge, no rebase) y sube a un número mayor que los dos. El detalle está en [`AGENTS.md`](AGENTS.md), «Colaboradores».
-- Los textos nuevos en euskera llevan `"_revisar": true` hasta que los revise un hablante.
+- Los textos nuevos en euskera, inglés y francés llevan `"_revisar": true` hasta que los revise una persona.
 - Si tomas una decisión que no estaba en SPECS, anótala en el registro de decisiones (SPECS §12).
 
 ## Documentación del proyecto

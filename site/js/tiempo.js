@@ -3,10 +3,10 @@
 // Caducidad, aquí en el cliente: con «generado» de más de 6 horas no se enseña nada; «ahora»
 // medido vale 2 horas y, si no, manda la previsión de la hora en curso; ni horas ni días pasados.
 
-import { t, list, getLang } from './i18n.js?v=37';
-import { madridParts, formatShort, weekday, addDays, capitalize } from './dates.js?v=37';
-import { h, icon } from './dom.js?v=37';
-import { enableDragScroll } from './dragscroll.js?v=37';
+import { t, list, getLang } from './i18n.js?v=38';
+import { madridParts, formatShort, weekday, addDays, capitalize } from './dates.js?v=38';
+import { h, icon } from './dom.js?v=38';
+import { enableDragScroll } from './dragscroll.js?v=38';
 
 export const EUSKALMET_URL = 'https://www.euskalmet.euskadi.eus/';
 const LICENSE_URL = 'https://creativecommons.org/licenses/by/4.0/deed.es';
@@ -80,7 +80,7 @@ function degrees(value) {
 }
 
 function decimal(value) {
-  return new Intl.NumberFormat(getLang() === 'eu' ? 'eu' : 'es', { maximumFractionDigits: 1 }).format(value);
+  return new Intl.NumberFormat(getLang(), { maximumFractionDigits: 1 }).format(value);
 }
 
 // Temperatura con el «°» visible y «N grados» para los lectores de pantalla.

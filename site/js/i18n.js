@@ -1,7 +1,14 @@
 // Textos de la interfaz (SPECS §5.6). Los textos viven en i18n/*.json.
 
-export const LANGS = ['es', 'eu'];
+export const LANGS = ['es', 'eu', 'en', 'fr'];
 const STORAGE_KEY = 'agenda-botxera:lang';
+// Orden de reserva de los contenidos: en es/eu, el otro; en en/fr, primero castellano y luego euskera.
+const FALLBACK = {
+  es: ['es', 'eu'],
+  eu: ['eu', 'es'],
+  en: ['en', 'es', 'eu'],
+  fr: ['fr', 'es', 'eu'],
+};
 
 const dicts = {};
 let current = 'es';
@@ -13,13 +20,18 @@ export function detectLang(urlLang) {
     if (LANGS.includes(saved)) return saved;
   } catch { /* localStorage puede estar bloqueado */ }
   const prefs = navigator.languages || [navigator.language || ''];
-  if (prefs.some((l) => l.toLowerCase().startsWith('eu'))) return 'eu';
+  const tags = prefs.map((l) => String(l).toLowerCase());
+  if (tags.some((l) => l.startsWith('eu'))) return 'eu';
+  for (const tag of tags) {
+    const primary = tag.split(/[-_]/)[0];
+    if (LANGS.includes(primary)) return primary;
+  }
   return 'es';
 }
 
 async function fetchDict(lang) {
   if (!dicts[lang]) {
-    const res = await fetch(`i18n/${lang}.json?v=37`);
+    const res = await fetch(`i18n/${lang}.json?v=38`);
     if (!res.ok) throw new Error(`i18n ${lang}: ${res.status}`);
     dicts[lang] = await res.json();
   }
@@ -68,8 +80,29 @@ export function plural(base, n) {
   return t(`${base}.${key}`, { n });
 }
 
-// Campo bilingüe del JSON de datos: el del idioma activo o, si falta, el otro.
-export function pick(field) {
+// Orden en el que se buscan los contenidos para el idioma activo.
+export function contentLangs() {
+  return FALLBACK[current] || [current, ...LANGS];
+}
+
+// Campo bilingüe del JSON de datos: el del idioma activo o, si falta, los de reserva.
+// Devuelve { text, lang } para poder marcar el elemento con su `lang` cuando no coincide con el de
+// la interfaz. `lang` es null si el campo no es un mapa de idiomas.
+export function pickLang(field) {
   if (!field) return null;
-  return field[current] || field[current === 'es' ? 'eu' : 'es'] || null;
+  if (typeof field === 'string') return { text: field, lang: null };
+  for (const lang of contentLangs()) {
+    if (field[lang]) return { text: field[lang], lang };
+  }
+  return null;
+}
+
+// Campo bilingüe del JSON de datos (solo el texto).
+export function pick(field) {
+  return pickLang(field)?.text ?? null;
+}
+
+// `lang` para un atributo HTML, o null si coincide con el de la interfaz.
+export function langIfOther(lang) {
+  return lang && lang !== current ? lang : null;
 }

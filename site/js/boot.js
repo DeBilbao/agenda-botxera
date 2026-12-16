@@ -3,13 +3,17 @@
 // exporta lo que se le pide) impide que se ejecute nada y la web se queda en el esqueleto, en
 // silencio. Si a los 8 s app.js no ha marcado <html data-ready="1">, o si app.js avisa con el evento
 // «agenda:boot-error», se cambia el esqueleto de #list por un aviso con los errores recogidos.
-// Los textos van aquí, en castellano y en euskera, porque los diccionarios (i18n/*.json) pueden ser
-// justo lo que no ha cargado (SPECS §12, 13-12-2026). El euskera está pendiente de revisión.
+// Los textos van aquí, en los cuatro idiomas de la interfaz, porque los diccionarios (i18n/*.json)
+// pueden ser justo lo que no ha cargado (SPECS §12, 13-12-2026). El euskera, el inglés y el francés
+// están pendientes de revisión.
 (function () {
+  var LANGS = ['es', 'eu', 'en', 'fr'];
   var TEXTS = {
     es: { title: 'La agenda no ha podido arrancar en este navegador.', retry: 'Reintentar', failed: 'No ha cargado: ' },
     // Pendiente de revisión (_revisar).
     eu: { title: 'Agenda ezin izan da abiarazi nabigatzaile honetan.', retry: 'Saiatu berriro', failed: 'Ez da kargatu: ' },
+    en: { title: 'The agenda could not start in this browser.', retry: 'Try again', failed: 'Failed to load: ' },
+    fr: { title: 'L’agenda n’a pas pu démarrer dans ce navigateur.', retry: 'Réessayer', failed: 'Échec du chargement\u00a0: ' },
   };
   var MAX = 5;
   var errors = [];
@@ -17,14 +21,18 @@
 
   // Como detectLang de i18n.js: ?lang=, después localStorage y después las preferencias del navegador.
   function lang() {
-    var match = /[?&]lang=(es|eu)\b/.exec(location.search);
+    var match = /[?&]lang=(es|eu|en|fr)\b/.exec(location.search);
     if (match) return match[1];
     try {
       var saved = localStorage.getItem('agenda-botxera:lang');
-      if (saved === 'es' || saved === 'eu') return saved;
+      if (LANGS.indexOf(saved) !== -1) return saved;
     } catch (e) { /* localStorage bloqueado */ }
     var prefs = navigator.languages || [navigator.language || ''];
     for (var i = 0; i < prefs.length; i++) if (String(prefs[i]).toLowerCase().indexOf('eu') === 0) return 'eu';
+    for (var j = 0; j < prefs.length; j++) {
+      var primary = String(prefs[j]).toLowerCase().split(/[-_]/)[0];
+      if (LANGS.indexOf(primary) !== -1) return primary;
+    }
     return 'es';
   }
 

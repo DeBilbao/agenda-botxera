@@ -1,11 +1,11 @@
 // Pintado de la lista, las tarjetas, los filtros y los estados (SPECS §5.2–5.4, §5.7).
 
-import { h, icon, clear, append } from './dom.js?v=37';
-import { t, plural, pick } from './i18n.js?v=37';
-import { formatLong, formatUntil, capitalize } from './dates.js?v=37';
-import { CATEGORIES, QUICK_ORDER, EVENT_LANGS, dayTimes } from './filters.js?v=37';
-import { hasFilters } from './state.js?v=37';
-import { formatDistance } from './geo.js?v=37';
+import { h, icon, clear, append, joinParts } from './dom.js?v=38';
+import { t, plural, pickLang, langIfOther } from './i18n.js?v=38';
+import { formatLong, formatUntil, capitalize } from './dates.js?v=38';
+import { CATEGORIES, QUICK_ORDER, EVENT_LANGS, dayTimes } from './filters.js?v=38';
+import { hasFilters } from './state.js?v=38';
+import { formatDistance } from './geo.js?v=38';
 
 export const NEAR_RADII = [500, 1000, 2000];
 export const NEAR_DEFAULT = 1000;
@@ -27,15 +27,15 @@ function cardTime(event, day) {
     ? [h('span', {}, `${times[0]}–${event.hora_fin}`)]
     : times.map((time) => h('span', {}, time));
   const note = exact ? null : timeNote(event.hora_texto, times[0]);
-  return h('p', { class: 'card__time' }, h('time', {}, main), note ? h('span', { class: 'card__time-note' }, note) : null);
+  return h('p', { class: 'card__time' }, h('time', {}, main), note ? h('span', { class: 'card__time-note', lang: langIfOther('es') }, note) : null);
 }
 
 // Precio breve para la tarjeta: solo un importe en euros corto («15 €», «15 / 18 €»).
 // Los textos largos o sin importe («Consultar», «Tarifas del museo») se ven en la ficha.
 export function shortPrice(event) {
-  const price = pick(event.precio);
+  const price = pickLang(event.precio);
   if (!price || event.gratuito === true) return null;
-  return price.length <= 14 && /\d/.test(price) && price.includes('€') ? price : null;
+  return price.text.length <= 14 && /\d/.test(price.text) && price.text.includes('€') ? price : null;
 }
 
 export function badges(event, day, { withPrice = true } = {}) {
@@ -43,7 +43,7 @@ export function badges(event, day, { withPrice = true } = {}) {
   if (event.estado) items.push(h('li', { class: `badge badge--status badge--${event.estado}` }, t(`estado.${event.estado}`)));
   if (event.gratuito === true) items.push(h('li', { class: 'badge badge--free' }, t('badge.free')));
   const price = withPrice ? shortPrice(event) : null;
-  if (price) items.push(h('li', { class: 'badge badge--price' }, h('span', { class: 'sr-only' }, `${t('detail.price')}: `), price));
+  if (price) items.push(h('li', { class: 'badge badge--price' }, h('span', { class: 'sr-only' }, `${t('detail.price')}: `), h('span', { lang: langIfOther(price.lang) }, price.text)));
   if (event.idioma) items.push(h('li', { class: 'badge badge--lang' }, t(`idioma.${event.idioma}`)));
   if (day && !event.permanente && event.fin > day) items.push(h('li', { class: 'badge badge--until' }, formatUntil(event.fin)));
   return items.length ? h('ul', { class: 'badges' }, items) : null;
@@ -59,22 +59,27 @@ function placeLine(event, distance) {
   if (event.varios_lugares && !event.lugar) {
     return h('p', { class: 'card__place' }, icon('i-route', 'icon icon--sm'), h('span', {}, t('place.various')));
   }
-  const parts = [pick(event.lugar), event.distrito].filter(Boolean);
+  const lugar = pickLang(event.lugar);
+  const distrito = event.distrito ? { text: event.distrito, lang: 'es' } : null;
+  const parts = [];
+  if (lugar) parts.push(h('span', { lang: langIfOther(lugar.lang) }, lugar.text));
+  if (distrito) parts.push(h('span', { lang: langIfOther(distrito.lang) }, distrito.text));
   const noMap = event.coords ? null : h('span', { class: 'card__nomap' }, t('map.noLocation'));
   if (!parts.length) {
     return h('p', { class: 'card__place' }, icon('i-pin-off', 'icon icon--sm'), noMap);
   }
   const meters = event.coords && distance ? distance(event) : null;
   return h('p', { class: 'card__place' }, icon(event.coords ? 'i-pin' : 'i-pin-off', 'icon icon--sm'),
-    h('span', {}, parts.join(' · '), noMap ? [' · ', noMap] : null, meters != null ? [' · ', distanceTag(meters)] : null));
+    h('span', {}, joinParts(parts), noMap ? [' · ', noMap] : null, meters != null ? [' · ', distanceTag(meters)] : null));
 }
 
 function card(event, day, distance) {
+  const title = pickLang(event.titulo);
   return h('li', { class: 'card', 'data-cat': event.categoria, 'data-id': event.id, 'data-estado': event.estado || null },
     cardTime(event, day),
     h('div', { class: 'card__body' },
       h('h3', { class: 'card__title' },
-        h('a', { class: 'card__link', href: `#/evento/${event.id}`, 'data-event': event.id }, pick(event.titulo))),
+        h('a', { class: 'card__link', href: `#/evento/${event.id}`, 'data-event': event.id, lang: langIfOther(title?.lang) }, title?.text ?? '')),
       placeLine(event, distance),
       h('div', { class: 'card__meta' },
         h('p', { class: 'card__cat' }, icon(`cat-${event.categoria}`, 'icon icon--sm'), t(`cat.${event.categoria}`)),
@@ -165,11 +170,11 @@ export function renderResults(el, total, state, nearActive = false) {
 
 // ---------- Filtros ----------
 
-function chip({ name, value, label, iconName, cat, count }) {
+function chip({ name, value, label, iconName, cat, count, lang = null }) {
   return h('label', { class: 'chip', 'data-cat': cat },
     h('input', { class: 'chip__input', type: 'checkbox', 'data-filter': name, value }),
     iconName ? icon(iconName, 'icon icon--sm') : null,
-    h('span', {}, label),
+    h('span', { lang: langIfOther(lang) }, label),
     count !== undefined ? h('span', { class: 'chip__count', 'data-count': value }) : null);
 }
 
@@ -200,7 +205,7 @@ export function renderFilterPanel(container, districtList, { geo = false } = {})
     group(t('filters.category'), CATEGORIES.map(categoryChip)),
     group(t('filters.price'), [chip({ name: 'gratis', value: '1', label: t('filters.free') })]),
     group(t('filters.language'), EVENT_LANGS.map((l) => chip({ name: 'idioma', value: l, label: t(`idioma.${l}`) }))),
-    districtList.length ? group(t('filters.district'), districtList.map((d) => chip({ name: 'distrito', value: d, label: d }))) : null,
+    districtList.length ? group(t('filters.district'), districtList.map((d) => chip({ name: 'distrito', value: d, label: d, lang: 'es' }))) : null,
   ]);
 }
 

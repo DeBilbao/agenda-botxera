@@ -418,7 +418,7 @@ html { -webkit-tap-highlight-color: transparent; }
   align-items: center;
   justify-content: center;
   gap: 0.125rem;
-  min-width: var(--tap);
+  width: 4.25rem;
   min-height: var(--tap);
   padding: 0 0.5rem 0 0.625rem;
   border: 0;
@@ -473,7 +473,7 @@ html { -webkit-tap-highlight-color: transparent; }
 .brand { min-width: 0; }
 @media (max-width: 22.99em) {
   .weather-chip { min-width: var(--tap); padding-inline: 0.125rem; }
-  .lang-menu__button { padding-inline: 0.375rem 0.25rem; }
+  .lang-menu__button { width: 3.75rem; padding-inline: 0.375rem 0.25rem; }
 }
 
 /* Pestañas: barra inferior fija en móvil */
@@ -1467,6 +1467,8 @@ dialog::backdrop { background: var(--backdrop); }
 /* Destino del foco al abrir la ficha con puntero (no se dibuja; ver focusDialogStart en app.js) */
 .detail__title:focus { outline: none; }
 
+.detail__title-block { display: grid; gap: 0.25rem; }
+
 .detail__title {
   font-size: 1.5rem;
   line-height: 1.25;
@@ -1565,6 +1567,7 @@ dialog::backdrop { background: var(--backdrop); }
 .detail__map--route { height: 14rem; }
 .detail__source { color: var(--muted); font-size: 0.8125rem; }
 .detail__source a { color: inherit; }
+.detail__translate-hint { color: var(--muted); font-size: 0.8125rem; margin: 0; }
 
 .detail__heading {
   font-size: 0.8125rem;

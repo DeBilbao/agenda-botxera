@@ -1,7 +1,7 @@
 // Fechas en Europe/Madrid. Los nombres de días y meses salen de i18n/*.json
 // (no se confía en Intl para el euskera, SPECS §5.6).
 
-import { t, list, getLang } from './i18n.js?v=37';
+import { t, list, getLang } from './i18n.js?v=38';
 
 const TZ = 'Europe/Madrid';
 
@@ -58,17 +58,23 @@ function basqueAllative(day) {
   return `${day}${consonant ? 'era' : 'ra'}`;
 }
 
+// Las plantillas de todos los idiomas usan las mismas variables por clave; el euskera cambia la
+// forma de la fecha (mes genitivo, día con sufijo) en los campos que usan las plantillas.
 function fields(iso) {
   const date = toUTC(iso);
   const day = date.getUTCDate();
   const month = date.getUTCMonth();
+  const basque = getLang() === 'eu';
   return {
     dia: day,
+    diaLong: basque ? `${day}a` : day,
+    diaUntil: basque ? basqueAllative(day) : day,
     diaAlativo: basqueAllative(day),
     diaSemana: list('date.days')[date.getUTCDay()] ?? '',
     mes: list('date.months')[month] ?? '',
     mesGen: list('date.monthsGen')[month] ?? '',
     mesCorto: list('date.monthsShort')[month] ?? '',
+    mesUntil: basque ? list('date.monthsGen')[month] ?? '' : list('date.monthsShort')[month] ?? '',
     anio: date.getUTCFullYear(),
   };
 }

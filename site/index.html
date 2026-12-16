@@ -12,6 +12,8 @@
   <!-- URL pública: el dominio propio agendabotxera.eus. Si cambia, cámbiala aquí, en robots.txt, sitemap.xml, pipeline/health.py, .github/workflows/salud.yml, scripts/actualizar.sh y js/stats.js (ver README) -->
   <link rel="alternate" hreflang="es" href="https://agendabotxera.eus/?lang=es">
   <link rel="alternate" hreflang="eu" href="https://agendabotxera.eus/?lang=eu">
+  <link rel="alternate" hreflang="en" href="https://agendabotxera.eus/?lang=en">
+  <link rel="alternate" hreflang="fr" href="https://agendabotxera.eus/?lang=fr">
   <link rel="alternate" hreflang="x-default" href="https://agendabotxera.eus/">
   <meta property="og:url" content="https://agendabotxera.eus/">
   <meta property="og:image" content="https://agendabotxera.eus/icons/icon-512.png">
@@ -24,11 +26,11 @@
   <link rel="preload" href="fonts/big-shoulders-display-800-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <script src="js/theme-init.js?v=37"></script>
-  <script src="js/boot.js?v=37"></script>
-  <link rel="stylesheet" href="css/main.css?v=37">
+  <script src="js/theme-init.js?v=38"></script>
+  <script src="js/boot.js?v=38"></script>
+  <link rel="stylesheet" href="css/main.css?v=38">
   <link rel="preload" href="data/agenda.json" as="fetch" crossorigin="anonymous">
-  <script type="module" src="js/app.js?v=37"></script>
+  <script type="module" src="js/app.js?v=38"></script>
 </head>
 <body>
   <a class="skip-link" href="#list" data-i18n="app.skip"></a>
@@ -43,7 +45,7 @@
           <path class="mark-line" d="M-1 21c6 .5 9 3 13 5.5s10 3 21-1"/>
         </svg>
         <span class="brand__text">
-          <span class="brand__name" data-i18n="app.name"></span>
+          <span class="brand__name" data-i18n="app.name" translate="no"></span>
           <span class="brand__tagline" data-i18n="app.tagline"></span>
         </span>
       </a>
@@ -86,12 +88,14 @@
            SPECS §5.6). Añadir un idioma es añadir aquí su opción y su código a LANGS (i18n.js). -->
       <div class="lang-menu" data-lang-menu>
         <button class="lang-menu__button" type="button" data-action="toggle-lang" aria-expanded="false" aria-controls="lang-list">
-          <span class="lang-menu__code" data-lang-code>ES</span>
+          <span class="lang-menu__code" data-lang-code translate="no">ES</span>
           <svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="icons/sprite.svg#i-chevron"/></svg>
         </button>
         <ul id="lang-list" class="lang-menu__list" data-i18n-aria="lang.label" hidden>
-          <li><button class="lang-menu__option" type="button" data-lang="es" data-code="ES" lang="es"><span>Castellano</span><span class="lang-menu__option-code" aria-hidden="true">ES</span></button></li>
-          <li><button class="lang-menu__option" type="button" data-lang="eu" data-code="EUS" lang="eu"><span>Euskara</span><span class="lang-menu__option-code" aria-hidden="true">EUS</span></button></li>
+          <li><button class="lang-menu__option" type="button" data-lang="es" data-code="ES" lang="es"><span>Castellano</span><span class="lang-menu__option-code" aria-hidden="true" translate="no">ES</span></button></li>
+          <li><button class="lang-menu__option" type="button" data-lang="eu" data-code="EUS" lang="eu"><span>Euskara</span><span class="lang-menu__option-code" aria-hidden="true" translate="no">EUS</span></button></li>
+          <li><button class="lang-menu__option" type="button" data-lang="en" data-code="EN" lang="en"><span>English</span><span class="lang-menu__option-code" aria-hidden="true" translate="no">EN</span></button></li>
+          <li><button class="lang-menu__option" type="button" data-lang="fr" data-code="FR" lang="fr"><span>Français</span><span class="lang-menu__option-code" aria-hidden="true" translate="no">FR</span></button></li>
         </ul>
       </div>
     </div>
@@ -149,6 +153,8 @@
       <noscript>
         <p class="empty" lang="es">Esta web necesita JavaScript para mostrar la agenda.</p>
         <p class="empty" lang="eu">Web honek JavaScript behar du agenda erakusteko.</p>
+        <p class="empty" lang="en">This website needs JavaScript to show the agenda.</p>
+        <p class="empty" lang="fr">Ce site a besoin de JavaScript pour afficher l’agenda.</p>
       </noscript>
     </main>
 
@@ -168,7 +174,7 @@
     <svg class="skyline footer__sky" viewBox="0 0 1440 174" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><use href="icons/sprite.svg#ria"/></svg>
     <div class="footer__inner">
       <p class="footer__brand">
-        <strong class="brand__name" data-i18n="app.name"></strong>
+        <strong class="brand__name" data-i18n="app.name" translate="no"></strong>
         <span data-i18n="footer.tagline"></span>
       </p>
       <div class="footer__credits">

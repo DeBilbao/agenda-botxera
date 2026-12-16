@@ -1,11 +1,11 @@
 // Mapa con Leaflet (SPECS §4.5). Se carga de forma diferida: solo cuando se
 // muestra el mapa o una ficha con coordenadas.
 
-import { h, icon } from './dom.js?v=37';
-import { t, pick, plural } from './i18n.js?v=37';
+import { h, icon } from './dom.js?v=38';
+import { t, pick, pickLang, plural, langIfOther } from './i18n.js?v=38';
 
-const LEAFLET_JS = 'vendor/leaflet/leaflet.js?v=37';
-const LEAFLET_CSS = 'vendor/leaflet/leaflet.css?v=37';
+const LEAFLET_JS = 'vendor/leaflet/leaflet.js?v=38';
+const LEAFLET_CSS = 'vendor/leaflet/leaflet.css?v=38';
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const BILBAO = [43.2603, -2.9334];
 
@@ -86,13 +86,17 @@ function placeName(group) {
 }
 
 function popupContent(group) {
+  const first = group[0];
+  const place = pickLang(first.lugar) || pickLang(first.direccion);
   return h('div', { class: 'popup' },
-    h('p', { class: 'popup__place' }, placeName(group)),
-    h('ul', { class: 'popup__list', role: 'list' }, group.map((event) =>
-      h('li', { 'data-cat': event.categoria },
+    h('p', { class: 'popup__place', lang: langIfOther(place?.lang) }, place?.text ?? ''),
+    h('ul', { class: 'popup__list', role: 'list' }, group.map((event) => {
+      const title = pickLang(event.titulo);
+      return h('li', { 'data-cat': event.categoria },
         h('a', { class: 'popup__link', href: `#/evento/${event.id}`, 'data-event': event.id },
           h('span', { class: 'popup__cat' }, icon(`cat-${event.categoria}`, 'icon icon--sm'), t(`cat.${event.categoria}`)),
-          h('span', { class: 'popup__title' }, pick(event.titulo)))))));
+          h('span', { class: 'popup__title', lang: langIfOther(title?.lang) }, title?.text ?? '')));
+    })));
 }
 
 // Salida de un recorrido: marcador del tipo de plan.

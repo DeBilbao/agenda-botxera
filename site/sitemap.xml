@@ -5,18 +5,40 @@
     <loc>https://agendabotxera.eus/</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://agendabotxera.eus/?lang=es"/>
     <xhtml:link rel="alternate" hreflang="eu" href="https://agendabotxera.eus/?lang=eu"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agendabotxera.eus/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://agendabotxera.eus/?lang=fr"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://agendabotxera.eus/"/>
   </url>
   <url>
     <loc>https://agendabotxera.eus/?lang=es</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://agendabotxera.eus/?lang=es"/>
     <xhtml:link rel="alternate" hreflang="eu" href="https://agendabotxera.eus/?lang=eu"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agendabotxera.eus/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://agendabotxera.eus/?lang=fr"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://agendabotxera.eus/"/>
   </url>
   <url>
     <loc>https://agendabotxera.eus/?lang=eu</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://agendabotxera.eus/?lang=es"/>
     <xhtml:link rel="alternate" hreflang="eu" href="https://agendabotxera.eus/?lang=eu"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agendabotxera.eus/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://agendabotxera.eus/?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agendabotxera.eus/"/>
+  </url>
+  <url>
+    <loc>https://agendabotxera.eus/?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://agendabotxera.eus/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://agendabotxera.eus/?lang=eu"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agendabotxera.eus/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://agendabotxera.eus/?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agendabotxera.eus/"/>
+  </url>
+  <url>
+    <loc>https://agendabotxera.eus/?lang=fr</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://agendabotxera.eus/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="eu" href="https://agendabotxera.eus/?lang=eu"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agendabotxera.eus/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://agendabotxera.eus/?lang=fr"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://agendabotxera.eus/"/>
   </url>
 </urlset>

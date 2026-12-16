@@ -29,7 +29,9 @@ class DominioTest(unittest.TestCase):
     def test_index_urls(self) -> None:
         html = read(SITE / "index.html")
         links = hreflangs()
-        self.assertEqual(set(links), {"es", "eu", "x-default"})
+        self.assertEqual(set(links), {"es", "eu", "en", "fr", "x-default"})
+        for lang in ("es", "eu", "en", "fr"):
+            self.assertEqual(links[lang], f"{DOMAIN}?lang={lang}")
         og = re.findall(r'<meta property="og:(url|image)" content="([^"]+)">', html)
         self.assertEqual({name for name, _ in og}, {"url", "image"})
         for url in [*links.values(), *(value for _, value in og)]:
