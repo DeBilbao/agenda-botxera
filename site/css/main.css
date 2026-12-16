@@ -1892,8 +1892,9 @@ dialog::backdrop { background: var(--backdrop); }
   letter-spacing: 0.01em;
   color: var(--accent);
 }
+/* Recibe el foco al abrir la página; con ratón o dedo, sin recuadro (focusWeatherTitle en app.js) */
 .weather__title:focus { outline: none; }
-.weather__title:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.weather__title:focus-visible:not([data-pointer-focus]) { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 .weather__now,
 .weather__today,

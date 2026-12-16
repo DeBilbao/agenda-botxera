@@ -88,3 +88,35 @@ class InterfazTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FocoTiempoTest(unittest.TestCase):
+    """El titular del tiempo recibe el foco; sin recuadro con puntero, con él con teclado (SPECS §12, 16-12-2026)."""
+
+    def test_title_gets_focus_marked_by_input(self) -> None:
+        app = read("js/app.js")
+        go = app[app.index("function goToView("):]
+        self.assertIn("if (vista === 'tiempo') focusWeatherTitle();", go[: go.index("\n}\n")])
+        body = app[app.index("function focusWeatherTitle()"):]
+        body = body[: body.index("\n}\n")]
+        self.assertIn("lastInput === 'pointer'", body)
+        self.assertIn("title.dataset.pointerFocus = ''", body)
+        self.assertIn("title.focus({ preventScroll: true })", body)
+        # La marca se quita al perder el foco y al pulsar una tecla.
+        self.assertIn("delete title.dataset.pointerFocus", body)
+        self.assertIn("addEventListener('blur', unmark)", body)
+        self.assertIn("addEventListener('keydown', unmark, true)", body)
+        # El foco se da siempre, también con puntero (no solo con teclado).
+        self.assertGreater(body.index("title.focus("), body.index("lastInput === 'pointer'"))
+        self.assertNotIn("return;\n  }\n  title.focus", body)
+
+    def test_ring_only_without_pointer_mark(self) -> None:
+        css = read("css/main.css")
+        self.assertRegex(css, r"\.weather__title:focus \{ outline: none; \}")
+        rule = re.search(r"\.weather__title:focus-visible([^{]*)\{([^}]*)\}", css)
+        self.assertIsNotNone(rule)
+        self.assertIn(":not([data-pointer-focus])", rule.group(1))
+        self.assertIn("outline: 2px solid var(--focus)", rule.group(2))
+        tiempo = read("js/tiempo.js")
+        self.assertIn("id: 'weather-title', class: 'weather__title', tabindex: '-1'", tiempo)
+

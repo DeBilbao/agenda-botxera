@@ -760,7 +760,28 @@ function goToView(vista) {
   update({ vista, evento: null, plan: null }, { push: true });
   window.scrollTo({ top: 0 });
   // La página del tiempo no tiene pestaña: el foco va a su título, para leerla desde arriba.
-  if (vista === 'tiempo') $('#weather-title')?.focus({ preventScroll: true });
+  if (vista === 'tiempo') focusWeatherTitle();
+}
+
+// Como en restoreFocus() y focusDialogStart(): Safari (Mac e iPhone) pinta :focus-visible en el
+// título aunque el foco lo mueva el código tras un toque. El título recibe el foco igual (los
+// lectores de pantalla empiezan por él), pero con puntero lleva data-pointer-focus, que oculta el
+// recuadro en el propio elemento; con teclado no lo lleva y el recuadro se ve. La marca se quita
+// al perder el foco o al pulsar una tecla.
+function focusWeatherTitle() {
+  const title = $('#weather-title');
+  if (!title) return;
+  if (lastInput === 'pointer') {
+    title.dataset.pointerFocus = '';
+    const unmark = () => {
+      delete title.dataset.pointerFocus;
+      title.removeEventListener('blur', unmark);
+      document.removeEventListener('keydown', unmark, true);
+    };
+    title.addEventListener('blur', unmark);
+    document.addEventListener('keydown', unmark, true);
+  }
+  title.focus({ preventScroll: true });
 }
 
 // El logo: la portada como al entrar (Hoy, sin filtros ni «Cerca de mí», en lista y arriba).
