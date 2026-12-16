@@ -120,3 +120,21 @@ class FocoTiempoTest(unittest.TestCase):
         tiempo = read("js/tiempo.js")
         self.assertIn("id: 'weather-title', class: 'weather__title', tabindex: '-1'", tiempo)
 
+
+
+class LemaTest(unittest.TestCase):
+    """El lema no dice «hoy»: la web cubre hoy, mañana, el finde y «Planes» (SPECS §12, 16-12-2026)."""
+
+    def test_tagline(self) -> None:
+        es, eu = strings("es"), strings("eu")
+        self.assertEqual(es["app.tagline"], "Qué hacer en Bilbao")
+        self.assertEqual(es["footer.tagline"], es["app.tagline"])
+        self.assertEqual(eu["app.tagline"], {"texto": "Zer egin Bilbon", "_revisar": True})
+        self.assertEqual(eu["footer.tagline"], eu["app.tagline"])
+        self.assertIn("<title>Agenda Botxera — Qué hacer en Bilbao</title>", read("index.html"))
+
+    def test_no_old_tagline(self) -> None:
+        for name in ("index.html", "manifest.webmanifest", "i18n/es.json", "i18n/eu.json"):
+            text = read(name).lower()
+            self.assertNotIn("hacer hoy", text, name)
+            self.assertNotIn("egin gaur", text, name)

@@ -1,6 +1,6 @@
 # Agenda Botxera
 
-Web estática y bilingüe (castellano / euskera) para decidir rápido **qué hacer hoy, mañana o el fin de semana en Bilbao**. Reúne la agenda cultural de **KulturKlik** (Open Data Euskadi, del Gobierno Vasco), que publica los eventos con un mes de antelación, y la **agenda municipal del Ayuntamiento de Bilbao** (Open Data), que aporta la oferta permanente y los programas municipales. Se usa cómodamente en el móvil, la tablet y el ordenador.
+Web estática y bilingüe (castellano / euskera) para decidir rápido **qué hacer en Bilbao**: hoy, mañana, el fin de semana o, con «Planes», cualquier día. Reúne la agenda cultural de **KulturKlik** (Open Data Euskadi, del Gobierno Vasco), que publica los eventos con un mes de antelación, y la **agenda municipal del Ayuntamiento de Bilbao** (Open Data), que aporta la oferta permanente y los programas municipales. Se usa cómodamente en el móvil, la tablet y el ordenador.
 
 **Web:** <https://agendabotxera.eus/>
 
