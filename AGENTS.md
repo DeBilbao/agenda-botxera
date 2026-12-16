@@ -4,7 +4,7 @@ Instrucciones técnicas para cualquier agente de IA que trabaje en este reposito
 
 ## Qué es este proyecto
 
-Una web estática y bilingüe (castellano / euskera) con la agenda cultural de Bilbao. Está pensada para el móvil, la tablet y el ordenador, y el foco es la experiencia de usuario. El objetivo a medio plazo es una guía de la ciudad (SPECS §1). Se publica en GitHub Pages con dominio propio: <https://agendabotxera.eus/> (la dirección vieja, `https://debilbao.github.io/agenda-botxera/`, redirige ahí).
+Una web estática con interfaz en castellano, euskera, inglés y francés y contenidos en castellano y euskera, con la agenda cultural de Bilbao. Está pensada para el móvil, la tablet y el ordenador, y el foco es la experiencia de usuario. El objetivo a medio plazo es una guía de la ciudad (SPECS §1). Se publica en GitHub Pages con dominio propio: <https://agendabotxera.eus/> (la dirección vieja, `https://debilbao.github.io/agenda-botxera/`, redirige ahí).
 
 ## Arquitectura en una vista
 
@@ -182,14 +182,14 @@ python3 -m http.server 8000 -d site   # → http://localhost:8000
 ## Convenciones de código
 
 - **Identificadores** en inglés en el código. **Claves del JSON de datos** en castellano, tal como se definen en SPECS §4.4, sin cambiarlas. Comentarios en castellano, breves y solo cuando aporten algo.
-- **Textos de la interfaz:** solo en `site/i18n/es.json` y `site/i18n/eu.json`, nunca escritos en el código. Los textos en euskera sin validar se escriben como `{ "texto": "…", "_revisar": true }` hasta que el usuario los revise.
+- **Textos de la interfaz:** solo en `site/i18n/es.json`, `eu.json`, `en.json` y `fr.json`, nunca escritos en el código. Cada clave nueva va en **todos** los diccionarios, con la misma forma y las mismas variables `{…}`. Los textos nuevos en euskera, inglés y francés sin validar se escriben como `{ "texto": "…", "_revisar": true }` hasta que una persona los revise; las listas de días y meses no admiten la marca. Los contenidos de los datos se marcan con su `lang` si su idioma no coincide con el de la interfaz (SPECS §5.6).
 - **JS:**
   - Módulos ES pequeños (`state.js`, `filters.js`, `render.js`, `map.js`, `detail.js`, `i18n.js`, `ics.js`…), sin globals.
   - `textContent` por defecto. `innerHTML` solo para `descripcion_html`, que ya llega saneado.
   - No pases `null` a `Element.append`, porque lo escribe como texto.
 - **Service worker:** al cambiar la lista de ficheros o el comportamiento de la caché, sube `VERSION` en `site/sw.js` con `python3 pipeline/tools/subir_version.py`.
 - **URL versionadas:** todas las URL de JS, CSS y JSON de la app llevan `?v=<número de VERSION>` (`VERSION = 'v19'` → `?v=19`): `index.html`, cada `import` de `site/js/`, `i18n.js`, `planes.js`, Leaflet en `map.js` y `SHELL`. Los datos (`data/`) no se versionan. Para subirla, usa `python3 pipeline/tools/subir_version.py --nota "…"`; no los edites a mano. `test_versions.py` lo vigila.
-- **`site/js/boot.js`:** script clásico que enseña un aviso si la app no arranca. Es la única excepción a la regla de i18n: sus textos van en el propio fichero, en castellano y euskera.
+- **`site/js/boot.js`:** script clásico que enseña un aviso si la app no arranca. Es la única excepción a la regla de i18n: sus textos van en el propio fichero, en castellano, euskera, inglés y francés.
 - **CSS:** mobile-first, custom properties para los colores de las categorías y los temas claro y oscuro, unidades relativas y `:focus-visible`.
 - **Fechas:** se calculan siempre en la zona **Europe/Madrid**, tanto en el pipeline como en el cliente, salvo las de KulturKlik, que se leen sin convertir.
 - **Python:** funciones puras en `normalize.py` y `match.py`, fáciles de testear, con type hints.

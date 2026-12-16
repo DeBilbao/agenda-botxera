@@ -5,11 +5,11 @@
   "app.description": "Qué hacer en Bilbao: agenda cultural de hoy, mañana y el fin de semana, y planes para cualquier día. Datos abiertos de KulturKlik (Gobierno Vasco) y del Ayuntamiento de Bilbao. Web no oficial.",
   "app.skip": "Saltar a la lista de eventos",
   "brand.home": "Agenda Botxera, ir a la portada",
-
   "lang.label": "Idioma de la web",
   "lang.es": "Castellano",
   "lang.eu": "Euskara",
-
+  "lang.en": "English",
+  "lang.fr": "Français",
   "tabs.label": "Secciones",
   "tab.hoy": "Hoy",
   "tab.manana": "Mañana",
@@ -21,14 +21,11 @@
   "tab.siempre.short": "Siempre",
   "tab.planes": "Planes",
   "tab.planes.short": "Planes",
-
   "status.updated": "Datos del {fecha}, {hora}",
   "status.stale": "Ojo: estos datos son del {fecha}. Puede que falten eventos de hoy.",
-
   "search.label": "Buscar eventos",
   "search.placeholder": "Buscar por título, lugar…",
   "search.clear": "Borrar búsqueda",
-
   "filters.open": "Filtros",
   "filters.title": "Filtros",
   "filters.label": "Filtros rápidos",
@@ -43,11 +40,9 @@
   "filters.close": "Cerrar filtros",
   "filters.show.one": "Ver 1 resultado",
   "filters.show.other": "Ver {n} resultados",
-
   "results.one": "1 evento",
   "results.other": "{n} eventos",
   "results.zero": "Ningún evento",
-
   "cat.musica": "Música",
   "cat.teatro-danza": "Teatro y danza",
   "cat.exposiciones": "Exposiciones",
@@ -60,34 +55,26 @@
   "cat.bertsolarismo": "Bertsolarismo",
   "cat.fiestas": "Fiestas",
   "cat.festival": "Festivales",
-
   "idioma.es": "Castellano",
   "idioma.eu": "Euskera",
   "idioma.bilingue": "Bilingüe",
-
   "badge.free": "Gratis",
   "badge.until": "Hasta el {fecha}",
-
   "time.variable": "Horario variable",
-
   "slot.morning": "Por la mañana",
   "slot.afternoon": "Por la tarde",
   "slot.night": "Por la noche",
   "slot.variable": "Todo el día / horario variable",
   "slot.started": "Ya empezados",
   "slot.exhibitions": "Exposiciones",
-
   "note.limited": "Aquí está todo lo anunciado hasta hoy. Algunas actividades del Ayuntamiento se publican el mismo día, así que puede haber alguna más.",
   "note.siempre": "Exposiciones, visitas y actividades que duran más de un mes.",
-
   "empty.filters": "No hay nada con estos filtros.",
   "empty.filters.action": "Quitar los filtros",
   "empty.day": "Todavía no hay eventos publicados para estos días.",
   "empty.today": "Hoy no hay eventos en la agenda.",
-
   "error.load": "No se ha podido cargar la agenda.",
   "error.retry": "Reintentar",
-
   "detail.close": "Cerrar",
   "detail.when": "Cuándo",
   "detail.schedule": "Horario",
@@ -116,7 +103,7 @@
   "detail.permanentExhibition": "Exposición permanente",
   "detail.permanent": "Permanente",
   "detail.opensNew": "(se abre en otra pestaña)",
-
+  "content.translateHint": "En castellano, tal como lo publica la fuente. Tu navegador puede traducirlo.",
   "view.list": "Lista",
   "view.map": "Mapa",
   "view.toMap": "Mapa, ver los eventos en el mapa",
@@ -133,13 +120,11 @@
   "map.attribution": "© colaboradores de OpenStreetMap",
   "map.sourceBilbao": "Ayto. de Bilbao",
   "map.sourceKulturklik": "KulturKlik",
-
   "detail.calendar": "Añadir al calendario",
   "detail.share": "Compartir",
   "detail.directions": "Cómo llegar",
   "detail.copied": "Enlace copiado",
   "detail.copyFail": "No se ha podido copiar el enlace",
-
   "plan.filters.label": "Tipos de plan",
   "plan.type.paseo": "Paseos",
   "plan.kind.paseo": "Paseo",
@@ -159,7 +144,6 @@
   "plan.notFound": "No encontramos este plan.",
   "plan.loadError": "No se han podido cargar los planes.",
   "plan.mapLabel": "Mapa de los planes",
-
   "locate.button": "Dónde estoy",
   "locate.searching": "Buscando dónde estás…",
   "locate.denied": "No hay permiso para ver tu ubicación. Puedes darlo en los ajustes del navegador.",
@@ -245,7 +229,6 @@
   "theme.dark": "Modo oscuro",
   "status.offline": "Sin conexión. Datos del {fecha}.",
   "status.cached": "No se han podido actualizar los datos. Se muestran los guardados del {fecha}.",
-
   "footer.tagline": "Qué hacer en Bilbao",
   "footer.data": "Datos:",
   "footer.source": "Ayuntamiento de Bilbao — Open Data",
@@ -255,15 +238,15 @@
   "footer.unofficial": "Web no oficial, sin relación con el Ayuntamiento de Bilbao ni con el Gobierno Vasco.",
   "footer.stats": "Contamos las visitas con GoatCounter, sin cookies ni datos personales. No enviamos tus búsquedas ni tu ubicación.",
   "footer.statsLink": "Cómo funciona",
-
   "date.today": "hoy",
   "date.days": ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],
   "date.months": ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
+  "date.monthsGen": ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
   "date.monthsShort": ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"],
-  "date.long": "{diaSemana}, {dia} de {mes}",
+  "date.long": "{diaSemana}, {diaLong} de {mesGen}",
   "date.short": "{dia} {mesCorto}",
   "date.shortYear": "{dia} {mesCorto} {anio}",
-  "date.until": "{dia} {mesCorto}",
+  "date.until": "{diaUntil} {mesUntil}",
   "mudanza.app": "La app se ha mudado a agendabotxera.eus. Si la tenías en la pantalla de inicio, bórrala y vuelve a añadirla desde aquí.",
   "mudanza.web": "Nueva dirección: agendabotxera.eus. Actualiza tus marcadores.",
   "mudanza.cerrar": "Entendido",

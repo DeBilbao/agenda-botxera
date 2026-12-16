@@ -5,11 +5,11 @@
 //   imprescindibles.json no lleva ?v=: crece con la cola de lugares y el service worker lo pide
 //   a la red primero (SPECS §12, 15-12-2026).
 
-import { h, icon, clear } from './dom.js?v=37';
-import { t, pick, getLang } from './i18n.js?v=37';
-import { directionsUrl, externalLink } from './detail.js?v=37';
-import { distanceToRoute, distanceMeters, formatDistance } from './geo.js?v=37';
-import { distanceTag } from './render.js?v=37';
+import { h, icon, clear } from './dom.js?v=38';
+import { t, pickLang, getLang, langIfOther } from './i18n.js?v=38';
+import { directionsUrl, externalLink, translateHintText } from './detail.js?v=38';
+import { distanceToRoute, distanceMeters, formatDistance } from './geo.js?v=38';
+import { distanceTag } from './render.js?v=38';
 
 // Primero ver lugares, luego comer y tomar algo y después un paseo (chips y lista sin chips).
 export const PLAN_TYPES = ['imprescindible', 'comer', 'paseo'];
@@ -21,7 +21,7 @@ export const PLACE_CATEGORIES = {
 // ?v= con el que se ha cargado este módulo: las fotos se piden con él, como las fichas.
 const ASSET_QUERY = new URL(import.meta.url).search;
 export const TYPE_ICON = { paseo: 'i-planes', imprescindible: 'i-landmark', comer: 'i-comer' };
-const FILES = ['planes/imprescindibles.json', 'planes/planes.json?v=37'];
+const FILES = ['planes/imprescindibles.json', 'planes/planes.json?v=38'];
 const typeOrder = (plan) => PLAN_TYPES.indexOf(plan.tipo);
 
 // Un plan de un solo punto (imprescindible) frente a un recorrido (paseo).
@@ -89,12 +89,25 @@ function km(plan) {
   return t('plan.km', { km: number(plan.distancia_km, 1) });
 }
 
+function dataSpan(field, className = null) {
+  const picked = pickLang(field);
+  if (!picked) return null;
+  return h('span', { class: className, lang: langIfOther(picked.lang) }, picked.text);
+}
+
+// Texto de interfaz con un campo de datos dentro, con su `lang` si está en otro idioma.
+function lineWithData(key, param, field) {
+  const picked = pickLang(field);
+  const [before, after = ''] = t(key, { [param]: '\u0000' }).split('\u0000');
+  return [before, h('span', { lang: langIfOther(picked?.lang) }, picked?.text ?? ''), after];
+}
+
 export function summary(plan) {
   const route = plan.circular || !plan.llegada
     ? t('plan.circular')
-    : `${pick(plan.salida.nombre)} → ${pick(plan.llegada.nombre)}`;
+    : [dataSpan(plan.salida.nombre), ' → ', dataSpan(plan.llegada.nombre)];
   const climb = plan.desnivel_m != null ? t('plan.climb', { m: number(plan.desnivel_m) }) : null;
-  return [route, km(plan), climb].filter(Boolean).join(' · ');
+  return [route, ' · ', km(plan), climb ? [' · ', climb] : null];
 }
 
 // ---------- Lista ----------
@@ -108,14 +121,15 @@ function withDistance(key, meters) {
 // Imprescindible: categoría, nombre y dirección; con la posición, la distancia al final.
 function placeCard(plan, pos) {
   const distance = pos ? distanceMeters(pos, plan.coords) : null;
+  const title = pickLang(plan.titulo);
   return h('li', { class: 'card card--plan', 'data-cat': plan.tipo, 'data-id': plan.id },
     h('p', { class: 'card__lead', 'aria-hidden': 'true' }, icon(TYPE_ICON[plan.tipo], 'icon card__lead-icon')),
     h('div', { class: 'card__body' },
       h('p', { class: 'card__cat' }, icon(TYPE_ICON[plan.tipo], 'icon icon--sm'), t(`plan.cat.${plan.categoria}`)),
       h('h3', { class: 'card__title' },
-        h('a', { class: 'card__link', href: `#/plan/${plan.id}`, 'data-plan': plan.id }, pick(plan.titulo))),
+        h('a', { class: 'card__link', href: `#/plan/${plan.id}`, 'data-plan': plan.id, lang: langIfOther(title?.lang) }, title?.text ?? '')),
       h('p', { class: 'card__place' }, icon('i-pin', 'icon icon--sm'),
-        h('span', {}, plan.direccion, distance != null ? [' · ', distanceTag(distance)] : null)),
+        h('span', {}, h('span', { lang: langIfOther('es') }, plan.direccion), distance != null ? [' · ', distanceTag(distance)] : null)),
     ),
   );
 }
@@ -125,14 +139,16 @@ function placeCard(plan, pos) {
 function card(plan, pos) {
   if (isPlace(plan)) return placeCard(plan, pos);
   const near = pos ? distanceToRoute(pos, plan.trazado) : null;
+  const title = pickLang(plan.titulo);
   return h('li', { class: 'card card--plan', 'data-cat': plan.tipo, 'data-id': plan.id },
     h('p', { class: 'card__lead', 'aria-hidden': 'true' }, icon(TYPE_ICON[plan.tipo], 'icon card__lead-icon')),
     h('div', { class: 'card__body' },
       h('p', { class: 'card__cat' }, icon(TYPE_ICON[plan.tipo], 'icon icon--sm'), t(`plan.kind.${plan.tipo}`)),
       h('h3', { class: 'card__title' },
-        h('a', { class: 'card__link', href: `#/plan/${plan.id}`, 'data-plan': plan.id }, pick(plan.titulo))),
+        h('a', { class: 'card__link', href: `#/plan/${plan.id}`, 'data-plan': plan.id, lang: langIfOther(title?.lang) }, title?.text ?? '')),
       h('p', { class: 'card__summary' }, summary(plan)),
-      h('p', { class: 'card__place' }, icon('i-pin', 'icon icon--sm'), h('span', {}, t('plan.startAt', { lugar: pick(plan.salida.nombre) }))),
+      h('p', { class: 'card__place' }, icon('i-pin', 'icon icon--sm'),
+        h('span', {}, lineWithData('plan.startAt', 'lugar', plan.salida.nombre))),
       near != null ? h('p', { class: 'card__place' }, icon('i-locate', 'icon icon--sm'),
         h('span', {}, withDistance('plan.near', near))) : null,
     ),
@@ -217,13 +233,16 @@ function link(href, text, rel = 'noopener noreferrer') {
 // ampliada, también Wikidata.
 function attribution(plan, ficha) {
   const wikidata = ficha?.wikidata_url ? [' · ', link(ficha.wikidata_url, t('plan.wikidata'))] : null;
+  const hint = translateHintText(ficha?.texto || plan.descripcion || plan.nota || plan.titulo);
+  const translate = hint ? [' · ', h('span', { class: 'detail__translate-hint' }, hint)] : null;
   if (!plan.fuente_url) {
     const osm = plan.osm ? `https://www.openstreetmap.org/${plan.osm}`
       : plan.direccion_origen?.startsWith('osm') ? OSM_LICENSE_URL : null;
     return h('p', { class: 'detail__source' },
       `${t('footer.data')} ${t('plan.selection')}`,
       osm ? [' · ', link(osm, t('plan.osm')), ' (', link(OSM_LICENSE_URL, 'ODbL', 'license noopener noreferrer'), ')'] : null,
-      wikidata);
+      wikidata,
+      translate);
   }
   return h('p', { class: 'detail__source' },
     `${t('footer.data')} `,
@@ -231,7 +250,8 @@ function attribution(plan, ficha) {
     ' (', link(LICENSE_URL, plan.licencia, 'license noopener noreferrer'), ')',
     ' · ',
     link(plan.fuente_url, t('plan.dataSheet')),
-    wikidata);
+    wikidata,
+    translate);
 }
 
 function actions(plan, ficha = null) {
@@ -251,7 +271,7 @@ function actions(plan, ficha = null) {
 
 async function routeMap(container, plan, plans) {
   try {
-    const { renderRouteMap, renderPlaceMap } = await import('./map.js?v=37');
+    const { renderRouteMap, renderPlaceMap } = await import('./map.js?v=38');
     if (isPlace(plan)) await renderPlaceMap(container, plan);
     else await renderRouteMap(container, plan, stagesOf(plan, plans));
   } catch (error) {
@@ -268,19 +288,24 @@ function closeButton() {
 // trae, el año y quién lo proyectó.
 function placeFacts(plan, pos, ficha) {
   const distance = pos ? distanceMeters(pos, plan.coords) : null;
-  const authors = (ficha?.arquitectos || []).map((a) => pick(a)).filter(Boolean);
+  const authors = (ficha?.arquitectos || []).map((a) => pickLang(a)).filter(Boolean);
+  const authorLangs = new Set(authors.map((a) => a.lang));
+  const authorLang = authorLangs.size === 1 ? [...authorLangs][0] : null;
+  const authorsText = authors.length
+    ? new Intl.ListFormat(getLang(), { type: 'conjunction' }).format(authors.map((a) => a.text))
+    : null;
   const hours = openingHours(plan.horario);
   const list = (items) => items.join(' · ');
   const cuisine = (plan.cocina || []).map((c) => t(`plan.cuisine.${c}`));
   const services = [plan.terraza ? t('plan.terrace') : null, plan.accesible ? t(`plan.accessible.${plan.accesible}`) : null].filter(Boolean);
   return h('dl', { class: 'detail__facts' },
-    row(t('detail.where'), h('span', {}, plan.direccion), distance != null ? h('span', {}, distanceTag(distance)) : null),
+    row(t('detail.where'), h('span', { lang: langIfOther('es') }, plan.direccion), distance != null ? h('span', {}, distanceTag(distance)) : null),
     hours ? row(t('plan.hours'), hours) : null,
     plan.telefono ? row(t('plan.phone'), h('a', { href: `tel:${plan.telefono.replaceAll(' ', '')}` }, plan.telefono)) : null,
     cuisine.length ? row(t('plan.cuisine'), list(cuisine)) : null,
     services.length ? row(t('plan.services'), list(services)) : null,
     ficha?.anio ? row(t('plan.year'), String(ficha.anio)) : null,
-    authors.length ? row(t('plan.by'), new Intl.ListFormat(getLang(), { type: 'conjunction' }).format(authors)) : null);
+    authors.length ? row(t('plan.by'), h('span', { lang: langIfOther(authorLang) }, authorsText)) : null);
 }
 
 // Horario de OSM en formato simple («Mo-Fr 09:00-14:00,17:00-20:00; Su off»; el importador ya
@@ -306,16 +331,14 @@ function openingHours(value) {
   return lines.length ? lines : null;
 }
 
-// «Por qué ir»: la nota de Agenda Botxera, en texto plano (textContent). En euskera, si no hay
-// traducción, la de castellano con su `lang`.
+// «Por qué ir»: la nota de Agenda Botxera, en texto plano (textContent). Si falta en el idioma
+// activo, se usa el de reserva con su `lang`.
 function whyGo(plan) {
-  const nota = plan.nota;
-  if (!nota?.es) return null;
-  const lang = getLang();
-  const textLang = nota[lang] ? lang : 'es';
+  const nota = pickLang(plan.nota);
+  if (!nota?.text) return null;
   return h('section', { class: 'detail__section' },
     h('h3', { class: 'detail__heading' }, t('plan.why')),
-    h('p', { class: 'detail__description prose', lang: textLang === lang ? null : textLang }, nota[textLang]));
+    h('p', { class: 'detail__description prose', lang: langIfOther(nota.lang) }, nota.text));
 }
 
 // Foto de Commons copiada en la web: decorativa (alt vacío, como en los eventos), con su autor,
@@ -350,17 +373,15 @@ function ownPhotos(photos) {
       `${t('plan.photo')}: ${first.autor} · `, link(first.licencia_url, first.licencia, 'license noopener noreferrer')));
 }
 
-// Texto de Wikipedia en el idioma de la web o, si no hay, en el otro (con su `lang`).
+// Texto de Wikipedia en el idioma de la web o, si no hay, en la lengua de reserva (con su `lang`).
 function wikiText(texto) {
   if (!texto) return null;
-  const lang = getLang();
-  const other = lang === 'es' ? 'eu' : 'es';
-  const textLang = texto[lang] ? lang : texto[other] ? other : null;
-  if (!textLang) return null;
-  const text = texto[textLang];
+  const picked = pickLang(texto);
+  if (!picked?.text) return null;
+  const text = picked.text;
   return h('section', { class: 'detail__section' },
     h('h3', { class: 'detail__heading' }, t('detail.description')),
-    h('div', { class: 'detail__description prose', lang: textLang === lang ? null : textLang }, paragraphs(text.extracto)),
+    h('div', { class: 'detail__description prose', lang: langIfOther(picked.lang) }, paragraphs(text.extracto)),
     h('p', { class: 'detail__source' },
       `${t('plan.text')}: ${t('plan.wikipedia')} (`, link(TEXT_LICENSE_URL, 'CC BY-SA 4.0', 'license noopener noreferrer'), ')',
       text.recortado ? ` · ${t('plan.fragment')}` : '',
@@ -399,7 +420,7 @@ export function fillPlanDetail(container, plan, ficha, pos = null) {
 const fichas = new Map();
 export async function loadPlanFicha(plan) {
   if (fichas.has(plan.id)) return fichas.get(plan.id);
-  const res = await fetch(`planes/fichas/${encodeURIComponent(plan.id)}.json?v=37`);
+  const res = await fetch(`planes/fichas/${encodeURIComponent(plan.id)}.json?v=38`);
   if (!res.ok) throw new Error(`Ficha ${plan.id}: ${res.status}`);
   const ficha = await res.json();
   fichas.set(plan.id, ficha);
@@ -425,28 +446,31 @@ export function renderPlanDetail(container, plan, plans, pos = null, ficha = und
   container.dataset.cat = plan.tipo;
   const place = isPlace(plan);
   const mapBox = h('div', { class: `detail__map${place ? '' : ' detail__map--route'}`, 'aria-hidden': 'true' });
-  const description = pick(plan.descripcion);
+  const description = pickLang(plan.descripcion);
+  const title = pickLang(plan.titulo);
+  const start = plan.salida ? pickLang(plan.salida.nombre) : null;
+  const end = plan.llegada ? pickLang(plan.llegada.nombre) : null;
   container.append(
     h('header', { class: 'detail__header' },
       h('p', { class: 'detail__cat' }, icon(TYPE_ICON[plan.tipo], 'icon icon--sm'),
         t(place ? `plan.cat.${plan.categoria}` : `plan.kind.${plan.tipo}`)),
       closeButton()),
     h('div', { class: 'detail__content' },
-      h('h2', { class: 'detail__title', id: 'detail-title', tabindex: '-1' }, pick(plan.titulo)),
+      h('h2', { class: 'detail__title', id: 'detail-title', tabindex: '-1', lang: langIfOther(title?.lang) }, title?.text ?? ''),
       place ? placeFacts(plan, pos, null) : h('dl', { class: 'detail__facts' },
         row(t('plan.distance'), plan.circular ? `${km(plan)} · ${t('plan.circular')}` : km(plan)),
         plan.desnivel_m != null ? row(t('plan.climbLabel'), `${number(plan.desnivel_m)} m`) : null,
         plan.altitud_min_m != null && plan.altitud_max_m != null
           ? row(t('plan.altitude'), t('plan.altitudeRange', { min: number(plan.altitud_min_m), max: number(plan.altitud_max_m) }))
           : null,
-        row(t('plan.start'), h('span', { class: 'detail__strong' }, pick(plan.salida.nombre))),
-        plan.llegada ? row(t('plan.end'), pick(plan.llegada.nombre)) : null),
+        row(t('plan.start'), h('span', { class: 'detail__strong', lang: langIfOther(start?.lang) }, start?.text ?? '')),
+        end ? row(t('plan.end'), h('span', { lang: langIfOther(end.lang) }, end.text)) : null),
       mapBox,
       place ? h('div', { class: 'detail__more' }) : [
         actions(plan),
-        description ? h('section', { class: 'detail__section' },
+        description?.text ? h('section', { class: 'detail__section' },
           h('h3', { class: 'detail__heading' }, t('detail.description')),
-          h('div', { class: 'detail__description prose' }, paragraphs(description))) : null,
+          h('div', { class: 'detail__description prose', lang: langIfOther(description.lang) }, paragraphs(description.text))) : null,
         attribution(plan),
       ],
     ),

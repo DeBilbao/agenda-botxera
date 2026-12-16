@@ -64,11 +64,13 @@ class InterfazTest(unittest.TestCase):
         # Claves que syncModeButton() compone en app.js.
         used.update(f"view.{d}{p}" for d in ("toMap", "toList") for p in ("", "Plans"))
         used.update(("view.list", "view.map"))
-        for lang in ("es", "eu"):
+        i18n_js = read("js/i18n.js")
+        match = re.search(r"export const LANGS = \[([^\]]*)\]", i18n_js)
+        self.assertIsNotNone(match, "No se encuentra export const LANGS en js/i18n.js")
+        for lang in re.findall(r"'([a-z]+)'", match.group(1)):
             missing = sorted(key for key in used if key not in strings(lang))
             self.assertEqual(missing, [], lang)
-        self.assertNotIn("view.label", strings("es"))
-        self.assertNotIn("view.label", strings("eu"))
+            self.assertNotIn("view.label", strings(lang))
 
     def test_new_basque_texts_to_review(self) -> None:
         eu = strings("eu")

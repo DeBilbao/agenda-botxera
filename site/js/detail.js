@@ -3,15 +3,15 @@
 // lugar, mapa); cuando llega la ficha (data/eventos/<id>.json), se rellena la zona
 // .detail__more con las acciones, la descripción y los enlaces.
 
-import { h, icon, clear } from './dom.js?v=37';
-import { t, pick, getLang } from './i18n.js?v=37';
-import { formatLong, formatShort, formatShortYear, isLongRunning, capitalize } from './dates.js?v=37';
-import { badges, distanceTag } from './render.js?v=37';
+import { h, icon, clear } from './dom.js?v=38';
+import { t, pick, pickLang, getLang, langIfOther, contentLangs } from './i18n.js?v=38';
+import { formatLong, formatShort, formatShortYear, isLongRunning, capitalize } from './dates.js?v=38';
+import { badges, distanceTag } from './render.js?v=38';
 
 // El minimapa se carga aparte para no traer Leaflet si no hace falta.
 async function miniMap(container, event) {
   try {
-    const { renderMiniMap } = await import('./map.js?v=37');
+    const { renderMiniMap } = await import('./map.js?v=38');
     await renderMiniMap(container, event);
   } catch (error) {
     console.warn(error);
@@ -19,9 +19,9 @@ async function miniMap(container, event) {
   }
 }
 
-export function externalLink(href, label, iconName, className = 'button button--ghost') {
+export function externalLink(href, label, iconName, className = 'button button--ghost', lang = null) {
   return h('a', { class: className, href, target: '_blank', rel: 'noopener noreferrer' },
-    icon(iconName, 'icon icon--sm'), h('span', {}, label), h('span', { class: 'sr-only' }, ` ${t('detail.opensNew')}`));
+    icon(iconName, 'icon icon--sm'), h('span', { lang: langIfOther(lang) }, label), h('span', { class: 'sr-only' }, ` ${t('detail.opensNew')}`));
 }
 
 function formatPhone(tel) {
@@ -44,14 +44,15 @@ function row(label, ...content) {
 }
 
 function place(event, distance) {
-  const lugar = pick(event.lugar);
-  const direccion = pick(event.direccion);
+  const lugar = pickLang(event.lugar);
+  const direccion = pickLang(event.direccion);
+  const distrito = event.distrito ? { text: event.distrito, lang: 'es' } : null;
   if (event.varios_lugares && !lugar && !direccion) return h('span', {}, t('place.various'));
-  if (!lugar && !direccion && !event.distrito) return h('span', { class: 'muted' }, t('detail.noPlace'));
+  if (!lugar && !direccion && !distrito) return h('span', { class: 'muted' }, t('detail.noPlace'));
   return [
-    lugar ? h('span', { class: 'detail__strong' }, lugar) : null,
-    direccion && direccion !== lugar ? h('span', {}, direccion) : null,
-    event.distrito ? h('span', { class: 'muted' }, event.distrito) : null,
+    lugar ? h('span', { class: 'detail__strong', lang: langIfOther(lugar.lang) }, lugar.text) : null,
+    direccion && direccion.text !== lugar?.text ? h('span', { lang: langIfOther(direccion.lang) }, direccion.text) : null,
+    distrito ? h('span', { class: 'muted', lang: langIfOther(distrito.lang) }, distrito.text) : null,
     distance != null ? h('span', {}, distanceTag(distance)) : null,
   ];
 }
@@ -110,13 +111,29 @@ function actions(event) {
 }
 
 function links(event) {
-  const lang = getLang();
-  const list = event.enlaces?.[lang]?.length ? event.enlaces[lang] : event.enlaces?.[lang === 'es' ? 'eu' : 'es'] || [];
-  if (!list.length) return null;
+  const entry = contentLangs()
+    .map((lang) => ({ lang, list: event.enlaces?.[lang] || [] }))
+    .find((item) => item.list.length);
+  if (!entry) return null;
   return h('section', { class: 'detail__section' },
     h('h3', { class: 'detail__heading' }, t('detail.links')),
-    h('ul', { class: 'detail__links', role: 'list' }, list.map((l) =>
-      h('li', {}, externalLink(l.url, l.texto || l.url, 'i-external', 'detail__link')))));
+    h('ul', { class: 'detail__links', role: 'list' }, entry.list.map((l) =>
+      h('li', {}, externalLink(l.url, l.texto || l.url, 'i-external', 'detail__link', entry.lang)))));
+}
+
+// Aviso de traducir: solo en la ficha, en inglés o francés y si el texto principal está en otro
+// idioma. Una línea corta, sin icono ni recuadro, con el estilo de la línea de la fuente.
+export function translateHintText(field) {
+  const ui = getLang();
+  if (ui === 'es' || ui === 'eu') return null;
+  const picked = pickLang(field);
+  if (!picked?.lang || picked.lang === ui) return null;
+  return t('content.translateHint');
+}
+
+export function translateHint(field) {
+  const text = translateHintText(field);
+  return text ? h('p', { class: 'detail__source detail__translate-hint' }, text) : null;
 }
 
 // Imagen de KulturKlik (SPECS §5.5): solo de opendata.euskadi.eus, con carga diferida.
@@ -149,9 +166,9 @@ export function fillDetail(container, event, details) {
   const focused = more.contains(document.activeElement) ? document.activeElement.dataset.action : null;
   clear(more);
   more.removeAttribute('aria-busy');
-  const organiza = pick(event.organiza);
+  const organiza = pickLang(event.organiza);
   const organizer = organiza
-    ? h('section', { class: 'detail__section' }, h('h3', { class: 'detail__heading' }, t('detail.organizer')), h('p', {}, organiza))
+    ? h('section', { class: 'detail__section' }, h('h3', { class: 'detail__heading' }, t('detail.organizer')), h('p', { lang: langIfOther(organiza.lang) }, organiza.text))
     : null;
 
   if (details === undefined) {
@@ -165,10 +182,10 @@ export function fillDetail(container, event, details) {
       organizer].filter(Boolean));
   } else {
     const full = { ...event, ...details };
-    const description = pick(full.descripcion_html);
-    const descriptionEl = description ? h('div', { class: 'detail__description prose' }) : null;
+    const description = pickLang(full.descripcion_html);
+    const descriptionEl = description?.text ? h('div', { class: 'detail__description prose', lang: langIfOther(description.lang) }) : null;
     // Única inserción de HTML: descripcion_html llega saneado del pipeline (SPECS §6).
-    if (descriptionEl) descriptionEl.innerHTML = description;
+    if (descriptionEl) descriptionEl.innerHTML = description.text;
     // append() escribiría «null» como texto: se quitan las partes que no hay.
     more.append(...[
       actions(full),
@@ -176,6 +193,7 @@ export function fillDetail(container, event, details) {
       descriptionEl ? h('section', { class: 'detail__section' }, h('h3', { class: 'detail__heading' }, t('detail.description')), descriptionEl) : null,
       organizer,
       links(full),
+      translateHint(full.descripcion_html || full.titulo),
     ].filter(Boolean));
   }
   if (focused) more.querySelector(`[data-action="${focused}"]`)?.focus();
@@ -195,19 +213,23 @@ export function renderDetail(container, event, details, distance = null) {
 
   container.dataset.cat = event.categoria;
   const mapBox = event.coords ? h('div', { class: 'detail__map', 'aria-hidden': 'true' }) : null;
+  const title = pickLang(event.titulo);
+  const price = pickLang(event.precio);
 
   container.append(
     h('header', { class: 'detail__header' },
       h('p', { class: 'detail__cat' }, icon(`cat-${event.categoria}`, 'icon icon--sm'), t(`cat.${event.categoria}`)),
       close),
     h('div', { class: 'detail__content' },
-      h('h2', { class: 'detail__title', id: 'detail-title', tabindex: '-1' }, pick(event.titulo)),
+      h('h2', { class: 'detail__title', id: 'detail-title', tabindex: '-1', lang: langIfOther(title?.lang) }, title?.text ?? ''),
       statusNotice(event),
       badges(event, null, { withPrice: false }),
       h('dl', { class: 'detail__facts' },
         row(t('detail.when'), dates(event)),
-        row(t('detail.schedule'), event.hora_texto || h('span', { class: 'muted' }, t('time.variable'))),
-        pick(event.precio) ? row(t('detail.price'), pick(event.precio)) : null,
+        row(t('detail.schedule'), event.hora_texto
+          ? h('span', { lang: langIfOther('es') }, event.hora_texto)
+          : h('span', { class: 'muted' }, t('time.variable'))),
+        price ? row(t('detail.price'), h('span', { lang: langIfOther(price.lang) }, price.text)) : null,
         row(t('detail.where'), place(event, distance))),
       mapBox,
       h('div', { class: 'detail__more' }),

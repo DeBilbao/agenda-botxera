@@ -23,6 +23,17 @@ export function append(el, children) {
   return el;
 }
 
+// Une partes (nodos o texto) con un separador, saltándose las vacías.
+export function joinParts(parts, separator = ' · ') {
+  const out = [];
+  for (const part of parts.flat(Infinity)) {
+    if (part === null || part === undefined || part === false || part === '') continue;
+    if (out.length) out.push(separator);
+    out.push(part);
+  }
+  return out;
+}
+
 export function icon(name, className = 'icon') {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('class', className);
