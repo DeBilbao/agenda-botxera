@@ -347,7 +347,8 @@ def main(argv: list[str] | None = None, *, env: dict | None = None, log: Log | N
         if args.respuestas:
             fetch = euskalmet.directory_fetcher(args.respuestas)
         else:
-            fetch = euskalmet.http_fetcher(token_from_env(env, now))
+            # El token, siempre con la hora real (--ahora solo cambia qué se pide).
+            fetch = euskalmet.http_fetcher(token_from_env(env, datetime.now(MADRID)))
         client = Client(fetch, save_to=args.guardar_respuestas)
         raw = download(client, now, log)
         data = build(raw, now, log)
