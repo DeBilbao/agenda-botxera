@@ -147,6 +147,19 @@ class FetchTest(unittest.TestCase):
             client.get("/c")
         self.assertEqual(calls, ["/a", "/falla", "/b"])
 
+    def test_nothing_more_after_a_network_failure(self):
+        calls = []
+
+        def fetch(path):
+            calls.append(path)
+            raise euskalmet.Unreachable("sin respuesta")
+
+        client = Client(fetch)
+        for path in ("/a", "/b"):
+            with self.assertRaises(euskalmet.Unreachable):
+                client.get(path)
+        self.assertEqual(calls, ["/a"])
+
     def test_latin1_json(self):
         self.assertEqual(euskalmet.decode('{"t": "Nuboso con lluvia débil"}'.encode("latin-1")),
                          {"t": "Nuboso con lluvia débil"})

@@ -206,6 +206,10 @@ class NotFound(EuskalmetError):
     """404: la previsión o la lectura aún no existe."""
 
 
+class Unreachable(EuskalmetError):
+    """Sin conexión o sin respuesta a tiempo: no se insiste en esta ejecución."""
+
+
 Fetcher = Callable[[str], bytes]
 
 
@@ -226,7 +230,7 @@ def http_fetcher(token: str, *, opener: Callable = urllib.request.urlopen) -> Fe
                 raise NotFound(f"404 en {path}") from None
             raise EuskalmetError(f"HTTP {exc.code}{code} en {path}") from None
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            raise EuskalmetError(f"sin respuesta de Euskalmet en {path}: {type(exc).__name__}") from None
+            raise Unreachable(f"sin respuesta de Euskalmet en {path}: {type(exc).__name__}") from None
     return fetch
 
 
@@ -249,7 +253,11 @@ def directory_fetcher(directory: Path) -> Fetcher:
 
 
 class Client:
-    """Hace como mucho MAX_REQUESTS peticiones, cada ruta una sola vez (AGENTS, regla 7)."""
+    """Hace como mucho MAX_REQUESTS peticiones, cada ruta una sola vez (AGENTS, regla 7).
+
+    Tras un fallo de red no pide nada más: desde Actions, api.euskadi.eus a veces no
+    acepta la conexión (16-12-2026: 134 s sin respuesta y, al repetir, bien).
+    """
 
     def __init__(self, fetch: Fetcher, *, save_to: Path | None = None, limit: int = MAX_REQUESTS):
         self._fetch = fetch
@@ -257,6 +265,7 @@ class Client:
         self._limit = limit
         self._seen: dict[str, object] = {}
         self.requests = 0
+        self._down: Unreachable | None = None
 
     def get(self, path: str):
         if path in self._seen:
@@ -264,6 +273,8 @@ class Client:
             if isinstance(cached, EuskalmetError):
                 raise cached
             return cached
+        if self._down is not None:
+            raise Unreachable(f"no se pide {path}: Euskalmet no respondía")
         if self.requests >= self._limit:
             raise EuskalmetError(f"tope de {self._limit} peticiones por ejecución")
         self.requests += 1
@@ -271,6 +282,8 @@ class Client:
             raw = self._fetch(path)
         except EuskalmetError as exc:
             self._seen[path] = exc
+            if isinstance(exc, Unreachable):
+                self._down = exc
             raise
         if self._save_to is not None:
             self._save_to.mkdir(parents=True, exist_ok=True)

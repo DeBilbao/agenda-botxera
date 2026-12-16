@@ -119,6 +119,12 @@ def explore(client: Client, log: Log) -> None:
         _optional(client, path, log)
 
 
+def explore_days(client: Client, issued: date, log: Log) -> None:
+    """Para ver hasta qué día publica Euskalmet la previsión diaria (con su texto)."""
+    for ahead in (1, 2, 3):
+        _optional(client, euskalmet.daily_path(issued, issued + timedelta(days=ahead)), log)
+
+
 def _find_named(data, needle: str):
     if isinstance(data, dict):
         name = next((v for v in data.values() if isinstance(v, str) and needle in v.lower()), None)
@@ -210,11 +216,12 @@ def main(argv: list[str] | None = None, *, env: dict | None = None, log: Log | N
             fetch = euskalmet.http_fetcher(token_from_env(env, now))
         exploring = bool(args.guardar_respuestas) and STATION is None
         client = Client(fetch, save_to=args.guardar_respuestas,
-                        limit=euskalmet.MAX_REQUESTS + (3 if exploring else 0))
+                        limit=euskalmet.MAX_REQUESTS + (6 if exploring else 0))
         if exploring:
             explore(client, log)
         raw = download(client, now, log)
         if exploring:
+            explore_days(client, raw["emitido_dia"], log)
             log.info(f"Respuestas guardadas en {args.guardar_respuestas} ({client.requests} peticiones)")
             return 0
         data = build(raw, now, log)
