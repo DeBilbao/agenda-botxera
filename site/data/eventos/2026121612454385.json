@@ -1,0 +1,35 @@
+{
+ "id": "2026121612454385",
+ "descripcion_html": {
+  "es": "<p><strong>Sesión Especial</strong></p><p>En el marco de la XI edición de Zinetxiki Zinemaldia, el Museo Bellas Artes acogerá el 23 de diciembre de 2026 a las 17:00h una Sesión Especial Zinekin de Cine de todos los tiempos.</p><p>La programación ofrecerá una selección de cortometrajes de animación dirigidos al público infantil y juvenil, que incluye títulos como: Oswald, el conejo afortunado: El salto oceánico, Árboles y flores, Balablock, El caso del asesinato de cuco, Hunky y Spunky y Tom &amp; Jerry: El gato se gana el zapatazo.</p>",
+  "eu": "<p><strong>Saio berezia</strong></p><p>Zinetxiki Zinemaldiaren XI. edizioaren esparruan, Arte Ederren Museoak Zinekin Zinema Emanaldi Berezia hartuko du 2026ko abenduaren 23an, 17:00etan Denborak.</p><p>Programazioak haur eta gazteei zuzendutako animaziozko film labur sorta bat eskainiko du, besteak beste: Oswald, el conejo afortunado: El salto oceaniko, Árboles y flores, Balablock, El caso del asesinato de cuco, Hunky y Spunky eta Tom &amp; Jerry: El gato se gana el zapatazo.</p>"
+ },
+ "enlaces": {
+  "es": [
+   {
+    "url": "http://www.museobilbao.com/",
+    "texto": "Museo de Bellas Artes de Bilbao"
+   }
+  ],
+  "eu": [
+   {
+    "url": "http://www.museobilbao.com/eu/",
+    "texto": "Bilboko Arte Eder Museoa"
+   }
+  ]
+ },
+ "telefonos": [],
+ "programa_url": null,
+ "ficha_url": null,
+ "web_url": {
+  "es": "https://www.zinetxiki.net/23-dic-bellas-artes-1700-eus?lang=eu",
+  "eu": "https://www.zinetxiki.net/23-dic-bellas-artes-1700-eus?lang=eu"
+ },
+ "entradas_url": {
+  "es": "https://www.zinetxiki.net/23-dic-bellas-artes-1700-eus?lang=eu",
+  "eu": "https://www.zinetxiki.net/23-dic-bellas-artes-1700-eus?lang=eu"
+ },
+ "imagenes": [
+  "https://opendata.euskadi.eus/contenidos/evento/2026121612454385/es_def/images/20261216124543852122y23DICIEMBRE17974215439664033990.jpg"
+ ]
+}

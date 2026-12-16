@@ -1,6 +1,6 @@
 {
  "version": 2,
- "generado": "2026-12-16T07:31:18+01:00",
+ "generado": "2026-12-16T13:31:14+01:00",
  "fecha_feed": "2026-12-16",
  "fecha_ayuntamiento": "2026-12-16",
  "fuente": {
@@ -882,6 +882,43 @@
    }
   },
   {
+   "id": "2026121613030372",
+   "id_eu": null,
+   "categoria": "cine",
+   "titulo": {
+    "es": "Zinetxiki 2026: Sesión Oficial",
+    "eu": "Zinetxiki 2026: Saio Ofiziala"
+   },
+   "lugar": {
+    "es": "Museo de Bellas Artes de Bilbao",
+    "eu": "Bilboko Arte Eder Museoa"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.26546,
+    -2.9381
+   ],
+   "inicio": "2026-12-26",
+   "fin": "2026-12-26",
+   "permanente": false,
+   "hora_texto": "12:00",
+   "hora_inicio": "12:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "3,5€ general / 2€ amigos",
+    "eu": "3,5 €orokorra/2 €lagunak"
+   }
+  },
+  {
    "id": "2026072114335059",
    "id_eu": null,
    "categoria": "teatro-danza",
@@ -953,6 +990,43 @@
    "precio": {
     "es": "18/ 24 €",
     "eu": "18/ 24 €"
+   }
+  },
+  {
+   "id": "2026121611514593",
+   "id_eu": null,
+   "categoria": "cine",
+   "titulo": {
+    "es": "Zinetxiki 2026: Sesión Especial",
+    "eu": "Zinetxiki 2026: Saio Berezia"
+   },
+   "lugar": {
+    "es": "Itsasmuseum Bilbao - Museo Marítimo Vasco",
+    "eu": "Itsasmuseum Bilbao - Euskal Itsas Museoa"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.2664,
+    -2.9462
+   ],
+   "inicio": "2026-12-20",
+   "fin": "2026-12-20",
+   "permanente": false,
+   "hora_texto": "12:30",
+   "hora_inicio": "12:30",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "5€",
+    "eu": "5€"
    }
   },
   {
@@ -1363,6 +1437,117 @@
    }
   },
   {
+   "id": "2026121612454385",
+   "id_eu": null,
+   "categoria": "cine",
+   "titulo": {
+    "es": "Zinetxiki 2026: Sesión Especial",
+    "eu": "Zinetxiki 2026: Saio Berezia"
+   },
+   "lugar": {
+    "es": "Museo de Bellas Artes de Bilbao",
+    "eu": "Bilboko Arte Eder Museoa"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.26546,
+    -2.9381
+   ],
+   "inicio": "2026-12-23",
+   "fin": "2026-12-23",
+   "permanente": false,
+   "hora_texto": "17:00",
+   "hora_inicio": "17:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "3,5€ general / 2€ amigos",
+    "eu": "3,5 €orokorra/2 €lagunak"
+   }
+  },
+  {
+   "id": "2026121612193452",
+   "id_eu": null,
+   "categoria": "cine",
+   "titulo": {
+    "es": "Zinetxiki 2026: Sesión Oficial",
+    "eu": "Zinetxiki 2026: Saio Ofiziala"
+   },
+   "lugar": {
+    "es": "Museo de Bellas Artes de Bilbao",
+    "eu": "Bilboko Arte Eder Museoa"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.26546,
+    -2.9381
+   ],
+   "inicio": "2026-12-21",
+   "fin": "2026-12-21",
+   "permanente": false,
+   "hora_texto": "17:00",
+   "hora_inicio": "17:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "3,5€ general / 2€ amigos",
+    "eu": "3,5 €orokorra/2 €lagunak"
+   }
+  },
+  {
+   "id": "2026121612382177",
+   "id_eu": null,
+   "categoria": "cine",
+   "titulo": {
+    "es": "Zinetxiki 2026: Sesión Oficial",
+    "eu": "Zinetxiki 2026: Saio Ofiziala"
+   },
+   "lugar": {
+    "es": "Museo de Bellas Artes de Bilbao",
+    "eu": "Bilboko Arte Eder Museoa"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.26546,
+    -2.9381
+   ],
+   "inicio": "2026-12-22",
+   "fin": "2026-12-22",
+   "permanente": false,
+   "hora_texto": "17:00",
+   "hora_inicio": "17:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "3,4€ general / 2€ amigos",
+    "eu": "3,5 €orokorra/2 €lagunak"
+   }
+  },
+  {
    "id": "2026110214305394",
    "id_eu": null,
    "categoria": "fiestas",
@@ -1564,6 +1749,43 @@
    "precio": {
     "es": "3€ amigos / 5€ público general",
     "eu": "3€ amigos / 5€ público general"
+   }
+  },
+  {
+   "id": "2026121611240781",
+   "id_eu": null,
+   "categoria": "cine",
+   "titulo": {
+    "es": "Zinetxiki 2026: Sesión Especial",
+    "eu": "Zinetxiki 2026: Saio Berezia"
+   },
+   "lugar": {
+    "es": "Itsasmuseum Bilbao - Museo Marítimo Vasco",
+    "eu": "Itsasmuseum Bilbao - Euskal Itsas Museoa"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.2664,
+    -2.9462
+   ],
+   "inicio": "2026-12-19",
+   "fin": "2026-12-19",
+   "permanente": false,
+   "hora_texto": "17:30",
+   "hora_inicio": "17:30",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "5€",
+    "eu": "5€"
    }
   },
   {
@@ -6709,6 +6931,46 @@
    }
   },
   {
+   "id": "2026121613150642",
+   "id_eu": null,
+   "categoria": "teatro-danza",
+   "titulo": {
+    "es": "Club Flamenco hACERIA",
+    "eu": "Club Flamenco hACERIA"
+   },
+   "lugar": {
+    "es": "ZAWP (Zorrotzaurre Art Work in Progress) / La Nave Va + La Terminal",
+    "eu": "ZAWP (Zorrotzaurre Art Work in Progress) / La Nave Va + La Terminal"
+   },
+   "direccion": null,
+   "distrito": "Deusto",
+   "coords": [
+    43.26779,
+    -2.96058
+   ],
+   "inicio": "2026-12-19",
+   "fin": "2026-12-19",
+   "permanente": false,
+   "hora_texto": "22:00",
+   "hora_inicio": "22:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": null,
+   "organiza": {
+    "es": "Paca Rodríguez",
+    "eu": "Paca Rodríguez"
+   },
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": "agotado",
+   "precio": {
+    "es": "20 / 23 €",
+    "eu": "20 / 23 €"
+   }
+  },
+  {
    "id": "2026093009473888",
    "id_eu": null,
    "categoria": "musica",
@@ -8635,17 +8897,14 @@
     "es": "Museo Vasco Bilbao",
     "eu": "Euskal Museoa"
    },
-   "direccion": {
-    "es": "Plaza Unamuno Miguel 4 48006 Bilbao",
-    "eu": "Plaza Unamuno Miguel 4 48006 Bilbao"
-   },
+   "direccion": null,
    "distrito": "Ibaiondo",
    "coords": [
     43.25803,
     -2.92185
    ],
    "inicio": "2026-07-08",
-   "fin": "2026-12-28",
+   "fin": "2027-01-31",
    "permanente": true,
    "hora_texto": "Lunes, miércoles, jueves, viernes y sábados 10:00-19:00. Domingos 10:00-14:00. Martes cerrado",
    "hora_inicio": "10:00",
@@ -9826,6 +10085,43 @@
    "coords": null,
    "inicio": "2026-07-09",
    "fin": "2206-10-12",
+   "permanente": true,
+   "hora_texto": null,
+   "hora_inicio": null,
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": true,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "Gratis",
+    "eu": "Doan"
+   }
+  },
+  {
+   "id": "2026121612310580",
+   "id_eu": null,
+   "categoria": "exposiciones",
+   "titulo": {
+    "es": "\"Lyceum Club Femenino\", exposición centenario",
+    "eu": "\"Lyceum Club Femenino Elkartea\", mendeurrenaren erakusketa"
+   },
+   "lugar": {
+    "es": "Archivo Histórico de Euskadi",
+    "eu": "Euskadiko Artxibo Historikoa"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.26426,
+    -2.94297
+   ],
+   "inicio": "2026-12-17",
+   "fin": "2027-02-12",
    "permanente": true,
    "hora_texto": null,
    "hora_inicio": null,

@@ -20,10 +20,7 @@
  },
  "telefonos": [],
  "programa_url": null,
- "ficha_url": {
-  "es": "https://www.bilbao.eus/cs/Satellite?c=BIO_Evento_FA&cid=1279249493112&language=es&pageid=1272990243152&pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento",
-  "eu": "https://www.bilbao.eus/cs/Satellite?c=BIO_Evento_FA&cid=1279249493505&language=eu&pageid=1272990243152&pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"
- },
+ "ficha_url": null,
  "web_url": {
   "es": "https://www.bizkaia.eus/eu/web/comunicacion/berriak/-/news/detailView/euskal-museoa-bilbaok-uhinak-aurkezten-du-ra-asensiren-erakusketa-berria-museoaren-bildumaren-irakurketa-garaikidea-sortzen-duena",
   "eu": "https://www.bizkaia.eus/eu/web/comunicacion/berriak/-/news/detailView/euskal-museoa-bilbaok-uhinak-aurkezten-du-ra-asensiren-erakusketa-berria-museoaren-bildumaren-irakurketa-garaikidea-sortzen-duena"
