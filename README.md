@@ -216,7 +216,7 @@ Trucos para probar la web:
 
 - El estado va en la URL: `?lang=eu&vista=finde&cat=musica&gratis=1&q=jazz#/evento/<id>`.
 - Para probar con las fixtures a una hora concreta: `?ahora=2026-12-10T19:45`.
-- El service worker cachea la app: si cambias JS, CSS o la lista de ficheros, sube `VERSION` en `site/sw.js` y todos los `?v=` (lo exige `pipeline/tests/test_versions.py`). Para ver cambios al momento, usa una ventana privada o «Update on reload» en las DevTools.
+- El service worker cachea la app: si cambias JS, CSS o la lista de ficheros, sube `VERSION` en `site/sw.js` y todos los `?v=` (con `python3 pipeline/tools/subir_version.py`; lo exige `pipeline/tests/test_versions.py`). Para ver cambios al momento, usa una ventana privada o «Update on reload» en las DevTools.
 
 ## Actualizar la agenda
 
@@ -380,7 +380,7 @@ Para cambios de código:
 - Las fechas se calculan siempre en Europe/Madrid.
 - Una rama por cambio (`fase-N-<tema>`, `fix/<tema>` o `docs/<tema>`), creada desde `main` actualizado, y un PR hacia `main`. **Todo PR necesita la aprobación de DeBilbao** (CODEOWNERS), que es quien fusiona. Commits en castellano y en imperativo, con tu identidad noreply de GitHub.
 - Los tests (`python3 -m unittest discover -s pipeline/tests`) tienen que pasar antes de cada commit; el workflow «Tests» los repite en cada PR.
-- Si tocas JS o CSS, sube `VERSION` y todos los `?v=`. Si otro PR abierto también los sube, el que se fusione en segundo lugar se pone al día con `main` (merge, no rebase) y sube a un número mayor que los dos. El detalle está en [`AGENTS.md`](AGENTS.md), «Colaboradores».
+- Si tocas JS o CSS, sube `VERSION` y todos los `?v=` (con `python3 pipeline/tools/subir_version.py`). Si otro PR abierto también los sube, el que se fusione en segundo lugar se pone al día con `main` (merge, no rebase) y sube a un número mayor que los dos. El detalle está en [`AGENTS.md`](AGENTS.md), «Colaboradores».
 - Los textos nuevos en euskera llevan `"_revisar": true` hasta que los revise un hablante.
 - Si tomas una decisión que no estaba en SPECS, anótala en el registro de decisiones (SPECS §12).
 

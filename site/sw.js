@@ -17,8 +17,8 @@
 // Sube VERSION al cambiar la lista SHELL o el formato de los datos, y al volver a importar
 // planes/planes.json (pipeline/tools/importar_anillo_verde.py), que va en la caché de la app.
 
-// Al subirla, cambia también el ?v= de todas las URL de JS, CSS y JSON de la app
-// (index.html, los import de js/, i18n.js, planes.js, map.js y SHELL): lo vigila test_versions.py.
+// Al subirla, usa pipeline/tools/subir_version.py: cambia VERSION y el ?v= de todas las URL de JS, CSS y JSON de la
+// app (index.html, los import de js/, i18n.js, planes.js, map.js y SHELL); lo vigila test_versions.py.
 const VERSION = 'v36'; // v36: del referente, solo el dominio. v35: lema «Qué hacer en Bilbao». v34: el tiempo (indicador en la cabecera y página «Tiempo», Euskalmet) y selector de idioma desplegable
 const SHELL_CACHE = `agenda-shell-${VERSION}`;
 const DATA_CACHE = 'agenda-data';
