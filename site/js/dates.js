@@ -1,7 +1,7 @@
 // Fechas en Europe/Madrid. Los nombres de días y meses salen de i18n/*.json
 // (no se confía en Intl para el euskera, SPECS §5.6).
 
-import { t, list, getLang } from './i18n.js?v=36';
+import { t, list, getLang } from './i18n.js?v=37';
 
 const TZ = 'Europe/Madrid';
 
@@ -69,6 +69,7 @@ function fields(iso) {
     mes: list('date.months')[month] ?? '',
     mesGen: list('date.monthsGen')[month] ?? '',
     mesCorto: list('date.monthsShort')[month] ?? '',
+    anio: date.getUTCFullYear(),
   };
 }
 
@@ -82,6 +83,11 @@ export function formatShort(iso) {
   return t('date.short', fields(iso));
 }
 
+// «10 dic 2026» / «2026ko abe. 10»
+export function formatShortYear(iso) {
+  return t('date.shortYear', fields(iso));
+}
+
 // Texto para «Hasta el …» / «… arte»
 export function formatUntil(iso) {
   return t('badge.until', { fecha: t('date.until', fields(iso)) });
@@ -93,4 +99,9 @@ export function capitalize(text) {
 
 export function daysBetween(fromIso, toIso) {
   return Math.round((toUTC(toIso) - toUTC(fromIso)) / 86400000);
+}
+
+// Más de un año (SPECS §8): la ficha no da fechas ni ofrece el calendario.
+export function isLongRunning(event) {
+  return daysBetween(event.inicio, event.fin) > 366;
 }
