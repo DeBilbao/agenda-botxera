@@ -1,8 +1,8 @@
 {
   "app.name": "Agenda Botxera",
-  "app.tagline": {"texto": "Zer egin gaur Bilbon", "_revisar": true},
-  "app.title": "Agenda Botxera — Zer egin gaur Bilbon",
-  "app.description": "Bilboko kultur agenda: zer egin gaur, bihar eta asteburuan. KulturKlik-en (Eusko Jaurlaritza) eta Bilboko Udalaren datu irekiak. Web ez-ofiziala.",
+  "app.tagline": {"texto": "Zer egin Bilbon", "_revisar": true},
+  "app.title": {"texto": "Agenda Botxera — Zer egin Bilbon", "_revisar": true},
+  "app.description": {"texto": "Zer egin Bilbon: gaurko, biharko eta asteburuko kultur agenda, eta edozein egunetarako planak. KulturKlik-en (Eusko Jaurlaritza) eta Bilboko Udalaren datu irekiak. Web ez-ofiziala.", "_revisar": true},
   "app.skip": "Joan ekitaldien zerrendara",
   "brand.home": {"texto": "Agenda Botxera, joan hasierara", "_revisar": true},
 
@@ -244,7 +244,7 @@
   "status.offline": {"texto": "Konexiorik gabe. Datuen data: {fecha}.", "_revisar": true},
   "status.cached": {"texto": "Ezin izan dira datuak eguneratu. Gordetako datuak erakusten dira (data: {fecha}).", "_revisar": true},
 
-  "footer.tagline": { "texto": "Zer egin gaur Bilbon", "_revisar": true },
+  "footer.tagline": { "texto": "Zer egin Bilbon", "_revisar": true },
   "footer.data": "Datuak:",
   "footer.source": "Bilboko Udala — Open Data",
   "footer.license": "CC BY 3.0 ES",

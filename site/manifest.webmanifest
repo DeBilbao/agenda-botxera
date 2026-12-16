@@ -1,7 +1,7 @@
 {
   "name": "Agenda Botxera",
   "short_name": "Botxera",
-  "description": "Agenda cultural de Bilbao: qué hacer hoy, mañana y el fin de semana. Datos abiertos de KulturKlik (Gobierno Vasco) y del Ayuntamiento de Bilbao. Web no oficial.",
+  "description": "Qué hacer en Bilbao: agenda cultural de hoy, mañana y el fin de semana, y planes para cualquier día. Datos abiertos de KulturKlik (Gobierno Vasco) y del Ayuntamiento de Bilbao. Web no oficial.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
