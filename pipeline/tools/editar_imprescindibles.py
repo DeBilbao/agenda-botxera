@@ -7,7 +7,7 @@ Abre un formulario en http://127.0.0.1:8765/ para cambiar, añadir, quitar y ord
 cambio se valida con el mismo código que el importador (importar_imprescindibles.build). «Guardar»
 escribe data/imprescindibles.json; «Guardar e importar» escribe además
 site/planes/imprescindibles.json y, con «Wikimedia» marcado, las fichas ampliadas y las fotos
-(importar_imprescindibles --wikimedia). Después hay que subir VERSION en site/sw.js y el ?v= de las URL.
+(importar_imprescindibles --wikimedia). Después hay que subir VERSION en site/sw.js y el ?v= de las URL con pipeline/tools/subir_version.py.
 
 Cada lugar tiene su QID de Wikidata, con un botón que busca candidatos por el nombre: el editor no
 elige ninguno solo. Las peticiones a Wikimedia las hace este servidor, no la página.
@@ -590,7 +590,7 @@ async function run(path, okText) {
 $('#validate').addEventListener('click', () => run('/api/validar', 'Todo cuadra.'));
 $('#save').addEventListener('click', () => run('/api/guardar', 'Guardado en data/imprescindibles.json.'));
 $('#import').addEventListener('click', () => run('/api/importar',
-  'Guardado e importado a site/planes/imprescindibles.json. Sube VERSION en site/sw.js y el ?v= de las URL (lo exige test_versions).'));
+  'Guardado e importado a site/planes/imprescindibles.json. Sube VERSION en site/sw.js y el ?v= de las URL con pipeline/tools/subir_version.py (lo exige test_versions).'));
 $('#filter').addEventListener('input', render);
 $('#add').addEventListener('change', (e) => { add(e.target.value); e.target.value = ''; });
 window.addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });

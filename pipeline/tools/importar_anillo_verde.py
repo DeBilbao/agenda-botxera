@@ -11,7 +11,7 @@ sus fichas en datos.gob.es (JSON-LD), una petición por fichero. Calcula distanc
 altitudes con los puntos originales, comprueba que las cifras cuadran, simplifica el trazado
 y escribe site/planes/planes.json. Si algo no cuadra, no escribe nada.
 
-Tras volver a importar, sube VERSION en site/sw.js: planes.json va en la caché de la app.
+Tras volver a importar, sube VERSION en site/sw.js con pipeline/tools/subir_version.py: planes.json va en la caché de la app.
 """
 
 from __future__ import annotations

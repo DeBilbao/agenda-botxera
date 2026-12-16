@@ -36,7 +36,7 @@ Esto complementa `AGENTS.md`. Si cambia una regla técnica general, edita `AGENT
 - Al terminar: push de la rama y **PR con descripción** (`gh pr create`).
 - **Nunca fusiones.** Fusiona DeBilbao, con `gh pr merge <n> --merge --delete-branch`.
 - **Nunca hagas push directo ni `push --force` a `main`.**
-- **Conflictos en SPECS §12 entre PRs:** se resuelven en la rama del PR que se fusione en segundo lugar. Fusiona `main` en esa rama (no hagas rebase), conserva las filas de los dos lados en orden de fecha y haz push. Si los dos suben `VERSION`, súbela por encima de los dos (AGENTS.md, «Colaboradores»).
+- **Conflictos en SPECS §12 entre PRs:** se resuelven en la rama del PR que se fusione en segundo lugar. Fusiona `main` en esa rama (no hagas rebase), conserva las filas de los dos lados en orden de fecha y haz push. Si los dos suben `VERSION`, súbela por encima de los dos con `pipeline/tools/subir_version.py --a N` (AGENTS.md, «Colaboradores»).
 
 ### Verificación estándar
 

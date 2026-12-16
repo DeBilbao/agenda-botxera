@@ -62,7 +62,7 @@ El repositorio tiene colaboradores con rol Write. Con más de una persona:
 
 - **Todo entra por un PR**, desde una rama del propio repositorio creada desde `main` actualizado (nombres en CLAUDE.md).
 - **Aprueba y fusiona DeBilbao.** CODEOWNERS (`* @DeBilbao`) le pide la revisión en cada PR; la aprobación es `gh pr review N --approve` y la fusión, `gh pr merge N --merge --delete-branch`. El ruleset de `main` exige PR, 1 aprobación de Code Owners y los tests en verde, con DeBilbao como única excepción (SPECS §4.6).
-- **Dos PR que suben `VERSION` y `?v=`:** el que se fusiona en segundo lugar pone su rama al día con `main` (merge, no rebase), sube `VERSION` y todos los `?v=` a un número mayor que los dos y pasa `test_versions.py`. Los conflictos de SPECS §12 se resuelven igual: se conservan las filas de los dos lados.
+- **Dos PR que suben `VERSION` y `?v=`:** el que se fusiona en segundo lugar pone su rama al día con `main` (merge, no rebase), sube `VERSION` y todos los `?v=` con `subir_version.py --a <mayor que los dos>` y pasa `test_versions.py`. Los conflictos de SPECS §12 se resuelven igual: se conservan las filas de los dos lados.
 - **Los agentes de los colaboradores siguen las mismas reglas:** no fusionan, no hacen push a `main` y no cambian la configuración de GitHub (regla 8). Cada persona hace commit con su propia identidad noreply de GitHub, nunca con un email personal.
 
 ## Reglas de datos aprendidas
@@ -147,15 +147,18 @@ python3 pipeline/build_data.py \
 # Generar los datos con las fuentes reales (una petición por feed o página; con moderación)
 python3 pipeline/build_data.py --out /tmp/agenda-prueba/agenda.json --offline
 
-# Volver a importar el Anillo Verde (a mano y rara vez; después, subir VERSION en site/sw.js)
+# Volver a importar el Anillo Verde (a mano y rara vez; después, subir VERSION con subir_version.py en site/sw.js)
 python3 pipeline/tools/importar_anillo_verde.py
 
-# Volver a importar los Imprescindibles tras cambiar data/imprescindibles.json (después, subir VERSION)
+# Volver a importar los Imprescindibles tras cambiar data/imprescindibles.json (después, subir VERSION con subir_version.py)
 python3 pipeline/tools/importar_imprescindibles.py
 # … y además las fichas ampliadas (texto de Wikipedia, foto de Commons; unas 160 peticiones a Wikimedia, ~2 min)
 python3 pipeline/tools/importar_imprescindibles.py --wikimedia
 # … o solo las de unos lugares (sin tocar las demás fichas)
 python3 pipeline/tools/importar_imprescindibles.py --wikimedia --solo mugi,cork
+
+# Subir VERSION y todos los ?v= (--simular para ver antes; --comprobar para revisar)
+python3 pipeline/tools/subir_version.py --nota "qué cambia"
 
 # Cola de lugares (normalmente la procesa el Mac cada hora; docs/cola-lugares.md)
 python3 pipeline/tools/cola_lugares.py --pendientes /tmp/cola.json   # solo mira la cola
@@ -184,8 +187,8 @@ python3 -m http.server 8000 -d site   # → http://localhost:8000
   - Módulos ES pequeños (`state.js`, `filters.js`, `render.js`, `map.js`, `detail.js`, `i18n.js`, `ics.js`…), sin globals.
   - `textContent` por defecto. `innerHTML` solo para `descripcion_html`, que ya llega saneado.
   - No pases `null` a `Element.append`, porque lo escribe como texto.
-- **Service worker:** al cambiar la lista de ficheros o el comportamiento de la caché, sube `VERSION` en `site/sw.js`.
-- **URL versionadas:** todas las URL de JS, CSS y JSON de la app llevan `?v=<número de VERSION>` (`VERSION = 'v19'` → `?v=19`): `index.html`, cada `import` de `site/js/`, `i18n.js`, `planes.js`, Leaflet en `map.js` y `SHELL`. Al subir `VERSION`, cámbialo en todas partes: `pipeline/tests/test_versions.py` lo exige. Los datos (`data/`) no se versionan.
+- **Service worker:** al cambiar la lista de ficheros o el comportamiento de la caché, sube `VERSION` en `site/sw.js` con `python3 pipeline/tools/subir_version.py`.
+- **URL versionadas:** todas las URL de JS, CSS y JSON de la app llevan `?v=<número de VERSION>` (`VERSION = 'v19'` → `?v=19`): `index.html`, cada `import` de `site/js/`, `i18n.js`, `planes.js`, Leaflet en `map.js` y `SHELL`. Los datos (`data/`) no se versionan. Para subirla, usa `python3 pipeline/tools/subir_version.py --nota "…"`; no los edites a mano. `test_versions.py` lo vigila.
 - **`site/js/boot.js`:** script clásico que enseña un aviso si la app no arranca. Es la única excepción a la regla de i18n: sus textos van en el propio fichero, en castellano y euskera.
 - **CSS:** mobile-first, custom properties para los colores de las categorías y los temas claro y oscuro, unidades relativas y `:focus-visible`.
 - **Fechas:** se calculan siempre en la zona **Europe/Madrid**, tanto en el pipeline como en el cliente, salvo las de KulturKlik, que se leen sin convertir.
