@@ -54,6 +54,7 @@ Esto complementa `AGENTS.md`. Si cambia una regla técnica general, edita `AGENT
 
 - Los textos nuevos en euskera llevan `"_revisar": true` hasta que el usuario los valide (formato en `AGENTS.md`).
 - Cada decisión que no estaba en SPECS se anota en SPECS §12 **en el mismo commit**. §12 es histórico: se añaden filas, no se reescriben.
+- Si el encargo cambia una fuente, un horario, un workflow o un tercero de la CSP, actualiza `docs/arquitectura.md` en el mismo PR.
 
 ### Entorno
 
