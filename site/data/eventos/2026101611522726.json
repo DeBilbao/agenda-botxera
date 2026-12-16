@@ -1,0 +1,35 @@
+{
+ "id": "2026101611522726",
+ "descripcion_html": {
+  "es": "<p>Este espectáculo es parte de Escena Popular, el espacio del Campos para grupos no profesionales.</p><p>Una tragedia de Federico García Lorca que narra un amor prohibido y un destino trágico en la España rural donde el deseo y las normas sociales chocan fatalmente.</p><p>La historia gira en torno a El Novio y La Novia, quienes están a punto de casarse y Leonardo, antiguo amor de La Novia casado y con un hijo, pero que sigue obsesionado con ella.</p><p>La madre del Novio teme la boda debido a un pasado marcado por la violencia familiar: su esposo y otro hijo fueron asesinados por la familia de Leonardo.</p><p>A pesar de su compromiso, La Novia no puede olvidar a Leonardo y la tensión entre ambos se hace evidente durante los preparativos de la boda.</p><p>Durante la celebración, la pasión entre la Novia y Leonardo se desborda y ambos huyen juntos provocando una persecución que culmina en un enfrentamiento mortal entre Leonardo y El Novio.</p><p>La obra termina con la tragedia simbolizando la fuerza del destino y la imposibilidad de escapar de la fatalidad.</p>",
+  "eu": "<p>Este espectáculo es parte de Escena Popular, el espacio del Campos para grupos no profesionales.</p><p>Una tragedia de Federico García Lorca que narra un amor prohibido y un destino trágico en la España rural donde el deseo y las normas sociales chocan fatalmente.</p><p>La historia gira en torno a El Novio y La Novia, quienes están a punto de casarse y Leonardo, antiguo amor de La Novia casado y con un hijo, pero que sigue obsesionado con ella.</p><p>La madre del Novio teme la boda debido a un pasado marcado por la violencia familiar: su esposo y otro hijo fueron asesinados por la familia de Leonardo.</p><p>A pesar de su compromiso, La Novia no puede olvidar a Leonardo y la tensión entre ambos se hace evidente durante los preparativos de la boda.</p><p>Durante la celebración, la pasión entre la Novia y Leonardo se desborda y ambos huyen juntos provocando una persecución que culmina en un enfrentamiento mortal entre Leonardo y El Novio.</p><p>La obra termina con la tragedia simbolizando la fuerza del destino y la imposibilidad de escapar de la fatalidad.</p>"
+ },
+ "enlaces": {
+  "es": [
+   {
+    "url": "http://www.teatrocampos.com/",
+    "texto": "Teatro Campos Elíseos"
+   }
+  ],
+  "eu": [
+   {
+    "url": "http://www.teatrocampos.com/",
+    "texto": "Campos Elíseos Antzokia"
+   }
+  ]
+ },
+ "telefonos": [],
+ "programa_url": null,
+ "ficha_url": null,
+ "web_url": {
+  "es": "https://www.teatrocampos.com/espectaculo/bodas-de-sangre/",
+  "eu": "https://www.teatrocampos.com/espectaculo/bodas-de-sangre/"
+ },
+ "entradas_url": {
+  "es": "https://entradas.teatrocampos.com/espectaculo/bodas-de-sangre/ITXART26",
+  "eu": "https://entradas.teatrocampos.com/espectaculo/bodas-de-sangre/ITXART26"
+ },
+ "imagenes": [
+  "https://opendata.euskadi.eus/contenidos/evento/2026101611522726/es_def/images/bo.jpg"
+ ]
+}
