@@ -63,6 +63,17 @@ class StatsModuleTest(unittest.TestCase):
             self.assertNotIn(needle, self.text, needle)
         self.assertNotIn("alert(", self.text)
 
+    def test_external_referrer_only_origin(self) -> None:
+        start = self.text.index("function externalReferrer()")
+        end = self.text.index("\n}", start) + 2
+        body = self.text[start:end]
+        self.assertIn("new URL(ref)", body)
+        self.assertIn("url.origin", body)
+        self.assertIn("url.protocol !== 'http:'", body)
+        self.assertIn("url.protocol !== 'https:'", body)
+        self.assertRegex(body, r"return\s+url\.origin")
+        self.assertNotIn("? ref :", body)
+
     def test_no_query_parameter_sent(self) -> None:
         # El parámetro q de GoatCounter (consulta) no se envía nunca.
         self.assertNotRegex(self.text, r"params\.set\('q'")

@@ -48,12 +48,20 @@ El detalle está en SPECS §2 (fuentes), §3 (normalización) y §4 (arquitectur
 7. **Sé respetuoso con los servicios externos.** Pide cada feed o página una sola vez por ejecución. Con Nominatim, como máximo 1 petición por segundo y siempre con caché. Usa un `User-Agent` con el nombre del proyecto y la URL del repositorio, **nunca datos personales** (ni emails ni nombres). Excepciones: a la API de KulturKlik no se le envía, porque la rechaza (SPECS §12, 13-12-2026), ni a la de Euskalmet, que va por el mismo `api.euskadi.eus`. `tiempo.py` sí lo usa al leer el `tiempo.json` publicado.
 8. **No hagas push a `main`, no publiques y no cambies la configuración de GitHub** sin que el usuario lo pida expresamente. No hagas commit de secretos.
 
+## Si no eres Claude Code
+
+`CLAUDE.md` está escrito para Claude Code, pero estos apartados **se aplican a cualquier agente**:
+«Antes de empezar» (rama desde `main` actualizado, identidad de git del repositorio, nunca la
+global), «Flujo de git» (nombres de rama, commits en castellano, nada de `site/data/` en las ramas,
+PR sin fusionar, conflictos de §12 y `VERSION`), «Verificación estándar», «Textos y decisiones» y
+«Comunicación» (responder en castellano e informar en cuatro puntos). Léelo antes del primer encargo.
+
 ## Colaboradores
 
 El repositorio tiene colaboradores con rol Write. Con más de una persona:
 
 - **Todo entra por un PR**, desde una rama del propio repositorio creada desde `main` actualizado (nombres en CLAUDE.md).
-- **Aprueba y fusiona DeBilbao.** CODEOWNERS (`* @DeBilbao`) le pide la revisión en cada PR; la aprobación es `gh pr review N --approve` y la fusión, `gh pr merge N --merge --delete-branch`. El ruleset de `main` debe exigir 1 aprobación de Code Owners y los tests en verde, con DeBilbao como única excepción. **Hoy solo impide borrar `main` y forzar el push** (SPECS §4.6 y §8): hasta que se complete, la regla se cumple por acuerdo.
+- **Aprueba y fusiona DeBilbao.** CODEOWNERS (`* @DeBilbao`) le pide la revisión en cada PR; la aprobación es `gh pr review N --approve` y la fusión, `gh pr merge N --merge --delete-branch`. El ruleset de `main` exige PR, 1 aprobación de Code Owners y los tests en verde, con DeBilbao como única excepción (SPECS §4.6).
 - **Dos PR que suben `VERSION` y `?v=`:** el que se fusiona en segundo lugar pone su rama al día con `main` (merge, no rebase), sube `VERSION` y todos los `?v=` a un número mayor que los dos y pasa `test_versions.py`. Los conflictos de SPECS §12 se resuelven igual: se conservan las filas de los dos lados.
 - **Los agentes de los colaboradores siguen las mismas reglas:** no fusionan, no hacen push a `main` y no cambian la configuración de GitHub (regla 8). Cada persona hace commit con su propia identidad noreply de GitHub, nunca con un email personal.
 
