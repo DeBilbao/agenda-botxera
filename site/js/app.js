@@ -69,7 +69,7 @@ let dataFromCache = false;
 let agendaFailed = false;
 let weather = null; // data/tiempo.json (js/tiempo.js); null si no hay o aún no ha llegado
 let weatherLoaded = false;
-let weatherAt = 0; // última carga de data/tiempo.json (ms)
+let weatherAt = 0; // última carga con datos de data/tiempo.json (ms)
 let weatherPending = false;
 const WEATHER_RELOAD_MS = 30 * 60 * 1000; // al volver a la pestaña, se vuelve a pedir si tiene más
 
@@ -152,9 +152,13 @@ async function startWeather() {
   if (weatherPending) return;
   weatherPending = true;
   try {
-    weather = await loadWeather();
+    const loaded = await loadWeather();
+    // Si la recarga falla y ya había un dato, se conserva: usableWeather() decide si aún sirve.
+    if (loaded) {
+      weather = loaded;
+      weatherAt = Date.now();
+    }
     weatherLoaded = true;
-    weatherAt = Date.now();
   } finally {
     weatherPending = false;
   }

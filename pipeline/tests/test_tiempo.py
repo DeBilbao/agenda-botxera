@@ -152,6 +152,15 @@ class WebTiempoTest(unittest.TestCase):
     def test_recarga_al_volver_a_la_pestana(self) -> None:
         app = self.read("site/js/app.js")
         self.assertIn("const WEATHER_RELOAD_MS = 30 * 60 * 1000;", app)
+        start = app[app.index("async function startWeather("):]
+        start = start[: start.index("\n}\n")]
+        self.assertIn("const loaded = await loadWeather();", start)
+        self.assertIn("if (loaded) {", start)
+        self.assertIn("weather = loaded;", start)
+        self.assertIn("weatherAt = Date.now();", start)
+        self.assertIn("weatherLoaded = true;", start)
+        # Si falla la recarga, no se sustituye el dato anterior ni se actualiza weatherAt.
+        self.assertNotIn("weather = await loadWeather()", start)
         listener = app[app.index("document.addEventListener('visibilitychange'"):]
         listener = listener[: listener.index("\n  });\n")]
         self.assertIn("document.visibilityState !== 'visible'", listener)
