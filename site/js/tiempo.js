@@ -1,16 +1,19 @@
 // El tiempo en Bilbao (SPECS §5.2): indicador de la cabecera y página «?vista=tiempo».
 // Los datos (data/tiempo.json) los genera «Publicar» con Euskalmet cada hora (SPECS §2.5).
-// Caducidad, aquí en el cliente: con «generado» de más de 6 horas no se enseña nada; «ahora»
-// medido vale 2 horas y, si no, manda la previsión de la hora en curso; ni horas ni días pasados.
+// Caducidad, aquí en el cliente: se enseña si hay una hora que cubra la hora actual o el día de
+// hoy, y «generado» no tiene más de 24 h (tope de cordura); «ahora» medido vale 2 horas y, si no,
+// manda la previsión de la hora en curso; ni horas ni días pasados.
 
-import { t, list, getLang } from './i18n.js?v=38';
-import { madridParts, formatShort, weekday, addDays, capitalize } from './dates.js?v=38';
-import { h, icon } from './dom.js?v=38';
-import { enableDragScroll } from './dragscroll.js?v=38';
+import { t, list, getLang } from './i18n.js?v=39';
+import { madridParts, formatShort, weekday, addDays, capitalize } from './dates.js?v=39';
+import { h, icon } from './dom.js?v=39';
+import { enableDragScroll } from './dragscroll.js?v=39';
 
 export const EUSKALMET_URL = 'https://www.euskalmet.euskadi.eus/';
 const LICENSE_URL = 'https://creativecommons.org/licenses/by/4.0/deed.es';
-const MAX_AGE_MIN = 6 * 60;
+// Tope de cordura: si «Publicar» lleva un día fallando, el tiempo.json ya no sirve.
+const MAX_AGE_HOURS = 24;
+const MAX_AGE_MIN = MAX_AGE_HOURS * 60;
 const NOW_MAX_AGE_MIN = 2 * 60;
 const HOURS_SHOWN = 24;
 const SKIES = new Set(['despejado', 'poco_nuboso', 'nuboso', 'cubierto', 'llovizna', 'lluvia', 'chubascos',
@@ -48,17 +51,17 @@ export function usableWeather(data, now) {
   const horas = (data.horas || []).filter((hour) => minutes(local(hour.hora)) + 60 > nowMin);
   const dias = (data.dias || []).filter((day) => day.fecha >= now.date);
   const current = horas.find((hour) => minutes(local(hour.hora)) <= nowMin) || null;
+  const hoy = dias.find((day) => day.fecha === now.date) || null;
+  // Algo vigente: una hora que cubra la hora actual o el día de hoy.
+  if (!current && !hoy) return null;
   let ahora = null;
   const measured = data.ahora?.origen === 'medida' ? data.ahora : null;
   if (measured && nowMin - minutes(local(measured.hora)) <= NOW_MAX_AGE_MIN) {
     ahora = { ...measured, cielo: measured.cielo || current?.cielo, noche: measured.noche ?? current?.noche };
   } else if (current) {
     ahora = { ...current, origen: 'prevision' };
-  } else if (data.ahora && nowMin - minutes(local(data.ahora.hora)) <= NOW_MAX_AGE_MIN) {
-    ahora = data.ahora;
   }
-  if (!ahora && !horas.length && !dias.length) return null;
-  return { ...data, ahora, horas, dias };
+  return { ...data, ahora, horas, dias, hoy };
 }
 
 function skyOf(value) {
@@ -96,12 +99,21 @@ function temperature(value, className) {
 export function renderWeatherChip(el, usable) {
   if (!el) return;
   const now = usable?.ahora;
-  if (!now || typeof now.temperatura !== 'number') {
+  const today = usable?.hoy;
+  if ((!now || typeof now.temperatura !== 'number') && (!today || typeof today.max !== 'number')) {
     el.setAttribute('data-empty', '');
     el.removeAttribute('aria-label');
     return;
   }
   el.removeAttribute('data-empty');
+  if (!now || typeof now.temperatura !== 'number') {
+    el.querySelector('use').setAttribute('href', `icons/sprite.svg#${skyIcon(today.cielo, false)}`);
+    el.querySelector('.weather-chip__temp').textContent = `${degrees(today.max)}°`;
+    el.setAttribute('aria-label', t('weather.chipMax', {
+      temp: degrees(today.max), cielo: skyName(today.cielo).toLocaleLowerCase(getLang()),
+    }));
+    return;
+  }
   el.querySelector('use').setAttribute('href', `icons/sprite.svg#${skyIcon(now.cielo, now.noche)}`);
   el.querySelector('.weather-chip__temp').textContent = `${degrees(now.temperatura)}°`;
   el.setAttribute('aria-label', t('weather.chip', { temp: degrees(now.temperatura), cielo: skyName(now.cielo).toLocaleLowerCase(getLang()) }));
@@ -215,7 +227,13 @@ function daysSection(days, todayIso) {
     h('ul', { class: 'weather__day-list' }, items));
 }
 
-function credits(usable) {
+function updatedText(generated, todayIso) {
+  if (generated.date === todayIso) return t('weather.updated', { hora: generated.time });
+  if (generated.date === addDays(todayIso, -1)) return t('weather.updatedYesterday', { hora: generated.time });
+  return t('weather.updatedOn', { fecha: formatShort(generated.date), hora: generated.time });
+}
+
+function credits(usable, todayIso) {
   const issued = usable.emitido ? local(usable.emitido) : null;
   const generated = local(usable.generado);
   return h('footer', { class: 'weather__credits' },
@@ -225,7 +243,7 @@ function credits(usable) {
     h('p', {},
       issued ? t('weather.issued', { fecha: formatShort(issued.date), hora: issued.time }) : null,
       issued ? ' ' : null,
-      t('weather.updated', { hora: generated.time })));
+      updatedText(generated, todayIso)));
 }
 
 function unavailable() {
@@ -251,7 +269,7 @@ export function renderWeatherPage(container, data, now, { loading = false } = {}
         nowSection(usable.ahora),
         todaySection(today, usable.horas),
         daysSection(usable.dias, now.date),
-        credits(usable),
+        credits(usable, now.date),
       ].filter(Boolean));
     }
   }

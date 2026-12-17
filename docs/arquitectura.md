@@ -1,6 +1,6 @@
 # Arquitectura de Agenda Botxera
 
-Estado del 16-12-2026 (`VERSION` v37, PR #50). GitHub dibuja el bloque Mermaid solo, dentro de
+Estado del 17-12-2026 (`VERSION` v39). GitHub dibuja el bloque Mermaid solo, dentro de
 un `.md`. El detalle está en [`SPECS.md`](../SPECS.md) §2 (fuentes) y §4 (arquitectura), y las
 reglas en [`AGENTS.md`](../AGENTS.md).
 
@@ -41,7 +41,7 @@ flowchart LR
   end
 
   subgraph ACTIONS["GitHub Actions y Pages"]
-    PUB["«Publicar» (update.yml)<br/>cada push a main y cada hora, minuto 20<br/>(7:20–23:20 en invierno)<br/>tests → el tiempo → site/ → Pages"]
+    PUB["«Publicar» (update.yml)<br/>cada push a main y cada hora, todo el día,<br/>minuto 20<br/>tests → el tiempo → site/ → Pages"]
     PAGES["GitHub Pages<br/>agendabotxera.eus (github.io → 301)"]
     SALUD["«Comprobar datos publicados» (salud.yml)<br/>11:17 y 15:17 en invierno"]
     TIEMPO["Paso «El tiempo» de «Publicar»<br/>tiempo.py + secretos del entorno github-pages (solo main)<br/>→ data/tiempo.json sin versionar"]
@@ -90,4 +90,4 @@ flowchart LR
 | Cada hora, 8:00–23:00 | Cola de lugares | Mac |
 | Cada push a `main` | «Publicar»: tests y despliegue | Actions |
 | 11:17 · 15:17 (invierno; una hora más en verano) | Alerta de datos caducados | Actions |
-| Cada hora, minuto 20 (7:20–23:20 en invierno) | «Publicar» solo para refrescar el tiempo de Euskalmet | Actions |
+| Cada hora, minuto 20, todo el día | «Publicar» solo para refrescar el tiempo de Euskalmet | Actions |
