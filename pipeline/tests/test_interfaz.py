@@ -87,6 +87,11 @@ class InterfazTest(unittest.TestCase):
         files = re.search(r"const FILES = \[([^\]]*)\]", planes).group(1)
         self.assertLess(files.index("imprescindibles.json"), files.index("planes.json"))
 
+    def test_manifest_icon_name(self) -> None:
+        manifest = json.loads(read("manifest.webmanifest"))
+        self.assertEqual(manifest["name"], "Agenda Botxera")
+        self.assertEqual(manifest["short_name"], "Agenda Botxera")
+
 
 if __name__ == "__main__":
     unittest.main()
