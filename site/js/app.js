@@ -1,26 +1,26 @@
 // Punto de entrada: carga datos e idioma, conecta eventos y pinta.
 
-import { detectLang, loadLang, t, plural, pick, LANGS } from './i18n.js?v=40';
-import { madridNow, madridParts, formatLong, formatShort } from './dates.js?v=40';
-import { readState, writeState, clearFilters, VIEWS } from './state.js?v=40';
+import { detectLang, loadLang, t, plural, pick, LANGS } from './i18n.js?v=41';
+import { madridNow, madridParts, formatLong, formatShort } from './dates.js?v=41';
+import { readState, writeState, clearFilters, VIEWS } from './state.js?v=41';
 import {
   prepareEvents, buildView, categoryCounts, districts, viewCandidates, matches,
-} from './filters.js?v=40';
+} from './filters.js?v=41';
 import {
   renderList, renderError, renderResults, renderFilterPanel, renderQuickFilters, syncFilterControls, NEAR_DEFAULT,
-} from './render.js?v=40';
-import { geolocationAvailable, createLocator } from './locate.js?v=40';
-import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=40';
-import { renderDetail, fillDetail } from './detail.js?v=40';
+} from './render.js?v=41';
+import { geolocationAvailable, createLocator } from './locate.js?v=41';
+import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=41';
+import { renderDetail, fillDetail } from './detail.js?v=41';
 import {
   loadPlans, visiblePlans, drawnPlans, stagesOf, renderPlanList, renderPlanLoading, renderPlanFilters, renderPlanCategories, renderPlanDetail,
   fillPlanDetail, loadPlanFicha, cachedPlanFicha, activeCategories,
-} from './planes.js?v=40';
-import { h } from './dom.js?v=40';
-import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=40';
-import { enableDragScroll, trackHeight } from './dragscroll.js?v=40';
-import { countView } from './stats.js?v=40';
-import { loadWeather, usableWeather, renderWeatherChip, renderWeatherPage } from './tiempo.js?v=40';
+} from './planes.js?v=41';
+import { h } from './dom.js?v=41';
+import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=41';
+import { enableDragScroll, trackHeight } from './dragscroll.js?v=41';
+import { countView } from './stats.js?v=41';
+import { loadWeather, usableWeather, renderWeatherChip, renderWeatherPage } from './tiempo.js?v=41';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -424,7 +424,7 @@ function highlightCards(ids) {
 
 function ensureMap() {
   if (!mapLoading) {
-    mapLoading = import('./map.js?v=40')
+    mapLoading = import('./map.js?v=41')
       .then((module) => module.createMainMap(els.map, { onHighlight: highlightCards, onLocate: geoOn ? toggleLocate : null }))
       .then((ctl) => {
         mapCtl = ctl;
