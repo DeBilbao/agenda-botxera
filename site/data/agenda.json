@@ -1,6 +1,6 @@
 {
  "version": 2,
- "generado": "2026-12-17T07:31:15+01:00",
+ "generado": "2026-12-17T13:31:13+01:00",
  "fecha_feed": "2026-12-17",
  "fecha_ayuntamiento": "2026-12-17",
  "fuente": {
@@ -2883,6 +2883,34 @@
    }
   },
   {
+   "id": "2026121707562020",
+   "id_eu": null,
+   "categoria": "musica",
+   "titulo": {
+    "es": "\"Gabonetako Kontzertua: Orkestren Elkartrukea\"",
+    "eu": "\"Gabonetako Kontzertua: Orkestren Elkartrukea\""
+   },
+   "lugar": null,
+   "direccion": null,
+   "distrito": null,
+   "coords": null,
+   "inicio": "2026-12-17",
+   "fin": "2026-12-17",
+   "permanente": false,
+   "hora_texto": "19:00",
+   "hora_inicio": "19:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": null,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": null
+  },
+  {
    "id": "2026100511595546",
    "id_eu": null,
    "categoria": "teatro-danza",
@@ -3275,6 +3303,37 @@
    "precio": {
     "es": "17 / 35 €",
     "eu": "17 / 35 €"
+   }
+  },
+  {
+   "id": "2026121712502650",
+   "id_eu": null,
+   "categoria": "musica",
+   "titulo": {
+    "es": "CANDLELIGHT Bilbao: \"Tributo a Ludovico Einaudi\"",
+    "eu": "CANDLELIGHT Bilbo: \"Tributo a Ludovico Einaudi\""
+   },
+   "lugar": null,
+   "direccion": null,
+   "distrito": null,
+   "coords": null,
+   "inicio": "2027-01-15",
+   "fin": "2027-01-15",
+   "permanente": false,
+   "hora_texto": "19:00",
+   "hora_inicio": "19:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "20 / 37 €",
+    "eu": "20 / 37 €"
    }
   },
   {
@@ -6351,6 +6410,37 @@
    }
   },
   {
+   "id": "2026121712104687",
+   "id_eu": null,
+   "categoria": "musica",
+   "titulo": {
+    "es": "TXALAINAK",
+    "eu": "TXALAINAK"
+   },
+   "lugar": null,
+   "direccion": null,
+   "distrito": null,
+   "coords": null,
+   "inicio": "2026-12-19",
+   "fin": "2026-12-19",
+   "permanente": false,
+   "hora_texto": "20:30",
+   "hora_inicio": "20:30",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": true,
+   "idioma": "eu",
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "Gratis",
+    "eu": "Doan"
+   }
+  },
+  {
    "id": "2026031108243128",
    "id_eu": null,
    "categoria": "musica",
@@ -7965,6 +8055,43 @@
    }
   },
   {
+   "id": "2026121408492528",
+   "id_eu": null,
+   "categoria": "exposiciones",
+   "titulo": {
+    "es": "Exposición de los Trabajos de Fin de Grado de estudiantes de Bellas Artes",
+    "eu": "Arte Ederretako ikasleen Gradu Amaierako Lanen"
+   },
+   "lugar": {
+    "es": "Bizkaia Aretoa",
+    "eu": "Bizkaia Aretoa"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.26857,
+    -2.93781
+   ],
+   "inicio": "2026-12-17",
+   "fin": "2027-01-15",
+   "permanente": false,
+   "hora_texto": null,
+   "hora_inicio": null,
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": true,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "Gratis",
+    "eu": "Doan"
+   }
+  },
+  {
    "id": "2026111010322628",
    "id_eu": null,
    "categoria": "festival",
@@ -8309,8 +8436,8 @@
    "id_eu": null,
    "categoria": "musica",
    "titulo": {
-    "es": "Peiremans+: gira de conciertos (noviembre-diciembre)",
-    "eu": "Peiremans+: kontzertu-bira (azaroa-abendua)"
+    "es": "Peiremans+: gira de conciertos (noviembre-enero)",
+    "eu": "Peiremans+: kontzertu-bira (azaroa-urtarrila)"
    },
    "lugar": {
     "es": "Kafe Antzokia",
@@ -8323,7 +8450,7 @@
     -2.92781
    ],
    "inicio": "2026-12-04",
-   "fin": "2026-12-29",
+   "fin": "2027-01-03",
    "permanente": false,
    "hora_texto": null,
    "hora_inicio": null,
@@ -8549,43 +8676,6 @@
    "precio": {
     "es": "Consultar Tarifa",
     "eu": "Tarifa Kontsultatu"
-   }
-  },
-  {
-   "id": "2026121408492528",
-   "id_eu": null,
-   "categoria": "exposiciones",
-   "titulo": {
-    "es": "XIII Exposición de trabajos de fin de grado",
-    "eu": "Gradu amaierako lanen XIII. erakusketa"
-   },
-   "lugar": {
-    "es": "Bizkaia Aretoa",
-    "eu": "Bizkaia Aretoa"
-   },
-   "direccion": null,
-   "distrito": "Abando",
-   "coords": [
-    43.26857,
-    -2.93781
-   ],
-   "inicio": "2026-12-17",
-   "fin": "2027-01-15",
-   "permanente": false,
-   "hora_texto": null,
-   "hora_inicio": null,
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": null,
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "Gratis",
-    "eu": "Doan"
    }
   },
   {
@@ -10304,43 +10394,6 @@
    }
   },
   {
-   "id": "2026121612310580",
-   "id_eu": null,
-   "categoria": "exposiciones",
-   "titulo": {
-    "es": "\"Lyceum Club Femenino\", exposición centenario",
-    "eu": "\"Lyceum Club Femenino Elkartea\", mendeurrenaren erakusketa"
-   },
-   "lugar": {
-    "es": "Archivo Histórico de Euskadi",
-    "eu": "Euskadiko Artxibo Historikoa"
-   },
-   "direccion": null,
-   "distrito": "Abando",
-   "coords": [
-    43.26426,
-    -2.94297
-   ],
-   "inicio": "2026-12-17",
-   "fin": "2027-02-12",
-   "permanente": true,
-   "hora_texto": null,
-   "hora_inicio": null,
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": null,
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "Gratis",
-    "eu": "Doan"
-   }
-  },
-  {
    "id": "2026121613325349",
    "id_eu": null,
    "categoria": "exposiciones",
@@ -10521,6 +10574,34 @@
    "coords": null,
    "inicio": "2026-11-05",
    "fin": "2027-02-12",
+   "permanente": true,
+   "hora_texto": null,
+   "hora_inicio": null,
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": null,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": null
+  },
+  {
+   "id": "2026121710121420",
+   "id_eu": null,
+   "categoria": "exposiciones",
+   "titulo": {
+    "es": "\"SILVESTRISMOS\", exposición de Jon Mikel Euba",
+    "eu": "\"SILVESTRISMOS\", Jon Mikel Eubaren erakusketa"
+   },
+   "lugar": null,
+   "direccion": null,
+   "distrito": null,
+   "coords": null,
+   "inicio": "2026-12-05",
+   "fin": "2027-02-06",
    "permanente": true,
    "hora_texto": null,
    "hora_inicio": null,
