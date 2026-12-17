@@ -4,7 +4,7 @@ Web estática con interfaz en castellano, euskera, inglés y francés y contenid
 
 **Web:** <https://agendabotxera.eus/>
 
-[![Agenda Botxera en el ordenador: lista de eventos de hoy a la izquierda, barra de filtros arriba y mapa de Bilbao con los eventos a la derecha](docs/captura.png)](https://agendabotxera.eus/)
+[![Agenda Botxera: dibujo de la silueta de Bilbao junto a la ría, con el nombre de la web, el lema «Qué hacer en Bilbao» y las fuentes de los datos](docs/captura.png)](https://agendabotxera.eus/)
 
 > Web no oficial, sin relación con el Ayuntamiento de Bilbao ni con el Gobierno Vasco. Datos: [KulturKlik — Gobierno Vasco](https://opendata.euskadi.eus/catalogo/-/kulturklik-agenda-cultural/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es)), [Ayuntamiento de Bilbao — Open Data](https://www.bilbao.eus/opendata/es/catalogo/dato-agenda-cultural) ([CC BY 3.0 ES](https://creativecommons.org/licenses/by/3.0/es/)) y, para el tiempo, [Euskalmet — Gobierno Vasco](https://www.euskalmet.euskadi.eus/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es)).
 
