@@ -79,6 +79,20 @@ class NormalizeTest(unittest.TestCase):
         self.assertTrue(run.data["ahora"]["noche"])
         self.assertEqual(len(run.data["horas"]), 24)
 
+    def test_midnight_pass_uses_yesterday_and_brings_today(self):
+        # La pasada de las 0:20 del 17: aún no hay emisión del 17; usa la del 16 y trae hoy.
+        run = Run(self, "--ahora", "2026-12-17T00:20")
+        self.assertEqual(run.code, 0)
+        self.assertEqual(run.data["emitido"], "2026-12-16T11:21:46+01:00")
+        self.assertEqual(run.data["ahora"]["hora"], "2026-12-17T00:00:00+01:00")
+        self.assertEqual(len(run.data["horas"]), 24)
+        self.assertEqual(run.data["horas"][0]["hora"], "2026-12-17T00:00:00+01:00")
+        self.assertEqual(run.data["horas"][-1]["hora"], "2026-12-17T23:00:00+01:00")
+        self.assertTrue(run.data["ahora"]["noche"])
+        self.assertEqual(run.data["dias"][0]["fecha"], "2026-12-17")
+        self.assertIn("es", run.data["dias"][0]["texto"])
+        self.assertIn("6 peticiones", run.log)
+
     def test_unknown_sky(self):
         log = tiempo.Log(io.StringIO())
         self.assertEqual(tiempo.sky({"id": "99", "nameByLang": {"SPANISH": "Calima"}}, log), "desconocido")
@@ -110,6 +124,69 @@ class NormalizeTest(unittest.TestCase):
         self.assertEqual((rise.hour, set_.hour), (8, 17))  # 8:4x y 17:3x en diciembre
         self.assertFalse(tiempo.is_night(datetime(2026, 6, 21, 21, 30, tzinfo=madrid)))
         self.assertTrue(tiempo.is_night(datetime(2026, 6, 21, 22, 30, tzinfo=madrid)))
+
+
+class WebTiempoTest(unittest.TestCase):
+    """El tiempo de madrugada y a primera hora: contenido, tope de 24 h, cron y recarga (SPECS §12, 17-12-2026)."""
+
+    ROOT = Path(__file__).resolve().parents[2]
+
+    def read(self, name: str) -> str:
+        return (self.ROOT / name).read_text(encoding="utf-8")
+
+    def test_contenido_y_tope_de_24_horas(self) -> None:
+        js = self.read("site/js/tiempo.js")
+        self.assertIn("const MAX_AGE_HOURS = 24;", js)
+        self.assertIn("const MAX_AGE_MIN = MAX_AGE_HOURS * 60;", js)
+        self.assertNotIn("6 * 60", js)
+        usable = js[js.index("export function usableWeather("):]
+        usable = usable[: usable.index("\n}\n")]
+        self.assertIn("if (!current && !hoy) return null;", usable)
+        self.assertIn("const hoy = dias.find", usable)
+        self.assertNotIn("if (!ahora && !horas.length && !dias.length)", usable)
+        self.assertNotIn("else if (data.ahora &&", usable)
+        self.assertIn("weather.chipMax", js)
+        self.assertIn("weather.updatedYesterday", js)
+        self.assertIn("weather.updatedOn", js)
+
+    def test_recarga_al_volver_a_la_pestana(self) -> None:
+        app = self.read("site/js/app.js")
+        self.assertIn("const WEATHER_RELOAD_MS = 30 * 60 * 1000;", app)
+        start = app[app.index("async function startWeather("):]
+        start = start[: start.index("\n}\n")]
+        self.assertIn("const loaded = await loadWeather();", start)
+        self.assertIn("if (loaded) {", start)
+        self.assertIn("weather = loaded;", start)
+        self.assertIn("weatherAt = Date.now();", start)
+        self.assertIn("weatherLoaded = true;", start)
+        # Si falla la recarga, no se sustituye el dato anterior ni se actualiza weatherAt.
+        self.assertNotIn("weather = await loadWeather()", start)
+        listener = app[app.index("document.addEventListener('visibilitychange'"):]
+        listener = listener[: listener.index("\n  });\n")]
+        self.assertIn("document.visibilityState !== 'visible'", listener)
+        self.assertIn("Date.now() - weatherAt > WEATHER_RELOAD_MS", listener)
+        self.assertIn("startWeather()", listener)
+        self.assertNotIn("setInterval", app)
+
+    def test_cron_cada_hora_todo_el_dia(self) -> None:
+        workflow = self.read(".github/workflows/update.yml")
+        self.assertIn('- cron: "20 * * * *"', workflow)
+        self.assertNotIn("20 6-22", workflow)
+
+    def test_claves_nuevas_en_los_cuatro_idiomas(self) -> None:
+        for lang in ("es", "eu", "en", "fr"):
+            strings = json.loads(self.read(f"site/i18n/{lang}.json"))
+            for key in ("weather.chipMax", "weather.updatedYesterday", "weather.updatedOn"):
+                self.assertIn(key, strings, lang)
+        eu = json.loads(self.read("site/i18n/eu.json"))
+        en = json.loads(self.read("site/i18n/en.json"))
+        fr = json.loads(self.read("site/i18n/fr.json"))
+        for key in ("weather.chipMax", "weather.updatedYesterday", "weather.updatedOn"):
+            for strings in (eu, en, fr):
+                self.assertIs(strings[key].get("_revisar"), True, key)
+        es = json.loads(self.read("site/i18n/es.json"))
+        self.assertIn("Máxima de hoy:", es["weather.chipMax"])
+        self.assertIn("Actualizado ayer", es["weather.updatedYesterday"])
 
 
 class FallbackTest(unittest.TestCase):

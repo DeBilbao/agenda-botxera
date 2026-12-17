@@ -1,26 +1,26 @@
 // Punto de entrada: carga datos e idioma, conecta eventos y pinta.
 
-import { detectLang, loadLang, t, plural, pick, LANGS } from './i18n.js?v=38';
-import { madridNow, madridParts, formatLong, formatShort } from './dates.js?v=38';
-import { readState, writeState, clearFilters, VIEWS } from './state.js?v=38';
+import { detectLang, loadLang, t, plural, pick, LANGS } from './i18n.js?v=39';
+import { madridNow, madridParts, formatLong, formatShort } from './dates.js?v=39';
+import { readState, writeState, clearFilters, VIEWS } from './state.js?v=39';
 import {
   prepareEvents, buildView, categoryCounts, districts, viewCandidates, matches,
-} from './filters.js?v=38';
+} from './filters.js?v=39';
 import {
   renderList, renderError, renderResults, renderFilterPanel, renderQuickFilters, syncFilterControls, NEAR_DEFAULT,
-} from './render.js?v=38';
-import { geolocationAvailable, createLocator } from './locate.js?v=38';
-import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=38';
-import { renderDetail, fillDetail } from './detail.js?v=38';
+} from './render.js?v=39';
+import { geolocationAvailable, createLocator } from './locate.js?v=39';
+import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=39';
+import { renderDetail, fillDetail } from './detail.js?v=39';
 import {
   loadPlans, visiblePlans, drawnPlans, stagesOf, renderPlanList, renderPlanLoading, renderPlanFilters, renderPlanCategories, renderPlanDetail,
   fillPlanDetail, loadPlanFicha, cachedPlanFicha, activeCategories,
-} from './planes.js?v=38';
-import { h } from './dom.js?v=38';
-import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=38';
-import { enableDragScroll, trackHeight } from './dragscroll.js?v=38';
-import { countView } from './stats.js?v=38';
-import { loadWeather, usableWeather, renderWeatherChip, renderWeatherPage } from './tiempo.js?v=38';
+} from './planes.js?v=39';
+import { h } from './dom.js?v=39';
+import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=39';
+import { enableDragScroll, trackHeight } from './dragscroll.js?v=39';
+import { countView } from './stats.js?v=39';
+import { loadWeather, usableWeather, renderWeatherChip, renderWeatherPage } from './tiempo.js?v=39';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -69,6 +69,9 @@ let dataFromCache = false;
 let agendaFailed = false;
 let weather = null; // data/tiempo.json (js/tiempo.js); null si no hay o aún no ha llegado
 let weatherLoaded = false;
+let weatherAt = 0; // última carga con datos de data/tiempo.json (ms)
+let weatherPending = false;
+const WEATHER_RELOAD_MS = 30 * 60 * 1000; // al volver a la pestaña, se vuelve a pedir si tiene más
 
 // Última forma de interactuar: 'pointer' (ratón o dedo) o 'keyboard'. No se usa click,
 // porque Intro sobre un botón también lo genera.
@@ -146,8 +149,19 @@ function renderTiempo() {
 }
 
 async function startWeather() {
-  weather = await loadWeather();
-  weatherLoaded = true;
+  if (weatherPending) return;
+  weatherPending = true;
+  try {
+    const loaded = await loadWeather();
+    // Si la recarga falla y ya había un dato, se conserva: usableWeather() decide si aún sirve.
+    if (loaded) {
+      weather = loaded;
+      weatherAt = Date.now();
+    }
+    weatherLoaded = true;
+  } finally {
+    weatherPending = false;
+  }
   renderWeather();
   if (state.vista === 'tiempo') render();
 }
@@ -410,7 +424,7 @@ function highlightCards(ids) {
 
 function ensureMap() {
   if (!mapLoading) {
-    mapLoading = import('./map.js?v=38')
+    mapLoading = import('./map.js?v=39')
       .then((module) => module.createMainMap(els.map, { onHighlight: highlightCards, onLocate: geoOn ? toggleLocate : null }))
       .then((ctl) => {
         mapCtl = ctl;
@@ -952,6 +966,13 @@ function bindEvents() {
   window.addEventListener('online', () => {
     if (dataFromCache) start();
     else render();
+  });
+
+  // El tiempo, al volver a la pestaña: si la última carga tiene más de 30 min, se vuelve a pedir.
+  // Sin temporizadores mientras está oculta.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (Date.now() - weatherAt > WEATHER_RELOAD_MS) startWeather();
   });
 
   els.search.addEventListener('input', onSearchInput);

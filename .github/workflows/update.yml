@@ -14,10 +14,11 @@ on:
   push:
     branches: [main]
   schedule:
-    # Cada hora, en el minuto 20 (UTC 6:20–22:20: de 7:20 a 23:20 en invierno y de 8:20
-    # a 0:20 en verano). Lejos del minuto 30 de las pasadas de la agenda en el Mac y del
-    # minuto 0 de la cola de lugares, que hacen push y lanzan su propio despliegue.
-    - cron: "20 6-22 * * *"
+    # Cada hora, todo el día, en el minuto 20 (UTC): 24 despliegues y unas 150 peticiones a
+    # Euskalmet al día. Así la primera hora de la mañana siempre tiene datos de hace menos de
+    # una hora. Lejos del minuto 30 de las pasadas de la agenda en el Mac y del minuto 0 de la
+    # cola de lugares, que hacen push y lanzan su propio despliegue.
+    - cron: "20 * * * *"
   workflow_dispatch:
 
 permissions:
