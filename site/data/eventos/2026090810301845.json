@@ -1,0 +1,35 @@
+{
+ "id": "2026090810301845",
+ "descripcion_html": {
+  "es": "<p>\"<em>¿Alguna vez os habéis arrepentido de lo que os habéis gastado por lo poquito que habéis visto? Pues son la mitad de las veces de las que Santi Rodríguez ha salido decepcionado de los programas de tele donde no lo han elegido.</em></p><p><em>Para que no nos vuelva a pasar él no vuelve a probar suerte en la tele y los demás no volvéis a viajar sin saber antes dónde ir.</em></p><p><em>Así que, ¿Nos damos un viaje? ¿Dónde queréis que nos lo demos? ¿Europa? ¿América? ¿África quizás?</em>\"</p>",
+  "eu": "<p>\"<em>¿Alguna vez os habéis arrepentido de lo que os habéis gastado por lo poquito que habéis visto? Pues son la mitad de las veces de las que Santi Rodríguez ha salido decepcionado de los programas de tele donde no lo han elegido.</em></p><p><em>Para que no nos vuelva a pasar él no vuelve a probar suerte en la tele y los demás no volvéis a viajar sin saber antes dónde ir.</em></p><p><em>Así que, ¿Nos damos un viaje? ¿Dónde queréis que nos lo demos? ¿Europa? ¿América? ¿África quizás?</em>\"</p>"
+ },
+ "enlaces": {
+  "es": [
+   {
+    "url": "http://www.teatrocampos.com/",
+    "texto": "Teatro Campos Elíseos"
+   }
+  ],
+  "eu": [
+   {
+    "url": "http://www.teatrocampos.com/",
+    "texto": "Campos Elíseos Antzokia"
+   }
+  ]
+ },
+ "telefonos": [],
+ "programa_url": null,
+ "ficha_url": null,
+ "web_url": {
+  "es": "https://www.teatrocampos.com/espectaculo/nos-damos-un-viaje-2/",
+  "eu": "https://www.teatrocampos.com/espectaculo/nos-damos-un-viaje-2/"
+ },
+ "entradas_url": {
+  "es": "https://www.teatrocampos.com/espectaculo/nos-damos-un-viaje-2/",
+  "eu": "https://www.teatrocampos.com/espectaculo/nos-damos-un-viaje-2/"
+ },
+ "imagenes": [
+  "https://opendata.euskadi.eus/contenidos/evento/2026090810301845/es_def/images/34.jpg"
+ ]
+}

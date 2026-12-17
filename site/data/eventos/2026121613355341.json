@@ -1,0 +1,35 @@
+{
+ "id": "2026121613355341",
+ "descripcion_html": {
+  "es": "<p><strong>Sesión Especial</strong></p><p>En el marco de la XI edición de Zinetxiki Zinemaldia, el Museo Bellas Artes acogerá el 26 de diciembre de 2026 a las 17:00h una Sesión Especial Zinekin Premios European Children's Film Association ECFA.</p><p>La programación ofrecerá una selección de cortometrajes de animación dirigidos al público infantil y juvenil, que incluye títulos como: Autocar, Gilbert, La légende du colibrí, Ostrich y El día que lamí una piedrecita.</p>",
+  "eu": "<p><strong>Saio berezia</strong></p><p>Zinetxiki Zinemaldiaren XI. edizioaren esparruan, Zinekin EuropeanChildren's Film Association ECFA sarien saio berezia egingo da ArteEderren Museoan 2026ko abenduaren 26an, 17:00etan.</p><p>Programazioak haur eta gazteei zuzendutako animaziozko film laburrenaukeraketa bat eskainiko du, besteak beste, Autocar, Gilbert, La légendedu colibrí, Ostrich eta El día que lamí una piedrecita.</p>"
+ },
+ "enlaces": {
+  "es": [
+   {
+    "url": "http://www.museobilbao.com/",
+    "texto": "Museo de Bellas Artes de Bilbao"
+   }
+  ],
+  "eu": [
+   {
+    "url": "http://www.museobilbao.com/eu/",
+    "texto": "Bilboko Arte Eder Museoa"
+   }
+  ]
+ },
+ "telefonos": [],
+ "programa_url": null,
+ "ficha_url": null,
+ "web_url": {
+  "es": "https://www.zinetxiki.net/26-dic-bellas-artes-1700-eus?lang=eu",
+  "eu": "https://www.zinetxiki.net/26-dic-bellas-artes-1700-eus?lang=eu"
+ },
+ "entradas_url": {
+  "es": "https://www.zinetxiki.net/26-dic-bellas-artes-1700-eus?lang=eu",
+  "eu": "https://www.zinetxiki.net/26-dic-bellas-artes-1700-eus?lang=eu"
+ },
+ "imagenes": [
+  "https://opendata.euskadi.eus/contenidos/evento/2026121613355341/es_def/images/202612161335534126DICIEMBRE17974245534685522444.jpg"
+ ]
+}

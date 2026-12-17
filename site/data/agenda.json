@@ -1,8 +1,8 @@
 {
  "version": 2,
- "generado": "2026-12-16T13:31:14+01:00",
- "fecha_feed": "2026-12-16",
- "fecha_ayuntamiento": "2026-12-16",
+ "generado": "2026-12-17T07:31:15+01:00",
+ "fecha_feed": "2026-12-17",
+ "fecha_ayuntamiento": "2026-12-17",
  "fuente": {
   "nombre": "Ayuntamiento de Bilbao — Open Data",
   "url": "https://www.bilbao.eus/opendata/es/catalogo/dato-agenda-cultural",
@@ -882,6 +882,43 @@
    }
   },
   {
+   "id": "2026121614134776",
+   "id_eu": null,
+   "categoria": "cine",
+   "titulo": {
+    "es": "Zinetxiki 2026: Gala de Clausura",
+    "eu": "Zinetxiki 2026: Amaierako Ekitaldia"
+   },
+   "lugar": {
+    "es": "Museo de Bellas Artes de Bilbao",
+    "eu": "Bilboko Arte Eder Museoa"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.26546,
+    -2.9381
+   ],
+   "inicio": "2026-12-27",
+   "fin": "2026-12-27",
+   "permanente": false,
+   "hora_texto": "12:00",
+   "hora_inicio": "12:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "3,5€ general / 2€ amigos",
+    "eu": "3,5 €orokorra/2 €lagunak"
+   }
+  },
+  {
    "id": "2026121613030372",
    "id_eu": null,
    "categoria": "cine",
@@ -1474,6 +1511,43 @@
    }
   },
   {
+   "id": "2026121613355341",
+   "id_eu": null,
+   "categoria": "cine",
+   "titulo": {
+    "es": "Zinetxiki 2026: Sesión Especial",
+    "eu": "Zinetxiki 2026: Saio Berezia"
+   },
+   "lugar": {
+    "es": "Museo de Bellas Artes de Bilbao",
+    "eu": "Bilboko Arte Eder Museoa"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.26546,
+    -2.9381
+   ],
+   "inicio": "2026-12-26",
+   "fin": "2026-12-26",
+   "permanente": false,
+   "hora_texto": "17:00",
+   "hora_inicio": "17:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "3,5€ general / 2€ amigos",
+    "eu": "3,5 €orokorra/2 €lagunak"
+   }
+  },
+  {
    "id": "2026121612193452",
    "id_eu": null,
    "categoria": "cine",
@@ -1715,6 +1789,40 @@
    "precio": null
   },
   {
+   "id": "1279251855505",
+   "id_eu": "1279251855624",
+   "categoria": "conferencias",
+   "titulo": {
+    "es": "Topaketa / Encuentro. “The yarn club / El club del ovillo”. / En vela irakurketa taldea / Club de lectura. “La era del futuro degradado (M. Samuels)”. A. Alman.",
+    "eu": "Topaketa / Encuentro. “The yarn club / El club del ovillo”. / En vela irakurketa taldea / Club de lectura. “La era del futuro degradado (M. Samuels)”. A. Alman."
+   },
+   "lugar": {
+    "es": "Librería Naubis",
+    "eu": "Librería Naubis"
+   },
+   "direccion": null,
+   "distrito": "Begoña",
+   "coords": [
+    43.2503,
+    -2.9126
+   ],
+   "inicio": "2026-12-16",
+   "fin": "2026-12-17",
+   "permanente": false,
+   "hora_texto": "17:30/17:00",
+   "hora_inicio": "17:30",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": true,
+   "idioma": "es",
+   "organiza": null,
+   "estado": null,
+   "precio": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "ayuntamiento"
+  },
+  {
    "id": "2026120410384034",
    "id_eu": null,
    "categoria": "cine",
@@ -1829,6 +1937,46 @@
    }
   },
   {
+   "id": "2026090810291169",
+   "id_eu": null,
+   "categoria": "teatro-danza",
+   "titulo": {
+    "es": "\"Madres\"",
+    "eu": "\"Madres\""
+   },
+   "lugar": {
+    "es": "Teatro Campos Elíseos",
+    "eu": "Campos Elíseos Antzokia"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.25958,
+    -2.93152
+   ],
+   "inicio": "2027-01-16",
+   "fin": "2027-01-16",
+   "permanente": false,
+   "hora_texto": "18:00",
+   "hora_inicio": "18:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": "es",
+   "organiza": {
+    "es": "La Piconera",
+    "eu": "La Piconera"
+   },
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "24€ / 27€",
+    "eu": "24€ / 27€"
+   }
+  },
+  {
    "id": "2026111600200181",
    "id_eu": null,
    "categoria": "otros",
@@ -1900,123 +2048,6 @@
    "precio": {
     "es": "18,50 / 34 €",
     "eu": "18,50 / 34 €"
-   }
-  },
-  {
-   "id": "2026120312174821",
-   "id_eu": null,
-   "categoria": "conferencias",
-   "titulo": {
-    "es": "Club de lectura de novela gráfica: \"BORDADOS\"",
-    "eu": "Eleberri grafikoen irakurketa kluba: \"BORDADOS\""
-   },
-   "lugar": {
-    "es": "Biblioteca de Bilbao (San Francisco)",
-    "eu": "Bilboko Liburutegia (San Frantzisko)"
-   },
-   "direccion": null,
-   "distrito": "Ibaiondo",
-   "coords": [
-    43.25628,
-    -2.92654
-   ],
-   "inicio": "2026-12-16",
-   "fin": "2026-12-16",
-   "permanente": false,
-   "hora_texto": "18:00",
-   "hora_inicio": "18:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": "es",
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "Gratis (inscripción en la biblioteca)",
-    "eu": "Doan (izen-ematea liburutegian)"
-   }
-  },
-  {
-   "id": "2026120311434335",
-   "id_eu": null,
-   "categoria": "teatro-danza",
-   "titulo": {
-    "es": "Cuentacuentos: \"Gabonetako ipuin musikatuak\"",
-    "eu": "Ipuin-kontaketa: \"Gabonetako ipuin musikatuak\""
-   },
-   "lugar": {
-    "es": "Biblioteca de Bilbao (Ibaialde)",
-    "eu": "Bilboko Liburutegia (Ibaialde)"
-   },
-   "direccion": null,
-   "distrito": "Ibaiondo",
-   "coords": [
-    43.24221,
-    -2.92453
-   ],
-   "inicio": "2026-12-16",
-   "fin": "2026-12-16",
-   "permanente": false,
-   "hora_texto": "18:00",
-   "hora_inicio": "18:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": "eu",
-   "organiza": {
-    "es": "Itziar Gamero",
-    "eu": "Itziar Gamero"
-   },
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "Gratis (inscripción en la biblioteca)",
-    "eu": "Doan (izen-ematea liburutegian)"
-   }
-  },
-  {
-   "id": "2026120311561783",
-   "id_eu": null,
-   "categoria": "teatro-danza",
-   "titulo": {
-    "es": "Cuentacuentos: \"MARI DOMINGI EZAGUTZEN\"",
-    "eu": "Ipuin-kontaketa: \"MARI DOMINGI EZAGUTZEN\""
-   },
-   "lugar": {
-    "es": "Biblioteca de Bilbao (Zurbaranbarri)",
-    "eu": "Bilboko Liburutegia (Zurbaranbarri)"
-   },
-   "direccion": null,
-   "distrito": "Uribarri",
-   "coords": [
-    43.2646,
-    -2.91264
-   ],
-   "inicio": "2026-12-16",
-   "fin": "2026-12-16",
-   "permanente": false,
-   "hora_texto": "18:00",
-   "hora_inicio": "18:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": "eu",
-   "organiza": {
-    "es": "Elssie Xablador",
-    "eu": "Elssie Xalbador"
-   },
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "Gratis (inscripción en la biblioteca)",
-    "eu": "Doan (izen-ematea liburutegian)"
    }
   },
   {
@@ -2137,43 +2168,6 @@
    "precio": {
     "es": "22 €",
     "eu": "22 €"
-   }
-  },
-  {
-   "id": "2026092211563928",
-   "id_eu": null,
-   "categoria": "conferencias",
-   "titulo": {
-    "es": "Encuentros literarios en castellano 2026 (Biblioteca Foral de Bizkaia): \"El olvido que seremos\"",
-    "eu": "Gaztelaniazko literatur topaketak 2026 (Bizkaiko Foru Liburutegia): \"El olvido que seremos\""
-   },
-   "lugar": {
-    "es": "Biblioteca Foral de Bizkaia",
-    "eu": "Bizkaiko Foru Liburutegia"
-   },
-   "direccion": null,
-   "distrito": "Abando",
-   "coords": [
-    43.26149,
-    -2.93234
-   ],
-   "inicio": "2026-12-16",
-   "fin": "2026-12-16",
-   "permanente": false,
-   "hora_texto": "18:00 a 20:00 (primera sesión: de 17:00 a 19:00).",
-   "hora_inicio": "18:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": "es",
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "GRATIS",
-    "eu": "DOAN"
    }
   },
   {
@@ -2317,40 +2311,6 @@
     "es": "Gratis (inscripción en la biblioteca)",
     "eu": "Doan (izen-ematea liburutegian)"
    }
-  },
-  {
-   "id": "2026120708451353",
-   "id_eu": null,
-   "categoria": "conferencias",
-   "titulo": {
-    "es": "Miguel Zugaza: \"La búsqueda del comienzo. El nuevo museo\"",
-    "eu": "Miguel Zugaza: \"La búsqueda del comienzo. El nuevo museo\""
-   },
-   "lugar": {
-    "es": "Museo de Bellas Artes de Bilbao",
-    "eu": "Bilboko Arte Eder Museoa"
-   },
-   "direccion": null,
-   "distrito": "Abando",
-   "coords": [
-    43.26546,
-    -2.9381
-   ],
-   "inicio": "2026-12-16",
-   "fin": "2026-12-16",
-   "permanente": false,
-   "hora_texto": "De miércoles18:00a lunes: 10:00-20:00. Martes cerrado. Cerrado el 25 de diciembre, el 1 y el 6 de enero. 24 y 31 de diciembre de 10:00-14.00",
-   "hora_inicio": "18:00",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": null,
-   "idioma": "es",
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": null
   },
   {
    "id": "2026101511192889",
@@ -2883,43 +2843,6 @@
    }
   },
   {
-   "id": "1279251850971",
-   "id_eu": null,
-   "categoria": "cine",
-   "titulo": {
-    "es": "Zinema. “Let´s go to the movies”. British Council Bilbao. / Solasaldia / Conversación. Ibon Aranberri.",
-    "eu": "Zinema. “Let´s go to the movies”. British Council Bilbao. / Solasaldia / Conversación. Ibon Aranberri."
-   },
-   "lugar": {
-    "es": "Museo Guggenheim Bilbao",
-    "eu": "Museo Guggenheim Bilbao"
-   },
-   "direccion": {
-    "es": "Avenida Abandoibarra 2 48009 Bilbao",
-    "eu": "Avenida Abandoibarra 2 48009 Bilbao"
-   },
-   "distrito": "Abando",
-   "coords": [
-    43.26843,
-    -2.93406
-   ],
-   "inicio": "2026-12-15",
-   "fin": "2026-12-16",
-   "permanente": false,
-   "hora_texto": "18:30/18:00",
-   "hora_inicio": "18:30",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": false,
-   "idioma": "es",
-   "organiza": null,
-   "estado": null,
-   "precio": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "ayuntamiento"
-  },
-  {
    "id": "2026060512375473",
    "id_eu": null,
    "categoria": "teatro-danza",
@@ -3179,6 +3102,43 @@
    }
   },
   {
+   "id": "2026101511434700",
+   "id_eu": null,
+   "categoria": "teatro-danza",
+   "titulo": {
+    "es": "Bianca Kovacs: \"Una rumana muy legal\"",
+    "eu": "Bianca Kovacs: \"Una rumana muy legal\""
+   },
+   "lugar": {
+    "es": "Teatro Campos Elíseos",
+    "eu": "Campos Elíseos Antzokia"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.25958,
+    -2.93152
+   ],
+   "inicio": "2027-01-16",
+   "fin": "2027-01-16",
+   "permanente": false,
+   "hora_texto": "19:00",
+   "hora_inicio": "19:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": "es",
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "17 €",
+    "eu": "17 €"
+   }
+  },
+  {
    "id": "2026111613101216",
    "id_eu": null,
    "categoria": "teatro-danza",
@@ -3284,6 +3244,37 @@
    "precio": {
     "es": "15 / 30 €",
     "eu": "15 / 30 €"
+   }
+  },
+  {
+   "id": "2026081908042074",
+   "id_eu": null,
+   "categoria": "musica",
+   "titulo": {
+    "es": "CANDLELIGHT Bilbao: \"Queen VS. ABBA\"",
+    "eu": "CANDLELIGHT Bilbo: \"Queen VS. ABBA\""
+   },
+   "lugar": null,
+   "direccion": null,
+   "distrito": null,
+   "coords": null,
+   "inicio": "2027-01-16",
+   "fin": "2027-01-16",
+   "permanente": false,
+   "hora_texto": "19:00",
+   "hora_inicio": "19:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "17 / 35 €",
+    "eu": "17 / 35 €"
    }
   },
   {
@@ -5240,6 +5231,34 @@
    }
   },
   {
+   "id": "1279251856454",
+   "id_eu": "1279251857539",
+   "categoria": "musica",
+   "titulo": {
+    "es": "Kontzertua. Mocedades + Los Panchos.",
+    "eu": "Kontzertua. Mocedades + Los Panchos."
+   },
+   "lugar": null,
+   "direccion": null,
+   "distrito": null,
+   "coords": null,
+   "inicio": "2026-12-16",
+   "fin": "2026-12-17",
+   "permanente": false,
+   "hora_texto": "20:00",
+   "hora_inicio": "20:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": "es",
+   "organiza": null,
+   "estado": null,
+   "precio": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "ayuntamiento"
+  },
+  {
    "id": "2026120113023966",
    "id_eu": null,
    "categoria": "teatro-danza",
@@ -5857,37 +5876,6 @@
    }
   },
   {
-   "id": "2026112610363743",
-   "id_eu": null,
-   "categoria": "musica",
-   "titulo": {
-    "es": "Conciertos Corales de Navidad 2026: BILBAO KAMERATA",
-    "eu": "Gabonetako Abesbatza Kontzertuak 2026: BILBAO KAMERATA"
-   },
-   "lugar": null,
-   "direccion": null,
-   "distrito": null,
-   "coords": null,
-   "inicio": "2026-12-16",
-   "fin": "2026-12-16",
-   "permanente": false,
-   "hora_texto": "20:15",
-   "hora_inicio": "20:15",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": null,
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "Gratis",
-    "eu": "Doan"
-   }
-  },
-  {
    "id": "2026112610420863",
    "id_eu": null,
    "categoria": "musica",
@@ -5987,46 +5975,6 @@
    }
   },
   {
-   "id": "2026092512044888",
-   "id_eu": null,
-   "categoria": "cine",
-   "titulo": {
-    "es": "\"A nadie le importas\"",
-    "eu": "\"A nadie le importas\""
-   },
-   "lugar": {
-    "es": "Teatro Campos Elíseos",
-    "eu": "Campos Elíseos Antzokia"
-   },
-   "direccion": null,
-   "distrito": "Abando",
-   "coords": [
-    43.25958,
-    -2.93152
-   ],
-   "inicio": "2026-12-16",
-   "fin": "2026-12-16",
-   "permanente": false,
-   "hora_texto": "20:30",
-   "hora_inicio": "20:30",
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": false,
-   "idioma": "es",
-   "organiza": {
-    "es": "David Suárez",
-    "eu": "David Suárez"
-   },
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "17 €",
-    "eu": "17 €"
-   }
-  },
-  {
    "id": "2026100512083004",
    "id_eu": null,
    "categoria": "teatro-danza",
@@ -6101,6 +6049,80 @@
    "precio": {
     "es": "15 / 18 €",
     "eu": "15 / 18 €"
+   }
+  },
+  {
+   "id": "2026111014553776",
+   "id_eu": null,
+   "categoria": "musica",
+   "titulo": {
+    "es": "Cientocero - tributo a Supersubmarina",
+    "eu": "Cientocero - tributo a Supersubmarina"
+   },
+   "lugar": {
+    "es": "Azkena",
+    "eu": "Azkena"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.26365,
+    -2.92984
+   ],
+   "inicio": "2027-01-16",
+   "fin": "2027-01-16",
+   "permanente": false,
+   "hora_texto": "20:30",
+   "hora_inicio": "20:30",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": "es",
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "18 €",
+    "eu": "18 €"
+   }
+  },
+  {
+   "id": "2026100613295422",
+   "id_eu": null,
+   "categoria": "musica",
+   "titulo": {
+    "es": "DE ACERO (TRIBUTO A EXTREMODURO)",
+    "eu": "DE ACERO (TRIBUTO A EXTREMODURO)"
+   },
+   "lugar": {
+    "es": "Santana 27 - Fever",
+    "eu": "Santana 27 - Fever"
+   },
+   "direccion": null,
+   "distrito": "Begoña",
+   "coords": [
+    43.25026,
+    -2.89994
+   ],
+   "inicio": "2027-01-16",
+   "fin": "2027-01-16",
+   "permanente": false,
+   "hora_texto": "20:30",
+   "hora_inicio": "20:30",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": "es",
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "20 €",
+    "eu": "20 €"
    }
   },
   {
@@ -6215,6 +6237,43 @@
    "precio": {
     "es": "12 / 15 €",
     "eu": "12 / 15 €"
+   }
+  },
+  {
+   "id": "2026060815413194",
+   "id_eu": null,
+   "categoria": "musica",
+   "titulo": {
+    "es": "Malú",
+    "eu": "Malú"
+   },
+   "lugar": {
+    "es": "Palacio Euskalduna",
+    "eu": "Euskalduna Jauregia"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.26703,
+    -2.94428
+   ],
+   "inicio": "2027-01-16",
+   "fin": "2027-01-16",
+   "permanente": false,
+   "hora_texto": "20:30",
+   "hora_inicio": "20:30",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": "es",
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "52 / 74 €",
+    "eu": "52 / 74 €"
    }
   },
   {
@@ -6391,6 +6450,37 @@
    }
   },
   {
+   "id": "2026040709094611",
+   "id_eu": null,
+   "categoria": "musica",
+   "titulo": {
+    "es": "CANDLELIGHT Bilbao: \"Ed Sheeran vs. Coldplay\"",
+    "eu": "CANDLELIGHT Bilbo: \"Ed Sheeran vs. Coldplay\""
+   },
+   "lugar": null,
+   "direccion": null,
+   "distrito": null,
+   "coords": null,
+   "inicio": "2027-01-16",
+   "fin": "2027-01-16",
+   "permanente": false,
+   "hora_texto": "21:00",
+   "hora_inicio": "21:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "15,50 / 30,50 €",
+    "eu": "15,50 / 30,50 €"
+   }
+  },
+  {
    "id": "2026102713275617",
    "id_eu": null,
    "categoria": "musica",
@@ -6450,6 +6540,43 @@
    "precio": {
     "es": "15,50 / 31 €",
     "eu": "15,50 / 31 €"
+   }
+  },
+  {
+   "id": "2026021809405415",
+   "id_eu": null,
+   "categoria": "musica",
+   "titulo": {
+    "es": "DENOM",
+    "eu": "DENOM"
+   },
+   "lugar": {
+    "es": "Santana 27 - Fever",
+    "eu": "Santana 27 - Fever"
+   },
+   "direccion": null,
+   "distrito": "Begoña",
+   "coords": [
+    43.25026,
+    -2.89994
+   ],
+   "inicio": "2027-01-16",
+   "fin": "2027-01-16",
+   "permanente": false,
+   "hora_texto": "21:00",
+   "hora_inicio": "21:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": "es",
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "18 €",
+    "eu": "18 €"
    }
   },
   {
@@ -6598,6 +6725,43 @@
    "precio": {
     "es": "12 / 15 €",
     "eu": "12 / 15 €"
+   }
+  },
+  {
+   "id": "2026090810301845",
+   "id_eu": null,
+   "categoria": "teatro-danza",
+   "titulo": {
+    "es": "Santi Rodríguez: \"¿Nos damos un viaje?\"",
+    "eu": "Santi Rodríguez: \"¿Nos damos un viaje?\""
+   },
+   "lugar": {
+    "es": "Teatro Campos Elíseos",
+    "eu": "Campos Elíseos Antzokia"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.25958,
+    -2.93152
+   ],
+   "inicio": "2027-01-16",
+   "fin": "2027-01-16",
+   "permanente": false,
+   "hora_texto": "21:00",
+   "hora_inicio": "21:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": "es",
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "23€",
+    "eu": "23€"
    }
   },
   {
@@ -7045,6 +7209,43 @@
    }
   },
   {
+   "id": "2026100614311556",
+   "id_eu": null,
+   "categoria": "musica",
+   "titulo": {
+    "es": "Negusfest 2027: Standstill",
+    "eu": "Negusfest 2027: Standstill"
+   },
+   "lugar": {
+    "es": "Bilboko Kafe Antzokia",
+    "eu": "Bilboko Kafe Antzokia"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.26377,
+    -2.92781
+   ],
+   "inicio": "2027-01-16",
+   "fin": "2027-01-16",
+   "permanente": false,
+   "hora_texto": "22:00",
+   "hora_inicio": "22:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": "es",
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "28 €",
+    "eu": "28 €"
+   }
+  },
+  {
    "id": "2026042115142915",
    "id_eu": null,
    "categoria": "musica",
@@ -7116,6 +7317,43 @@
    "precio": {
     "es": "10 €",
     "eu": "10 €"
+   }
+  },
+  {
+   "id": "2026121613323712",
+   "id_eu": null,
+   "categoria": "cine",
+   "titulo": {
+    "es": "\"Charlie supertxakurra\"",
+    "eu": "\"Charlie supertxakurra\""
+   },
+   "lugar": {
+    "es": "Golem Alhóndiga",
+    "eu": "Golem Alhóndiga"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.2596,
+    -2.93717
+   ],
+   "inicio": "2026-12-18",
+   "fin": "2026-12-20",
+   "permanente": false,
+   "hora_texto": "Consultar Cartelera",
+   "hora_inicio": null,
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": "eu",
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "6,10 €",
+    "eu": "6,10 €"
    }
   },
   {
@@ -7493,43 +7731,6 @@
    ],
    "inicio": "2027-01-13",
    "fin": "2027-01-13",
-   "permanente": false,
-   "hora_texto": null,
-   "hora_inicio": null,
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": false,
-   "idioma": "es",
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "3€",
-    "eu": "3€"
-   }
-  },
-  {
-   "id": "2026120113122437",
-   "id_eu": null,
-   "categoria": "conferencias",
-   "titulo": {
-    "es": "Diálogos imprescindibles del cómic: \"NENÚFARES NEGROS\"",
-    "eu": "Komikiaren ezinbesteko elkarrizketak: \"NENÚFARES NEGROS\""
-   },
-   "lugar": {
-    "es": "AZ Azkuna Zentroa",
-    "eu": "AZ Azkuna Zentroa"
-   },
-   "direccion": null,
-   "distrito": "Abando",
-   "coords": [
-    43.25969,
-    -2.93712
-   ],
-   "inicio": "2026-12-16",
-   "fin": "2026-12-16",
    "permanente": false,
    "hora_texto": null,
    "hora_inicio": null,
@@ -10140,6 +10341,43 @@
    }
   },
   {
+   "id": "2026121613325349",
+   "id_eu": null,
+   "categoria": "exposiciones",
+   "titulo": {
+    "es": "\"Lyceum Club Femenino, exposición centenario\"",
+    "eu": "\"Lyceum Club Femenino Elkartea, mendeurrenaren erakusketa\""
+   },
+   "lugar": {
+    "es": "Archivo Histórico de Euskadi",
+    "eu": "Euskadiko Artxibo Historikoa"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.26426,
+    -2.94297
+   ],
+   "inicio": "2026-12-17",
+   "fin": "2027-02-12",
+   "permanente": true,
+   "hora_texto": null,
+   "hora_inicio": null,
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": true,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "Gratis",
+    "eu": "Doan"
+   }
+  },
+  {
    "id": "2026080311201055",
    "id_eu": null,
    "categoria": "exposiciones",
@@ -10528,43 +10766,6 @@
    "fuente": "kulturklik",
    "estado": null,
    "precio": null
-  },
-  {
-   "id": "2026092211510196",
-   "id_eu": null,
-   "categoria": "festival",
-   "titulo": {
-    "es": "Encuentros literarios en castellano 2026",
-    "eu": "Gaztelaniazko literatur topaketak 2026"
-   },
-   "lugar": {
-    "es": "Biblioteca Foral de Bizkaia",
-    "eu": "Bizkaiko Foru Liburutegia"
-   },
-   "direccion": null,
-   "distrito": "Abando",
-   "coords": [
-    43.26149,
-    -2.93234
-   ],
-   "inicio": "2026-09-09",
-   "fin": "2026-12-16",
-   "permanente": true,
-   "hora_texto": null,
-   "hora_inicio": null,
-   "hora_fin": null,
-   "horas_dia": null,
-   "gratuito": true,
-   "idioma": "es",
-   "organiza": null,
-   "varios_lugares": false,
-   "lugar_deducido": false,
-   "fuente": "kulturklik",
-   "estado": null,
-   "precio": {
-    "es": "GRATIS",
-    "eu": "DOAN"
-   }
   },
   {
    "id": "2026102111534711",

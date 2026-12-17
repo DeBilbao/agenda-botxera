@@ -1,0 +1,35 @@
+{
+ "id": "2026021809405415",
+ "descripcion_html": {
+  "es": "<p><strong>DENOM</strong> estará el<strong> 16 de enero</strong> en la sala Santana 27.</p>",
+  "eu": "<p><strong>DENOM</strong> Santana 27 aretoan izango da <strong>urtarrilaren 16an</strong>.</p>"
+ },
+ "enlaces": {
+  "es": [
+   {
+    "url": "http://www.santana27.com/",
+    "texto": "Santana 27 - Fever"
+   }
+  ],
+  "eu": [
+   {
+    "url": "http://www.santana27.com/",
+    "texto": "Santana 27 - Fever"
+   }
+  ]
+ },
+ "telefonos": [],
+ "programa_url": null,
+ "ficha_url": null,
+ "web_url": {
+  "es": "https://www.santana27.com/conciertos/11-eventos/1565-denom-3",
+  "eu": "https://www.santana27.com/conciertos/11-eventos/1565-denom-3"
+ },
+ "entradas_url": {
+  "es": "https://entradas.codetickets.com/entradas/denom/85742/santana27/online",
+  "eu": "https://entradas.codetickets.com/entradas/denom/85742/santana27/online"
+ },
+ "imagenes": [
+  "https://opendata.euskadi.eus/contenidos/evento/2026021809405415/es_def/images/dem.jpg"
+ ]
+}

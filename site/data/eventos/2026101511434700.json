@@ -1,0 +1,35 @@
+{
+ "id": "2026101511434700",
+ "descripcion_html": {
+  "es": "<p><strong>Bianca Kovacs</strong> tiene una notable carrera como actriz y comediante. Ha participado en <em>¿Y si sí?</em>, un programa de José Mota presentado por Santiago Segura, tiene dos especiales de comedia en <em>Phi Beta Lambda</em> y uno en el programa <em>Stand-Up 3000</em> de Comedy Central en Movistar Plus+.</p><p>También ha participado en el programa <em>Roast Battle</em>, de la misma cadena. Presentó durante dos temporadas <em>Las noches del Club de la Comedia</em> en Madrid y Barcelona.</p><p>Actualmente está de gira por toda España con su monólogo <em>Una rumana muy legal</em> y participa en el espectáculo <em>La noche de la risa</em> en el teatro Capítol de Gran Vía, en Madrid.</p><p>Ha participado en el programa de <em>Ilustres Ignorantes</em>, y actualmente tiene un podcast junto a Carmen Romero, <em>Odio a la gente</em>, es colaboradora de <em>Al cielo con ella</em> (RTVE) y también colabora en <em>Estirando el chicle</em> (Movistar).</p>",
+  "eu": "<p><strong>Bianca Kovacs</strong>ek aktore eta komediante gisa ibilbide nabarmena egin du. ¿Y si sí? saioan parte hartu du, José Motaren programa batean, Santiago Segurak aurkeztuta. Horrez gain, bi komedia berezi egin ditu Phi Beta Lambda saioan, eta beste bat Comedy Central katearen Stand-Up 3000 programan, Movistar Plus+ plataforman.</p><p>Kate bereko Roast Battle saioan ere parte hartu du. Bi denboraldiz, Las noches del Club de la Comedia saioa aurkeztu zuen Madrilen eta Bartzelonan.</p><p>Gaur egun, Espainia osoan zehar dabil biran, Una rumana muy legal bakarrizketarekin. Halaber, La noche de la risa ikuskizunean parte hartzen du, Madrilgo Gran Vía etorbideko Capítol antzokian.</p><p>Ilustres Ignorantes saioan ere parte hartu du. Gaur egun, Carmen Romerorekin batera, Odio a la gente podcasta egiten du. Horrez gain, RTVEko Al cielo con ella saioan kolaboratzaile aritzen da, eta Movistarreko Estirando el chicle saioan ere parte hartzen du.</p>"
+ },
+ "enlaces": {
+  "es": [
+   {
+    "url": "http://www.teatrocampos.com/",
+    "texto": "Teatro Campos Elíseos"
+   }
+  ],
+  "eu": [
+   {
+    "url": "http://www.teatrocampos.com/",
+    "texto": "Campos Elíseos Antzokia"
+   }
+  ]
+ },
+ "telefonos": [],
+ "programa_url": null,
+ "ficha_url": null,
+ "web_url": {
+  "es": "https://www.teatrocampos.com/espectaculo/una-rumana-muy-legal-2/",
+  "eu": "https://www.teatrocampos.com/espectaculo/una-rumana-muy-legal-2/"
+ },
+ "entradas_url": {
+  "es": "https://entradas.teatrocampos.com/espectaculo/una-rumana-muy-legal/BIANCA27",
+  "eu": "https://entradas.teatrocampos.com/espectaculo/una-rumana-muy-legal/BIANCA27"
+ },
+ "imagenes": [
+  "https://opendata.euskadi.eus/contenidos/evento/2026101511434700/es_def/images/50.jpg"
+ ]
+}
