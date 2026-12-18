@@ -103,6 +103,42 @@ class NormalizeTest(unittest.TestCase):
                             ("Llovizna", "llovizna"), ("Lluvia fuerte", "lluvia")]:
             self.assertEqual(tiempo.sky({"nameByLang": {"SPANISH": name}}, log), value)
 
+    def test_malformed_hours_are_skipped_and_valid_one_is_kept(self):
+        day = datetime(2026, 12, 16).date()
+        valid = {"range": "LocalTime:[13:00:00:000..13:59:59:999]", "temperature": {"value": 15.2},
+                 "symbolSet": "malo", "windspeed": "malo", "winddirection": "malo"}
+        log = tiempo.Log(io.StringIO())
+        hours = tiempo.parse_hours([(day, {"trends": {"set": [None, 7, "hora", valid]}})], log)
+        self.assertEqual(len(hours), 1)
+        self.assertEqual(hours[0]["temperatura"], 15.2)
+        self.assertEqual(hours[0]["cielo"], "desconocido")
+        self.assertNotIn("viento_kmh", hours[0])
+        self.assertNotIn("viento_dir", hours[0])
+
+    def test_malformed_days_are_skipped_and_valid_one_is_kept(self):
+        day = datetime(2026, 12, 16).date()
+        valid = {"date": "2026-12-16T12:00:00Z", "temperatureRange": {"min": 9.5, "max": 15.2},
+                 "weather": {"nameByLang": "malo"}}
+        log = tiempo.Log(io.StringIO())
+        days = tiempo.parse_days({"trendsByDate": {"set": [None, 7, "día", valid]}},
+                                 [None, 7, "diaria"], day, log)
+        self.assertEqual(len(days), 1)
+        self.assertEqual(days[0]["fecha"], "2026-12-16")
+        self.assertEqual((days[0]["min"], days[0]["max"]), (9.5, 15.2))
+        self.assertEqual(days[0]["cielo"], "desconocido")
+
+    def test_wrong_forecast_containers_are_absent(self):
+        day = datetime(2026, 12, 16).date()
+        log = tiempo.Log(io.StringIO())
+        for trends in (None, 7, "malo", []):
+            with self.subTest(trends=trends):
+                self.assertEqual(tiempo.parse_hours([(day, {"trends": trends})], log), [])
+                self.assertEqual(tiempo.parse_days({"trendsByDate": trends}, [], day, log), [])
+        for items in (None, 7, "malo", {}):
+            with self.subTest(items=items):
+                self.assertEqual(tiempo.parse_hours([(day, {"trends": {"set": items}})], log), [])
+                self.assertEqual(tiempo.parse_days({"trendsByDate": {"set": items}}, [], day, log), [])
+
     def test_every_sky_has_texts_and_icon(self):
         site = Path(__file__).resolve().parents[2] / "site"
         es = json.loads((site / "i18n" / "es.json").read_text())
@@ -214,6 +250,25 @@ class FallbackTest(unittest.TestCase):
             log = tiempo.Log(io.StringIO())
         log.warn("hola")
         self.assertEqual(log.stream.getvalue(), "::warning::hola\n")
+
+    def test_malformed_responses_keep_the_published_one(self):
+        published = b'{"generado": "2026-12-16T12:20:00+01:00", "horas": [], "dias": []}\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            responses = Path(tmp)
+            for source in FIXTURES.glob("*.json"):
+                if "_measures_" in source.name:
+                    data = {"trends": {"set": [None, 7, "hora"]}}
+                elif "_trends_" in source.name:
+                    data = {"trendsByDate": {"set": [None, 7, "día"]}}
+                else:
+                    data = {}
+                (responses / source.name).write_text(json.dumps(data), encoding="utf-8")
+            run = Run(self, "--ahora", "2026-12-16T13:20", responses=responses,
+                      fallback=lambda url: published)
+        self.assertEqual(run.code, 0)
+        self.assertEqual(run.out.read_bytes(), published)
+        self.assertIn("ninguna previsión reconocible", run.log)
+        self.assertIn("se mantiene el tiempo publicado", run.log)
 
     def test_programming_errors_do_fail(self):
         with mock.patch.object(tiempo, "build", side_effect=KeyError("x")), self.assertRaises(KeyError):

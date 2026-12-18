@@ -6,6 +6,7 @@ y se cruzan con la fixture de la capa descargada ese mismo día.
 
 import contextlib
 import io
+import json
 import sys
 import tempfile
 import unittest
@@ -87,6 +88,25 @@ class LayerTest(unittest.TestCase):
     def test_invalid_layer(self):
         with self.assertRaises(build_data.SourceError):
             geobilbao.parse_permits(b"<html>error</html>")
+
+    def test_features_must_be_a_list(self):
+        for features in (None, 7, "capas", {}):
+            with self.subTest(features=features), self.assertRaises(build_data.SourceError):
+                geobilbao.parse_permits(json.dumps({"features": features}).encode())
+
+    def test_malformed_features_are_skipped(self):
+        geometry = {"type": "Polygon", "coordinates": [[[-2.94, 43.26], [-2.93, 43.26],
+                    [-2.93, 43.27], [-2.94, 43.27], [-2.94, 43.26]]]}
+        valid = {"properties": {"Nombre": "PRUEBA", "Emplazamiento": "Espacio polivalente PLAZA",
+                                "FechaInicioEvento": "2026-12-18T10:00:00Z",
+                                "FechaFinEvento": "2026-12-18T12:00:00Z"}, "geometry": geometry}
+        features = [None, 7, "permiso", {"properties": None}, {"properties": 7}, {"properties": "malo"},
+                    {**valid, "geometry": "malo"},
+                    {"properties": {**valid["properties"], "FechaInicioEvento": {}}, "geometry": geometry}, valid]
+        permits = geobilbao.parse_permits(json.dumps({"features": features}).encode())
+        self.assertEqual(len(permits), 1)
+        self.assertEqual(permits[0].nombre, "PRUEBA")
+        self.assertEqual(permits[0].coords, (43.265, -2.935))
 
 
 class PlaceTest(unittest.TestCase):
