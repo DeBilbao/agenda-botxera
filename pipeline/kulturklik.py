@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Callable
 from zoneinfo import ZoneInfo
 
-from sources import SourceError, read_source
+from sources import SourceError, read_source, valid_event_id
 
 API_BASE = "https://api.euskadi.eus/culture/events/v1.0"
 PROVINCE = 48   # Bizkaia
@@ -126,9 +126,15 @@ def fetch_events(today: date, read_page: PageReader, days: int = WINDOW_DAYS) ->
                 if not isinstance(item, dict):
                     stats["no_validos"] += 1
                     continue
-                event_id = str(item.get("id") or "")
+                event_id = item.get("id")
+                if isinstance(event_id, int) and not isinstance(event_id, bool):
+                    event_id = str(event_id)
+                    item = {**item, "id": event_id}
+                if not valid_event_id(event_id):
+                    stats["no_validos"] += 1
+                    continue
                 dates = event_dates(item)
-                if not event_id or dates is None:
+                if dates is None:
                     stats["no_validos"] += 1
                     continue
                 # Un evento que cruza de mes sale en los dos meses

@@ -131,6 +131,27 @@ class FetchTest(unittest.TestCase):
         self.assertEqual(result.stats["no_validos"], 3)
         self.assertEqual(result.stats["publicables"], 1)
 
+    def test_unsafe_ids_are_counted_and_skipped(self):
+        api = FakeApi({
+            (2026, 12, 1): page([item("../fuera", "2026-12-11"), item("a" * 65, "2026-12-11"),
+                                 item("valido_1", "2026-12-11")]),
+            (2027, 1, 1): page([]),
+        })
+        result = fetch_events(TODAY, api)
+        self.assertEqual([e["id"] for e in result.events], ["valido_1"])
+        self.assertEqual(result.stats["descargados"], 3)
+        self.assertEqual(result.stats["no_validos"], 2)
+        self.assertEqual(result.stats["publicables"], 1)
+
+    def test_integer_id_is_accepted_as_text_but_bool_is_rejected(self):
+        numeric = {**item("123", "2026-12-11"), "id": 123}
+        boolean = {**item("true", "2026-12-11"), "id": True}
+        api = FakeApi({(2026, 12, 1): page([numeric, boolean]), (2027, 1, 1): page([])})
+        result = fetch_events(TODAY, api)
+        self.assertEqual([e["id"] for e in result.events], ["123"])
+        self.assertEqual(result.stats["no_validos"], 1)
+        self.assertEqual(result.stats["publicables"], 1)
+
     def test_announced_total_mismatch_is_a_warning(self):
         api = FakeApi({(2026, 12, 1): page([item("a", "2026-12-11")], total_items=2), (2027, 1, 1): page([])})
         self.assertEqual(len(fetch_events(TODAY, api).warnings), 1)

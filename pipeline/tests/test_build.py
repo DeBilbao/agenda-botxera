@@ -1,6 +1,7 @@
 """Prueba de extremo a extremo con las muestras reales del 10-12-2026 (SPECS §8)."""
 
 import contextlib
+import copy
 import io
 import json
 import sys
@@ -55,6 +56,24 @@ class BuildFixturesTest(unittest.TestCase):
         self.assertEqual(build_data.validate_agenda(self.agenda), [])
         self.assertEqual(self.agenda["fecha_feed"], "2026-12-10")
         self.assertEqual(self.agenda["fuente"]["licencia"], "CC BY 3.0 ES")
+
+    def test_schema_rejects_unsafe_ids_and_invalid_root_fields(self):
+        for value in ("../fuera", "", "a" * 65):
+            with self.subTest(case="id", value=value):
+                agenda = copy.deepcopy(self.agenda)
+                agenda["eventos"][0]["id"] = value
+                errors = build_data.validate_agenda(agenda)
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn("id no válido", errors[0])
+        for key, value, expected in (("version", 999, "«version»"),
+                                     ("generado", "no-ISO", "«generado»"),
+                                     ("fecha_feed", "10/12/2026", "«fecha_feed»")):
+            with self.subTest(case=key):
+                agenda = copy.deepcopy(self.agenda)
+                agenda[key] = value
+                errors = build_data.validate_agenda(agenda)
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn(expected, errors[0])
 
     def test_29_events_without_duplicates_and_known_categories(self):
         self.assertEqual(len(self.events), 29)
@@ -290,10 +309,35 @@ class SplitOutputTest(unittest.TestCase):
         self.assertFalse((self.details / "1111111111111.json").exists())
         self.assertTrue((self.details / "LEEME.txt").exists())
 
+    def test_symlinked_stale_detail_is_rejected_before_writing(self):
+        self.assertEqual(self.build(), 0)
+        agenda = build_data.load_agenda(self.out)
+        previous_index = self.out.read_bytes()
+        outside = self.dir / "outside.json"
+        outside.write_text("no se toca", encoding="utf-8")
+        link = self.details / "enlace.json"
+        link.symlink_to(outside)
+        with self.assertRaises(ValueError):
+            build_data.write_agenda(agenda, self.out)
+        self.assertEqual(outside.read_text(encoding="utf-8"), "no se toca")
+        self.assertEqual(self.out.read_bytes(), previous_index)
+        self.assertTrue(link.is_symlink())
+
     def test_failed_run_touches_nothing(self):
         self.assertEqual(self.build(es=str(self.dir / "no-existe.xml")), 1)
         self.assertFalse(self.out.exists())
         self.assertTrue((self.details / "1111111111111.json").exists())
+
+    def test_escaping_id_writes_nothing(self):
+        self.assertEqual(self.build(), 0)
+        agenda = build_data.load_agenda(self.out)
+        agenda["eventos"][0]["id"] = "../fuera"
+        target = self.dir / "salida"
+        out = target / "agenda.json"
+        with self.assertRaises(ValueError):
+            build_data.write_agenda(agenda, out)
+        self.assertFalse((target / "fuera.json").exists())
+        self.assertFalse(target.exists(), "se validan todas las rutas antes de crear la carpeta")
 
     def test_round_trip(self):
         self.assertEqual(self.build(), 0)
