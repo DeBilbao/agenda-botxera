@@ -1,6 +1,6 @@
 {
  "version": 2,
- "generado": "2026-12-18T07:31:08+01:00",
+ "generado": "2026-12-18T13:31:12+01:00",
  "fecha_feed": "2026-12-18",
  "fecha_ayuntamiento": "2026-12-18",
  "fuente": {
@@ -1471,6 +1471,43 @@
    }
   },
   {
+   "id": "2026121610221450",
+   "id_eu": null,
+   "categoria": "cine",
+   "titulo": {
+    "es": "Zinetxiki 2026: SESIÓN ESPECIAL",
+    "eu": "Zinetxiki 2026: SAIO BEREZIA"
+   },
+   "lugar": {
+    "es": "Museo de Bellas Artes de Bilbao",
+    "eu": "Bilboko Arte Eder Museoa"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.26546,
+    -2.9381
+   ],
+   "inicio": "2026-12-19",
+   "fin": "2026-12-19",
+   "permanente": false,
+   "hora_texto": "17:00",
+   "hora_inicio": "17:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": null,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "3,5 general / 2 amigos",
+    "eu": "3,5 €orokorra/2 €lagunak"
+   }
+  },
+  {
    "id": "2026121612454385",
    "id_eu": null,
    "categoria": "cine",
@@ -1977,6 +2014,43 @@
    }
   },
   {
+   "id": "2026121813133977",
+   "id_eu": null,
+   "categoria": "cine",
+   "titulo": {
+    "es": "Ciclo de cine \"John Cassavetes: Una retrospectiva\": \"Shadows\"",
+    "eu": "\"John Cassavetes: Atzera begirako bat\" zinema-zikloa: \"Shadows\""
+   },
+   "lugar": {
+    "es": "Museo de Bellas Artes de Bilbao",
+    "eu": "Bilboko Arte Eder Museoa"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.26546,
+    -2.9381
+   ],
+   "inicio": "2026-12-18",
+   "fin": "2026-12-18",
+   "permanente": false,
+   "hora_texto": "18:00",
+   "hora_inicio": "18:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "4 €",
+    "eu": "4 €"
+   }
+  },
+  {
    "id": "2026012114292446",
    "id_eu": null,
    "categoria": "teatro-danza",
@@ -2455,6 +2529,43 @@
    }
   },
   {
+   "id": "2026121808461397",
+   "id_eu": null,
+   "categoria": "musica",
+   "titulo": {
+    "es": "Ciclo de Música En Claves 2026: Unai Sánchez y Diana Sahakyan",
+    "eu": "En Claves Musika Zikloa 2026: Unai Sánchez eta Diana Sahakyan"
+   },
+   "lugar": {
+    "es": "Museo de Bellas Artes de Bilbao",
+    "eu": "Bilboko Arte Eder Museoa"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.26546,
+    -2.9381
+   ],
+   "inicio": "2026-12-18",
+   "fin": "2026-12-18",
+   "permanente": false,
+   "hora_texto": "18:30",
+   "hora_inicio": "18:30",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "10 €",
+    "eu": "10 €"
+   }
+  },
+  {
    "id": "2026012114264848",
    "id_eu": null,
    "categoria": "teatro-danza",
@@ -2729,6 +2840,37 @@
    "precio": {
     "es": "18 €",
     "eu": "18 €"
+   }
+  },
+  {
+   "id": "2026121708075897",
+   "id_eu": null,
+   "categoria": "otros",
+   "titulo": {
+    "es": "\"Jornada de Clausura de los ‘TOPAKETAK 2026’ en el Centro Extremeño Bilbao\"",
+    "eu": "\"Jornada de Clausura de los ‘TOPAKETAK 2026’ en el Centro Extremeño Bilbao\""
+   },
+   "lugar": null,
+   "direccion": null,
+   "distrito": null,
+   "coords": null,
+   "inicio": "2026-12-28",
+   "fin": "2026-12-28",
+   "permanente": false,
+   "hora_texto": "19:00",
+   "hora_inicio": "19:00",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": true,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "Gratis",
+    "eu": "Doan"
    }
   },
   {
@@ -4543,6 +4685,40 @@
    "precio": {
     "es": "42 / 74 €",
     "eu": "42 / 74 €"
+   }
+  },
+  {
+   "id": "2026121812313867",
+   "id_eu": null,
+   "categoria": "cine",
+   "titulo": {
+    "es": "Cineclub Fas: \"EL MENSAJE\"",
+    "eu": "Fas Zinekluba: \"EL MENSAJE\""
+   },
+   "lugar": {
+    "es": "Salón Indautxu",
+    "eu": "Indautxu Aretoa"
+   },
+   "direccion": null,
+   "distrito": null,
+   "coords": null,
+   "inicio": "2026-12-22",
+   "fin": "2026-12-22",
+   "permanente": false,
+   "hora_texto": "19:45",
+   "hora_inicio": "19:45",
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": "es",
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "3 € (estudiantes, desempleadas/os, con discapacidad) / 5 € (entrada normal)",
+    "eu": "3 € (ikasleak, langabeak eta ezinduak) / 5 € (sarrera arrunta)"
    }
   },
   {
@@ -10297,6 +10473,80 @@
    "varios_lugares": false,
    "lugar_deducido": false,
    "fuente": "ayuntamiento"
+  },
+  {
+   "id": "2026121808420729",
+   "id_eu": null,
+   "categoria": "festival",
+   "titulo": {
+    "es": "Ciclo de cine \"John Cassavetes: Una retrospectiva\"",
+    "eu": "\"John Cassavetes: Atzera begirako bat\" zinema-zikloa"
+   },
+   "lugar": {
+    "es": "Museo de Bellas Artes de Bilbao",
+    "eu": "Bilboko Arte Eder Museoa"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.26546,
+    -2.9381
+   ],
+   "inicio": "2026-12-18",
+   "fin": "2027-06-25",
+   "permanente": true,
+   "hora_texto": null,
+   "hora_inicio": null,
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "4 €",
+    "eu": "4 €"
+   }
+  },
+  {
+   "id": "2026060211430934",
+   "id_eu": null,
+   "categoria": "festival",
+   "titulo": {
+    "es": "Ciclo de Música En Claves 2026",
+    "eu": "En Claves Musika Zikloa 2026"
+   },
+   "lugar": {
+    "es": "Museo de Bellas Artes de Bilbao",
+    "eu": "Bilboko Arte Eder Museoa"
+   },
+   "direccion": null,
+   "distrito": "Abando",
+   "coords": [
+    43.26546,
+    -2.9381
+   ],
+   "inicio": "2026-06-05",
+   "fin": "2026-12-18",
+   "permanente": true,
+   "hora_texto": null,
+   "hora_inicio": null,
+   "hora_fin": null,
+   "horas_dia": null,
+   "gratuito": false,
+   "idioma": null,
+   "organiza": null,
+   "varios_lugares": false,
+   "lugar_deducido": false,
+   "fuente": "kulturklik",
+   "estado": null,
+   "precio": {
+    "es": "10 €",
+    "eu": "10 €"
+   }
   },
   {
    "id": "2026100107400849",

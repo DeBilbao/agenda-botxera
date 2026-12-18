@@ -1,0 +1,43 @@
+{
+ "id": "2026121813133977",
+ "descripcion_html": {
+  "es": "<p>Dentro del <a href=\"https://www.kulturklik.euskadi.eus/evento/2026/12/18/ciclo-de-cine-john-cassavetes-una-retrospectiva-/webkklik00-detalle/es/\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>Ciclo de cine \"John Cassavetes: Una retrospectiva\"</strong></a>.</p><p>Benny, Lelia y Hugh son tres hermanos negros que comparten piso en Nueva York. Lelia sale con David, un intelectual neoyorquino, pero en una fiesta conoce a Tony y hacen el amor. Cuando Tony descubre que Lelia es mestiza no puede evitar sentir prejuicios raciales, por lo que Hugh le impide que vuelva a ver a su hermana.</p>",
+  "eu": "<p><a href=\"https://www.kulturklik.euskadi.eus/ekitaldia/2026/12/18/john-cassavetes-atzera-begirako-bat-zinema-zikloa/webkklik00-detalle/eu/\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>\"John Cassavetes: Atzera begirako bat\" zinema-zikloa</strong></a>ren barne.</p><p>Benny, Lelia eta Hugh New Yorken bizi diren hiru anaia beltz dira. Lelia Davidekin aterako da, New Yorkeko intelektual batekin, baina festa batean Tony ezagutuko du eta maitasuna egingo dute. Tonyk Lelia mestizoa dela jakiten duenean, ezin du saihestu arraza aurreiritziak sentitzea, eta, beraz, Hughek ahizpa berriz ikustea eragozten dio.</p>"
+ },
+ "enlaces": {
+  "es": [
+   {
+    "url": "https://www.kulturklik.euskadi.eus/evento/2026/12/18/ciclo-de-cine-john-cassavetes-una-retrospectiva-/webkklik00-detalle/es/",
+    "texto": "Ciclo de cine \"John Cassavetes: Una retrospectiva\""
+   },
+   {
+    "url": "http://www.museobilbao.com/",
+    "texto": "Museo de Bellas Artes de Bilbao"
+   }
+  ],
+  "eu": [
+   {
+    "url": "https://www.kulturklik.euskadi.eus/ekitaldia/2026/12/18/john-cassavetes-atzera-begirako-bat-zinema-zikloa/webkklik00-detalle/eu/",
+    "texto": "\"John Cassavetes: Atzera begirako bat\" zinema-zikloa"
+   },
+   {
+    "url": "http://www.museobilbao.com/eu/",
+    "texto": "Bilboko Arte Eder Museoa"
+   }
+  ]
+ },
+ "telefonos": [],
+ "programa_url": null,
+ "ficha_url": null,
+ "web_url": {
+  "es": "https://bilbaomuseoa.eus/visita/actividad/john-cassavetes-una-retrospectiva/cecdbc7e-6b5f-5e52-98b5-b6882cc8994b",
+  "eu": "https://bilbaomuseoa.eus/eu/bisita/zer-ikusi/jarduera/john-cassavetes-atzera-begirako-bat/cecdbc7e-6b5f-5e52-98b5-b6882cc8994b"
+ },
+ "entradas_url": {
+  "es": "https://entradas.bilbaomuseoa.eus/muslinkIV/index.jsp?lang=2&nom_cache=MUSEO&property=MUSEO&codiActiv=719&codiCicle=1",
+  "eu": "https://entradas.bilbaomuseoa.eus/muslinkIV/index.jsp?lang=2&nom_cache=MUSEO&property=MUSEO&codiActiv=719&codiCicle=1"
+ },
+ "imagenes": [
+  "https://opendata.euskadi.eus/contenidos/evento/2026121813133977/es_def/images/50.jpg"
+ ]
+}
