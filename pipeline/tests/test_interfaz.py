@@ -93,6 +93,34 @@ class InterfazTest(unittest.TestCase):
         self.assertEqual(manifest["short_name"], "Agenda Botxera")
 
 
+class AvisoDatosViejosTest(unittest.TestCase):
+    """El aviso de datos viejos dice cuándo llegan los de hoy (SPECS §5.7 y §12, 18-12-2026)."""
+
+    def test_horas_en_una_constante(self) -> None:
+        app = read("js/app.js")
+        self.assertIn("const UPDATE_TIMES = ['07:30', '10:30', '13:30'];", app)
+        self.assertIn("const PUBLISH_MARGIN_MIN = 30;", app)
+        self.assertIn("renderStatus(now.date, now.time);", app)
+        body = app[app.index("function staleStatus("):]
+        body = body[: body.index("\n}\n")]
+        self.assertIn("PUBLISH_MARGIN_MIN", body)
+        self.assertIn("status.staleEarly", body)
+        self.assertIn("status.staleNext", body)
+        self.assertIn("status.stale", body)
+        self.assertNotIn("new Date", body)
+
+    def test_textos(self) -> None:
+        es = strings("es")
+        self.assertEqual(es["status.staleEarly"],
+                         "Datos del {fecha}. Los de hoy se publican hacia las {hora}.")
+        self.assertEqual(es["status.staleNext"],
+                         "Ojo: estos datos son del {fecha}. Puede que falten eventos de hoy. "
+                         "Próxima actualización hacia las {hora}.")
+        for lang in ("eu", "en", "fr"):
+            for key in ("status.staleEarly", "status.staleNext"):
+                self.assertIs(strings(lang)[key].get("_revisar"), True, f"{lang}:{key}")
+
+
 if __name__ == "__main__":
     unittest.main()
 

@@ -1,11 +1,11 @@
 // Pintado de la lista, las tarjetas, los filtros y los estados (SPECS §5.2–5.4, §5.7).
 
-import { h, icon, clear, append, joinParts } from './dom.js?v=41';
-import { t, plural, pickLang, langIfOther } from './i18n.js?v=41';
-import { formatLong, formatUntil, capitalize } from './dates.js?v=41';
-import { CATEGORIES, QUICK_ORDER, EVENT_LANGS, dayTimes } from './filters.js?v=41';
-import { hasFilters } from './state.js?v=41';
-import { formatDistance } from './geo.js?v=41';
+import { h, icon, clear, append, joinParts } from './dom.js?v=42';
+import { t, plural, pickLang, langIfOther } from './i18n.js?v=42';
+import { formatLong, formatUntil, capitalize } from './dates.js?v=42';
+import { CATEGORIES, QUICK_ORDER, EVENT_LANGS, dayTimes } from './filters.js?v=42';
+import { hasFilters } from './state.js?v=42';
+import { formatDistance } from './geo.js?v=42';
 
 export const NEAR_RADII = [500, 1000, 2000];
 export const NEAR_DEFAULT = 1000;

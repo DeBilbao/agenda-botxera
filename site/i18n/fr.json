@@ -22,6 +22,8 @@
   "tab.planes": {"texto": "À découvrir", "_revisar": true},
   "tab.planes.short": {"texto": "À découvrir", "_revisar": true},
   "status.updated": {"texto": "Données du {fecha} à {hora}", "_revisar": true},
+  "status.staleEarly": {"texto": "Données du {fecha}. Celles d’aujourd’hui sont publiées vers {hora}.", "_revisar": true},
+  "status.staleNext": {"texto": "Attention : ces données datent du {fecha}. Il peut manquer des événements d’aujourd’hui. Prochaine mise à jour vers {hora}.", "_revisar": true},
   "status.stale": {"texto": "Attention : ces données datent du {fecha}. Il peut manquer des événements d’aujourd’hui.", "_revisar": true},
   "search.label": {"texto": "Rechercher des événements", "_revisar": true},
   "search.placeholder": {"texto": "Rechercher par titre, lieu…", "_revisar": true},

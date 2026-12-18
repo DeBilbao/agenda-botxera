@@ -1,26 +1,26 @@
 // Punto de entrada: carga datos e idioma, conecta eventos y pinta.
 
-import { detectLang, loadLang, t, plural, pick, LANGS } from './i18n.js?v=41';
-import { madridNow, madridParts, formatLong, formatShort } from './dates.js?v=41';
-import { readState, writeState, clearFilters, VIEWS } from './state.js?v=41';
+import { detectLang, loadLang, t, plural, pick, LANGS } from './i18n.js?v=42';
+import { madridNow, madridParts, formatLong, formatShort } from './dates.js?v=42';
+import { readState, writeState, clearFilters, VIEWS } from './state.js?v=42';
 import {
   prepareEvents, buildView, categoryCounts, districts, viewCandidates, matches,
-} from './filters.js?v=41';
+} from './filters.js?v=42';
 import {
   renderList, renderError, renderResults, renderFilterPanel, renderQuickFilters, syncFilterControls, NEAR_DEFAULT,
-} from './render.js?v=41';
-import { geolocationAvailable, createLocator } from './locate.js?v=41';
-import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=41';
-import { renderDetail, fillDetail } from './detail.js?v=41';
+} from './render.js?v=42';
+import { geolocationAvailable, createLocator } from './locate.js?v=42';
+import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=42';
+import { renderDetail, fillDetail } from './detail.js?v=42';
 import {
   loadPlans, visiblePlans, drawnPlans, stagesOf, renderPlanList, renderPlanLoading, renderPlanFilters, renderPlanCategories, renderPlanDetail,
   fillPlanDetail, loadPlanFicha, cachedPlanFicha, activeCategories,
-} from './planes.js?v=41';
-import { h } from './dom.js?v=41';
-import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=41';
-import { enableDragScroll, trackHeight } from './dragscroll.js?v=41';
-import { countView } from './stats.js?v=41';
-import { loadWeather, usableWeather, renderWeatherChip, renderWeatherPage } from './tiempo.js?v=41';
+} from './planes.js?v=42';
+import { h } from './dom.js?v=42';
+import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=42';
+import { enableDragScroll, trackHeight } from './dragscroll.js?v=42';
+import { countView } from './stats.js?v=42';
+import { loadWeather, usableWeather, renderWeatherChip, renderWeatherPage } from './tiempo.js?v=42';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -72,6 +72,11 @@ let weatherLoaded = false;
 let weatherAt = 0; // última carga con datos de data/tiempo.json (ms)
 let weatherPending = false;
 const WEATHER_RELOAD_MS = 30 * 60 * 1000; // al volver a la pestaña, se vuelve a pedir si tiene más
+
+// Pasadas de la tarea del Mac («Actualización de los datos» en AGENTS.md,
+// scripts/programar-macos.sh) y margen hasta que se ve publicado.
+const UPDATE_TIMES = ['07:30', '10:30', '13:30'];
+const PUBLISH_MARGIN_MIN = 30;
 
 // Última forma de interactuar: 'pointer' (ratón o dedo) o 'keyboard'. No se usa click,
 // porque Intro sobre un botón también lo genera.
@@ -166,7 +171,23 @@ async function startWeather() {
   if (state.vista === 'tiempo') render();
 }
 
-function renderStatus(today) {
+function toMinutes(hhmm) {
+  const [h, m] = hhmm.split(':').map(Number);
+  return h * 60 + m;
+}
+
+// Primera pasada cuya hora + margen aún no ha pasado; sin Date, solo minutos.
+function staleStatus(time) {
+  const nowMin = toMinutes(time);
+  const next = UPDATE_TIMES.findIndex((hora) => nowMin < toMinutes(hora) + PUBLISH_MARGIN_MIN);
+  if (next === -1) return { key: 'status.stale', hora: null };
+  return {
+    key: next === 0 ? 'status.staleEarly' : 'status.staleNext',
+    hora: UPDATE_TIMES[next].replace(/^0/, ''),
+  };
+}
+
+function renderStatus(today, time) {
   const el = els.status;
   el.replaceChildren();
   if (!data) return;
@@ -180,7 +201,9 @@ function renderStatus(today) {
     return;
   }
   if (data.fecha_feed < today) {
-    el.append(h('span', { class: 'status--stale' }, t('status.stale', { fecha })));
+    const { key, hora } = staleStatus(time);
+    const vars = key === 'status.stale' ? { fecha } : { fecha, hora };
+    el.append(h('span', { class: 'status--stale' }, t(key, vars)));
     return;
   }
   const generated = madridParts(new Date(data.generado));
@@ -337,7 +360,7 @@ function render() {
     renderPlanes();
     return;
   }
-  renderStatus(now.date);
+  renderStatus(now.date, now.time);
   if (!data) {
     // Si la agenda falló mientras se veía «Planes» o el tiempo, el error sale al volver.
     if (agendaFailed) renderAgendaError();
@@ -424,7 +447,7 @@ function highlightCards(ids) {
 
 function ensureMap() {
   if (!mapLoading) {
-    mapLoading = import('./map.js?v=41')
+    mapLoading = import('./map.js?v=42')
       .then((module) => module.createMainMap(els.map, { onHighlight: highlightCards, onLocate: geoOn ? toggleLocate : null }))
       .then((ctl) => {
         mapCtl = ctl;
