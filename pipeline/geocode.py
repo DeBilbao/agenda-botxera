@@ -45,19 +45,54 @@ def in_bilbao(lat: float, lon: float) -> bool:
     return lat_min <= lat <= lat_max and lon_min <= lon <= lon_max
 
 
+def _valid_coords(coords) -> bool:
+    try:
+        return coords is None or (isinstance(coords, list) and len(coords) == 2 and in_bilbao(*coords))
+    except TypeError:
+        return False
+
+
 def load_places(path: Path) -> dict[str, dict]:
-    """Índice alias → lugar a partir de lugares.json."""
+    """Índice alias → lugar a partir de lugares.json, incluido nombre_eu."""
     data = json.loads(path.read_text(encoding="utf-8"))
+    places = data.get("lugares") if isinstance(data, dict) else None
+    if not isinstance(places, list):
+        raise ValueError("lugares.json: «lugares» debe ser una lista")
     index: dict[str, dict] = {}
-    for place in data.get("lugares", []):
+    for place in places:
+        if not isinstance(place, dict):
+            raise ValueError("lugares.json: cada lugar debe ser un objeto")
         coords = place.get("coords")
-        if coords is not None and not in_bilbao(*coords):
-            raise ValueError(f"lugares.json: «{place.get('id')}» fuera de Bilbao")
-        for alias in [place.get("nombre"), *place.get("alias", [])]:
+        if not _valid_coords(coords):
+            raise ValueError(f"lugares.json: coordenadas no válidas en «{place.get('id')}»")
+        aliases = place.get("alias", [])
+        if not isinstance(aliases, list):
+            raise ValueError(f"lugares.json: «alias» debe ser una lista en «{place.get('id')}»")
+        names = [place.get("nombre"), place.get("nombre_eu"), *aliases]
+        if any(name is not None and not isinstance(name, str) for name in names):
+            raise ValueError(f"lugares.json: nombre o alias no válido en «{place.get('id')}»")
+        for alias in names:
             key = place_key(alias)
             if key:
                 index[key] = place
     return index
+
+
+def load_cache(path: Path) -> dict[str, dict]:
+    """Consultas de geocache.json; un fichero ausente equivale a una caché vacía."""
+    if not path.exists():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    queries = data.get("consultas") if isinstance(data, dict) else None
+    if not isinstance(queries, dict):
+        raise ValueError("geocache.json: «consultas» debe ser un objeto")
+    for key, entry in queries.items():
+        if not isinstance(key, str) or not isinstance(entry, dict) or "coords" not in entry:
+            raise ValueError(f"geocache.json: entrada no válida: «{key}»")
+        coords = entry["coords"]
+        if not _valid_coords(coords):
+            raise ValueError(f"geocache.json: coordenadas no válidas en «{key}»")
+    return queries
 
 
 def _texts(event: dict, name: str) -> list[str]:
@@ -141,8 +176,9 @@ def accept_result(result: dict, expected_postcode: str | None) -> Coords | None:
         return None
     if not in_bilbao(lat, lon):
         return None
-    found_postcode = (result.get("address") or {}).get("postcode")
-    if expected_postcode and found_postcode and found_postcode != expected_postcode:
+    address = result.get("address")
+    found_postcode = address.get("postcode") if isinstance(address, dict) else None
+    if expected_postcode and found_postcode != expected_postcode:
         return None
     return [round(lat, 5), round(lon, 5)]
 
@@ -170,20 +206,19 @@ class Geocoder:
     max_requests: int = MAX_REQUESTS_PER_RUN
     requests: int = 0
     cache_changed: bool = False
+    cache_broken: bool = False  # hay que preservar el fichero roto antes de sustituirlo
     unresolved: list[str] = field(default_factory=list)
     _last_request: float | None = None
 
     @classmethod
     def from_files(cls, places_path: Path, cache_path: Path, **kwargs) -> "Geocoder":
-        places = load_places(places_path) if places_path.exists() else {}
-        cache: dict[str, dict] = {}
-        if cache_path.exists():
-            cache = json.loads(cache_path.read_text(encoding="utf-8")).get("consultas", {})
-        return cls(places=places, cache=cache, **kwargs)
+        return cls(places=load_places(places_path), cache=load_cache(cache_path), **kwargs)
 
     def save_cache(self, cache_path: Path) -> None:
         if not self.cache_changed:
             return
+        if self.cache_broken and cache_path.exists():
+            cache_path.replace(cache_path.with_name(f"{cache_path.name}.rota"))
         data = {
             "_info": "Caché automática de Nominatim (SPECS §4.5). La genera el pipeline; no la edites a mano: cura los lugares en lugares.json.",
             "consultas": dict(sorted(self.cache.items())),

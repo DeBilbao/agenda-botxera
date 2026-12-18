@@ -19,6 +19,8 @@ desktop.ini
 
 # Caché de Nominatim de la cola de lugares: solo sirve en el Mac que la procesa (SPECS §4.6)
 data/osmcache.json
+# Copia local de una caché rota, preservada antes de regenerarla
+data/geocache.json.rota
 
 # Claves (la de Euskalmet vive fuera del repositorio y en los secretos del entorno github-pages)
 *.pem
