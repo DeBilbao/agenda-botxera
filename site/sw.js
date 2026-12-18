@@ -13,13 +13,16 @@
 //   lleva un hash de su contenido; las fichas se renuevan al subir VERSION (caché nueva).
 // - data/tiempo.json (el tiempo, Euskalmet): network-first, como el índice; sin red, la última
 //   copia (la web decide si aún sirve por su «generado», js/tiempo.js).
+// - Navegaciones: solo la portada (la raíz del alcance o index.html, con cualquier ?query) va
+//   cache-first, y solo se guarda como portada una respuesta text/html. Las demás (una foto
+//   abierta en otra pestaña, un JSON, sw.js…) no pasan por aquí: red, sin caché (SPECS §12, 18-12-2026).
 // - Teselas de OSM y otros orígenes: no pasan por aquí.
 // Sube VERSION al cambiar la lista SHELL o el formato de los datos, y al volver a importar
 // planes/planes.json (pipeline/tools/importar_anillo_verde.py), que va en la caché de la app.
 
 // Al subirla, usa pipeline/tools/subir_version.py: cambia VERSION y el ?v= de todas las URL de JS, CSS y JSON de la
 // app (index.html, los import de js/, i18n.js, planes.js, map.js y SHELL); lo vigila test_versions.py.
-const VERSION = 'v42'; // v42: El aviso de datos viejos dice cuándo llegan los de hoy. v41: Español en vez de Castellano. v40: Nombre del icono: Agenda Botxera
+const VERSION = 'v43'; // v43: El service worker solo guarda HTML como portada. v42: El aviso de datos viejos dice cuándo llegan los de hoy. v41: Español en vez de Castellano
 const SHELL_CACHE = `agenda-shell-${VERSION}`;
 const DATA_CACHE = 'agenda-data';
 const DATA_PATH = 'data/agenda.json';
@@ -31,30 +34,30 @@ const SHELL = [
   './',
   'index.html',
   'manifest.webmanifest',
-  'css/main.css?v=42',
-  'js/theme-init.js?v=42',
-  'js/boot.js?v=42',
-  'js/app.js?v=42',
-  'js/dates.js?v=42',
-  'js/detail.js?v=42',
-  'js/dom.js?v=42',
-  'js/dragscroll.js?v=42',
-  'js/filters.js?v=42',
-  'js/i18n.js?v=42',
-  'js/ics.js?v=42',
-  'js/map.js?v=42',
-  'js/geo.js?v=42',
-  'js/locate.js?v=42',
-  'js/planes.js?v=42',
-  'js/render.js?v=42',
-  'js/state.js?v=42',
-  'js/stats.js?v=42',
-  'js/tiempo.js?v=42',
-  'i18n/es.json?v=42',
-  'i18n/eu.json?v=42',
-  'i18n/en.json?v=42',
-  'i18n/fr.json?v=42',
-  'planes/planes.json?v=42',
+  'css/main.css?v=43',
+  'js/theme-init.js?v=43',
+  'js/boot.js?v=43',
+  'js/app.js?v=43',
+  'js/dates.js?v=43',
+  'js/detail.js?v=43',
+  'js/dom.js?v=43',
+  'js/dragscroll.js?v=43',
+  'js/filters.js?v=43',
+  'js/i18n.js?v=43',
+  'js/ics.js?v=43',
+  'js/map.js?v=43',
+  'js/geo.js?v=43',
+  'js/locate.js?v=43',
+  'js/planes.js?v=43',
+  'js/render.js?v=43',
+  'js/state.js?v=43',
+  'js/stats.js?v=43',
+  'js/tiempo.js?v=43',
+  'i18n/es.json?v=43',
+  'i18n/eu.json?v=43',
+  'i18n/en.json?v=43',
+  'i18n/fr.json?v=43',
+  'planes/planes.json?v=43',
   'icons/sprite.svg',
   'fonts/big-shoulders-display-800-latin.woff2',
   'icons/favicon.svg',
@@ -114,12 +117,14 @@ async function networkFirstData(event, request, cacheKey) {
   }
 }
 
-async function cacheFirst(event, request, cacheKey = request) {
+// canStore decide qué respuestas se guardan bajo cacheKey.
+async function cacheFirst(event, request, cacheKey = request, canStore = (response) => response.ok && response.type === 'basic') {
   const cache = await caches.open(SHELL_CACHE);
-  const cached = await cache.match(cacheKey, { ignoreSearch: request.mode === 'navigate' });
+  const cached = await cache.match(cacheKey);
   // no-cache: revalida con el servidor, para no guardar aquí una copia vieja de la caché HTTP.
-  const refresh = fetch(request, { cache: 'no-cache' }).then((response) => {
-    if (response.ok && response.type === 'basic') cache.put(cacheKey, response.clone());
+  // El put se espera dentro de la promesa que va a waitUntil, para no perder la copia nueva.
+  const refresh = fetch(request, { cache: 'no-cache' }).then(async (response) => {
+    if (canStore(response)) await cache.put(cacheKey, response.clone());
     return response;
   });
   if (cached) {
@@ -127,6 +132,22 @@ async function cacheFirst(event, request, cacheKey = request) {
     return cached;
   }
   return refresh;
+}
+
+// La portada: la raíz del alcance o index.html, con cualquier ?query (vista, lang…).
+function isAppPage(url) {
+  const scope = new URL(self.registration.scope).pathname;
+  return url.pathname === scope || url.pathname === `${scope}index.html`;
+}
+
+// Solo se guarda como portada lo que es HTML: nunca una foto, un JSON o una página de error.
+function isAppHtml(response) {
+  const type = response.headers.get('Content-Type') || '';
+  return response.ok && response.type === 'basic' && type.startsWith('text/html');
+}
+
+function navigate(event, request) {
+  return cacheFirst(event, request, new URL('index.html', self.registration.scope).href, isAppHtml);
 }
 
 self.addEventListener('fetch', (event) => {
@@ -146,7 +167,9 @@ self.addEventListener('fetch', (event) => {
   } else if (url.pathname.includes(`/${DETAILS_DIR}`)) {
     event.respondWith(networkFirstData(event, request, url.pathname));
   } else if (request.mode === 'navigate') {
-    event.respondWith(cacheFirst(event, request, new URL('index.html', self.registration.scope).href));
+    // Otra navegación (una foto, un JSON…): sin respondWith, el navegador va a la red y, sin
+    // conexión, da su error normal en lugar de la portada.
+    if (isAppPage(url)) event.respondWith(navigate(event, request));
   } else {
     event.respondWith(cacheFirst(event, request));
   }
