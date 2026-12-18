@@ -9,7 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from geocode import (  # noqa: E402
-    Geocoder, accept_result, address_queries, deduce_place, find_place, in_bilbao, load_places, place_key,
+    Geocoder, accept_result, address_queries, deduce_place, find_place, in_bilbao, load_cache, load_places, place_key,
     places_in_text, postcode_of,
 )
 
@@ -91,8 +91,33 @@ class PureFunctionsTest(unittest.TestCase):
         ok = {"lat": "43.2502623", "lon": "-2.8999363", "address": {"postcode": "48004"}}
         self.assertEqual(accept_result(ok, "48004"), [43.25026, -2.89994])
         self.assertIsNone(accept_result(ok, "48001"), "CP distinto")
+        without_postcode = {"lat": "43.2502623", "lon": "-2.8999363", "address": {}}
+        self.assertIsNone(accept_result(without_postcode, "48004"), "CP ausente con CP esperado")
+        self.assertEqual(accept_result(without_postcode, None), [43.25026, -2.89994],
+                         "sin CP esperado no se exige")
         self.assertIsNone(accept_result({"lat": "40.4", "lon": "-3.7"}, None), "fuera de Bilbao")
         self.assertIsNone(accept_result({"lat": "x"}, None))
+
+    def test_broken_cache_is_rejected_as_a_whole(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "geocache.json"
+            self.assertEqual(load_cache(path), {})
+            for raw in ("{", "[]", '{"consultas": []}', '{"consultas": {"x": null}}',
+                        '{"consultas": {"x": {"coords": ["malo", -2.9]}}}'):
+                with self.subTest(raw=raw):
+                    path.write_text(raw, encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        load_cache(path)
+
+    def test_broken_cache_is_preserved_before_saving_a_new_one(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "geocache.json"
+            path.write_text("{rota", encoding="utf-8")
+            geocoder = Geocoder(places={}, cache={"nueva": {"coords": None}}, cache_changed=True,
+                                cache_broken=True)
+            geocoder.save_cache(path)
+            self.assertEqual(path.with_name("geocache.json.rota").read_text(encoding="utf-8"), "{rota")
+            self.assertEqual(load_cache(path), {"nueva": {"coords": None}})
 
 
 class GeocoderTest(unittest.TestCase):
@@ -219,6 +244,16 @@ class RepoPlacesTest(unittest.TestCase):
         self.assertIn("guggenheim bilbao museoa", index)
         self.assertEqual(find_place(event("Museo Vasco"), index)["id"], "euskal-museoa")
         self.assertEqual(find_place(event(None, "Kaia Mesedeetako 1 48003 Bilbao"), index)["id"], "bilborock")
+
+    def test_basque_place_name_is_used_for_deduction(self):
+        index = load_places(REPO_PLACES)
+        for name, place_id in (("Esperantza / Zazpikale", "zazpikale"),
+                               ("Santos Justo y Pastor parrokia (Otxarkoaga)", "parroquia-santos-justo-pastor"),
+                               ("Gizakundearen eliza (Atxuri)", "iglesia-encarnacion-atxuri")):
+            with self.subTest(name=name):
+                place = deduce_place([f"Kontzertua {name} izango da"], index)
+                self.assertIsNotNone(place)
+                self.assertEqual(place["id"], place_id)
 
     def test_repo_places_for_deduction(self):
         index = load_places(REPO_PLACES)

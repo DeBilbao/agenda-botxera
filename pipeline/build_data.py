@@ -35,7 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from corrections import CorrectionsError, PlaceCorrection, load_corrections  # noqa: E402
 import geobilbao  # noqa: E402
-from geocode import Geocoder, deduce_place, in_bilbao  # noqa: E402
+from geocode import Geocoder, deduce_place, in_bilbao, load_cache, load_places  # noqa: E402
 import kulturklik  # noqa: E402
 from match import match_events, match_sources  # noqa: E402
 from normalize import (  # noqa: E402
@@ -797,26 +797,35 @@ def main(argv: list[str] | None = None) -> int:
         report.warnings += [f"KulturKlik: {w}" for w in fetched.warnings]
 
     try:
-        geocoder = Geocoder.from_files(args.lugares, args.geocache, offline=args.offline, today=today.isoformat())
-    except (OSError, ValueError) as exc:
-        report.warnings.append(f"Geocodificación desactivada: {exc}")
-        geocoder = None
+        places = load_places(args.lugares)
+    except (OSError, ValueError) as exc:  # sin lugares no se pueden aplicar las correcciones
+        report.warnings.append(f"Lugares: {exc}")
+        _write_summary(report, ok=False)
+        return 1
 
-    corrections = None
-    if geocoder:  # sin lugares.json no hay a qué lugar corregir
-        try:
-            corrections = load_corrections(args.correcciones, {p.get("id") for p in geocoder.places.values()} - {None})
-        except (OSError, CorrectionsError) as exc:  # mejor no publicar que publicar sin la corrección
-            report.warnings.append(f"Correcciones: {exc}")
-            _write_summary(report, ok=False)
-            return 1
-        report.corrections_loaded = corrections is not None
+    cache_broken = False
+    try:
+        cache = load_cache(args.geocache)
+    except (OSError, ValueError) as exc:
+        report.warnings.append(f"Caché de Nominatim: {exc}. Se continúa con la caché vacía.")
+        cache = {}
+        cache_broken = True
+    geocoder = Geocoder(places=places, cache=cache, offline=args.offline, today=today.isoformat(),
+                        cache_broken=cache_broken)
+
+    try:
+        corrections = load_corrections(args.correcciones, {p.get("id") for p in geocoder.places.values()} - {None})
+    except (OSError, CorrectionsError) as exc:  # mejor no publicar que publicar sin la corrección
+        report.warnings.append(f"Correcciones: {exc}")
+        _write_summary(report, ok=False)
+        return 1
+    report.corrections_loaded = corrections is not None
 
     # Feed ES caído (y KulturKlik bien): se reutilizan los eventos municipales de la última publicación
     saved = saved_municipal(Path(args.out), today, report) if not es_events else None
     # Si GeoBilbao no responde, se publica igual, sin este paso
     permits = None
-    if kk_items is not None and geocoder:
+    if kk_items is not None:
         permits = _load_optional(args.geobilbao, lambda raw: geobilbao.parse_permits(raw, in_bilbao), "GeoBilbao", report)
     agenda = build_agenda(es_events, eu_events, extras_es, extras_eu, today, now, report, geocoder, kk_items, saved,
                           permits, corrections)
@@ -828,8 +837,7 @@ def main(argv: list[str] | None = None) -> int:
 
     out = Path(args.out)
     write_agenda(agenda, out)
-    if geocoder:
-        geocoder.save_cache(args.geocache)
+    geocoder.save_cache(args.geocache)
     _write_summary(report, ok=True)
     return 0
 

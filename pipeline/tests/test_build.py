@@ -20,13 +20,13 @@ JSON_ES = str(FIXTURES / "EventosInfoBilbao.json")
 JSON_EU = str(FIXTURES / "EventosInfoBilbao_eu.json")
 
 
-def run(*args: str) -> int:
+def run(*args: str, stderr: io.StringIO | None = None) -> int:
     # Sin red: si el test no indica otra cosa, solo el XML municipal (KulturKlik se prueba en test_merge.py)
     if "--kulturklik" not in args:
         args += ("--kulturklik", "")
     if "--geobilbao" not in args:  # los tests no salen a la red
         args += ("--geobilbao", "")
-    with contextlib.redirect_stderr(io.StringIO()):
+    with contextlib.redirect_stderr(stderr or io.StringIO()):
         return build_data.main(list(args))
 
 
@@ -187,6 +187,44 @@ class SafeguardsTest(unittest.TestCase):
                    "--eu", "", "--today", "2026-12-10")
         self.assertEqual(code, 1)
         self.assert_untouched()
+
+    def test_missing_or_broken_places_keeps_previous_file(self):
+        places = self.dir / "lugares.json"
+        for raw in (None, "{", '{"lugares": {}}'):
+            with self.subTest(raw=raw):
+                if raw is None:
+                    places.unlink(missing_ok=True)
+                else:
+                    places.write_text(raw, encoding="utf-8")
+                log = io.StringIO()
+                code = run("--es", ES, "--eu", EU, "--json", JSON_ES, "--json-eu", JSON_EU,
+                           "--out", str(self.out), "--offline", "--today", "2026-12-10",
+                           "--lugares", str(places), "--geocache", str(self.dir / "geocache.json"),
+                           stderr=log)
+                self.assertEqual(code, 1)
+                self.assert_untouched()
+                self.assertIn("Lugares:", log.getvalue())
+                self.assertIn("❌ No publicado", log.getvalue())
+
+    def test_broken_cache_still_publishes_places_and_corrections(self):
+        cache = self.dir / "geocache.json"
+        cache.write_text("{rota", encoding="utf-8")
+        log = io.StringIO()
+        code = run("--es", ES, "--eu", EU, "--json", JSON_ES, "--json-eu", JSON_EU,
+                   "--kulturklik", str(FIXTURES / "kulturklik"),
+                   "--geobilbao", str(FIXTURES / "geobilbao" / "Eventos.json"),
+                   "--out", str(self.out), "--offline", "--today", "2026-12-10",
+                   "--geocache", str(cache), stderr=log)
+        self.assertEqual(code, 0)
+        agenda = build_data.load_agenda(self.out)
+        self.assertEqual(len(agenda["eventos"]), 372)
+        museum = next(e for e in agenda["eventos"] if "Ra Asensi" in e["titulo"]["es"])
+        self.assertEqual(museum["coords"], [43.25803, -2.92185])
+        corrected = next(e for e in agenda["eventos"] if "Plot Twist" in e["titulo"]["es"])
+        self.assertEqual(corrected["lugar"]["es"], "Bilbao Berrikuntza Faktoria (BBF)")
+        self.assertIn("Caché de Nominatim:", log.getvalue())
+        self.assertIn("Se continúa con la caché vacía", log.getvalue())
+        self.assertIn("Correcciones: 1 aplicadas", log.getvalue())
 
     def test_eu_and_json_failures_still_publish_with_spanish_texts(self):
         missing = str(self.dir / "no-existe")
