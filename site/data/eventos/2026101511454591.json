@@ -1,0 +1,35 @@
+{
+ "id": "2026101511454591",
+ "descripcion_html": {
+  "es": "<p><strong>Emiliana Artagaveytia </strong>(conocida en redes como @emi_grando) es una creadora uruguaya radicada en Valencia.</p><p>En su espectáculo en vivo traslada al escenario la mirada crítica, irónica y aguda que ha construido online, articulando con humor los contrastes culturales que vive entre Uruguay y España. A través de anécdotas cotidianas, observaciones sobre las costumbres, la jerga y las rutinas diarias, Emiliana convierte lo aparentemente trivial en un terreno fértil para la risa y la reflexión.</p><p>Su monólogo combina espontaneidad y complicidad con el público explorando con gracia las diferencias culturales y la identidad en clave de humor.</p>",
+  "eu": "<p><strong>Emiliana Artagaveytia</strong> (@emi_grando izenez ezaguna sare sozialetan) Uruguaiko eduki-sortzailea da, Valentzian bizi dena.</p><p>Zuzeneko ikuskizunean, sarean landu duen begirada kritiko, ironiko eta zorrotza eramaten du oholtzara, Uruguaiaren eta Espainiaren artean bizi dituen kultura-kontrasteak umorearen bidez azalduz. Eguneroko pasadizoak eta ohiturei, hizkerari zein eguneroko errutinei buruzko behaketak abiapuntu hartuta, itxuraz hutsalak diren kontuak barre egiteko eta hausnartzeko aukera bihurtzen ditu Emilianak.</p><p>Bakarrizketan, berezkotasuna eta ikusleekiko konplizitatea uztartzen ditu, kultura-desberdintasunak eta nortasuna umorez aztertuz.</p>"
+ },
+ "enlaces": {
+  "es": [
+   {
+    "url": "http://www.teatrocampos.com/",
+    "texto": "Teatro Campos Elíseos"
+   }
+  ],
+  "eu": [
+   {
+    "url": "http://www.teatrocampos.com/",
+    "texto": "Campos Elíseos Antzokia"
+   }
+  ]
+ },
+ "telefonos": [],
+ "programa_url": null,
+ "ficha_url": null,
+ "web_url": {
+  "es": "https://www.teatrocampos.com/espectaculo/cosas-que-me-sorprenden-de/",
+  "eu": "https://www.teatrocampos.com/espectaculo/cosas-que-me-sorprenden-de/"
+ },
+ "entradas_url": {
+  "es": "https://entradas.teatrocampos.com/espectaculo/cosas-que-me-sorprenden-de8230/EMIART27",
+  "eu": "https://entradas.teatrocampos.com/espectaculo/cosas-que-me-sorprenden-de8230/EMIART27"
+ },
+ "imagenes": [
+  "https://opendata.euskadi.eus/contenidos/evento/2026101511454591/es_def/images/51.jpg"
+ ]
+}

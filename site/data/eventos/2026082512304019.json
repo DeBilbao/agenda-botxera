@@ -1,0 +1,35 @@
+{
+ "id": "2026082512304019",
+ "descripcion_html": {
+  "es": "<p>Concierto íntimo bajo la luz de las velas que rinde homenaje al universo mágico del legendario estudio japonés. Interpretado por un cuarteto excepcional —piano, violín, violonchelo y flauta—, este espectáculo revive las composiciones más icónicas de Joe Hisaishi para películas como «El viaje de Chihiro», «Mi vecino Totoro» o «La princesa Mononoke».</p><p>Una experiencia sensorial y emocional, diseñada para reconectar con la belleza, la nostalgia y la poesía que caracterizan a Ghibli. Más que un concierto, es un viaje musical en el que el asombro y la memoria se unen para despertar un mundo de emoción y nostalgia.</p><p>Aclamado por fans incondicionales y público general, el Tributo a Studio Ghibli a la luz de las velas no deja a nadie indiferente.</p>",
+  "eu": "<p>Kandelaren argipean egindako kontzertu intimo honek Japoniako estudio mitikoaren unibertso magikoari omenaldia egiten dio. Laukote bikain batek —pianoa, biolina, biolontxeloa eta flauta— Joe Hisaishiren konposizio ikonikoenak berpizten ditu, besteak beste, «Chihiroren bidaia», «Nire auzokide Totoro» eta «Mononoke printzesa» filmetakoak.</p><p>Esperientzia sentsorial eta emozionala da, Ghibliren ezaugarri diren edertasunarekin, nostalgiaren eta poesiaren bidez berriz konektatzeko diseinatua. Kontzertu bat baino gehiago, musikazko bidaia bat da, non harridura eta oroitzapena elkartu egiten diren emozioz eta nostalgiaz beteriko mundu bat esnatzeko.</p><p>Zale sutsuek zein publiko orokorrak txalotua, <strong>Studio Ghibliri Kandelaren Argipean egindako Tributuak</strong> ez du inor axolagabe uzten.</p>"
+ },
+ "enlaces": {
+  "es": [
+   {
+    "url": "http://www.teatrocampos.com/",
+    "texto": "Teatro Campos Elíseos"
+   }
+  ],
+  "eu": [
+   {
+    "url": "http://www.teatrocampos.com/",
+    "texto": "Campos Elíseos Antzokia"
+   }
+  ]
+ },
+ "telefonos": [],
+ "programa_url": null,
+ "ficha_url": null,
+ "web_url": {
+  "es": "https://teatrocampos.com/event/veladas-studio-ghibli-tributo/",
+  "eu": "https://teatrocampos.com/event/veladas-studio-ghibli-tributo/"
+ },
+ "entradas_url": {
+  "es": "https://teatrocampos.com/event/veladas-studio-ghibli-tributo/",
+  "eu": "https://teatrocampos.com/event/veladas-studio-ghibli-tributo/"
+ },
+ "imagenes": [
+  "https://opendata.euskadi.eus/contenidos/evento/2026082512304019/es_def/images/37.jpg"
+ ]
+}
