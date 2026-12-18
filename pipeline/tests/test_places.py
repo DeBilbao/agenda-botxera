@@ -153,7 +153,7 @@ class ValidationAndSavedTest(unittest.TestCase):
     def test_flags_must_be_booleans(self):
         e = {**event("1", "X", lugar="Bilborock"), "inicio": "2026-12-12", "fin": "2026-12-12",
              "enlaces": {"es": [], "eu": []}, "imagenes": [], "idioma": None, "gratuito": None, "estado": None}
-        agenda = {"version": 2, "generado": "x", "fecha_feed": "2026-12-12", "fuente": {}, "eventos": [e]}
+        agenda = {"version": 2, "generado": "2026-12-12T12:00:00+01:00", "fecha_feed": "2026-12-12", "fuente": {}, "eventos": [e]}
         self.assertEqual(build_data.validate_agenda(agenda), [])
         e["varios_lugares"] = "sí"
         self.assertTrue(any("varios_lugares" in err for err in build_data.validate_agenda(agenda)))
@@ -161,7 +161,7 @@ class ValidationAndSavedTest(unittest.TestCase):
     def test_deduced_place_is_not_reused_as_municipal_data(self):
         # Si mañana no responde el feed municipal, el lugar deducido no pasa por dato del XML
         previous = {
-            "version": 2, "generado": "x", "fecha_feed": "2026-12-12", "fecha_ayuntamiento": "2026-12-12", "fuente": {},
+            "version": 2, "generado": "2026-12-12T12:00:00+01:00", "fecha_feed": "2026-12-12", "fecha_ayuntamiento": "2026-12-12", "fuente": {},
             "eventos": [
                 {**event("k1", "A", lugar="Institut français de Bilbao"), "lugar_deducido": True,
                  "ficha_url": {"es": "https://www.bilbao.eus/a", "eu": "https://www.bilbao.eus/a"}, "fin": "2026-12-31"},

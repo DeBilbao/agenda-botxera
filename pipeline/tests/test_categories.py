@@ -66,7 +66,8 @@ class KkCategoryTest(unittest.TestCase):
         self.assertEqual(kk_category(1, "Programación de jazz", None), "musica")  # «Programación» no es «Programa»
 
     def test_validation_rejects_unknown_category(self):
-        agenda = {"version": 1, "generado": "x", "fecha_feed": "2026-12-10", "fuente": {}, "eventos": [{
+        agenda = {"version": build_data.SCHEMA_VERSION, "generado": "2026-12-10T12:00:00+01:00",
+                  "fecha_feed": "2026-12-10", "fuente": {}, "eventos": [{
             "id": "1", "categoria": "inventada", "titulo": {"es": "a", "eu": "a"}, "enlaces": {"es": [], "eu": []},
             "inicio": "2026-12-10", "fin": "2026-12-10", "fuente": "kulturklik", "imagenes": []}]}
         self.assertTrue(any("categoría desconocida" in e for e in build_data.validate_agenda(agenda)))

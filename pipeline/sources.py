@@ -17,6 +17,12 @@ XML_FIELDS = (
     "tipo", "titulo", "direccion", "lugar", "organiza", "fechaDesde", "fechaHasta",
     "hora", "programa", "id", "observaciones", "info", "parametros",
 )
+EVENT_ID_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
+
+
+def valid_event_id(value: object) -> bool:
+    """ID seguro como clave y como nombre de ficha: ^[A-Za-z0-9_-]{1,64}$."""
+    return isinstance(value, str) and EVENT_ID_RE.fullmatch(value) is not None
 
 
 class SourceError(Exception):
@@ -57,8 +63,8 @@ def _decode(raw: bytes) -> str:
 _CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 
 
-def parse_xml_events(raw: bytes) -> list[dict]:
-    """Convierte el XML del feed en una lista de diccionarios planos."""
+def parse_xml_events(raw: bytes, stats: dict[str, int] | None = None) -> list[dict]:
+    """Convierte el XML en diccionarios planos, omitiendo y contando IDs no seguros."""
     text = _decode(raw)
     try:
         root = ET.fromstring(text.encode("utf-8"))
@@ -74,6 +80,10 @@ def parse_xml_events(raw: bytes) -> list[dict]:
         event["leyenda_tipo"] = node.findtext("leyenda/tipo") or ""
         event["leyenda_idioma"] = node.findtext("leyenda/idioma") or ""
         event["distritos"] = [d.text or "" for d in node.iter("distrito")]
+        if not valid_event_id(event["id"]):
+            if stats is not None:
+                stats["no_validos"] = stats.get("no_validos", 0) + 1
+            continue
         events.append(event)
     return events
 

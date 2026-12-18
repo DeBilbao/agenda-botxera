@@ -68,7 +68,7 @@ from normalize import (  # noqa: E402
     split_sold_out,
     title_from_json,
 )
-from sources import SourceError, parse_json_extras, parse_xml_events, read_source  # noqa: E402
+from sources import SourceError, parse_json_extras, parse_xml_events, read_source, valid_event_id  # noqa: E402
 
 TZ = ZoneInfo("Europe/Madrid")
 PERMANENT_MIN_DAYS = 30  # SPECS §3.6: permanente si fin - inicio > 30 días
@@ -600,6 +600,18 @@ def validate_agenda(agenda: dict) -> list[str]:
     for key in ("version", "generado", "fecha_feed", "fuente", "eventos"):
         if key not in agenda:
             errors.append(f"falta la clave raíz «{key}»")
+    if "version" in agenda and agenda["version"] != SCHEMA_VERSION:
+        errors.append(f"«version» debe ser {SCHEMA_VERSION}")
+    if "generado" in agenda:
+        try:
+            datetime.fromisoformat(agenda["generado"])
+        except (TypeError, ValueError):
+            errors.append("«generado» no es una fecha ISO legible")
+    if "fecha_feed" in agenda:
+        try:
+            date.fromisoformat(agenda["fecha_feed"])
+        except (TypeError, ValueError):
+            errors.append("«fecha_feed» no es AAAA-MM-DD")
     municipal_day = agenda.get("fecha_ayuntamiento")
     if municipal_day is not None:
         try:
@@ -609,9 +621,12 @@ def validate_agenda(agenda: dict) -> list[str]:
     ids: set[str] = set()
     for event in agenda.get("eventos", []):
         eid = event.get("id", "?")
-        if eid in ids:
-            errors.append(f"{eid}: id duplicado")
-        ids.add(eid)
+        if not valid_event_id(eid):
+            errors.append(f"{eid!r}: id no válido; debe cumplir ^[A-Za-z0-9_-]{{1,64}}$")
+        else:
+            if eid in ids:
+                errors.append(f"{eid}: id duplicado")
+            ids.add(eid)
         for name in _BILINGUAL_FIELDS:
             value = event.get(name)
             if value is not None and not (isinstance(value, dict) and set(value) == {"es", "eu"}):
@@ -698,14 +713,27 @@ def write_agenda(agenda: dict, out: Path) -> None:
     Con ese orden, quien lea el índice (el nuevo o el anterior) encuentra sus fichas.
     """
     index, details = split_agenda(agenda)
-    folder = details_dir(out)
+    folder = details_dir(out).resolve()
+    detail_paths: dict[str, Path] = {}
+    for event_id in details:
+        if not valid_event_id(event_id):
+            raise ValueError(f"ID de evento no seguro: {event_id!r}")
+        path = (folder / f"{event_id}.json").resolve()
+        if path.parent != folder:
+            raise ValueError(f"La ficha de «{event_id}» queda fuera de {folder}")
+        detail_paths[event_id] = path
+    stale_paths = []
+    for path in folder.glob("*.json"):
+        if path.resolve().parent != folder:
+            raise ValueError(f"La ficha «{path}» queda fuera de {folder}")
+        if path.stem not in details:
+            stale_paths.append(path)
     folder.mkdir(parents=True, exist_ok=True)
     for event_id, detail in details.items():
-        _write_atomic(folder / f"{event_id}.json", _dump(detail))
+        _write_atomic(detail_paths[event_id], _dump(detail))
     _write_atomic(out, _dump(index))
-    for path in folder.glob("*.json"):
-        if path.stem not in details:
-            path.unlink()
+    for path in stale_paths:
+        path.unlink()
 
 
 def load_agenda(out: Path) -> dict:
@@ -764,8 +792,11 @@ def main(argv: list[str] | None = None) -> int:
     now = datetime.now(TZ)
     today = args.today or now.date()
 
+    es_stats = {"no_validos": 0}
     try:
-        es_events = parse_xml_events(read_source(args.es))
+        es_events = parse_xml_events(read_source(args.es), stats=es_stats)
+        if es_stats["no_validos"]:
+            report.warnings.append(f"Feed ES: {es_stats['no_validos']} eventos descartados por ID no válido")
         if not es_events:
             raise SourceError("no trae eventos")
     except SourceError as exc:
@@ -778,8 +809,11 @@ def main(argv: list[str] | None = None) -> int:
     eu_events: list[dict] = []
     extras_es: dict = {}
     extras_eu: dict = {}
+    eu_stats = {"no_validos": 0}
     if es_events:
-        eu_events = _load_optional(args.eu, parse_xml_events, "Feed EU", report) or []
+        eu_events = _load_optional(args.eu, lambda raw: parse_xml_events(raw, stats=eu_stats), "Feed EU", report) or []
+        if eu_stats["no_validos"]:
+            report.warnings.append(f"Feed EU: {eu_stats['no_validos']} eventos descartados por ID no válido")
         extras_es = _load_optional(args.json, parse_json_extras, "JSON ES", report) or {}
         extras_eu = _load_optional(args.json_eu, parse_json_extras, "JSON EU", report) or {}
 
