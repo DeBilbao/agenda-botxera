@@ -83,7 +83,7 @@ def _ring_centroid(ring: list) -> tuple[float, float, float]:
 
 def centroid(geometry: dict | None) -> tuple[float, float] | None:
     """Centroide (lat, lon) de un Polygon o MultiPolygon GeoJSON, ponderado por área (anillos exteriores)."""
-    if not geometry:
+    if not isinstance(geometry, dict):
         return None
     kind, coords = geometry.get("type"), geometry.get("coordinates")
     polygons = [coords] if kind == "Polygon" else coords if kind == "MultiPolygon" else None
@@ -117,7 +117,7 @@ def place_name(emplazamiento: str) -> str:
 
 
 def _local(value: str | None) -> datetime | None:
-    if not value:
+    if not isinstance(value, str) or not value:
         return None
     try:
         return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(TZ)
@@ -132,9 +132,15 @@ def parse_permits(raw: bytes, in_area=lambda lat, lon: True) -> list[Permit]:
         features = data["features"]
     except (UnicodeDecodeError, json.JSONDecodeError, KeyError, TypeError) as exc:
         raise SourceError(f"GeoJSON no válido: {exc}") from exc
+    if not isinstance(features, list):
+        raise SourceError("GeoJSON no válido: «features» no es una lista")
     permits = []
     for feature in features:
-        props = feature.get("properties") or {}
+        if not isinstance(feature, dict):
+            continue
+        props = feature.get("properties")
+        if not isinstance(props, dict):
+            props = {}
         name, place = props.get("Nombre"), props.get("Emplazamiento")
         start, end = _local(props.get("FechaInicioEvento")), _local(props.get("FechaFinEvento"))
         point = centroid(feature.get("geometry"))

@@ -123,8 +123,11 @@ def fetch_events(today: date, read_page: PageReader, days: int = WINDOW_DAYS) ->
             received += len(items)
             for item in items:
                 stats["descargados"] += 1
+                if not isinstance(item, dict):
+                    stats["no_validos"] += 1
+                    continue
                 event_id = str(item.get("id") or "")
-                dates = event_dates(item) if isinstance(item, dict) else None
+                dates = event_dates(item)
                 if not event_id or dates is None:
                     stats["no_validos"] += 1
                     continue

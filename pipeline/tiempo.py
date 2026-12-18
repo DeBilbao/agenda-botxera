@@ -131,15 +131,23 @@ WIND_POINTS = {
 HOUR_RE = re.compile(r"LocalTime:\[(\d{2}):00")
 
 
+def _dict(value) -> dict:
+    return value if isinstance(value, dict) else {}
+
+
+def _list(value) -> list:
+    return value if isinstance(value, list) else []
+
+
 def sky(weather, log: Log) -> str:
-    name = ""
-    if isinstance(weather, dict):
-        name = ((weather.get("nameByLang") or {}).get("SPANISH") or "").strip()
+    weather = _dict(weather)
+    name = _dict(weather.get("nameByLang")).get("SPANISH")
+    name = name.strip() if isinstance(name, str) else ""
     lowered = name.lower()
     for word, value in SKY_WORDS:
         if word in lowered:
             return value
-    ident = weather.get("id") if isinstance(weather, dict) else None
+    ident = weather.get("id")
     log.warn(f"cielo desconocido de Euskalmet: «{name}» (símbolo {ident})")
     return "desconocido"
 
@@ -166,8 +174,9 @@ def _round(value: float | None, digits: int = 1):
 
 def _texts(block) -> dict:
     texts = {}
+    block = _dict(block)
     for lang, key in (("es", "SPANISH"), ("eu", "BASQUE")):
-        value = block.get(key) if isinstance(block, dict) else None
+        value = block.get(key)
         if isinstance(value, str) and value.strip():
             texts[lang] = " ".join(value.split())
     return texts
@@ -176,23 +185,26 @@ def _texts(block) -> dict:
 def parse_hours(responses, log: Log) -> list[dict]:
     hours = []
     for day, data in responses:
-        items = ((data or {}).get("trends") or {}).get("set") if isinstance(data, dict) else None
-        for item in items or []:
+        items = _list(_dict(_dict(data).get("trends")).get("set"))
+        for item in items:
+            if not isinstance(item, dict):
+                continue
             match = HOUR_RE.match(str(item.get("range", "")))
             temperature = _number(item.get("temperature"))
             if not match or temperature is None:
                 continue
             moment = datetime(day.year, day.month, day.day, int(match.group(1)), tzinfo=MADRID)
             hour = {"hora": _iso(moment), "temperatura": round(temperature, 1),
-                    "cielo": sky((item.get("symbolSet") or {}).get("weather"), log),
+                    "cielo": sky(_dict(item.get("symbolSet")).get("weather"), log),
                     "noche": is_night(moment)}
             rain = _number(item.get("precipitation"))
             if rain is not None:
                 hour["lluvia_mm"] = round(rain, 1)
-            speed = _number(item.get("windspeed"))
-            if speed is not None and (item.get("windspeed") or {}).get("unit") == "METERS_PER_SECOND":
+            wind = _dict(item.get("windspeed"))
+            speed = _number(wind)
+            if speed is not None and wind.get("unit") == "METERS_PER_SECOND":
                 hour["viento_kmh"] = round(speed * 3.6)
-            point = WIND_POINTS.get(str((item.get("winddirection") or {}).get("cardinalpoint", "")))
+            point = WIND_POINTS.get(str(_dict(item.get("winddirection")).get("cardinalpoint", "")))
             if point:
                 hour["viento_dir"] = point
             hours.append(hour)
@@ -202,8 +214,10 @@ def parse_hours(responses, log: Log) -> list[dict]:
 
 def parse_days(trends, dailies, today: date, log: Log) -> list[dict]:
     days: dict[str, dict] = {}
-    items = ((trends or {}).get("trendsByDate") or {}).get("set") if isinstance(trends, dict) else None
-    for item in items or []:
+    items = _list(_dict(_dict(trends).get("trendsByDate")).get("set"))
+    for item in items:
+        if not isinstance(item, dict):
+            continue
         moment = _madrid(item.get("date"))
         rng = item.get("temperatureRange")
         low, high = _number(rng, "min"), _number(rng, "max")
