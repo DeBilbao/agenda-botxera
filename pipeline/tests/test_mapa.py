@@ -30,13 +30,13 @@ class NearMapTest(unittest.TestCase):
 
 
 class MiniMapTest(unittest.TestCase):
-    def test_attribution_links_are_not_focusable_in_event_and_place_minimaps(self) -> None:
+    def test_attribution_links_are_not_focusable_in_minimaps(self) -> None:
         source = read("js/map.js")
         helper = function_body(source, "function removeAttributionTabStops(")
         self.assertIn("map.attributionControl.getContainer()", helper)
         self.assertIn("querySelectorAll('a')", helper)
         self.assertIn("setAttribute('tabindex', '-1')", helper)
-        for name in ("renderMiniMap", "renderPlaceMap"):
+        for name in ("renderMiniMap", "renderPlaceMap", "renderRouteMap"):
             with self.subTest(function=name):
                 body = function_body(source, f"export async function {name}(")
                 self.assertIn("removeAttributionTabStops(map);", body)

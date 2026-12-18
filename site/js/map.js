@@ -415,6 +415,7 @@ export async function renderRouteMap(container, plan, stages = []) {
   });
   map.attributionControl.setPrefix(false);
   map.attributionControl.addAttribution(planAttribution(plan.fuente_url));
+  removeAttributionTabStops(map);
   tileLayer(L).addTo(map);
   const parts = stages.length ? stages : [plan];
   const bounds = L.latLngBounds([]);
