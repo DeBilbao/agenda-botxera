@@ -1,11 +1,11 @@
 // Mapa con Leaflet (SPECS §4.5). Se carga de forma diferida: solo cuando se
 // muestra el mapa o una ficha con coordenadas.
 
-import { h, icon } from './dom.js?v=43';
-import { t, pick, pickLang, plural, langIfOther } from './i18n.js?v=43';
+import { h, icon } from './dom.js?v=44';
+import { t, pick, pickLang, plural, langIfOther } from './i18n.js?v=44';
 
-const LEAFLET_JS = 'vendor/leaflet/leaflet.js?v=43';
-const LEAFLET_CSS = 'vendor/leaflet/leaflet.css?v=43';
+const LEAFLET_JS = 'vendor/leaflet/leaflet.js?v=44';
+const LEAFLET_CSS = 'vendor/leaflet/leaflet.css?v=44';
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const BILBAO = [43.2603, -2.9334];
 
@@ -50,6 +50,12 @@ function tilesAttribution() {
 function planAttribution(sourceUrl) {
   return `<a href="https://www.openstreetmap.org/copyright" ${EXT}>${t('map.attribution')}</a>`
     + ` · ${t('footer.data')} <a href="${sourceUrl}" ${EXT}>${t('footer.source')}</a> (${nowrap(t('footer.license'))})`;
+}
+
+// Los minimapas son decorativos: sus enlaces siguen siendo pulsables, pero no entran en la tabulación.
+function removeAttributionTabStops(map) {
+  const container = map.attributionControl.getContainer();
+  for (const link of container.querySelectorAll('a')) link.setAttribute('tabindex', '-1');
 }
 
 // En el mapa de «Planes» hay datos de varios conjuntos del Ayuntamiento (Anillo Verde, Lugares de
@@ -370,6 +376,7 @@ export async function renderMiniMap(container, event) {
   }).setView(event.coords, 16);
   map.attributionControl.setPrefix(false);
   map.attributionControl.addAttribution(attribution());
+  removeAttributionTabStops(map);
   tileLayer(L).addTo(map);
   L.marker(event.coords, {
     icon: L.divIcon({ html: markerElement([event]), className: 'marker-wrap', iconSize: [36, 36], iconAnchor: [18, 18] }),
@@ -389,6 +396,7 @@ export async function renderPlaceMap(container, plan) {
   }).setView(plan.coords, 16);
   map.attributionControl.setPrefix(false);
   map.attributionControl.addAttribution(plan.fuente_url ? planAttribution(plan.fuente_url) : tilesAttribution());
+  removeAttributionTabStops(map);
   tileLayer(L).addTo(map);
   L.marker(plan.coords, {
     icon: L.divIcon({ html: placeElement(plan, false), className: 'marker-wrap', iconSize: [36, 36], iconAnchor: [18, 18] }),
@@ -407,6 +415,7 @@ export async function renderRouteMap(container, plan, stages = []) {
   });
   map.attributionControl.setPrefix(false);
   map.attributionControl.addAttribution(planAttribution(plan.fuente_url));
+  removeAttributionTabStops(map);
   tileLayer(L).addTo(map);
   const parts = stages.length ? stages : [plan];
   const bounds = L.latLngBounds([]);
