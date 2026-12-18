@@ -132,9 +132,28 @@ def same_place(a: str | None, b: str | None) -> bool | None:
     return all(_token_score(t, list(large)) >= TOKEN_RATIO for t in small)
 
 
-def _times(event: dict) -> set[str]:
-    texts = [event.get("hora_texto") or ""] + [t for hours in (event.get("horas_dia") or {}).values() for t in hours]
-    return {f"{int(h):02d}:{m}" for text in texts for h, m in _TIME_TOKEN_RE.findall(text)}
+def _times(text: str | None) -> set[str]:
+    return {f"{int(h):02d}:{m}" for h, m in _TIME_TOKEN_RE.findall(text or "")}
+
+
+def _times_on(event: dict, day: str | None) -> set[str]:
+    """Horas del evento el día dado: las de horas_dia de ese día; si no las trae, hora_texto."""
+    hours = (event.get("horas_dia") or {}).get(day) if day else None
+    return _times(" ".join(hours)) if hours else _times(event.get("hora_texto"))
+
+
+def hours_match(municipal: dict, kk: dict) -> bool:
+    """Alguna hora en común el mismo día, para algún día del evento de KulturKlik (de inicio a fin).
+
+    Solo los días que trae horas_dia (de uno u otro) se comparan aparte; los demás usan
+    hora_texto, que es lo mismo para todos ellos.
+    """
+    start, end = kk["inicio"], kk["fin"]
+    days = {d for e in (municipal, kk) for d in (e.get("horas_dia") or {}) if start <= d <= end}
+    span = (date.fromisoformat(end) - date.fromisoformat(start)).days + 1
+    if len(days) < span and _times_on(municipal, None) & _times_on(kk, None):
+        return True
+    return any(_times_on(municipal, d) & _times_on(kk, d) for d in days)
 
 
 def _within(kk: dict, municipal: dict) -> bool:
@@ -161,13 +180,13 @@ def match_score(municipal: dict, kk: dict, municipal_place: str | None = None) -
     if place is False:
         return None
     score, n_tokens = title_score(_es(kk, "titulo"), _es(municipal, "titulo"))
-    hours_match = bool(_times(municipal) & _times(kk))
-    bonus = (0.2 if place else 0) + (0.1 if hours_match else 0)
+    same_hour = hours_match(municipal, kk)
+    bonus = (0.2 if place else 0) + (0.1 if same_hour else 0)
     if place and score >= WITH_PLACE_THRESHOLD:
         return score + bonus, "título y lugar"
-    if not place and score >= TITLE_ONLY_THRESHOLD and (n_tokens >= 2 or hours_match):
+    if not place and score >= TITLE_ONLY_THRESHOLD and (n_tokens >= 2 or same_hour):
         return score + bonus, "título"
-    if place and hours_match and kk["inicio"] == kk["fin"]:
+    if place and same_hour and kk["inicio"] == kk["fin"]:
         return score + bonus, "lugar, día y hora"
     return None
 

@@ -190,6 +190,41 @@ class MatchRulesTest(unittest.TestCase):
         self.assertEqual(match_score(municipal, event("k", "Etzatik", "2026-12-10", place="Bilboko Kafe Antzokia", hour="21:30"))[1],
                          "lugar, día y hora")
 
+    def test_hours_are_compared_on_the_same_day(self):
+        # Municipal: 18:00 el día 10 y 20:00 el 11 en el teatro (SPECS §12, 18-12-2026)
+        hours = "Día 10, 18:00. Día 11, 20:00"
+        municipal = event("m", "Teatro. “Una cosa”.", "2026-12-10", "2026-12-11", "Teatro Arriaga", hours)
+        municipal["horas_dia"] = {"2026-12-10": ["18:00"], "2026-12-11": ["20:00"]}
+        other_day = event("k", "Otra función distinta", "2026-12-11", place="Teatro Arriaga", hour="18:00")
+        self.assertIsNone(match_score(municipal, other_day))
+        same_day = event("k", "Otra función distinta", "2026-12-10", place="Teatro Arriaga", hour="18:00")
+        self.assertEqual(match_score(municipal, same_day)[1], "lugar, día y hora")
+        right_hour = event("k", "Otra función distinta", "2026-12-11", place="Teatro Arriaga", hour="20:00")
+        self.assertEqual(match_score(municipal, right_hour)[1], "lugar, día y hora")
+        # Título de una palabra sin lugar: también la hora de ese día
+        one_word = event("m2", "Teatro. “Compasión”.", "2026-12-10", "2026-12-11", hour=hours)
+        one_word["horas_dia"] = municipal["horas_dia"]
+        self.assertIsNone(match_score(one_word, event("k", '"COMPASIÓN"', "2026-12-11", place="Pabellón 6", hour="18:00")))
+        self.assertIsNotNone(match_score(one_word, event("k", '"COMPASIÓN"', "2026-12-10", place="Pabellón 6", hour="18:00")))
+
+    def test_without_day_hours_hora_texto_is_used(self):
+        municipal = event("m", "Teatro. “Una cosa”.", "2026-12-10", "2026-12-11", "Teatro Arriaga", "18:00 y 20:00")
+        for day, hour in (("2026-12-10", "20:00"), ("2026-12-11", "18:00")):
+            with self.subTest(day=day):
+                kk = event("k", "Otra función distinta", day, place="Teatro Arriaga", hour=hour)
+                self.assertEqual(match_score(municipal, kk)[1], "lugar, día y hora")
+        kk = event("k", "Otra función distinta", "2026-12-11", place="Teatro Arriaga", hour="21:00")
+        self.assertIsNone(match_score(municipal, kk))
+
+    def test_kk_day_hours_are_used_when_present(self):
+        municipal = event("m", "Teatro. “Una cosa”.", "2026-12-10", "2026-12-11", "Teatro Arriaga", "Día 10, 18:00. Día 11, 20:00")
+        municipal["horas_dia"] = {"2026-12-10": ["18:00"], "2026-12-11": ["20:00"]}
+        kk = event("k", "Otra función distinta", "2026-12-11", place="Teatro Arriaga", hour="Día 10, 20:00. Día 11, 18:00")
+        kk["horas_dia"] = {"2026-12-10": ["20:00"], "2026-12-11": ["18:00"]}
+        self.assertIsNone(match_score(municipal, kk))
+        kk["horas_dia"]["2026-12-11"] = ["20:00"]
+        self.assertEqual(match_score(municipal, kk)[1], "lugar, día y hora")
+
     def test_place_is_inferred_from_confirmed_partners(self):
         # El XML no trae lugar: «Rojo Nieve» solo empareja cuando «Compasión» confirma el Pabellón 6
         municipal = [event("m", "Teatro. “Compasión”. / Teatro. “Bajo nieve”.", "2026-12-10", "2026-12-12", hour="19:30")]
