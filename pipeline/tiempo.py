@@ -152,15 +152,33 @@ def sky(weather, log: Log) -> str:
     return "desconocido"
 
 
-def _number(block, key: str = "value") -> float | None:
+def _number(block, key: str = "value", *, log: Log | None = None, field: str = "número") -> float | None:
     value = block.get(key) if isinstance(block, dict) else None
-    return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+    if value is None:
+        return None
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        if log:
+            log.warn(f"Euskalmet: {field} con tipo no válido; se omite")
+        return None
+    try:
+        number = float(value)
+    except (OverflowError, TypeError, ValueError):
+        number = None
+    if number is None or not math.isfinite(number):
+        if log:
+            log.warn(f"Euskalmet: {field} fuera de rango; se omite")
+        return None
+    return number
 
 
-def _madrid(value) -> datetime | None:
+def _madrid(value, *, log: Log | None = None, field: str = "fecha") -> datetime | None:
+    if value is None:
+        return None
     try:
         return datetime.fromisoformat(str(value).replace("Z", "+00:00")).astimezone(MADRID)
-    except ValueError:
+    except (OverflowError, TypeError, ValueError):
+        if log:
+            log.warn(f"Euskalmet: {field} no válida; se omite")
         return None
 
 
@@ -190,20 +208,30 @@ def parse_hours(responses, log: Log) -> list[dict]:
             if not isinstance(item, dict):
                 continue
             match = HOUR_RE.match(str(item.get("range", "")))
-            temperature = _number(item.get("temperature"))
-            if not match or temperature is None:
+            if not match:
                 continue
-            moment = datetime(day.year, day.month, day.day, int(match.group(1)), tzinfo=MADRID)
+            hour_number = int(match.group(1))
+            if not 0 <= hour_number <= 23:
+                log.warn(f"Euskalmet: hora {hour_number} fuera de rango el {day}; se omite")
+                continue
+            temperature = _number(item.get("temperature"), log=log, field="temperatura")
+            if temperature is None:
+                continue
+            moment = datetime(day.year, day.month, day.day, hour_number, tzinfo=MADRID)
             hour = {"hora": _iso(moment), "temperatura": round(temperature, 1),
                     "cielo": sky(_dict(item.get("symbolSet")).get("weather"), log),
                     "noche": is_night(moment)}
-            rain = _number(item.get("precipitation"))
+            rain = _number(item.get("precipitation"), log=log, field="precipitación")
             if rain is not None:
                 hour["lluvia_mm"] = round(rain, 1)
             wind = _dict(item.get("windspeed"))
-            speed = _number(wind)
+            speed = _number(wind, log=log, field="viento")
             if speed is not None and wind.get("unit") == "METERS_PER_SECOND":
-                hour["viento_kmh"] = round(speed * 3.6)
+                kmh = speed * 3.6
+                if math.isfinite(kmh):
+                    hour["viento_kmh"] = round(kmh)
+                else:
+                    log.warn("Euskalmet: viento fuera de rango al convertirlo a km/h; se omite")
             point = WIND_POINTS.get(str(_dict(item.get("winddirection")).get("cardinalpoint", "")))
             if point:
                 hour["viento_dir"] = point
@@ -218,9 +246,10 @@ def parse_days(trends, dailies, today: date, log: Log) -> list[dict]:
     for item in items:
         if not isinstance(item, dict):
             continue
-        moment = _madrid(item.get("date"))
+        moment = _madrid(item.get("date"), log=log, field="fecha del día")
         rng = item.get("temperatureRange")
-        low, high = _number(rng, "min"), _number(rng, "max")
+        low = _number(rng, "min", log=log, field="temperatura mínima")
+        high = _number(rng, "max", log=log, field="temperatura máxima")
         if moment is None or low is None or high is None:
             continue
         days[moment.date().isoformat()] = {
@@ -230,13 +259,14 @@ def parse_days(trends, dailies, today: date, log: Log) -> list[dict]:
     for daily in dailies:
         if not isinstance(daily, dict):
             continue
-        moment = _madrid(daily.get("for"))
+        moment = _madrid(daily.get("for"), log=log, field="fecha de la previsión diaria")
         if moment is None:
             continue
         key = moment.date().isoformat()
         texts = _texts(daily.get("forecastText"))
         rng = daily.get("temperatureRange")
-        low, high = _number(rng, "min"), _number(rng, "max")
+        low = _number(rng, "min", log=log, field="temperatura mínima")
+        high = _number(rng, "max", log=log, field="temperatura máxima")
         if key not in days and low is not None and high is not None:
             days[key] = {"fecha": key, "min": round(low, 1), "max": round(high, 1)}
         if key in days and texts:
@@ -266,7 +296,7 @@ def build(raw: dict, now: datetime, log: Log) -> dict:
     data["horas"] = hours
     data["dias"] = days
     first = next((d for d in raw.get("diarias", []) if isinstance(d, dict)), None)
-    issued = _madrid(first.get("at")) if first else None
+    issued = _madrid(first.get("at"), log=log, field="fecha de emisión") if first else None
     if issued:
         data["emitido"] = _iso(issued)
     return data

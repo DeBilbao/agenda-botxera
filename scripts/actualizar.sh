@@ -49,6 +49,11 @@ branch="$(git branch --show-current)"
 git diff --quiet -- "$DATA_DIR" "$CACHE" "${PLACES[@]}" && git diff --cached --quiet -- "$DATA_DIR" "$CACHE" "${PLACES[@]}" \
   && [ -z "$(git ls-files --others --exclude-standard -- "$DATA_DIR" "${PLACES[@]}")" ] \
   || fail "Hay cambios sin guardar en $DATA_DIR, $CACHE o ${PLACES[*]}. Revísalos antes de actualizar."
+for folder in pipeline scripts; do
+  git diff --quiet -- "$folder" && git diff --cached --quiet -- "$folder" \
+    && [ -z "$(git ls-files --others --exclude-standard -- "$folder")" ] \
+    || fail "Hay cambios sin guardar en $folder/. Revísalos con «git status -- ${folder}» antes de actualizar."
+done
 
 # ---------- Una pasada a la vez ----------
 LOCK="$(git rev-parse --git-dir)/agenda-botxera.lock"

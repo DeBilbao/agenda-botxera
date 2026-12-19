@@ -136,24 +136,28 @@ def _times(text: str | None) -> set[str]:
     return {f"{int(h):02d}:{m}" for h, m in _TIME_TOKEN_RE.findall(text or "")}
 
 
-def _times_on(event: dict, day: str | None) -> set[str]:
-    """Horas del evento el día dado: las de horas_dia de ese día; si no las trae, hora_texto."""
-    hours = (event.get("horas_dia") or {}).get(day) if day else None
-    return _times(" ".join(hours)) if hours else _times(event.get("hora_texto"))
+def _times_on(event: dict, day: str) -> set[str]:
+    """Horas del día: horas_dia si existe; hora_texto solo cuando horas_dia es null."""
+    by_day = event.get("horas_dia")
+    if by_day is None:
+        return _times(event.get("hora_texto"))
+    hours = by_day.get(day)
+    return _times(" ".join(hours)) if hours else set()
 
 
 def hours_match(municipal: dict, kk: dict) -> bool:
-    """Alguna hora en común el mismo día, para algún día del evento de KulturKlik (de inicio a fin).
+    """Alguna hora en común el mismo día, para algún día del evento de KulturKlik.
 
-    Solo los días que trae horas_dia (de uno u otro) se comparan aparte; los demás usan
-    hora_texto, que es lo mismo para todos ellos.
+    Un día ausente de horas_dia no aporta horas por ese lado: no se rellena con
+    hora_texto, que puede contener horas de otros días.
     """
-    start, end = kk["inicio"], kk["fin"]
-    days = {d for e in (municipal, kk) for d in (e.get("horas_dia") or {}) if start <= d <= end}
-    span = (date.fromisoformat(end) - date.fromisoformat(start)).days + 1
-    if len(days) < span and _times_on(municipal, None) & _times_on(kk, None):
-        return True
-    return any(_times_on(municipal, d) & _times_on(kk, d) for d in days)
+    start = date.fromisoformat(kk["inicio"])
+    span = (date.fromisoformat(kk["fin"]) - start).days + 1
+    for offset in range(span):
+        day = (start + timedelta(days=offset)).isoformat()
+        if _times_on(municipal, day) & _times_on(kk, day):
+            return True
+    return False
 
 
 def _within(kk: dict, municipal: dict) -> bool:

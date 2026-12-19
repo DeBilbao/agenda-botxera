@@ -207,6 +207,22 @@ class MatchRulesTest(unittest.TestCase):
         self.assertIsNone(match_score(one_word, event("k", '"COMPASIÓN"', "2026-12-11", place="Pabellón 6", hour="18:00")))
         self.assertIsNotNone(match_score(one_word, event("k", '"COMPASIÓN"', "2026-12-10", place="Pabellón 6", hour="18:00")))
 
+    def test_partial_day_hours_do_not_use_other_days(self):
+        hours = "Día 10, 18:00. Días 11 y 12, 20:00"
+        municipal = event("m", "Teatro. “Una cosa”.", "2026-12-10", "2026-12-12", "Teatro Arriaga", hours)
+        municipal["horas_dia"] = {"2026-12-10": ["18:00"]}
+        other_day = event("k", "Otra función distinta", "2026-12-11", place="Teatro Arriaga", hour="18:00")
+        self.assertIsNone(match_score(municipal, other_day))
+        same_day = event("k", "Otra función distinta", "2026-12-10", place="Teatro Arriaga", hour="18:00")
+        self.assertEqual(match_score(municipal, same_day)[1], "lugar, día y hora")
+
+    def test_partial_kk_day_hours_do_not_use_other_days(self):
+        municipal = event("m", "Teatro. “Una cosa”.", "2026-12-11", place="Teatro Arriaga", hour="18:00")
+        kk = event("k", "Otra función distinta", "2026-12-11", place="Teatro Arriaga",
+                   hour="Día 10, 18:00. Días 11 y 12, 20:00")
+        kk["horas_dia"] = {"2026-12-10": ["18:00"]}
+        self.assertIsNone(match_score(municipal, kk))
+
     def test_without_day_hours_hora_texto_is_used(self):
         municipal = event("m", "Teatro. “Una cosa”.", "2026-12-10", "2026-12-11", "Teatro Arriaga", "18:00 y 20:00")
         for day, hour in (("2026-12-10", "20:00"), ("2026-12-11", "18:00")):
