@@ -1,13 +1,15 @@
-# Publica site/ en GitHub Pages (SPECS §4.6).
+# Genera la agenda y el tiempo y publica site/ en GitHub Pages (SPECS §4.6).
 #
-# Los datos de la agenda los genera el Mac con scripts/actualizar.sh, que hace push a
-# main y dispara esta publicación: el servidor del Ayuntamiento devuelve 403 a las IPs
-# de GitHub Actions. El workflow con descarga programada de la agenda está en el
-# historial de git (commit 15a0991), por si el Ayuntamiento permite el acceso.
+# La agenda (site/data/agenda.json y eventos/) se genera aquí en cada ejecución, cada hora y
+# en cada push, con KulturKlik, la capa Eventos de GeoBilbao y los ficheros municipales en
+# bruto que sube el Mac a data/ayuntamiento/ (scripts/actualizar.sh): el servidor del
+# Ayuntamiento devuelve 403 a las IPs de GitHub Actions. Si el Mac no los sube, se usan
+# mientras tengan 7 días o menos; después, solo KulturKlik. Si la agenda no se puede generar,
+# se vuelve a publicar la de la web con sus fichas. Ni la agenda ni el tiempo se versionan.
 #
-# El tiempo (site/data/tiempo.json, Euskalmet) sí se genera aquí, en cada despliegue y
-# cada hora, y no se versiona (SPECS §2.5). La clave privada vive en los secretos del
-# entorno «github-pages», que solo ve un job de main.
+# El tiempo (site/data/tiempo.json, Euskalmet) también se genera en cada ejecución
+# (SPECS §2.5). La clave privada vive en los secretos del entorno «github-pages», que solo
+# ve un job de main.
 name: Publicar
 
 on:
@@ -51,6 +53,15 @@ jobs:
       - name: Tests del pipeline
         run: python -m unittest discover -s pipeline/tests -v
 
+      # Una descarga de KulturKlik y otra de GeoBilbao. Sin Nominatim (--offline): solo
+      # lugares.json y data/geocache.json. Si no se puede generar, vuelve a escribir la agenda
+      # publicada con sus fichas (aviso); si tampoco puede, falla y Pages sigue con el
+      # despliegue anterior: nunca se despliega una web sin agenda.
+      - name: La agenda (KulturKlik, GeoBilbao y el XML municipal del Mac)
+        run: >-
+          python pipeline/build_data.py --ayuntamiento data/ayuntamiento --offline
+          --out site/data/agenda.json --respaldo https://agendabotxera.eus/data/agenda.json
+
       # Nunca tumba la publicación: si Euskalmet falla, deja el tiempo.json publicado (o
       # ninguno) y avisa con una anotación. Solo falla con un error de programación.
       - name: El tiempo (Euskalmet)
@@ -76,7 +87,8 @@ jobs:
         uses: actions/deploy-pages@v5
 
   # Lanzado a mano en otra rama: comprueba que Euskalmet responde desde Actions, sin
-  # secretos (los del entorno solo los ve main) y sin desplegar nada.
+  # secretos (los del entorno solo los ve main), y genera la agenda con las fixtures
+  # municipales y KulturKlik real, sin desplegar nada.
   prueba:
     if: github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -100,3 +112,20 @@ jobs:
 
       - name: El tiempo sin clave (respaldo con el publicado)
         run: python pipeline/tiempo.py --out "$RUNNER_TEMP/tiempo.json"
+
+      - name: La agenda con las fixtures municipales y KulturKlik real (sin desplegar)
+        run: |
+          python pipeline/tools/descargar_ayuntamiento.py --dir "$RUNNER_TEMP/ayuntamiento" \
+            --es pipeline/tests/fixtures/AgendaMunicipal.xml --eu pipeline/tests/fixtures/AgendaMunicipal_eu.xml \
+            --json pipeline/tests/fixtures/EventosInfoBilbao.json --json-eu pipeline/tests/fixtures/EventosInfoBilbao_eu.json
+          time python pipeline/build_data.py --ayuntamiento "$RUNNER_TEMP/ayuntamiento" --offline \
+            --out "$RUNNER_TEMP/agenda/agenda.json"
+          python -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["fecha_feed"], d["fecha_ayuntamiento"], len(d["eventos"]), "eventos")' "$RUNNER_TEMP/agenda/agenda.json"
+          echo "Fichas: $(ls "$RUNNER_TEMP/agenda/eventos" | wc -l)"
+
+      - name: El respaldo con la agenda publicada (KulturKlik caído a propósito)
+        run: |
+          time python pipeline/build_data.py --ayuntamiento "$RUNNER_TEMP/no-hay" --kulturklik "$RUNNER_TEMP/kk-caido" \
+            --offline --out "$RUNNER_TEMP/respaldo/agenda.json" --respaldo https://agendabotxera.eus/data/agenda.json
+          python -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["generado"], len(d["eventos"]), "eventos")' "$RUNNER_TEMP/respaldo/agenda.json"
+          echo "Fichas: $(ls "$RUNNER_TEMP/respaldo/eventos" | wc -l)"

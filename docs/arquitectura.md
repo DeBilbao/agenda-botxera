@@ -1,6 +1,6 @@
 # Arquitectura de Agenda Botxera
 
-Estado del 17-12-2026 (`VERSION` v39). GitHub dibuja el bloque Mermaid solo, dentro de
+Estado del 19-12-2026 (`VERSION` v45, fase 10: la agenda se genera en Actions). GitHub dibuja el bloque Mermaid solo, dentro de
 un `.md`. El detalle está en [`SPECS.md`](../SPECS.md) §2 (fuentes) y §4 (arquitectura), y las
 reglas en [`AGENTS.md`](../AGENTS.md).
 
@@ -23,7 +23,7 @@ flowchart LR
 
   subgraph MAC["Mac de casa (launchd)"]
     LA["LaunchAgent agenda<br/>7:30 · 10:30 · 13:30 forzada"]
-    ACT["scripts/actualizar.sh<br/>git pull → tests → build_data.py<br/>normaliza → empareja ES/EU → fusiona<br/>→ ubica (correcciones → lugares.json → geocache → Nominatim)<br/>→ deducido · GeoBilbao · varios → valida<br/>→ cola de lugares → commit + push"]
+    ACT["scripts/actualizar.sh<br/>git pull → tests → descargar_ayuntamiento.py<br/>(4 ficheros en bruto, validados)<br/>→ cola de lugares → commit + push"]
     LC["LaunchAgent cola<br/>cada hora, 8:00–23:00"]
     COLA["cola_lugares.py (--solo-cola)<br/>enlace → OSM → Wikimedia<br/>fotos sin metadatos → «Closes #N»"]
     MANO["A mano, rara vez (rama → PR)<br/>importar_anillo_verde · importar_imprescindibles<br/>editar_imprescindibles"]
@@ -32,7 +32,7 @@ flowchart LR
   subgraph GH["GitHub · DeBilbao/agenda-botxera"]
     subgraph MAIN["rama main"]
       SITE["site/ · la web (sin build)"]
-      DATA["site/data/ · generado<br/>agenda.json + eventos/ID.json"]
+      RAW["data/ayuntamiento/ · en bruto<br/>agenda_es/eu.xml · eventos_es/eu.json<br/>descarga.json"]
       CUR["data/ · curado<br/>lugares · correcciones · geocache · imprescindibles"]
       PLN["site/planes/ · generado<br/>planes · imprescindibles · fichas · fotos"]
     end
@@ -41,7 +41,8 @@ flowchart LR
   end
 
   subgraph ACTIONS["GitHub Actions y Pages"]
-    PUB["«Publicar» (update.yml)<br/>cada push a main y cada hora, todo el día,<br/>minuto 20<br/>tests → el tiempo → site/ → Pages"]
+    PUB["«Publicar» (update.yml)<br/>cada push a main y cada hora, todo el día,<br/>minuto 20<br/>tests → la agenda → el tiempo → site/ → Pages"]
+    AGENDA["Paso «La agenda» de «Publicar»<br/>build_data.py --ayuntamiento --offline --respaldo<br/>normaliza → empareja ES/EU → fusiona<br/>→ ubica (correcciones → lugares.json → geocache)<br/>→ deducido · GeoBilbao · varios → valida<br/>→ data/agenda.json + eventos/ID.json sin versionar<br/>(municipales si ≤ 7 días; si falla, la publicada)"]
     PAGES["GitHub Pages<br/>agendabotxera.eus (github.io → 301)"]
     SALUD["«Comprobar datos publicados» (salud.yml)<br/>11:17 y 15:17 en invierno"]
     TIEMPO["Paso «El tiempo» de «Publicar»<br/>tiempo.py + secretos del entorno github-pages (solo main)<br/>→ data/tiempo.json sin versionar"]
@@ -57,14 +58,18 @@ flowchart LR
   CHAT(["Chat con Claude → encargo"]) --> CC["Claude Code o colaborador (43curious)<br/>rama → PR"] --> PR -->|fusiona| MAIN
 
   LA --> ACT
-  KK & XML & GEO --> ACT
-  ACT <-->|consulta con caché| NOM
-  CUR -->|lee| ACT
-  ACT -->|commit + push| DATA
+  XML -->|desde el Mac, 1 petición por fichero| ACT
+  ACT -->|commit + push| RAW
+
+  KK & GEO -->|desde Actions, una vez por ejecución| AGENDA
+  RAW & CUR -->|lee| AGENDA
+  PUB --> AGENDA -->|en el mismo despliegue| PAGES
+  PAGES -.->|respaldo: agenda y fichas publicadas| AGENDA
 
   MOV --> ISS -->|lee por la API, sin token| COLA
   LC --> COLA
   WM & MAPS --> COLA
+  COLA <-->|consulta con caché| NOM
   COLA -->|commit + push| PLN
   PLAN --> MANO -->|PR| PLN
 
@@ -78,7 +83,7 @@ flowchart LR
 
   classDef gen fill:#fde3e1,stroke:#333
   classDef alerta stroke:#e8251a,stroke-width:2px
-  class DATA,PLN gen
+  class RAW,PLN gen
   class XML,MAIL alerta
 ```
 
@@ -86,8 +91,8 @@ flowchart LR
 
 | Cuándo | Qué | Dónde |
 |---|---|---|
-| 7:30 · 10:30 · 13:30 (forzada) | Pasada de la agenda | Mac |
+| 7:30 · 10:30 · 13:30 (forzada) | Descarga del XML municipal en bruto → `data/ayuntamiento/` | Mac |
 | Cada hora, 8:00–23:00 | Cola de lugares | Mac |
-| Cada push a `main` | «Publicar»: tests y despliegue | Actions |
-| 11:17 · 15:17 (invierno; una hora más en verano) | Alerta de datos caducados | Actions |
-| Cada hora, minuto 20, todo el día | «Publicar» solo para refrescar el tiempo de Euskalmet | Actions |
+| Cada push a `main` | «Publicar»: tests, la agenda, el tiempo y despliegue | Actions |
+| Cada hora, minuto 20, todo el día | «Publicar»: la agenda (KulturKlik, GeoBilbao y el XML del Mac si tiene ≤ 7 días) y el tiempo | Actions |
+| 11:17 · 15:17 (invierno; una hora más en verano) | Alerta: agenda de hoy y regenerada hace ≤ 3 horas (el XML municipal viejo, solo aviso) | Actions |

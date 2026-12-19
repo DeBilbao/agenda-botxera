@@ -34,7 +34,7 @@ Una **web estática con interfaz en castellano, euskera, inglés y francés y co
 El foco es la **experiencia de usuario** en el móvil, la tablet y el ordenador. El pipeline y el despliegue están para que la web sea rápida, fiable y esté al día.
 
 - **Público:** residentes y visitantes de Bilbao. La interfaz está en castellano, euskera, inglés y francés; los contenidos, en castellano y euskera (fase 1, §5.6 y §7.3).
-- **Publicación:** GitHub Pages con dominio propio (<https://agendabotxera.eus/>); la dirección de GitHub, `https://debilbao.github.io/agenda-botxera/`, redirige ahí. **No se usa Netlify** porque tiene créditos limitados. Los datos se generan en un Mac programado con launchd y GitHub Actions solo publica (§4.6).
+- **Publicación:** GitHub Pages con dominio propio (<https://agendabotxera.eus/>); la dirección de GitHub, `https://debilbao.github.io/agenda-botxera/`, redirige ahí. **No se usa Netlify** porque tiene créditos limitados. GitHub Actions genera la agenda cada hora y la publica; un Mac programado con launchd solo aporta el XML municipal en bruto, porque `www.bilbao.eus` bloquea la nube (§4.6).
 - **Fuera de alcance:** histórico de eventos pasados en la web, cuentas de usuario, backend propio, analítica con cookies, perfiles o datos personales, comentarios y valoraciones. Sí entra un recuento de visitas anónimo (GoatCounter), sin cookies ni datos personales (§12, 15-12-2026).
 - **Nombre:** «Agenda Botxera», igual en castellano y en euskera (decisión en §12).
 
@@ -110,7 +110,7 @@ Open Data del Ayuntamiento de Bilbao, «Agenda Municipal de Bilbao»: <https://w
 
 - **Licencia:** CC BY 3.0 ES, con cita obligatoria. **Frecuencia:** diaria, con altas a lo largo de la mañana.
 - **CORS:** el servidor no envía `Access-Control-Allow-Origin`, y el navegador nunca lee el feed.
-- **Acceso:** devuelve 403 a GitHub Actions en todo el dominio, con cualquier User-Agent (cortafuegos F5 Distributed Cloud, 10-12-2026). No se intenta saltar el bloqueo: se descarga desde el Mac.
+- **Acceso:** devuelve 403 a GitHub Actions en todo el dominio, con cualquier User-Agent (cortafuegos F5 Distributed Cloud, 10-12-2026). No se intenta saltar el bloqueo: el Mac descarga los cuatro ficheros y los sube en bruto a `data/ayuntamiento/`, y Actions genera la agenda con ellos (§4.6).
 
 | Feed | URL | Uso |
 |---|---|---|
@@ -282,15 +282,19 @@ Diagrama de conjunto: [docs/arquitectura.md](docs/arquitectura.md).
 
 ```
 Mac siempre encendido (launchd: scripts/programar-macos.sh → scripts/actualizar.sh)
-  └─ pipeline Python (solo librería estándar)
-       descarga KulturKlik (API, de hoy a 30 días) + XML ES + XML EU (+ JSON ES/EU para formato)
-       + capa Eventos de GeoBilbao (solo para ubicar)
+  └─ descarga XML ES + XML EU + JSON ES/EU de www.bilbao.eus (403 a la nube)
+       → data/ayuntamiento/ en bruto + descarga.json → commit y push a main
+     (y la cola de lugares, cada hora)
+GitHub Actions «Publicar» (cada hora, minuto 20 UTC, y en cada push a main)
+  └─ tests
+     → pipeline Python (solo librería estándar), build_data.py --ayuntamiento data/ayuntamiento --offline
+       descarga KulturKlik (API, de hoy a 30 días) + capa Eventos de GeoBilbao (solo para ubicar)
+       + los ficheros municipales, si descarga.json tiene 7 días o menos
        → normaliza → empareja ES/EU → fusiona XML y KulturKlik
-       → ubica (correcciones a mano → lugares.json → caché → Nominatim), «varios lugares», lugar deducido y GeoBilbao → valida
-       → escribe site/data/eventos/<id>.json (fichas) + site/data/agenda.json (índice)
-       → commit de site/data y data/geocache.json, y push a main
-GitHub Actions «Publicar» (en cada push a main)
-  └─ tests → despliega site/ en GitHub Pages
+       → ubica (correcciones a mano → lugares.json → caché), «varios lugares», lugar deducido y GeoBilbao → valida
+       → escribe site/data/eventos/<id>.json (fichas) + site/data/agenda.json (índice), sin versionar
+       (si no puede: vuelve a escribir la agenda publicada, con sus fichas)
+     → el tiempo (Euskalmet) → despliega site/ en GitHub Pages
 Navegador
   └─ site/ estático (HTML + CSS + JS vanilla, módulos ES, sin paso de build)
        lee data/agenda.json → filtra y pinta → Leaflet para el mapa; cada ficha, al abrirla
@@ -330,6 +334,7 @@ Navegador
 │   │   ├─ importar_imprescindibles.py # importa los lugares de «Planes» (RDF + selección curada) a site/planes/imprescindibles.json; --solo para unas fichas
 │   │   ├─ editar_imprescindibles.py   # formulario local (127.0.0.1:8765) para editar data/imprescindibles.json, buscar QID, validar e importar
 │   │   ├─ cola_lugares.py            # cola de lugares: incidencias «Nuevo lugar» → data/imprescindibles.json (desde actualizar.sh)
+│   │   ├─ descargar_ayuntamiento.py  # el Mac: XML y JSON municipales en bruto → data/ayuntamiento/ (desde actualizar.sh)
 │   │   ├─ enlaces_mapas.py           # del enlace de compartir de Google Maps, Apple Maps u OSM al punto
 │   │   ├─ osm_lugar.py               # completa un lugar con Nominatim: dirección, web, horario, QID
 │   │   ├─ subir_version.py          # sube VERSION de sw.js y todos los ?v= de site/ de una vez; --comprobar, --simular
@@ -341,10 +346,11 @@ Navegador
 │   ├─ lugares.json          # curado: alias → nombre, coords, distrito y origen (osm, geobilbao, usuario)
 │   ├─ correcciones.json     # curado: lugar corregido a mano por id de evento (o null para quitarlo), §4.5
 │   ├─ imprescindibles.json  # curado: lugares de «Planes» (Imprescindibles del RDF y lugares propios de la cola: nombres ES/EU, categoría, dirección, OSM, QID, nota)
-│   ├─ geocache.json         # caché automática de Nominatim (se versiona)
+│   ├─ geocache.json         # caché automática de Nominatim (se versiona; en Actions solo se lee)
+│   ├─ ayuntamiento/         # lo que sube el Mac: agenda_es.xml, agenda_eu.xml, eventos_es.json, eventos_eu.json (byte a byte) y descarga.json
 │   └─ osmcache.json         # caché de Nominatim de la cola de lugares (solo en el Mac; no se versiona)
 ├─ scripts/
-│   ├─ actualizar.sh         # regenera, hace commit y push de los datos
+│   ├─ actualizar.sh         # descarga el XML municipal en bruto, procesa la cola de lugares, commit y push
 │   ├─ actualizar.command    # doble clic en macOS
 │   ├─ procesar-cola.command # doble clic: procesa ya la cola de lugares (actualizar.sh --solo-cola)
 │   └─ programar-macos.sh    # instala, prueba o quita las tareas de launchd (agenda y cola de lugares)
@@ -356,12 +362,11 @@ Navegador
 │   ├─ planes/imprescindibles.json # pestaña «Planes»: Imprescindibles y «Comer y beber»; lo escribe importar_imprescindibles.py (sin ?v=, network-first)
 │   ├─ planes/fichas/<id>.json # fichas ampliadas de los lugares con QID (--wikimedia); se piden al abrir la ficha
 │   ├─ planes/fotos/<id>-<hash>.jpg # fotos de Commons copiadas (miniatura de 960 px, sin recodificar); hash corto del contenido
-│   ├─ data/agenda.json  data/eventos/<id>.json   # generados (se versionan)
-│   └─ data/tiempo.json      # el tiempo; lo genera «Publicar» cada hora y **no se versiona** (.gitignore)
+│   └─ data/                 # agenda.json, eventos/<id>.json y tiempo.json: los genera «Publicar» cada hora y **no se versionan** (.gitignore)
 ├─ .github/CODEOWNERS       # `* @DeBilbao`: todo PR pide la revisión de DeBilbao
 ├─ .github/ISSUE_TEMPLATE/nuevo-lugar.yml # formulario «Nuevo lugar» de la cola de lugares (docs/cola-lugares.md)
 └─ .github/workflows/
-    ├─ update.yml            # «Publicar»: tests, el tiempo y despliegue en cada push a main y cada hora
+    ├─ update.yml            # «Publicar»: tests, la agenda, el tiempo y despliegue en cada push a main y cada hora
     ├─ tests.yml             # «Tests»: tests del pipeline en cada PR
     └─ salud.yml             # «Comprobar datos publicados»: dos veces al día, avisa si la web está desfasada
 ```
@@ -371,6 +376,7 @@ Navegador
 ```
 python3 pipeline/build_data.py \
   [--es <url|fichero>] [--eu <url|fichero>] [--json <url|fichero>] [--json-eu <url|fichero>] \
+  [--ayuntamiento data/ayuntamiento] [--respaldo https://agendabotxera.eus/data/agenda.json] \
   [--kulturklik api|<directorio>|''] [--geobilbao <url|fichero>|''] \
   [--lugares data/lugares.json] [--geocache data/geocache.json] [--correcciones data/correcciones.json] \
   --out site/data/agenda.json [--offline] [--today AAAA-MM-DD]
@@ -383,23 +389,26 @@ python3 pipeline/build_data.py \
   - `''` omite KulturKlik.
 - `--geobilbao`: la capa Eventos de GeoBilbao (§2.4). Por defecto, el WFS; un fichero lee una descarga guardada; `''` omite el paso. Solo se usa si hay KulturKlik.
 - `--correcciones`: correcciones a mano por evento (§4.5). Si el fichero no existe, no se aplica ninguna; si no es válido, el build falla.
-- `--offline` no hace peticiones de geocodificación: usa solo `lugares.json` y la caché. La tarea del Mac **no** lo usa.
+- `--ayuntamiento`: carpeta con los cuatro ficheros municipales en bruto y `descarga.json` (`data/ayuntamiento/`); sustituye a `--es`, `--eu`, `--json` y `--json-eu`. Solo se usan si la descarga tiene **7 días o menos** (en Europe/Madrid); si no, o si falta `descarga.json`, aviso y solo KulturKlik. `fecha_ayuntamiento` es el día de la descarga. Con esta opción no se reutiliza la publicación anterior (§4.3): el respaldo son los propios ficheros.
+- `--respaldo`: URL del `agenda.json` publicado. Si la agenda no se puede generar por cualquier motivo, se descargan ese índice y todas sus fichas (con `?t=`, sin la caché de Pages), se validan y se escriben en `--out`, con un `::warning::` y código 0. Si falta algo, `::error::`, código 1 y no se escribe nada.
+- `--offline` no hace peticiones de geocodificación: usa solo `lugares.json` y la caché. «Publicar» lo usa siempre: las direcciones nuevas se quedan sin coordenadas hasta que se añadan a `lugares.json` o a la caché, y el log las lista.
 - `--today` fija la fecha de referencia para los tests. Por defecto se usa la fecha de hoy en **Europe/Madrid**.
 - Antes de parsear se recortan los espacios y saltos iniciales: un feed llegó con líneas en blanco antes de `<?xml`. El parseo tolera errores.
 
 ### 4.3 Salvaguardas
 
-- **Si falla KulturKlik** (cualquier página), no se escribe nada y se sale con código 1. La web sigue con los últimos datos buenos.
-- **Si falla el XML ES**, o trae 0 eventos, se publica igualmente:
+- **Si falla KulturKlik** (cualquier página), no se genera nada y se sale con código 1. En «Publicar», con `--respaldo`, se vuelve a escribir la agenda publicada con sus fichas y se despliega con ella; si tampoco se puede leer, el job falla y Pages sigue sirviendo el despliegue anterior. Nunca se despliega una web sin agenda.
+- **Si el Mac no sube el XML municipal** (apagado, sin red o el feed caído), «Publicar» sigue usando los ficheros de `data/ayuntamiento/` mientras `descarga.json` tenga 7 días o menos, sin los eventos ya terminados; después, solo KulturKlik. `fecha_ayuntamiento` es el día de la descarga. En el Mac, si el XML ES no se descarga, no se interpreta o trae 0 eventos, `descargar_ayuntamiento.py` no toca nada; si falla el XML EU o un JSON, borra el anterior para no emparejar ficheros de días distintos. `actualizar.sh` vuelve a intentarlo en la siguiente pasada si `descarga.json` no es de hoy.
+- **Si falla el XML ES sin `--ayuntamiento`** (a mano, con las URL), o trae 0 eventos, se publica igualmente:
   - con KulturKlik y con los eventos municipales de la última publicación que siguen vigentes, si esa publicación tiene 7 días o menos;
   - si no, solo con KulturKlik.
 
-  Los eventos de KulturKlik conservan la ficha, el lugar y el distrito que les había añadido el XML. La raíz guarda la fecha de esos datos municipales en `fecha_ayuntamiento`. `actualizar.sh` vuelve a intentarlo, aunque ya se haya publicado hoy, si esa fecha no es la de hoy.
+  Los eventos de KulturKlik conservan la ficha, el lugar y el distrito que les había añadido el XML. La raíz guarda la fecha de esos datos municipales en `fecha_ayuntamiento`.
 - **Si fallan el XML EU, el JSON o GeoBilbao**, se publica con aviso. Sin GeoBilbao, los eventos que habría ubicado se quedan sin ubicación.
 - **Validación** antes de escribir: categorías conocidas, fechas `AAAA-MM-DD`, campos del modelo (§4.4).
 - **Peticiones:** cada feed o página se pide una sola vez por ejecución, con timeout y hasta 2 reintentos con espera.
-- **Log de cada ejecución:** número de eventos, emparejados y no emparejados, lugares sin coordenadas, lugares deducidos, eventos ubicados, de varios lugares o ambiguos con GeoBilbao, eventos de varios lugares, categorías desconocidas y avisos. En el Mac va a `~/Library/Logs/agenda-botxera.log`.
-- **Tests:** `actualizar.sh` los pasa antes de regenerar, y «Publicar» antes de desplegar.
+- **Log de cada ejecución:** número de eventos, emparejados y no emparejados, lugares sin coordenadas, lugares deducidos, eventos ubicados, de varios lugares o ambiguos con GeoBilbao, eventos de varios lugares, categorías desconocidas y avisos. En «Publicar» va al resumen del job; el de la descarga del Mac, a `~/Library/Logs/agenda-botxera.log`.
+- **Tests:** `actualizar.sh` los pasa antes de descargar, y «Publicar» antes de generar y desplegar.
 
 ### 4.4 Modelo de datos (`site/data/agenda.json` + `site/data/eventos/<id>.json`)
 
@@ -416,7 +425,7 @@ El pipeline escribe primero las fichas, después el índice, y al final borra la
   "version": 2,
   "generado": "2026-12-12T13:30:32+01:00",
   "fecha_feed": "2026-12-12",           // fecha de la publicación
-  "fecha_ayuntamiento": "2026-12-12",   // fecha del XML municipal usado (§4.3), o null
+  "fecha_ayuntamiento": "2026-12-12",   // día de la descarga del XML municipal usado (descarga.json, §4.3), o null
   "fuente":  { "nombre": "Ayuntamiento de Bilbao — Open Data", "url": "…", "licencia": "CC BY 3.0 ES" },  // del formato 1; el frontend no la lee
   "fuentes": [
     { "nombre": "Kulturklik — Gobierno Vasco", "url": "https://opendata.euskadi.eus/api-culture/?api=culture_events", "licencia": "CC BY 4.0" },
@@ -672,47 +681,47 @@ Lo escribe `pipeline/tiempo.py` en «Publicar» (§4.6); **no se versiona**. Hor
 
 ### 4.6 Despliegue (Mac + GitHub Actions + Pages)
 
-- **Datos: tarea programada en un Mac siempre encendido.**
+- **XML municipal: tarea programada en un Mac siempre encendido.** Es lo único que no puede hacer Actions: `www.bilbao.eus` devuelve 403 a la nube (§2.3). Aporta poco (el 19-12-2026, 12 de 307 eventos, casi todos permanentes, y la `ficha_url` municipal de 15), pero los permanentes valen la pena.
   - `scripts/programar-macos.sh` instala el LaunchAgent `io.github.debilbao.agenda-botxera`, que ejecuta `scripts/actualizar.sh` todos los días:
     - a las **7:30** y a las **10:30**, sin forzar (la segunda es un reintento);
     - a las **13:30**, con `--forzar`.
 
     Como launchd no admite argumentos distintos por hora, el envoltorio `--ejecutar` añade `--forzar` desde las 13:30 (hora del Mac).
   - Se ejecuta desde un clon dedicado, `~/Servicios/agenda-botxera` (fuera de las carpetas protegidas de macOS), en `main` y con la identidad de git local. Antes de instalar, comprueba que el push funciona sin terminal.
-  - Instala también `io.github.debilbao.agenda-botxera.cola`, la **cola de lugares** (§4.4): `actualizar.sh --solo-cola` **cada hora en punto, de 8:00 a 23:00**. Con la cola vacía, una sola petición a la API de GitHub y una línea en el registro. `scripts/procesar-cola.command` (doble clic, desde el clon de la tarea) la lanza ya.
+  - Instala también `io.github.debilbao.agenda-botxera.cola`, la **cola de lugares** (§4.4): `actualizar.sh --solo-cola` **cada hora en punto, de 8:00 a 23:00**. Con la cola vacía, una sola petición a la API de GitHub y una línea en el registro. `scripts/procesar-cola.command` (doble clic, desde el clon de la tarea) la lanza ya. Sigue en el Mac: usa `sips` y su propia caché de Nominatim.
   - `--probar` lanza ahora la de la agenda y enseña el registro. `--quitar` quita las dos.
   - El registro está en `~/Library/Logs/agenda-botxera.log`, recortado a 5000 líneas.
   - **Una pasada a la vez:** bloqueo en `.git/agenda-botxera.lock` (con el PID; si el proceso ya no existe, se quita). Si hay otra en marcha, la de la cola sale sin hacer nada y la de la agenda espera hasta 20 minutos.
-- **`actualizar.sh`:** antes de descargar o procesar nada, rechaza cambios sin commit en los directorios de datos que va a publicar y en `pipeline/` y `scripts/`, tanto en el índice como en el árbol de trabajo o en ficheros nuevos no ignorados. Así los datos publicados son reproducibles desde el código commitado.
+- **`actualizar.sh`:** antes de descargar o procesar nada, rechaza cambios sin commit en `data/ayuntamiento/`, en los ficheros de la cola de lugares y en `pipeline/` y `scripts/`, tanto en el índice como en el árbol de trabajo o en ficheros nuevos no ignorados.
   1. Hace `git pull`.
-  2. Pasa los tests.
-  3. Si `fecha_feed` ya es hoy y los datos municipales también, no hace nada, salvo con `--forzar`.
-  4. Regenera los datos.
-  5. Procesa la cola de lugares (si falla, se publica la agenda igualmente).
-  6. Hace commit de `site/data/` (con `git add -A`, para incluir las fichas nuevas y las borradas), de `data/geocache.json` y, si hay lugares nuevos, de `data/imprescindibles.json` y `site/planes/`, con una línea `Closes #N` por incidencia hecha; y hace push a `main`.
+  2. Si `descarga.json` ya es de hoy, no hace nada, salvo con `--forzar`.
+  3. Pasa los tests.
+  4. Descarga el XML ES/EU y el JSON ES/EU (una petición por fichero) a `data/ayuntamiento/` con `pipeline/tools/descargar_ayuntamiento.py`, que valida antes de escribir (§4.3) y anota en `descarga.json` la fecha y hora de la descarga. Ya no genera la agenda.
+  5. Procesa la cola de lugares (si falla, se suben igualmente los ficheros municipales).
+  6. Hace commit de `data/ayuntamiento/` y, si hay lugares nuevos, de `data/imprescindibles.json` y `site/planes/`, con una línea `Closes #N` por incidencia hecha; y hace push a `main`, que lanza «Publicar». Como `descarga.json` cambia en cada descarga, cada pasada hace commit.
 
-  Con `--solo-cola`: mira la cola (una petición) y, si hay algo, `git pull`, tests, procesa, commit («Añade lugares de la cola») y push. No toca la agenda.
+  Con `--solo-cola`: mira la cola (una petición) y, si hay algo, `git pull`, tests, procesa, commit («Añade lugares de la cola») y push. No toca la agenda. Con `--simular`: descarga en una copia temporal de `data/ayuntamiento/` y enseña qué cambiaría, sin pull, cola, commit ni push, y en cualquier rama.
 
   También se puede lanzar a mano desde cualquier ordenador, o con doble clic en `actualizar.command`.
-- **Publicación: workflow «Publicar» (`.github/workflows/update.yml`).**
-  - Se ejecuta en cada push a `main`, **cada hora, todo el día** (cron `20 * * * *`, en UTC: 24 despliegues y unas 150 peticiones a Euskalmet al día, para que la primera hora de la mañana siempre tenga datos de hace menos de una hora) y con `workflow_dispatch`.
-  - Pasos: checkout de la punta de `main` → Python 3.12 → tests → **el tiempo** (`python pipeline/tiempo.py --out site/data/tiempo.json`) → `upload-pages-artifact` (`site/`) → `deploy-pages`.
+- **La agenda y la publicación: workflow «Publicar» (`.github/workflows/update.yml`).**
+  - Se ejecuta en cada push a `main`, **cada hora, todo el día** (cron `20 * * * *`, en UTC: 24 ejecuciones al día, unas 150 peticiones a Euskalmet, 24 paginaciones de KulturKlik y 24 descargas de la capa Eventos de GeoBilbao) y con `workflow_dispatch`. La agenda se regenera **en cada ejecución** (decisión de DeBilbao, §12 19-12-2026): KulturKlik es una sola paginación y el paso tarda unos segundos.
+  - Pasos: checkout de la punta de `main` → Python 3.12 → tests → **la agenda** (`python pipeline/build_data.py --ayuntamiento data/ayuntamiento --offline --out site/data/agenda.json --respaldo https://agendabotxera.eus/data/agenda.json`) → **el tiempo** (`python pipeline/tiempo.py --out site/data/tiempo.json`) → `upload-pages-artifact` (`site/`) → `deploy-pages`.
+  - **`site/data/` no se versiona.** La agenda y el tiempo solo existen en el despliegue; sus respaldos leen lo publicado.
+  - **Respaldo de la agenda:** si no se puede generar, se vuelve a publicar la de la web con sus fichas (§4.2, `--respaldo`); si tampoco, el job falla y no se despliega.
   - **El tiempo nunca tumba la publicación:** si Euskalmet falla o no hay clave, se reutiliza el `tiempo.json` publicado (`https://agendabotxera.eus/data/tiempo.json`) y, si tampoco hay, no se escribe ninguno; sale una anotación `::warning::` y el paso acaba con 0. Solo un error de programación lo hace fallar.
   - **Secretos:** `EUSKALMET_CLAVE_PRIVADA` (PEM) y `EUSKALMET_HUELLA`, **del entorno `github-pages`**, que solo admite `main`. `tiempo.py` lee también `EUSKALMET_CLAVE_FICHERO` y `EUSKALMET_HUELLA_FICHERO` (en el Mac, `~/.config/agenda-botxera/`).
   - **Concurrencia:** grupo `pages`, sin cancelar. Cada ejecución publica la punta de `main` en el momento de empezar, así que un cron no puede publicar un `main` más viejo que el de un push.
-  - Job **`prueba`**: solo cuando se lanza a mano en otra rama. Pasa los tests, comprueba que `api.euskadi.eus` responde (403 `NULL_JWT_BEARER` sin token) y ejecuta `tiempo.py` sin clave. No despliega ni ve los secretos.
+  - Job **`prueba`**: solo cuando se lanza a mano en otra rama. Pasa los tests, comprueba que `api.euskadi.eus` responde (403 `NULL_JWT_BEARER` sin token), ejecuta `tiempo.py` sin clave, genera la agenda con las fixtures municipales y KulturKlik real, y prueba el respaldo con la agenda publicada (KulturKlik caído a propósito). No despliega ni ve los secretos.
   - Permisos: `contents: read`, `pages: write`, `id-token: write`.
-  - **No descarga la agenda.** La versión con descarga programada está en el commit `15a0991`, por si el Ayuntamiento levanta el bloqueo.
 - **Tests en los PR: workflow «Tests» (`.github/workflows/tests.yml`).** Se ejecuta en cada `pull_request` contra `main` y pasa los tests del pipeline con Python 3.12, como «Publicar». No despliega nada. Los tests corren, por tanto, en cada PR, en el Mac antes de cada actualización y al publicar.
 - **Alerta de datos caducados: workflow «Comprobar datos publicados» (`.github/workflows/salud.yml`).**
-  - Lee el `data/agenda.json` **publicado en Pages**, en el dominio propio (`https://agendabotxera.eus/data/agenda.json`), no el del repositorio, con `pipeline/health.py`, así que también detecta que «Publicar» o Pages han fallado. Añade `?t=<marca de tiempo>` para saltarse la caché de unos 10 minutos de Pages.
-  - Se ejecuta dos veces al día (cron en UTC, en el minuto 17) y con `workflow_dispatch`, que admite otra `url` para probarlo:
-    - **mañana**, 10:17 UTC (11:17 en invierno, 12:17 en verano), después del reintento de las 10:30: exige que `fecha_feed` sea de hoy;
-    - **tarde**, 14:17 UTC (15:17 o 16:17), después de la pasada forzada de las 13:30: desde las 14:15 de Madrid exige además que `generado` sea de hoy a las 13:30 o más tarde. La pasada forzada siempre hace commit, porque `generado` cambia en cada ejecución.
-  - También es error que no haya eventos o que falten `fecha_feed` o `generado`. Que `fecha_ayuntamiento` no sea de hoy solo da un aviso, porque la caída del feed municipal está prevista (§4.3).
+  - Lee el `data/agenda.json` **publicado en Pages**, en el dominio propio (`https://agendabotxera.eus/data/agenda.json`), con `pipeline/health.py`, así que también detecta que «Publicar» o Pages han fallado. Añade `?t=<marca de tiempo>` para saltarse la caché de unos 10 minutos de Pages.
+  - Se ejecuta dos veces al día (cron en UTC, en el minuto 17: 10:17 y 14:17 UTC, las 11:17 y las 15:17 en invierno) y con `workflow_dispatch`, que admite otra `url` para probarlo.
+  - **Errores** (email): que `fecha_feed` no sea de hoy, que `generado` tenga **más de 3 horas** (la agenda se regenera cada hora; con el respaldo, `generado` es el de la agenda que se vuelve a publicar, así que también salta), que no haya eventos o que falten `fecha_feed` o `generado`.
+  - **Aviso** (sin email): que `fecha_ayuntamiento` no sea de hoy, es decir, que el Mac no haya subido hoy el XML municipal. La agenda sigue al día con KulturKlik (§4.3).
   - **El aviso es el email de GitHub** cuando falla un workflow programado: le llega a quien modificó el cron por última vez. Los errores y avisos salen también como anotaciones del workflow, con un resumen de los datos publicados.
   - Permisos: `contents: read`. Sin secretos.
-- **Protección de `main`:** el *ruleset* «Proteger main» (29377069, activo en la rama por defecto, comprobado con la API el 16-12-2026) exige PR, 1 aprobación, revisión de Code Owners (descarta aprobaciones viejas al hacer push) y el check `tests` en verde, además de impedir borrar la rama (*deletion*) y el force push (*non_fast_forward*). La única excepción es DeBilbao (id 33664199), siempre; por eso la tarea del Mac, que hace push con su cuenta, puede seguir subiendo los datos a `main`. `.github/CODEOWNERS` (`* @DeBilbao`, PR #32) pide la revisión de DeBilbao en cada PR.
+- **Protección de `main`:** el *ruleset* «Proteger main» (29377069, activo en la rama por defecto, comprobado con la API el 16-12-2026) exige PR, 1 aprobación, revisión de Code Owners (descarta aprobaciones viejas al hacer push) y el check `tests` en verde, además de impedir borrar la rama (*deletion*) y el force push (*non_fast_forward*). La única excepción es DeBilbao (id 33664199), siempre; por eso la tarea del Mac, que hace push con su cuenta, puede seguir subiendo el XML municipal y los lugares de la cola a `main`. `.github/CODEOWNERS` (`* @DeBilbao`, PR #32) pide la revisión de DeBilbao en cada PR.
 - **Dominio propio: `agendabotxera.eus`**, en la raíz, desde el 15-12-2026.
   - Dominio **verificado en la cuenta** de GitHub (registro `TXT`), para que nadie más lo use en Pages.
   - DNS: `A` y `AAAA` de la raíz a las IP de Pages, y `www` con un `CNAME` a `debilbao.github.io`.
@@ -841,7 +850,7 @@ Lo escribe `pipeline/tiempo.py` en «Publicar» (§4.6); **no se versiona**. Hor
 - **Vacío:** un mensaje amable y adaptado a la situación, como «No hay nada con estos filtros», con un botón para quitarlos.
 - **Error al cargar:** si hay datos guardados por el service worker, se muestran con un aviso.
 - **Sin conexión:** aviso discreto con la fecha de los datos. Solo se ven las fichas ya abiertas.
-- **Datos antiguos:** si `fecha_feed` es anterior a hoy, el aviso depende de la hora de Bilbao (`now.time` de `madridNow()`, también con `?ahora=`): antes de las 8:00 dice «Datos del 9 dic. Los de hoy se publican hacia las 7:30.» (`status.staleEarly`); de 8:00 a 13:59 nombra la siguiente pasada de la tarea del Mac (10:30 o 13:30) con el aviso «Ojo: … Próxima actualización hacia las …» (`status.staleNext`); desde las 14:00 vuelve al texto neutro «Ojo: estos datos son del 9 dic. …» (`status.stale`), sin prometer hora. Las pasadas están en `UPDATE_TIMES` y el margen de publicación en `PUBLISH_MARGIN_MIN` (`app.js`). Los casos sin conexión y datos guardados no cambian. Los eventos con `fin < hoy` se ocultan siempre.
+- **Datos antiguos:** si `fecha_feed` es anterior a hoy, el aviso depende de la hora de Bilbao (`now.time` de `madridNow()`, también con `?ahora=`). «Publicar» regenera la agenda cada hora en el minuto 20 (`UPDATE_MINUTE`) y tarda unos minutos en verse (`PUBLISH_MARGIN_MIN`, 30), así que la de hoy llega hacia las 0:50. Con los datos de ayer: antes de las 0:50 dice «Datos del 18 dic. Los de hoy se publican hacia las 0:50.» (`status.staleEarly`); después, se ha perdido alguna ejecución y nombra la siguiente, «Ojo: … Próxima actualización hacia las 9:50.» (`status.staleNext`); desde las 23:50 vuelve al texto neutro. Con datos de antes de ayer, siempre el neutro, «Ojo: estos datos son del 9 dic. …» (`status.stale`), sin prometer hora. Los casos sin conexión y datos guardados no cambian. Los eventos con `fin < hoy` se ocultan siempre.
 
 ### 5.8 Diseño visual
 
@@ -889,6 +898,7 @@ Hasta el 11-12-2026, las fases 1 a 4 fueron commits directos, y la 5 y la 6 se f
 | 7. GeoBilbao, festivos y capa práctica | **En curso:** capa Eventos explorada y usada para ubicar eventos de KulturKlik sin lugar | PR #11 y #12 | §7.2 |
 | 8. Planificar la visita | **En curso.** Hecho: pestaña «Planes» con el Anillo Verde (PR #26); «Dónde estoy», «Cerca de mí» y botón «EUS» (PR #28); URL versionadas y aviso de arranque (PR #29); Imprescindibles con subselector por categoría y fichas de Wikimedia (PR #30 y #31); interfaz aligerada (PR #33); categorías deslizables en el móvil (PR #35); arreglos del mapa al volver con Atrás y al volver de «Planes» (PR #34 y #36). **Siguiente:** arte urbano de GeoBilbao | PR #26 a #31 y #33 a #36 | §7.3 |
 | 9. El tiempo | **Hecha** | PR #46 y #53 | Euskalmet desde Actions, indicador en la cabecera, `?vista=tiempo` y selector de idioma compacto (§2.5, §4.4, §4.6, §5.2, §5.6) |
+| 10. La agenda desde Actions | **En revisión** | rama `fase-10-agenda-desde-actions` | «Publicar» genera la agenda cada hora; el Mac solo sube el XML municipal en bruto a `data/ayuntamiento/` (§4.6) |
 
 ### 7.1 Fase 6: KulturKlik
 
@@ -906,7 +916,7 @@ Hasta el 11-12-2026, las fases 1 a 4 fueron commits directos, y la 5 y la 6 se f
 | 6. Prueba de acceso desde GitHub Actions | Hecho: Actions llega a `api.euskadi.eus`, y el workflow temporal se retiró (PR #2) | §12, 11-12-2026 |
 | Fuera del plan: feed municipal caído, lugares de KulturKlik, barra de filtros, tarea del Mac, «varios lugares», lugar deducido, lugares confirmados y créditos | Hecho | `ce7e588`, `6d8c980`, PR #1, #3, #4 y #5 |
 
-**Criterio de cierre:** falta «Próximos días». Aunque Actions llega a KulturKlik, todo se sigue descargando desde el Mac: la variante «Actions descarga KulturKlik y el Mac aporta el XML en bruto» no se ha implementado, porque el Mac tiene que descargar igualmente el XML.
+**Criterio de cierre:** falta «Próximos días». Aunque Actions llega a KulturKlik, todo se sigue descargando desde el Mac: la variante «Actions descarga KulturKlik y el Mac aporta el XML en bruto» no se implementó entonces, porque el Mac tiene que descargar igualmente el XML. Se implementa el 19-12-2026 (fase 10, §4.6).
 
 ### 7.2 Fase 7: GeoBilbao, festivos y capa práctica
 
@@ -1019,8 +1029,8 @@ Prioridad: **A**, lo siguiente que conviene hacer; **B**, importante sin prisa; 
 
 | Riesgo | Mitigación |
 |---|---|
-| **Dependencia del Mac encendido.** Si está apagado, sin red o con la sesión cerrada, los datos no se actualizan | La web sigue con los últimos datos y avisa de su fecha (§5.7). Los reintentos de las 10:30 y las 13:30 recogen las pasadas perdidas. `actualizar.sh` se puede lanzar a mano desde otro ordenador. El workflow «Comprobar datos publicados» (`.github/workflows/salud.yml`, §4.6) revisa la web dos veces al día y GitHub avisa por email si los datos no se actualizan |
-| **Bloqueo de `bilbao.eus`** a GitHub Actions y a la nube (403) | Descarga desde el Mac. Si el feed municipal falla, se publica con KulturKlik y los eventos municipales de hasta 7 días antes (§4.3). La solicitud a Open Data Bilbao está pendiente (§8) |
+| **Dependencia del Mac encendido.** Desde la fase 10, solo para el XML municipal: si el Mac está apagado, sin red o con la sesión cerrada, la agenda sigue al día con KulturKlik | «Publicar» genera la agenda cada hora en Actions y usa los ficheros municipales de `data/ayuntamiento/` hasta 7 días (§4.3). Los reintentos de las 10:30 y las 13:30 recogen las pasadas perdidas, y `actualizar.sh` se puede lanzar a mano desde otro ordenador. «Comprobar datos publicados» (§4.6) avisa por email si la agenda no se regenera y anota sin email que el XML municipal no es de hoy |
+| **Bloqueo de `bilbao.eus`** a GitHub Actions y a la nube (403) | El Mac descarga el XML municipal y lo sube en bruto; Actions lo usa si tiene 7 días o menos (§4.3). La solicitud a Open Data Bilbao está pendiente (§8) |
 | **Cambios de formato en KulturKlik** (campos, códigos, paginación) | Parseo tolerante, fixtures reales y validación antes de escribir. Si falla la descarga, no se publica y queda la última versión buena. Se pide por páginas de 100 sin depender de un límite. Los códigos desconocidos se publican como `null` |
 | **Cambios de formato en el XML municipal** | Parseo tolerante y tests con fixtures. Respaldo con los datos guardados |
 | **Incidente del 11-12-2026:** el repositorio se borró y se recreó a las 12:59 (hora de Madrid), con la historia reescrita y los commits sin firmar. La numeración de los PR volvió a empezar | Un clon anterior a esa hora no comparte historia con el actual. Para alinearlo, primero se comprueba que no tiene trabajo sin subir (`git status`, `git log origin/main..`, ramas locales) y después se ejecuta `git fetch && git reset --hard origin/main`. Desde el 12-12-2026, el *ruleset* «Proteger main» impide borrar `main` y hacer force push sobre ella (§4.6) |
@@ -1048,7 +1058,7 @@ Ideas que no están en el plan (§7) ni en los pendientes (§8):
 - **Varios lugares:** evento sin un lugar único (festival, desfile o programa municipal). No es un fallo de los datos.
 - **Lugar deducido:** lugar asignado porque el título o la descripción nombran exactamente un lugar conocido.
 - **GeoBilbao:** geoportal del Ayuntamiento, con capas WFS.
-- **Tarea programada / tarea del Mac:** el LaunchAgent que regenera y publica los datos (§4.6).
+- **Tarea programada / tarea del Mac:** el LaunchAgent que descarga y sube el XML municipal en bruto y procesa la cola de lugares (§4.6). La agenda la genera «Publicar» en Actions.
 - **Fixture:** fichero de muestra real que se usa en los tests.
 
 ---
@@ -1240,3 +1250,4 @@ Ideas que no están en el plan (§7) ni en los pendientes (§8):
 | 2026-12-19 | **«Cerca de mí» filtra también los permanentes del mapa y los minimapas no tienen enlaces tabulables (v44).** `mapEvents()` pasa `view.near` a `matches()` al añadir los permanentes: es el mismo objeto que `buildView()` ya ha completado con `dist`, calculado una sola vez, así que mapa y lista aplican el mismo radio sin duplicar distancias. En `renderMiniMap()`, `renderPlaceMap()` y `renderRouteMap()`, tras añadir la atribución, todos sus enlaces reciben `tabindex="-1"`: siguen visibles y se pueden pulsar, pero no reciben foco dentro de un contenedor `aria-hidden`; el mapa grande no cambia. No hay claves de i18n nuevas. Tests estáticos en `test_mapa.py` y versiones sincronizadas con `test_versions.py`; la comprobación visual y la de Safari quedan pendientes para DeBilbao, porque el agente no dispone de navegador |
 | 2026-12-19 | **Puesta al día de SPECS (19-12-2026).** Cinco correcciones de documentación, sin cambios de código. La cabecera pasa a 19-12-2026. BBF tiene coordenadas desde el 15-12-2026, puestas a mano por DeBilbao (`70ba360`); su origen aún no está anotado (§8) y su `nota` en `data/lugares.json` sigue diciendo «Sin coordenadas». §7.3 da por hechos «Comer y beber» y la cola (PR #44 y #45), pero sin primera carga. La misión de «Planificar la visita» pasa a «Hecho en parte». Los recuentos de `_revisar`, contados con un script: `eu` 203 de 307 textos; `en` y `fr` 307 de 307. |
 | 2026-12-19 | **Horas parciales, datos inválidos de Euskalmet y árbol sucio en el Mac.** (1) `hours_match()` recorre todos los días del evento de KulturKlik: si un lado tiene `horas_dia` y falta ese día, no aporta horas por ese lado; `hora_texto` solo se usa cuando `horas_dia` es `null`. Se aplica a municipal y KulturKlik, al emparejamiento débil, al título de una palabra y a la bonificación. **Cambia** lo decidido en la fila del 18-12-2026 («el lado que no trae ese día usa su `hora_texto`»); la fila histórica no se reescribe. Con las fixtures se conservan las mismas 19 parejas y los 372 eventos. (2) En Euskalmet, una hora fuera de 0–23 se omite con aviso; también se omiten con aviso números no finitos o no convertibles y fechas que desbordan al convertirlas a Europe/Madrid, incluida la conversión de viento a km/h. Si no queda ninguna previsión, `main()` conserva el `tiempo.json` anterior o no escribe nada, con código 0; los errores de programación siguen fallando y no hay `except Exception` general. (3) `actualizar.sh` rechaza antes de descargar o procesar nada los cambios en índice o árbol y los ficheros nuevos no ignorados en `pipeline/` y `scripts/`, también con `--solo-cola`, y el mensaje indica la carpeta y `git status`. Sin cambios en `site/`, `VERSION` ni los horarios del Mac. |
+| 2026-12-19 | **La agenda se genera en GitHub Actions y el Mac solo sube el XML municipal en bruto (fase 10).** Hasta ahora, si el Mac estaba apagado no se actualizaba nada, aunque solo `www.bilbao.eus` necesita el Mac (403 a la nube, §2.3) y el XML aporta poco: el 19-12-2026, 12 de 307 eventos (10 permanentes) y la `ficha_url` de 15. Se invierte la dependencia: (1) `actualizar.sh` descarga los cuatro ficheros con `pipeline/tools/descargar_ayuntamiento.py` a `data/ayuntamiento/` con nombres fijos (`agenda_es.xml`, `agenda_eu.xml`, `eventos_es.json`, `eventos_eu.json`), guardados byte a byte (`.gitattributes`), y `descarga.json` con la fecha y hora; hace commit y push solo de eso (y de la cola de lugares), a las mismas horas. Si el XML ES no se descarga, no se interpreta o trae 0 eventos, no toca nada; si falla el XML EU o un JSON (una página de error puede ser XML o JSON válido pero vacío: también cuenta como fallo), lo borra para no emparejar ficheros de días distintos. Nueva opción `--simular`, que descarga en una copia temporal y enseña qué cambiaría. (2) «Publicar» genera la agenda **en cada ejecución**, cada hora y en cada push (decisión de DeBilbao, frente a solo tras el push del Mac): `build_data.py --ayuntamiento data/ayuntamiento --offline --respaldo …`. En el Mac tarda unos 5 s. `site/data/` deja de versionarse (se quitan del índice sus 308 ficheros). (3) `--ayuntamiento` usa los ficheros solo si `descarga.json` tiene 7 días o menos en Europe/Madrid, como el respaldo de §4.3; si no, o si falta, aviso y solo KulturKlik. `fecha_ayuntamiento` es el día de la descarga. Con `--ayuntamiento` no se reutiliza la publicación anterior (`saved_municipal`): el respaldo son los propios ficheros. (4) `--respaldo`: si la agenda no se puede generar **por cualquier motivo** (no solo KulturKlik: también lugares o correcciones rotos o validación fallida), se descargan el `agenda.json` publicado y sus fichas con `?t=`, se validan y se escriben, con `::warning::`; si falta algo, `::error::`, código 1 y no se escribe nada, así que el job falla y Pages sigue con el despliegue anterior. Probado desde el Mac contra Pages: 307 fichas en 61 s, idénticas byte a byte a las de `main`. La alerta salta igual, porque `generado` envejece. (5) `--offline` en Actions: en las últimas pasadas del Mac había 0 peticiones a Nominatim y `data/geocache.json` no cambia desde el 11-12-2026, así que no hace falta `--solo-cache`; el log ya lista los lugares sin coordenadas (4 el 19-12-2026, los mismos que en el Mac). (6) `health.py`: sin la pasada de las 13:30, la regla de la tarde pasa a ser que `generado` no tenga más de 3 horas (dos ejecuciones perdidas: GitHub retrasa a veces los cron); `fecha_ayuntamiento` sigue como aviso. (7) Aviso de datos viejos (v45): `UPDATE_TIMES` se sustituye por `UPDATE_MINUTE = 20`; con datos de ayer, «Los de hoy se publican hacia las 0:50» antes de las 0:50 y, después, la siguiente ejecución (H:50); con datos de antes de ayer, o desde las 23:50, el texto neutro. Sin textos nuevos. La cola de lugares sigue en el Mac. **Transición:** la primera pasada del Mac tras la fusión ejecuta todavía el `actualizar.sh` viejo, que fallará al hacer `git add` de `site/data/` (ignorado); conviene lanzar `actualizar.sh --forzar` en el clon de la tarea justo después de fusionar. Hasta que el Mac suba `data/ayuntamiento/`, «Publicar» publica solo con KulturKlik |
