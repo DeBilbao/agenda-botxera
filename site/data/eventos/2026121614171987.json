@@ -1,0 +1,43 @@
+{
+ "id": "2026121614171987",
+ "descripcion_html": {
+  "es": "<p>Dentro de la programación de la Zinemateka de Azkuna Zentroa \"<a href=\"https://www.kulturklik.euskadi.eus/evento/2027/01/18/zinemateka-azkuna-zentroa-nuevos-panoramas-del-cine-/webkklik00-detalle/es/\" target=\"_blank\" rel=\"noopener noreferrer\"><strong><em>Nuevos panoramas del cine</em></strong></a>\".</p><p>Jeanne Dielman es una viuda que vive con su hijo adolescente en Bruselas. Su vida transcurre entre tareas domésticas meticulosamente organizadas y encuentros con hombres que recibe en su casa. A lo largo de tres días, pequeñas alteraciones en su rutina van desestabilizando su existencia.</p><p><strong>Sabías que…</strong></p><p><em>Jeanne Dielman, 23 quai du Commerce, 1080 Bruxelles</em>, está considerada la mejor película de la historia del cine según la última encuesta de la revista Sight and Sound, desplazando a <em>Vértigo</em> y a <em>Ciudadano Kane</em>.</p><p><strong>Ficha técnica:</strong></p><ul><li>Dirección: Chantal Akerman</li><li>Año: 1975</li><li>Reparto: Delphine Seyrig, Jan Decorte, Henri Storck, Jacques Doniol-Valcroze</li></ul>",
+  "eu": "<p>Azkuna Zentroko \"<strong><a href=\"https://www.kulturklik.euskadi.eus/ekitaldia/2027/01/18/zinemateka-azkuna-zentroa-zinemaren-ikuspegi-berriak-/webkklik00-detalle/eu/\" target=\"_blank\" rel=\"noopener noreferrer\"><em>Zinemaren Ikuspegi Berriak</em></a></strong>\" Zinematekaren barne.</p><p>Jeanne Dielman alarguna seme nerabearekin bizi da Bruselan. Bere eguneroko bizitzan, etxeko lanak egiten ditu, kontu handiz antolatuta, eta topaketak izaten ditu etxean hartzen dituen gizonekin. Hiru egunetan, aldaketa txiki batzuk izango dira errutina horretan, eta hankaz gora jarriko diote bizitza.</p><p><strong>Ba al zenekien…?</strong></p><p><em>Sight and Sound</em> aldizkariaren azken inkestaren arabera, hauxe dugu zinemaren historiako film onena, are <em>Vertigo</em> eta <em>Citizen Kane</em> ospetsuen aurretik ere.</p><p><strong>Fitxa teknikoa:</strong></p><ul><li>Zuzendaria: Chantal Akerman</li><li>Urtea: 1975</li><li>Antzezleak: Delphine Seyrig, Jan Decorte, Henri Storck, Jacques Doniol-Valcroze</li></ul>"
+ },
+ "enlaces": {
+  "es": [
+   {
+    "url": "https://www.kulturklik.euskadi.eus/evento/2027/01/18/zinemateka-azkuna-zentroa-nuevos-panoramas-del-cine-/webkklik00-detalle/es/",
+    "texto": "Nuevos panoramas del cine"
+   },
+   {
+    "url": "http://www.golem.es/golemv9/cine.php?idCine=9",
+    "texto": "Golem Alhóndiga"
+   }
+  ],
+  "eu": [
+   {
+    "url": "https://www.kulturklik.euskadi.eus/ekitaldia/2027/01/18/zinemateka-azkuna-zentroa-zinemaren-ikuspegi-berriak-/webkklik00-detalle/eu/",
+    "texto": "Zinemaren Ikuspegi Berriak"
+   },
+   {
+    "url": "http://www.golem.es/golemv9/cine.php?idCine=9",
+    "texto": "Golem Alhóndiga"
+   }
+  ]
+ },
+ "telefonos": [],
+ "programa_url": null,
+ "ficha_url": null,
+ "web_url": {
+  "es": "https://www.azkunazentroa.eus/es/actividad/zinemateka-nuevos-panoramas-chantal-akerman-jeanne-dielman-23-quai-du-commerce-1080-bruxelles/",
+  "eu": "https://www.azkunazentroa.eus/eu/jarduera/zinemateka-ikuspegi-berriak-chantal-akerman-jeanne-dielman-23-quai-du-commerce-1080-bruxelles/"
+ },
+ "entradas_url": {
+  "es": "https://www.azkunazentroa.eus/es/actividad/zinemateka-nuevos-panoramas-chantal-akerman-jeanne-dielman-23-quai-du-commerce-1080-bruxelles/",
+  "eu": "https://www.azkunazentroa.eus/eu/jarduera/zinemateka-ikuspegi-berriak-chantal-akerman-jeanne-dielman-23-quai-du-commerce-1080-bruxelles/"
+ },
+ "imagenes": [
+  "https://opendata.euskadi.eus/contenidos/evento/2026121614171987/es_def/images/72.jpg"
+ ]
+}

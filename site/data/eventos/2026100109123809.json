@@ -1,0 +1,40 @@
+{
+ "id": "2026100109123809",
+ "descripcion_html": {
+  "es": "<p>Dentro de los <a href=\"https://www.kulturklik.euskadi.eus/evento/2026/10/05/encuentros-de-musica-contemporanea-kuraia-2026-2027/webkklik00-detalle/es/\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>Encuentros de Música Contemporánea Kuraia 2026-2027</strong></a>.</p>",
+  "eu": "<p><a href=\"https://www.kulturklik.euskadi.eus/ekitaldia/2026/10/05/kuraia-2026-2027-musika-garaikidearen-topaketak/webkklik00-detalle/eu/\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>Kuraia 2026-2027 Musika Garaikidearen Topaketen</strong></a> barne.</p>"
+ },
+ "enlaces": {
+  "es": [
+   {
+    "url": "https://www.kulturklik.euskadi.eus/evento/2026/10/05/encuentros-de-musica-contemporanea-kuraia-2026-2027/webkklik00-detalle/es/",
+    "texto": "Encuentros de Música Contemporánea Kuraia 2026-2027"
+   },
+   {
+    "url": "http://www.conservatoriobilbao.hezkuntza.net",
+    "texto": "Conservatorio de Música Juan Crisóstomo de Arriaga"
+   }
+  ],
+  "eu": [
+   {
+    "url": "https://www.kulturklik.euskadi.eus/ekitaldia/2026/10/05/kuraia-2026-2027-musika-garaikidearen-topaketak/webkklik00-detalle/eu/",
+    "texto": "Kuraia 2026-2027 Musika Garaikidearen Topaketen"
+   },
+   {
+    "url": "http://www.conservatoriobilbao.hezkuntza.net",
+    "texto": "Juan Crisóstomo de Arriaga Musika Kontserbatorioa"
+   }
+  ]
+ },
+ "telefonos": [],
+ "programa_url": null,
+ "ficha_url": null,
+ "web_url": {
+  "es": "https://www.ensemblekuraia.es/wp-content/uploads/2026/09/general-Kuraia-2026_27_Cast.pdf",
+  "eu": "https://www.ensemblekuraia.es/wp-content/uploads/2026/09/general-Kuraia-2026_27_Cast.pdf"
+ },
+ "entradas_url": null,
+ "imagenes": [
+  "https://opendata.euskadi.eus/contenidos/evento/2026100109123809/es_def/images/1.jpg"
+ ]
+}

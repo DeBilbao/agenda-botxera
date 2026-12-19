@@ -1,0 +1,32 @@
+{
+ "id": "2026121812540328",
+ "descripcion_html": {
+  "es": "<p><strong>Sesión </strong><strong>Oficial </strong></p><p>En el marco de la XI edición de Zinetxiki Zinemaldia, el Itasmuseum acogerá el 28 de diciembre de 2026 a las 17:00h una Sesión oficial de películas infantiles y juveniles de Estudiantes de Escuelas de Cine y Nuevos directores.</p><p>La programación ofrecerá una selección de cortometrajes de animación dirigidos al público infantil y juvenil, que incluye títulos como: RODEO, AL OTRO LADO, EL DIN, RUN RABBIT RUN, BALLAD OF FISHES AND BIRDS, LOST NAME, FLICKER, SHE LOOKS LIKE YOU.</p>",
+  "eu": "<p><strong>Saio ofiziala</strong> Zinetxiki Zinemaldiaren XI. edizioaren barruan, Itsasmuseum-ean Zinema Eskoletako ikasleen eta zuzendari berrien haur eta gazteentzakofilmen saio ofiziala hartuko du 2026ko abenduaren 28an, 17:00etan. Programazioak haur eta gazteei zuzendutako animaziozko film laburren aukeraketa bat eskainiko du, besteak beste: RODEO, AL OTRO LADO, EL DIN, RUN RABBIT RUN, BALLAD OF FISHES AND BIRDS, LOST NAME, FLICKER, SHE LOOKS LIKE YOU.</p>"
+ },
+ "enlaces": {
+  "es": [
+   {
+    "url": "http://www.museobilbao.com/",
+    "texto": "Museo de Bellas Artes de Bilbao"
+   }
+  ],
+  "eu": [
+   {
+    "url": "http://www.museobilbao.com/eu/",
+    "texto": "Bilboko Arte Eder Museoa"
+   }
+  ]
+ },
+ "telefonos": [],
+ "programa_url": null,
+ "ficha_url": null,
+ "web_url": null,
+ "entradas_url": {
+  "es": "https://www.zinetxiki.net/?lang=eu",
+  "eu": "https://www.zinetxiki.net/?lang=eu"
+ },
+ "imagenes": [
+  "https://opendata.euskadi.eus/contenidos/evento/2026121812540328/es_def/images/2026121812540328Capturadepantalla20261211alas13.32.2317975948433338633905.png"
+ ]
+}

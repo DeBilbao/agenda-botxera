@@ -1,0 +1,32 @@
+{
+ "id": "2026121812581509",
+ "descripcion_html": {
+  "es": "<p><strong>Sesión especial Zinekin en colaboración con Festivales de Cine Latinoamericano</strong></p><p>En el marco de la XI edición de Zinetxiki Zinemaldia, el Itasmuseum acogerá el 30 de diciembre de 2026 a las 17:00h una Sesión Especial.</p><p>La programación ofrecerá una selección de cortometrajes de animación dirigidos al público infantil y juvenil, que incluye títulos como: The Magic Garden, The Magic Ballet Shoes, The Hippoportants, Pulú, The Day I Lerned To Fly, The Team, Quiero Saber, Run Rabbit Run.</p>",
+  "eu": "<p><strong>Saio berezia Zinekin, Latinoamerikako Zinema Jaialdiekin lankidetzan</strong> Zinetxiki Zinemaldiaren XI. edizioaren barruan, Itsasmuseum-ean Saio Berezia hartuko du 2026ko abenduaren 30an, 17:00etan. Programazioak haur eta gazteei zuzendutako animaziozko film laburren aukeraketa bat eskainiko du, besteak beste: The Magic Garden, The Magic Ballet Shoes, The Hippoportants, Pulú, The Day I Lerned To Fly, The Team, Quiero Saber, Run Rabbit Run.</p>"
+ },
+ "enlaces": {
+  "es": [
+   {
+    "url": "http://www.museobilbao.com/",
+    "texto": "Museo de Bellas Artes de Bilbao"
+   }
+  ],
+  "eu": [
+   {
+    "url": "http://www.museobilbao.com/eu/",
+    "texto": "Bilboko Arte Eder Museoa"
+   }
+  ]
+ },
+ "telefonos": [],
+ "programa_url": null,
+ "ficha_url": null,
+ "web_url": null,
+ "entradas_url": {
+  "es": "https://www.zinetxiki.net/",
+  "eu": "https://www.zinetxiki.net/"
+ },
+ "imagenes": [
+  "https://opendata.euskadi.eus/contenidos/evento/2026121812581509/es_def/images/2026121812581509Capturadepantalla20261211alas13.32.2317975950951799001537.png"
+ ]
+}

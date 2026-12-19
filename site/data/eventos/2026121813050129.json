@@ -1,0 +1,32 @@
+{
+ "id": "2026121813050129",
+ "descripcion_html": {
+  "es": "<p><strong>Sesión oficial de películas infantiles y juveniles de Estudiantes de Escuelas de Cine y Nuevos directores</strong></p><p>En el marco de la XI edición de Zinetxiki Zinemaldia, el Itasmuseum acogerá el 2 de enero de 2027 a las 12:00h una Sesión Especial.</p><p>La programación ofrecerá una selección de cortometrajes de animación dirigidos al público infantil y juvenil, que incluye títulos como: To the Wind Listeners, La Ferme de Papi, Ever Ending Summer, Bourreau des Coeurs, Investigation, The Dog on my Back, Tiger and the Fox: Animals Grieve their Loss Too.</p>",
+  "eu": "<p><strong>Saio ofiziala. Haur eta gazteentzako zinema Eskoletako ikasleak eta zuzendari berriak</strong></p><p>Zinetxiki Zinemaldiaren XI. edizioaren barruan, Itsasmuseum-ean Saio Berezia hartuko du 2027ko urtarrillaren 2an, 12:00etan.</p><p>Programazioak haur eta gazteei zuzendutako animaziozko film laburren aukeraketa bat eskainiko du, besteak beste: To the Wind Listeners, La Ferme de Papi, Ever Ending Summer, Bourreau des Coeurs, Investigation, The Dog on my Back, Tiger and the Fox: Animals Grieve their Loss Too.</p>"
+ },
+ "enlaces": {
+  "es": [
+   {
+    "url": "http://www.museobilbao.com/",
+    "texto": "Museo de Bellas Artes de Bilbao"
+   }
+  ],
+  "eu": [
+   {
+    "url": "http://www.museobilbao.com/eu/",
+    "texto": "Bilboko Arte Eder Museoa"
+   }
+  ]
+ },
+ "telefonos": [],
+ "programa_url": null,
+ "ficha_url": null,
+ "web_url": null,
+ "entradas_url": {
+  "es": "https://www.zinetxiki.net/",
+  "eu": "https://www.zinetxiki.net/"
+ },
+ "imagenes": [
+  "https://opendata.euskadi.eus/contenidos/evento/2026121813050129/es_def/images/2026121813050129Capturadepantalla20261211alas13.32.2317975955013660850806.png"
+ ]
+}
