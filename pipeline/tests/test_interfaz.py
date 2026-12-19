@@ -175,3 +175,40 @@ class LemaTest(unittest.TestCase):
             text = read(name).lower()
             self.assertNotIn("hacer hoy", text, name)
             self.assertNotIn("egin gaur", text, name)
+
+
+class HorarioEuskeraTest(unittest.TestCase):
+    """El horario de KulturKlik sale en euskera con la interfaz en euskera y en castellano en el resto (SPECS §12, 19-12-2026)."""
+
+    def test_hour_text_solo_cambia_en_euskera(self) -> None:
+        i18n = read("js/i18n.js")
+        body = i18n[i18n.index("export function hourText("):]
+        body = body[: body.index("\n}\n") + 3]
+        self.assertIn("if (getLang() === 'eu' && event.hora_texto_eu) return { text: event.hora_texto_eu, lang: 'eu' };", body)
+        self.assertIn("if (event.hora_texto) return { text: event.hora_texto, lang: 'es' };", body)
+        self.assertIn("if (event.hora_texto_eu) return { text: event.hora_texto_eu, lang: 'eu' };", body)
+        self.assertIn("return null;", body)
+
+    def test_tarjeta_usa_el_horario_por_idioma(self) -> None:
+        render = read("js/render.js")
+        self.assertRegex(render, r"import \{[^}]*\bhourText\b[^}]*\} from './i18n\.js\?v=\d+';")
+        body = render[render.index("function cardTime("):]
+        body = body[: body.index("\n}\n") + 3]
+        self.assertIn("const hour = hourText(event);", body)
+        self.assertIn("timeNote(hour?.text, times[0])", body)
+        self.assertIn("lang: langIfOther(hour.lang)", body)
+        self.assertNotIn("langIfOther('es')", body)
+
+    def test_ficha_y_calendario_usan_el_horario_por_idioma(self) -> None:
+        detail = read("js/detail.js")
+        self.assertRegex(detail, r"import \{[^}]*\bhourText\b[^}]*\} from './i18n\.js\?v=\d+';")
+        render = detail[detail.index("export function renderDetail("):]
+        self.assertIn("const hour = hourText(event);", render)
+        self.assertIn("h('span', { lang: langIfOther(hour.lang) }, hour.text)", render)
+        self.assertNotIn("langIfOther('es')", render)
+        app = read("js/app.js")
+        self.assertRegex(app, r"import \{[^}]*\bhourText\b[^}]*\} from './i18n\.js\?v=\d+';")
+        calendar = app[app.index("function addToCalendar("):]
+        calendar = calendar[: calendar.index("\n}\n") + 3]
+        self.assertIn("const hour = hourText(event);", calendar)
+        self.assertIn("t('ics.schedule', { hora: hour.text })", calendar)

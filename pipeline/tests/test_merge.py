@@ -5,6 +5,7 @@ Fixtures: XML municipal del 10-12-2026 y KulturKlik descargado el 11-12-2026
 """
 
 import contextlib
+import copy
 import io
 import json
 import sys
@@ -281,6 +282,47 @@ class KkEventTest(unittest.TestCase):
         name = "(APLAZADO) Entradas Álex Fernández (10 de diciembre - Bilbao)"
         event_ = build_data.build_kk_event(kk_items(name)[name], self.report)
         self.assertEqual((event_["titulo"]["es"], event_["estado"]), ("Álex Fernández", "aplazado"))
+
+
+class HoraTextEuTest(unittest.TestCase):
+    """Horario en euskera de KulturKlik (SPECS §4.4 y §12, 19-12-2026)."""
+
+    def build(self, es, eu):
+        item = copy.deepcopy(kk_items("THALATHA")["THALATHA"])
+        item["openingHoursEs"] = es
+        item["openingHoursEu"] = eu
+        return build_data.build_kk_event(item, build_data.Report())
+
+    def test_translated(self):
+        event_ = self.build("De lunes a viernes: 11:00-14:00 y 17:00-20:30",
+                            "Astelehenetik ostiralera: 11:00-14:00 eta 17:00-20:30")
+        self.assertEqual(event_["hora_texto"], "De lunes a viernes: 11:00-14:00 y 17:00-20:30")
+        self.assertEqual(event_["hora_texto_eu"], "Astelehenetik ostiralera: 11:00-14:00 eta 17:00-20:30")
+        self.assertEqual((event_["hora_inicio"], event_["hora_fin"]), ("11:00", "14:00"))
+
+    def test_same_text_is_null(self):
+        event_ = self.build("19:00", "19:00")
+        self.assertEqual(event_["hora_texto"], "19:00")
+        self.assertIsNone(event_["hora_texto_eu"])
+
+    def test_only_eu_keeps_hora_texto_empty(self):
+        event_ = self.build(None, "Astelehenetik ostiralera: 11:00-14:00")
+        self.assertIsNone(event_["hora_texto"])
+        self.assertEqual(event_["hora_texto_eu"], "Astelehenetik ostiralera: 11:00-14:00")
+        self.assertIsNone(event_["hora_inicio"])
+        self.assertIsNone(event_["hora_fin"])
+
+    def test_merge_keeps_kk_eu_text(self):
+        municipal = event("m", "Teatro. “Compasión”.", "2026-12-10", "2026-12-12", hour="19:30")
+        municipal.update({"fuente": "ayuntamiento", "hora_texto_eu": None, "direccion": None,
+                          "distrito": None, "ficha_url": None})
+        kk = self.build("19:30", "19:30ean")
+        kk["titulo"]["es"] = municipal["titulo"]["es"]
+        kk["lugar"] = {"es": "Pabellón 6", "eu": "Pabellón 6"}
+        kk["inicio"] = kk["fin"] = "2026-12-10"
+        merged = build_data.merge_sources([municipal], [kk], build_data.Report())
+        self.assertEqual(merged[0]["hora_texto_eu"], "19:30ean")
+        self.assertEqual(merged[0]["hora_texto"], "19:30")  # se queda con el de KulturKlik
 
 
 class FusionFixturesTest(unittest.TestCase):

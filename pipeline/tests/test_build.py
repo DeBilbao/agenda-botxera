@@ -93,6 +93,19 @@ class BuildFixturesTest(unittest.TestCase):
                 self.assertEqual(len(errors), 1, errors)
                 self.assertIn(expected, errors[0])
 
+    def test_schema_rejects_invalid_hour_text_fields_and_accepts_old_agenda(self):
+        for name, value in (("hora_texto_eu", 5), ("hora_texto", ["21:00"])):
+            with self.subTest(name=name):
+                agenda = copy.deepcopy(self.agenda)
+                agenda["eventos"][0][name] = value
+                errors = build_data.validate_agenda(agenda)
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn(f"«{name}»", errors[0])
+        old = copy.deepcopy(self.agenda)
+        for event in old["eventos"]:
+            event.pop("hora_texto_eu")
+        self.assertEqual(build_data.validate_agenda(old), [])
+
     def test_29_events_without_duplicates_and_known_categories(self):
         self.assertEqual(len(self.events), 29)
         self.assertEqual(len({e["id"] for e in self.events}), 29)
@@ -174,6 +187,9 @@ class BuildFixturesTest(unittest.TestCase):
         self.assertEqual(buble["horas_dia"], {"2026-12-10": ["20:30"], "2026-12-11": ["19:30", "20:30"]})
         mormon = self.find("Mormon")
         self.assertIsNone(mormon["hora_texto"])
+
+    def test_municipal_events_have_no_basque_hour(self):
+        self.assertTrue(all(e["hora_texto_eu"] is None for e in self.events))
 
     def test_events_with_single_time_sorted_first(self):
         hours = [e["hora_inicio"] or "99:99" for e in self.events if not e["permanente"]]

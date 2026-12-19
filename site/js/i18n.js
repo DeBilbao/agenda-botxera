@@ -31,7 +31,7 @@ export function detectLang(urlLang) {
 
 async function fetchDict(lang) {
   if (!dicts[lang]) {
-    const res = await fetch(`i18n/${lang}.json?v=46`);
+    const res = await fetch(`i18n/${lang}.json?v=47`);
     if (!res.ok) throw new Error(`i18n ${lang}: ${res.status}`);
     dicts[lang] = await res.json();
   }
@@ -105,4 +105,13 @@ export function pick(field) {
 // `lang` para un atributo HTML, o null si coincide con el de la interfaz.
 export function langIfOther(lang) {
   return lang && lang !== current ? lang : null;
+}
+
+// Horario para mostrar: en euskera, el texto en euskera de KulturKlik; si no, el castellano.
+// Devuelve { text, lang } para poner el `lang` que toca, o null si no hay horario.
+export function hourText(event) {
+  if (getLang() === 'eu' && event.hora_texto_eu) return { text: event.hora_texto_eu, lang: 'eu' };
+  if (event.hora_texto) return { text: event.hora_texto, lang: 'es' };
+  if (event.hora_texto_eu) return { text: event.hora_texto_eu, lang: 'eu' };
+  return null;
 }

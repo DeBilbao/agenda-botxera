@@ -3,15 +3,15 @@
 // lugar, mapa); cuando llega la ficha (data/eventos/<id>.json), se rellena la zona
 // .detail__more con las acciones, la descripción y los enlaces.
 
-import { h, icon, clear } from './dom.js?v=46';
-import { t, pick, pickLang, getLang, langIfOther, contentLangs } from './i18n.js?v=46';
-import { formatLong, formatShort, formatShortYear, isLongRunning, capitalize } from './dates.js?v=46';
-import { badges, distanceTag } from './render.js?v=46';
+import { h, icon, clear } from './dom.js?v=47';
+import { t, pick, pickLang, getLang, langIfOther, contentLangs, hourText } from './i18n.js?v=47';
+import { formatLong, formatShort, formatShortYear, isLongRunning, capitalize } from './dates.js?v=47';
+import { badges, distanceTag } from './render.js?v=47';
 
 // El minimapa se carga aparte para no traer Leaflet si no hace falta.
 async function miniMap(container, event) {
   try {
-    const { renderMiniMap } = await import('./map.js?v=46');
+    const { renderMiniMap } = await import('./map.js?v=47');
     await renderMiniMap(container, event);
   } catch (error) {
     console.warn(error);
@@ -228,6 +228,7 @@ export function renderDetail(container, event, details, distance = null) {
   const mapBox = event.coords ? h('div', { class: 'detail__map', 'aria-hidden': 'true' }) : null;
   const title = pickLang(event.titulo);
   const price = pickLang(event.precio);
+  const hour = hourText(event);
 
   container.append(
     h('header', { class: 'detail__header' },
@@ -239,8 +240,8 @@ export function renderDetail(container, event, details, distance = null) {
       badges(event, null, { withPrice: false }),
       h('dl', { class: 'detail__facts' },
         row(t('detail.when'), dates(event)),
-        row(t('detail.schedule'), event.hora_texto
-          ? h('span', { lang: langIfOther('es') }, event.hora_texto)
+        row(t('detail.schedule'), hour
+          ? h('span', { lang: langIfOther(hour.lang) }, hour.text)
           : h('span', { class: 'muted' }, t('time.variable'))),
         price ? row(t('detail.price'), h('span', { lang: langIfOther(price.lang) }, price.text)) : null,
         row(t('detail.where'), place(event, distance))),

@@ -177,6 +177,7 @@ class PlaceTest(unittest.TestCase):
         locate([event])
         self.assertPlaced(event, "Plaza Levante - Quiosco")
         self.assertEqual(event["hora_texto"], f"{event['hora_inicio']}-{event['hora_fin']}")
+        self.assertIsNone(event["hora_texto_eu"])
 
     def test_events_with_place_are_untouched(self):
         event = beti_jai_alai()
@@ -207,7 +208,7 @@ class PipelineTest(unittest.TestCase):
             after = build_data.load_agenda(Path(with_layer) / "out" / "agenda.json")["eventos"]
             before = {e["id"]: e for e in build_data.load_agenda(Path(without) / "out" / "agenda.json")["eventos"]}
         self.assertEqual({e["id"] for e in after}, set(before))
-        allowed = {"lugar", "coords", "distrito", "lugar_deducido", "varios_lugares", "hora_inicio", "hora_fin", "hora_texto"}
+        allowed = {"lugar", "coords", "distrito", "lugar_deducido", "varios_lugares", "hora_inicio", "hora_fin", "hora_texto", "hora_texto_eu"}
         changed = {e["id"]: {k for k in e if e[k] != before[e["id"]][k]} for e in after}
         self.assertTrue(any(changed.values()))
         for keys in changed.values():
