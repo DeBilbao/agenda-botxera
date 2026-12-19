@@ -94,13 +94,16 @@ class InterfazTest(unittest.TestCase):
 
 
 class AvisoDatosViejosTest(unittest.TestCase):
-    """El aviso de datos viejos dice cuándo llegan los de hoy (SPECS §5.7 y §12, 18-12-2026)."""
+    """El aviso de datos viejos dice cuándo llegan los de hoy (SPECS §5.7 y §12, 18-12-2026 y 19-12-2026:
+    la agenda se regenera cada hora en Actions)."""
 
     def test_horas_en_una_constante(self) -> None:
         app = read("js/app.js")
-        self.assertIn("const UPDATE_TIMES = ['07:30', '10:30', '13:30'];", app)
+        self.assertNotIn("UPDATE_TIMES", app)
+        self.assertIn("const UPDATE_MINUTE = 20;", app)
         self.assertIn("const PUBLISH_MARGIN_MIN = 30;", app)
         self.assertIn("renderStatus(now.date, now.time);", app)
+        self.assertIn("staleStatus(data.fecha_feed, today, time)", app)
         body = app[app.index("function staleStatus("):]
         body = body[: body.index("\n}\n")]
         self.assertIn("PUBLISH_MARGIN_MIN", body)
