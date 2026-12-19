@@ -1,11 +1,11 @@
 // Pintado de la lista, las tarjetas, los filtros y los estados (SPECS §5.2–5.4, §5.7).
 
-import { h, icon, clear, append, joinParts } from './dom.js?v=46';
-import { t, plural, pickLang, langIfOther } from './i18n.js?v=46';
-import { formatLong, formatUntil, capitalize } from './dates.js?v=46';
-import { CATEGORIES, QUICK_ORDER, EVENT_LANGS, dayTimes } from './filters.js?v=46';
-import { hasFilters } from './state.js?v=46';
-import { formatDistance } from './geo.js?v=46';
+import { h, icon, clear, append, joinParts } from './dom.js?v=47';
+import { t, plural, pickLang, langIfOther, hourText } from './i18n.js?v=47';
+import { formatLong, formatUntil, capitalize } from './dates.js?v=47';
+import { CATEGORIES, QUICK_ORDER, EVENT_LANGS, dayTimes } from './filters.js?v=47';
+import { hasFilters } from './state.js?v=47';
+import { formatDistance } from './geo.js?v=47';
 
 export const NEAR_RADII = [500, 1000, 2000];
 export const NEAR_DEFAULT = 1000;
@@ -26,8 +26,9 @@ function cardTime(event, day) {
   const main = event.hora_fin && !event.horas_dia
     ? [h('span', {}, `${times[0]}–${event.hora_fin}`)]
     : times.map((time) => h('span', {}, time));
-  const note = exact ? null : timeNote(event.hora_texto, times[0]);
-  return h('p', { class: 'card__time' }, h('time', {}, main), note ? h('span', { class: 'card__time-note', lang: langIfOther('es') }, note) : null);
+  const hour = hourText(event);
+  const note = exact ? null : timeNote(hour?.text, times[0]);
+  return h('p', { class: 'card__time' }, h('time', {}, main), note ? h('span', { class: 'card__time-note', lang: langIfOther(hour.lang) }, note) : null);
 }
 
 // Precio breve para la tarjeta: solo un importe en euros corto («15 €», «15 / 18 €»).

@@ -791,10 +791,10 @@
       "nombre_eu": "Asisko San Frantzisko eliza",
       "alias": ["Iglesia de San Francisco de Asís", "Quinta Parroquia", "Asisko San Frantzisko eliza"],
       "coords": [43.25783, -2.93255],
-      "distrito": "Ibaiondo",
+      "distrito": "Abando",
       "osm": "way/203275368",
       "confirmado_por": "usuario",
-      "nota": "Punto y dirección confirmados por DeBilbao (2026-12-19): Calle Hurtado de Amézaga 21. Nominatim/OSM (2026-12-19): way/203275368, «Iglesia de San Francisco de Asís», Hurtado de Amezaga kalea 21; se conservan el punto y el distrito Ibaiondo indicados en el encargo (OSM etiqueta el elemento en Abando)"
+      "nota": "Punto y dirección confirmados por DeBilbao (2026-12-19): Calle Hurtado de Amézaga 21. Nominatim/OSM (2026-12-19): way/203275368, «Iglesia de San Francisco de Asís», Hurtado de Amezaga kalea 21, en Abando; se conservan las coordenadas indicadas en el encargo"
     },
     {
       "id": "parroquia-rosario",

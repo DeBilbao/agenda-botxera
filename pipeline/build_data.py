@@ -257,6 +257,7 @@ def build_event(es: dict, eu: dict | None, extras_es: dict, extras_eu: dict, rep
         "fin": end.isoformat(),
         "permanente": (end - start).days > PERMANENT_MIN_DAYS,
         "hora_texto": hour_text,
+        "hora_texto_eu": None,
         "hora_inicio": hour_start,
         "hora_fin": hour_end,
         "horas_dia": parse_day_hours(hour_text, start, end),
@@ -307,6 +308,9 @@ def build_kk_event(item: dict, report: Report) -> dict | None:
             links.append({"url": url, "texto": clean_text(name) or url})
 
     hour_text = clean_text(item.get("openingHoursEs"))
+    hour_text_eu = clean_text(item.get("openingHoursEu"))
+    if not hour_text_eu or hour_text_eu == hour_text:
+        hour_text_eu = None
     hour_start, hour_end = parse_hours(hour_text)
     # «15 € (AGOTADAS)»: la marca pasa al estado. Un pase agotado de varios («viernes AGOTADAS») no.
     price_es, sold_out_es = split_sold_out(item.get("priceEs"))
@@ -326,6 +330,7 @@ def build_kk_event(item: dict, report: Report) -> dict | None:
         "fin": end.isoformat(),
         "permanente": (end - start).days > PERMANENT_MIN_DAYS,
         "hora_texto": hour_text,
+        "hora_texto_eu": hour_text_eu,
         "hora_inicio": hour_start,
         "hora_fin": hour_end,
         "horas_dia": None,
@@ -509,6 +514,7 @@ def place_from_geobilbao(events: list[dict], permits: list[geobilbao.Permit], re
             if result.hora:
                 event["hora_inicio"], event["hora_fin"] = result.hora
                 event["hora_texto"] = "-".join(result.hora)
+                event["hora_texto_eu"] = None
             report.geobilbao_placed.append((title, result.lugar))
 
 
@@ -712,6 +718,10 @@ def validate_agenda(agenda: dict) -> list[str]:
             value = event.get(name)
             if value is not None and not (len(value) == 5 and value[2] == ":"):
                 errors.append(f"{eid}: «{name}» no es HH:MM")
+        for name in ("hora_texto", "hora_texto_eu"):
+            value = event.get(name)
+            if value is not None and not isinstance(value, str):
+                errors.append(f"{eid}: «{name}» debe ser null o cadena")
     return errors
 
 
