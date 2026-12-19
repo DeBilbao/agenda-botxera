@@ -115,6 +115,49 @@ class NormalizeTest(unittest.TestCase):
         self.assertNotIn("viento_kmh", hours[0])
         self.assertNotIn("viento_dir", hours[0])
 
+    def test_invalid_hour_is_skipped_with_warning(self):
+        day = datetime(2026, 12, 16).date()
+        invalid = {"range": "LocalTime:[99:00:00:000..99:59:59:999]", "temperature": {"value": 20}}
+        valid = {"range": "LocalTime:[13:00:00:000..13:59:59:999]", "temperature": {"value": 15.2},
+                 "symbolSet": {"weather": {"nameByLang": {"SPANISH": "Despejado"}}}}
+        log = tiempo.Log(io.StringIO())
+        hours = tiempo.parse_hours([(day, {"trends": {"set": [invalid, valid]}})], log)
+        self.assertEqual(len(hours), 1)
+        self.assertEqual(hours[0]["hora"], "2026-12-16T13:00:00+01:00")
+        self.assertIn("hora 99 fuera de rango", log.stream.getvalue())
+
+    def test_invalid_numbers_are_skipped_with_warnings(self):
+        day = datetime(2026, 12, 16).date()
+        huge = {"range": "LocalTime:[13:00:00:000..13:59:59:999]",
+                "temperature": {"value": 10 ** 1000}}
+        valid = {"range": "LocalTime:[14:00:00:000..14:59:59:999]", "temperature": {"value": 15.2},
+                 "precipitation": {"value": float("nan")},
+                 "windspeed": {"value": sys.float_info.max, "unit": "METERS_PER_SECOND"},
+                 "symbolSet": {"weather": {"nameByLang": {"SPANISH": "Despejado"}}}}
+        log = tiempo.Log(io.StringIO())
+        hours = tiempo.parse_hours([(day, {"trends": {"set": [huge, valid]}})], log)
+        self.assertEqual(len(hours), 1)
+        self.assertNotIn("lluvia_mm", hours[0])
+        self.assertNotIn("viento_kmh", hours[0])
+        messages = log.stream.getvalue()
+        self.assertIn("temperatura fuera de rango", messages)
+        self.assertIn("precipitación fuera de rango", messages)
+        self.assertIn("viento fuera de rango al convertirlo a km/h", messages)
+
+    def test_extreme_dates_are_skipped_with_warnings(self):
+        day = datetime(2026, 12, 16).date()
+        extreme = "0001-01-01T00:00:00+14:00"
+        valid = {"date": "2026-12-16T12:00:00Z", "temperatureRange": {"min": 9.5, "max": 15.2}}
+        log = tiempo.Log(io.StringIO())
+        trends = {"trendsByDate": {"set": [
+            {"date": extreme, "temperatureRange": {"min": 1, "max": 2}}, valid,
+        ]}}
+        days = tiempo.parse_days(trends, [{"for": extreme, "temperatureRange": {"min": 1, "max": 2}}], day, log)
+        self.assertEqual([item["fecha"] for item in days], ["2026-12-16"])
+        messages = log.stream.getvalue()
+        self.assertIn("fecha del día no válida", messages)
+        self.assertIn("fecha de la previsión diaria no válida", messages)
+
     def test_malformed_days_are_skipped_and_valid_one_is_kept(self):
         day = datetime(2026, 12, 16).date()
         valid = {"date": "2026-12-16T12:00:00Z", "temperatureRange": {"min": 9.5, "max": 15.2},
@@ -269,6 +312,39 @@ class FallbackTest(unittest.TestCase):
         self.assertEqual(run.out.read_bytes(), published)
         self.assertIn("ninguna previsión reconocible", run.log)
         self.assertIn("se mantiene el tiempo publicado", run.log)
+
+    def test_invalid_hour_data_uses_previous_or_writes_nothing(self):
+        published = b'{"generado": "2026-12-16T12:20:00+01:00", "horas": [], "dias": []}\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            responses = Path(tmp) / "responses"
+            responses.mkdir()
+            for source in FIXTURES.glob("*.json"):
+                if "_measures_" in source.name:
+                    data = {"trends": {"set": [{
+                        "range": "LocalTime:[99:00:00:000..99:59:59:999]",
+                        "temperature": {"value": 15.2},
+                    }]}}
+                elif "_trends_" in source.name:
+                    data = {"trendsByDate": {"set": []}}
+                else:
+                    data = {}
+                (responses / source.name).write_text(json.dumps(data), encoding="utf-8")
+            previous_url = "https://example.test/tiempo.json"
+            fallback = mock.Mock(return_value=published)
+            run = Run(self, "--ahora", "2026-12-16T13:20", "--anterior", previous_url,
+                      responses=responses, fallback=fallback)
+            self.assertEqual(run.code, 0)
+            self.assertEqual(run.out.read_bytes(), published)
+            self.assertIn("hora 99 fuera de rango", run.log)
+            self.assertIn("se mantiene el tiempo publicado", run.log)
+            fallback.assert_called_once_with(previous_url)
+
+            without = Run(self, "--ahora", "2026-12-16T13:20", "--anterior", previous_url,
+                          responses=responses, fallback=lambda url: None)
+            self.assertEqual(without.code, 0)
+            self.assertFalse(without.out.exists())
+            self.assertIn("hora 99 fuera de rango", without.log)
+            self.assertIn("la web no enseñará el tiempo", without.log)
 
     def test_programming_errors_do_fail(self):
         with mock.patch.object(tiempo, "build", side_effect=KeyError("x")), self.assertRaises(KeyError):
