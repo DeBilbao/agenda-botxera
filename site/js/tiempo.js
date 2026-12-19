@@ -4,10 +4,10 @@
 // hoy, y «generado» no tiene más de 24 h (tope de cordura); «ahora» medido vale 2 horas y, si no,
 // manda la previsión de la hora en curso; ni horas ni días pasados.
 
-import { t, list, getLang } from './i18n.js?v=45';
-import { madridParts, formatShort, weekday, addDays, capitalize } from './dates.js?v=45';
-import { h, icon } from './dom.js?v=45';
-import { enableDragScroll } from './dragscroll.js?v=45';
+import { t, list, getLang } from './i18n.js?v=46';
+import { madridParts, formatShort, weekday, addDays, capitalize } from './dates.js?v=46';
+import { h, icon } from './dom.js?v=46';
+import { enableDragScroll } from './dragscroll.js?v=46';
 
 export const EUSKALMET_URL = 'https://www.euskalmet.euskadi.eus/';
 const LICENSE_URL = 'https://creativecommons.org/licenses/by/4.0/deed.es';

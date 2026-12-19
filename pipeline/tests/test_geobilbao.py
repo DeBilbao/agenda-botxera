@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import build_data  # noqa: E402
 import clasificar_geobilbao  # noqa: E402
 import geobilbao  # noqa: E402
+from _support import without_step_summary  # noqa: E402
 from geocode import Geocoder, in_bilbao, place_key  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -193,7 +194,7 @@ class PipelineTest(unittest.TestCase):
         args = [*self.XML, "--kulturklik", str(FIXTURES / "kulturklik"), "--geobilbao", layer, "--out", str(out),
                 "--offline", "--geocache", str(Path(tmp) / "cache.json"), "--today", "2026-12-11"]
         log = io.StringIO()
-        with contextlib.redirect_stderr(log):
+        with without_step_summary(), contextlib.redirect_stderr(log):
             code = build_data.main(args)
         return code, log.getvalue()
 

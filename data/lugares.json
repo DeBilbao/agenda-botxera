@@ -774,6 +774,45 @@
       "distrito": "Abando",
       "confirmado_por": "usuario",
       "nota": "Lugar confirmado por el usuario (2026-12-15) con la página del evento «Plot Twist» en Eventbrite: Paseo Uribitarte 3, 48001. No es URIBITARTE40 (Paseo de Uribitarte 40, 48009). Sin coordenadas: ni el edificio ni el portal 3 están en OSM (Nominatim, 2026-12-15, solo da la calle, en Abando) ni en la capa Edificios_Publicos de GeoBilbao (solo Calle Uribitarte 11). Pendiente de un punto verificado"
+    },
+    {
+      "id": "askabide",
+      "nombre": "Askabide",
+      "alias": ["Askabide"],
+      "coords": [43.25587, -2.93186],
+      "distrito": "Ibaiondo",
+      "osm": "node/5056092759",
+      "confirmado_por": "usuario",
+      "nota": "Punto y dirección confirmados por DeBilbao (2026-12-19): Babes kalea / Calle Amparo 1, 48003. Nominatim/OSM (2026-12-19): node/5056092759 es el portal 1 de Babes kalea, a unos 14 m; se conservan las coordenadas del usuario. El local homónimo que OSM tiene en Zorrotza no es este lugar"
+    },
+    {
+      "id": "iglesia-san-francisco",
+      "nombre": "Iglesia de San Francisco de Asís (Quinta Parroquia)",
+      "nombre_eu": "Asisko San Frantzisko eliza",
+      "alias": ["Iglesia de San Francisco de Asís", "Quinta Parroquia", "Asisko San Frantzisko eliza"],
+      "coords": [43.25783, -2.93255],
+      "distrito": "Ibaiondo",
+      "osm": "way/203275368",
+      "confirmado_por": "usuario",
+      "nota": "Punto y dirección confirmados por DeBilbao (2026-12-19): Calle Hurtado de Amézaga 21. Nominatim/OSM (2026-12-19): way/203275368, «Iglesia de San Francisco de Asís», Hurtado de Amezaga kalea 21; se conservan el punto y el distrito Ibaiondo indicados en el encargo (OSM etiqueta el elemento en Abando)"
+    },
+    {
+      "id": "parroquia-rosario",
+      "nombre": "Parroquia de Nuestra Señora del Rosario",
+      "alias": ["Parroquia de Nuestra Señora del Rosario"],
+      "coords": [43.25245, -2.94425],
+      "distrito": "Rekalde",
+      "confirmado_por": "usuario",
+      "nota": "Punto confirmado por DeBilbao (2026-12-19). Nominatim/OSM (2026-12-19) no encuentra la parroquia ni permite verificar su dirección; la consulta inversa del punto la sitúa en Errekalde, sin tomar el portal más cercano como dirección del lugar"
+    },
+    {
+      "id": "san-adrian-18",
+      "nombre": "Avenida de San Adrián 18 (Panpin Dantza)",
+      "alias": ["Avenida de San Adrián 18", "San Adrian etorbidea 18"],
+      "coords": [43.24916, -2.93437],
+      "distrito": "Ibaiondo",
+      "confirmado_por": "usuario",
+      "nota": "Punto y dirección confirmados por DeBilbao (2026-12-19): Avenida de San Adrián 18. Nominatim/OSM (2026-12-19) no encuentra el portal 18; la consulta inversa del punto lo sitúa en San Adrián, Ibaiondo, y devuelve el portal 14 más cercano, que no se usa como dirección"
     }
   ]
 }

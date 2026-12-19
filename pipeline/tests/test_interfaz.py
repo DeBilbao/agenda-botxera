@@ -94,34 +94,33 @@ class InterfazTest(unittest.TestCase):
 
 
 class AvisoDatosViejosTest(unittest.TestCase):
-    """El aviso de datos viejos dice cuándo llegan los de hoy (SPECS §5.7 y §12, 18-12-2026 y 19-12-2026:
-    la agenda se regenera cada hora en Actions)."""
+    """Solo se promete la publicación fiable de las 7:45; el cron horario no da otra hora (SPECS §5.7)."""
 
     def test_horas_en_una_constante(self) -> None:
         app = read("js/app.js")
         self.assertNotIn("UPDATE_TIMES", app)
-        self.assertIn("const UPDATE_MINUTE = 20;", app)
-        self.assertIn("const PUBLISH_MARGIN_MIN = 30;", app)
+        self.assertNotIn("UPDATE_MINUTE", app)
+        self.assertNotIn("PUBLISH_MARGIN_MIN", app)
+        self.assertIn("const FIRST_RELIABLE_UPDATE = '7:45';", app)
+        self.assertIn("const STALE_EARLY_END_MIN = 8 * 60;", app)
         self.assertIn("renderStatus(now.date, now.time);", app)
         self.assertIn("staleStatus(data.fecha_feed, today, time)", app)
         body = app[app.index("function staleStatus("):]
         body = body[: body.index("\n}\n")]
-        self.assertIn("PUBLISH_MARGIN_MIN", body)
-        self.assertIn("status.staleEarly", body)
-        self.assertIn("status.staleNext", body)
+        self.assertIn("feedDay < addDays(today, -1) || toMinutes(time) >= STALE_EARLY_END_MIN", body)
+        self.assertIn("return { key: 'status.staleEarly', hora: FIRST_RELIABLE_UPDATE };", body)
         self.assertIn("status.stale", body)
+        self.assertNotIn("status.staleNext", body)
         self.assertNotIn("new Date", body)
 
     def test_textos(self) -> None:
         es = strings("es")
         self.assertEqual(es["status.staleEarly"],
                          "Datos del {fecha}. Los de hoy se publican hacia las {hora}.")
-        self.assertEqual(es["status.staleNext"],
-                         "Ojo: estos datos son del {fecha}. Puede que falten eventos de hoy. "
-                         "Próxima actualización hacia las {hora}.")
+        for lang in ("es", "eu", "en", "fr"):
+            self.assertNotIn("status.staleNext", strings(lang), lang)
         for lang in ("eu", "en", "fr"):
-            for key in ("status.staleEarly", "status.staleNext"):
-                self.assertIs(strings(lang)[key].get("_revisar"), True, f"{lang}:{key}")
+            self.assertIs(strings(lang)["status.staleEarly"].get("_revisar"), True, f"{lang}:status.staleEarly")
 
 
 if __name__ == "__main__":

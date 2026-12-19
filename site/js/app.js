@@ -1,26 +1,26 @@
 // Punto de entrada: carga datos e idioma, conecta eventos y pinta.
 
-import { detectLang, loadLang, t, plural, pick, LANGS } from './i18n.js?v=45';
-import { madridNow, madridParts, addDays, formatLong, formatShort } from './dates.js?v=45';
-import { readState, writeState, clearFilters, VIEWS } from './state.js?v=45';
+import { detectLang, loadLang, t, plural, pick, LANGS } from './i18n.js?v=46';
+import { madridNow, madridParts, addDays, formatLong, formatShort } from './dates.js?v=46';
+import { readState, writeState, clearFilters, VIEWS } from './state.js?v=46';
 import {
   prepareEvents, buildView, categoryCounts, districts, viewCandidates, matches,
-} from './filters.js?v=45';
+} from './filters.js?v=46';
 import {
   renderList, renderError, renderResults, renderFilterPanel, renderQuickFilters, syncFilterControls, NEAR_DEFAULT,
-} from './render.js?v=45';
-import { geolocationAvailable, createLocator } from './locate.js?v=45';
-import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=45';
-import { renderDetail, fillDetail } from './detail.js?v=45';
+} from './render.js?v=46';
+import { geolocationAvailable, createLocator } from './locate.js?v=46';
+import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=46';
+import { renderDetail, fillDetail } from './detail.js?v=46';
 import {
   loadPlans, visiblePlans, drawnPlans, stagesOf, renderPlanList, renderPlanLoading, renderPlanFilters, renderPlanCategories, renderPlanDetail,
   fillPlanDetail, loadPlanFicha, cachedPlanFicha, activeCategories,
-} from './planes.js?v=45';
-import { h } from './dom.js?v=45';
-import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=45';
-import { enableDragScroll, trackHeight } from './dragscroll.js?v=45';
-import { countView } from './stats.js?v=45';
-import { loadWeather, usableWeather, renderWeatherChip, renderWeatherPage } from './tiempo.js?v=45';
+} from './planes.js?v=46';
+import { h } from './dom.js?v=46';
+import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=46';
+import { enableDragScroll, trackHeight } from './dragscroll.js?v=46';
+import { countView } from './stats.js?v=46';
+import { loadWeather, usableWeather, renderWeatherChip, renderWeatherPage } from './tiempo.js?v=46';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -73,10 +73,10 @@ let weatherAt = 0; // última carga con datos de data/tiempo.json (ms)
 let weatherPending = false;
 const WEATHER_RELOAD_MS = 30 * 60 * 1000; // al volver a la pestaña, se vuelve a pedir si tiene más
 
-// «Publicar» regenera la agenda cada hora en el minuto UPDATE_MINUTE (SPECS §4.6), y tarda unos
-// minutos en verse publicada (PUBLISH_MARGIN_MIN): la de hoy llega hacia las 0:50.
-const UPDATE_MINUTE = 20;
-const PUBLISH_MARGIN_MIN = 30;
+// El push del Mac de las 7:30 sí es fiable; se deja un margen de 15 min para «Publicar» y Pages.
+// El cron horario de GitHub puede retrasarse, así que desde las 8:00 no se promete otra hora.
+const FIRST_RELIABLE_UPDATE = '7:45';
+const STALE_EARLY_END_MIN = 8 * 60;
 
 // Última forma de interactuar: 'pointer' (ratón o dedo) o 'keyboard'. No se usa click,
 // porque Intro sobre un botón también lo genera.
@@ -176,19 +176,13 @@ function toMinutes(hhmm) {
   return h * 60 + m;
 }
 
-// Datos de ayer: la siguiente ejecución cuya hora + margen aún no ha pasado (la primera del día,
-// hacia las 0:50, es la normal; después, se ha perdido alguna). Datos de antes de ayer, o ya no
-// quedan ejecuciones hoy: el texto neutro, sin prometer hora. Sin Date, solo minutos.
+// Datos de ayer: antes de las 8:00 se anuncia la publicación fiable de la mañana. Desde las
+// 8:00, y con datos de antes de ayer, el texto neutro no promete una hora que el cron puede no cumplir.
 function staleStatus(feedDay, today, time) {
-  if (feedDay < addDays(today, -1)) return { key: 'status.stale', hora: null };
-  const first = UPDATE_MINUTE + PUBLISH_MARGIN_MIN;
-  const nowMin = toMinutes(time);
-  const next = nowMin < first ? first : (Math.floor((nowMin - first) / 60) + 1) * 60 + first;
-  if (next >= 24 * 60) return { key: 'status.stale', hora: null };
-  return {
-    key: next === first ? 'status.staleEarly' : 'status.staleNext',
-    hora: `${Math.floor(next / 60)}:${String(next % 60).padStart(2, '0')}`,
-  };
+  if (feedDay < addDays(today, -1) || toMinutes(time) >= STALE_EARLY_END_MIN) {
+    return { key: 'status.stale', hora: null };
+  }
+  return { key: 'status.staleEarly', hora: FIRST_RELIABLE_UPDATE };
 }
 
 function renderStatus(today, time) {
@@ -451,7 +445,7 @@ function highlightCards(ids) {
 
 function ensureMap() {
   if (!mapLoading) {
-    mapLoading = import('./map.js?v=45')
+    mapLoading = import('./map.js?v=46')
       .then((module) => module.createMainMap(els.map, { onHighlight: highlightCards, onLocate: geoOn ? toggleLocate : null }))
       .then((ctl) => {
         mapCtl = ctl;

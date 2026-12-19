@@ -9,8 +9,8 @@ on:
     # Los cron de GitHub van en UTC: 10:17 y 14:17 UTC son las 11:17 y las 15:17 en invierno
     # (12:17 y 16:17 en verano). Qué se exige lo decide pipeline/health.py según la hora de
     # Madrid, no el cron:
-    # - errores: que fecha_feed no sea de hoy, que «generado» tenga más de 3 horas (la agenda
-    #   se regenera cada hora) o que no haya eventos;
+    # - errores: que fecha_feed no sea de hoy, que «generado» tenga más de 6 horas (el cron
+    #   horario de «Publicar» puede retrasarse 4 a 6 horas en GitHub) o que no haya eventos;
     # - aviso, sin email: que fecha_ayuntamiento no sea de hoy (el Mac no ha subido el XML
     #   municipal; la agenda sigue al día con KulturKlik).
     # Minuto 17 y no en punto: a en punto GitHub retrasa o pierde más ejecuciones.
