@@ -5,6 +5,8 @@
 *.xml -text
 EventosInfoBilbao.json -text
 pipeline/tests/fixtures/** -text
+# Lo que sube el Mac del Ayuntamiento, en bruto (SPECS §4.6)
+data/ayuntamiento/** -text
 
 *.png binary
 *.jpg binary

@@ -3,15 +3,15 @@
 // lugar, mapa); cuando llega la ficha (data/eventos/<id>.json), se rellena la zona
 // .detail__more con las acciones, la descripción y los enlaces.
 
-import { h, icon, clear } from './dom.js?v=44';
-import { t, pick, pickLang, getLang, langIfOther, contentLangs } from './i18n.js?v=44';
-import { formatLong, formatShort, formatShortYear, isLongRunning, capitalize } from './dates.js?v=44';
-import { badges, distanceTag } from './render.js?v=44';
+import { h, icon, clear } from './dom.js?v=45';
+import { t, pick, pickLang, getLang, langIfOther, contentLangs } from './i18n.js?v=45';
+import { formatLong, formatShort, formatShortYear, isLongRunning, capitalize } from './dates.js?v=45';
+import { badges, distanceTag } from './render.js?v=45';
 
 // El minimapa se carga aparte para no traer Leaflet si no hace falta.
 async function miniMap(container, event) {
   try {
-    const { renderMiniMap } = await import('./map.js?v=44');
+    const { renderMiniMap } = await import('./map.js?v=45');
     await renderMiniMap(container, event);
   } catch (error) {
     console.warn(error);

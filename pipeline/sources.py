@@ -7,6 +7,7 @@ import re
 import time
 import urllib.request
 import xml.etree.ElementTree as ET
+from datetime import datetime
 from pathlib import Path
 
 USER_AGENT = "AgendaBotxera/1.0 (+https://github.com/DeBilbao/agenda-botxera)"
@@ -18,6 +19,22 @@ XML_FIELDS = (
     "hora", "programa", "id", "observaciones", "info", "parametros",
 )
 EVENT_ID_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
+
+FEED_BASE = "https://www.bilbao.eus/cs/Satellite"
+MUNICIPAL_SOURCES = {
+    "es": f"{FEED_BASE}?c=Page&pageid=3000094681&idioma=es&pagename=Bilbaonet/Page/OD_obtenerAgendaMunicipal&formato=XML",
+    "eu": f"{FEED_BASE}?c=Page&pageid=3000094681&idioma=eu&pagename=Bilbaonet/Page/OD_obtenerAgendaMunicipal&formato=XML",
+    "json": f"{FEED_BASE}?c=Page&cid=1272990237857&pageid=1272990237857&idioma=es&pagename=Bilbaonet/Page/BIO_ListadoEventosAppInfoBilbao&todos=si",
+    "json_eu": f"{FEED_BASE}?c=Page&cid=1272990237857&pageid=1272990237857&idioma=eu&pagename=Bilbaonet/Page/BIO_ListadoEventosAppInfoBilbao&todos=si",
+}
+# Los ficheros municipales en bruto que sube el Mac a data/ayuntamiento/ (SPECS §4.6)
+MUNICIPAL_FILES = {
+    "es": "agenda_es.xml",
+    "eu": "agenda_eu.xml",
+    "json": "eventos_es.json",
+    "json_eu": "eventos_eu.json",
+}
+DOWNLOAD_INFO = "descarga.json"  # {"descargado": "AAAA-MM-DDTHH:MM:SS+01:00"}
 
 
 def valid_event_id(value: object) -> bool:
@@ -52,6 +69,18 @@ def read_source(location: str, *, sleep=time.sleep, user_agent: str | None = USE
             if attempt < len(RETRY_WAITS_S):
                 sleep(RETRY_WAITS_S[attempt])
     raise SourceError(f"No se puede descargar {location}: {last_error}")
+
+
+def download_moment(folder: Path) -> datetime:
+    """Fecha y hora (con zona) de la descarga de los ficheros municipales, de descarga.json."""
+    try:
+        info = json.loads((folder / DOWNLOAD_INFO).read_text(encoding="utf-8"))
+        moment = datetime.fromisoformat(info["descargado"])
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise SourceError(f"No se puede leer {folder / DOWNLOAD_INFO}: {exc}") from exc
+    if moment.tzinfo is None:
+        raise SourceError(f"{folder / DOWNLOAD_INFO}: «descargado» no lleva zona horaria")
+    return moment
 
 
 def _decode(raw: bytes) -> str:

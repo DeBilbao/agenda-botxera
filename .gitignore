@@ -24,5 +24,6 @@ data/geocache.json.rota
 
 # Claves (la de Euskalmet vive fuera del repositorio y en los secretos del entorno github-pages)
 *.pem
-# El tiempo lo genera «Publicar» en cada despliegue y no se versiona (SPECS §2.5)
-site/data/tiempo.json
+# La agenda (agenda.json y eventos/) y el tiempo (tiempo.json) los genera «Publicar» en cada
+# despliegue y no se versionan (SPECS §2.5, §4.6). En local se generan aquí para probar la web.
+site/data/

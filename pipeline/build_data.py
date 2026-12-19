@@ -4,13 +4,21 @@
 Uso (SPECS §4.2):
   python3 pipeline/build_data.py --es <url|fichero> --eu <url|fichero>
       [--json <url|fichero>] [--json-eu <url|fichero>]
+      [--ayuntamiento data/ayuntamiento]   # en vez de los cuatro anteriores: lo que sube el Mac
       [--kulturklik api|<directorio>|'']
       [--geobilbao <url|fichero>|'']   # capa Eventos de GeoBilbao, solo para ubicar (SPECS §4.5)
       [--correcciones data/correcciones.json]   # lugar corregido a mano por evento (SPECS §4.5)
+      [--respaldo https://agendabotxera.eus/data/agenda.json]
       --out site/data/agenda.json [--offline] [--today AAAA-MM-DD]
 
+«Publicar» (GitHub Actions) lo lanza en cada ejecución con --ayuntamiento, --offline y
+--respaldo. Con --ayuntamiento, los ficheros municipales solo se usan si descarga.json
+tiene 7 días o menos; `fecha_ayuntamiento` es el día de esa descarga.
+
 Si falla KulturKlik, no se escribe nada y se sale con código 1, para que la web
-siga mostrando los últimos datos buenos (SPECS §4.3).
+siga mostrando los últimos datos buenos (SPECS §4.3). Con --respaldo, en ese caso
+(y en cualquier otro en que no se pueda generar) se vuelve a escribir la agenda
+publicada, con sus fichas, y se sale con código 0; si tampoco se puede, código 1.
 
 Si falla el feed ES, o no trae eventos, se publica igualmente con KulturKlik y
 con los eventos municipales de la última publicación que siguen vigentes, si
@@ -26,6 +34,7 @@ import argparse
 import json
 import os
 import sys
+import time
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
@@ -68,19 +77,22 @@ from normalize import (  # noqa: E402
     split_sold_out,
     title_from_json,
 )
-from sources import SourceError, parse_json_extras, parse_xml_events, read_source, valid_event_id  # noqa: E402
+from sources import (  # noqa: E402
+    MUNICIPAL_FILES,
+    MUNICIPAL_SOURCES,
+    SourceError,
+    download_moment,
+    parse_json_extras,
+    parse_xml_events,
+    read_source,
+    valid_event_id,
+)
 
 TZ = ZoneInfo("Europe/Madrid")
 PERMANENT_MIN_DAYS = 30  # SPECS §3.6: permanente si fin - inicio > 30 días
 SCHEMA_VERSION = 2  # 2: índice + una ficha por evento (SPECS §4.4, fase 6)
 
-FEED_BASE = "https://www.bilbao.eus/cs/Satellite"
-DEFAULT_SOURCES = {
-    "es": f"{FEED_BASE}?c=Page&pageid=3000094681&idioma=es&pagename=Bilbaonet/Page/OD_obtenerAgendaMunicipal&formato=XML",
-    "eu": f"{FEED_BASE}?c=Page&pageid=3000094681&idioma=eu&pagename=Bilbaonet/Page/OD_obtenerAgendaMunicipal&formato=XML",
-    "json": f"{FEED_BASE}?c=Page&cid=1272990237857&pageid=1272990237857&idioma=es&pagename=Bilbaonet/Page/BIO_ListadoEventosAppInfoBilbao&todos=si",
-    "json_eu": f"{FEED_BASE}?c=Page&cid=1272990237857&pageid=1272990237857&idioma=eu&pagename=Bilbaonet/Page/BIO_ListadoEventosAppInfoBilbao&todos=si",
-}
+DEFAULT_SOURCES = MUNICIPAL_SOURCES
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_PLACES = REPO_ROOT / "data" / "lugares.json"
 DEFAULT_GEOCACHE = REPO_ROOT / "data" / "geocache.json"
@@ -397,6 +409,34 @@ def saved_municipal(out: Path, today: date, report: Report) -> SavedMunicipal | 
     return SavedMunicipal(day, events, extras)
 
 
+@dataclass
+class MunicipalFolder:
+    """Los ficheros municipales en bruto que sube el Mac (data/ayuntamiento/, SPECS §4.6)."""
+    day: date                      # día de la descarga, en Europe/Madrid
+    sources: dict[str, str]        # es, eu, json, json_eu → ruta del fichero
+
+
+def municipal_folder(folder: Path, today: date, report: Report) -> MunicipalFolder | None:
+    """Los ficheros de `folder` si su descarga tiene MAX_SAVED_DAYS días o menos; si no, None
+    (se publica solo con KulturKlik, como cuando el feed municipal no responde)."""
+    try:
+        day = download_moment(folder).astimezone(TZ).date()
+    except SourceError as exc:
+        report.warnings.append(f"Ficheros municipales: {exc}. Solo KulturKlik")
+        return None
+    age = (today - day).days
+    if age > MAX_SAVED_DAYS:
+        report.warnings.append(f"Ficheros municipales descargados el {day.isoformat()}, hace más de "
+                               f"{MAX_SAVED_DAYS} días: solo KulturKlik")
+        return None
+    if age < 0:
+        report.warnings.append(f"Ficheros municipales con fecha de descarga futura ({day.isoformat()}): solo KulturKlik")
+        return None
+    if age > 0:
+        report.warnings.append(f"Ficheros municipales del {day.isoformat()} (el Mac no los ha subido hoy)")
+    return MunicipalFolder(day, {key: str(folder / name) for key, name in MUNICIPAL_FILES.items()})
+
+
 def _sort_key(event: dict) -> tuple:
     return (event["permanente"], event["hora_inicio"] or "99:99", fold(event["titulo"]["es"] if event["titulo"] else ""), event["id"])
 
@@ -525,7 +565,10 @@ def build_agenda(
     saved: SavedMunicipal | None = None,
     permits: list[geobilbao.Permit] | None = None,
     corrections: dict[str, PlaceCorrection] | None = None,
+    municipal_day: date | None = None,
 ) -> dict:
+    """`municipal_day`: día en que se descargó el XML municipal (data/ayuntamiento/descarga.json);
+    sin él, se da por descargado hoy."""
     report.total_es = len(es_events)
     pairs = match_events(es_events, eu_events) if eu_events else [None] * len(es_events)
 
@@ -579,9 +622,10 @@ def build_agenda(
         "version": SCHEMA_VERSION,
         "generado": now.isoformat(timespec="seconds"),
         "fecha_feed": today.isoformat(),
-        # Fecha del XML municipal usado: la de hoy, la de la publicación anterior si hoy no ha
-        # respondido (eventos reutilizados) o null si no hay eventos municipales.
-        "fecha_ayuntamiento": saved.day if saved else (today.isoformat() if es_events else None),
+        # Fecha del XML municipal usado: la de su descarga (hoy, si se ha descargado en esta
+        # ejecución), la de la publicación anterior si no ha respondido (eventos reutilizados) o
+        # null si no hay eventos municipales.
+        "fecha_ayuntamiento": saved.day if saved else ((municipal_day or today).isoformat() if es_events else None),
         "fuente": SOURCE_INFO,  # se mantiene por compatibilidad con el frontend actual
         "fuentes": sources,
         "eventos": events,
@@ -745,6 +789,58 @@ def load_agenda(out: Path) -> dict:
     return {**index, "eventos": events}
 
 
+# --- Respaldo sin repositorio: la agenda publicada (SPECS §4.3) ---------------------
+#
+# site/data/ no se versiona: la agenda la genera «Publicar» en cada ejecución. Si no se puede
+# generar (KulturKlik caído…), se vuelve a publicar la que ya está en la web, con sus fichas,
+# como hace tiempo.py con tiempo.json. Si tampoco se puede leer, el job falla y Pages sigue
+# sirviendo el despliegue anterior: nunca se despliega una web sin datos.
+
+PUBLISHED_AGENDA = "https://agendabotxera.eus/data/agenda.json"
+
+
+def restore_published(url: str, out: Path, reader=read_source) -> dict:
+    """Descarga el índice publicado y todas sus fichas, los valida y los escribe en `out`.
+
+    Lanza SourceError, ValueError u OSError si falta algo: o la agenda entera, o nada.
+    """
+    stamp = f"t={int(time.time())}"  # sin la caché de Pages (unos 10 minutos)
+    base = url.rsplit("/", 1)[0]
+    index = json.loads(reader(f"{url}{'&' if '?' in url else '?'}{stamp}"))
+    if not isinstance(index, dict) or not isinstance(index.get("eventos"), list):
+        raise ValueError("el agenda.json publicado no tiene la forma esperada")
+    events = []
+    for event in index["eventos"]:
+        event_id = event.get("id") if isinstance(event, dict) else None
+        if not valid_event_id(event_id):
+            raise ValueError(f"id de evento no válido en el agenda.json publicado: {event_id!r}")
+        detail = json.loads(reader(f"{base}/{DETAILS_DIRNAME}/{event_id}.json?{stamp}"))
+        if not isinstance(detail, dict) or detail.get("id") != event_id:
+            raise ValueError(f"la ficha publicada de {event_id} no es válida")
+        events.append({**event, **{k: v for k, v in detail.items() if k in DETAIL_FIELDS}})
+    agenda = {**index, "eventos": events}
+    errors = validate_agenda(agenda)
+    if errors or not events:
+        raise ValueError("la agenda publicada no es válida: " + ("; ".join(errors[:3]) if errors else "sin eventos"))
+    write_agenda(agenda, out)
+    return agenda
+
+
+def _fall_back_to_published(url: str, out: Path, reader) -> int:
+    try:
+        agenda = restore_published(url, out, reader)
+    except (SourceError, ValueError, OSError) as exc:
+        message = f"No se ha podido generar la agenda ni recuperar la publicada ({url}): {exc}"
+        print(f"::error::{message}")
+        _append_summary([f"- ❌ {message}"])
+        return 1
+    message = (f"No se ha podido generar la agenda: se vuelve a publicar la del {agenda.get('generado')} "
+               f"({len(agenda['eventos'])} eventos)")
+    print(f"::warning::{message}")
+    _append_summary([f"- ↩️ {message}"])
+    return 0
+
+
 # --- CLI ------------------------------------------------------------------------
 
 def _load_optional(location: str | None, parser, label: str, report: Report):
@@ -763,14 +859,24 @@ def _write_summary(report: Report, ok: bool) -> None:
         status = "✅ Publicado" + (" (sin el feed municipal de hoy)" if report.total_es == 0 else "")
     lines = ["## Agenda Botxera — datos", "", status, "", *report.lines()]
     print("\n".join(lines), file=sys.stderr)
+    _append_summary(lines)
+
+
+def _append_summary(lines: list[str]) -> None:
     summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary_path:
         with open(summary_path, "a", encoding="utf-8") as fh:
             fh.write("\n".join(lines) + "\n")
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, *, reader=read_source) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--ayuntamiento", type=Path,
+                        help="carpeta con los ficheros municipales en bruto y descarga.json (data/ayuntamiento); "
+                             "sustituye a --es, --eu, --json y --json-eu")
+    parser.add_argument("--respaldo",
+                        help=f"agenda.json publicado ({PUBLISHED_AGENDA}): si no se puede generar la agenda, "
+                             "se vuelve a escribir esa, con sus fichas")
     parser.add_argument("--es", default=DEFAULT_SOURCES["es"], help="XML en castellano (URL o fichero)")
     parser.add_argument("--eu", default=DEFAULT_SOURCES["eu"], help="XML en euskera (URL o fichero)")
     parser.add_argument("--json", default=DEFAULT_SOURCES["json"], help="JSON ES, solo para recuperar formato ('' para omitir)")
@@ -788,13 +894,28 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--today", type=date.fromisoformat, help="fecha de referencia AAAA-MM-DD (Europe/Madrid por defecto)")
     args = parser.parse_args(argv)
 
+    code = generate(args)
+    if code != 0 and args.respaldo:
+        return _fall_back_to_published(args.respaldo, Path(args.out), reader)
+    return code
+
+
+def generate(args: argparse.Namespace) -> int:
     report = Report()
     now = datetime.now(TZ)
     today = args.today or now.date()
 
+    municipal: MunicipalFolder | None = None
+    locations: dict[str, str] | None = {"es": args.es, "eu": args.eu, "json": args.json, "json_eu": args.json_eu}
+    if args.ayuntamiento:
+        municipal = municipal_folder(args.ayuntamiento, today, report)
+        locations = municipal.sources if municipal else None
+
     es_stats = {"no_validos": 0}
     try:
-        es_events = parse_xml_events(read_source(args.es), stats=es_stats)
+        if locations is None:
+            raise SourceError("sin ficheros municipales recientes")
+        es_events = parse_xml_events(read_source(locations["es"]), stats=es_stats)
         if es_stats["no_validos"]:
             report.warnings.append(f"Feed ES: {es_stats['no_validos']} eventos descartados por ID no válido")
         if not es_events:
@@ -811,11 +932,12 @@ def main(argv: list[str] | None = None) -> int:
     extras_eu: dict = {}
     eu_stats = {"no_validos": 0}
     if es_events:
-        eu_events = _load_optional(args.eu, lambda raw: parse_xml_events(raw, stats=eu_stats), "Feed EU", report) or []
+        eu_events = _load_optional(locations["eu"], lambda raw: parse_xml_events(raw, stats=eu_stats), "Feed EU",
+                                   report) or []
         if eu_stats["no_validos"]:
             report.warnings.append(f"Feed EU: {eu_stats['no_validos']} eventos descartados por ID no válido")
-        extras_es = _load_optional(args.json, parse_json_extras, "JSON ES", report) or {}
-        extras_eu = _load_optional(args.json_eu, parse_json_extras, "JSON EU", report) or {}
+        extras_es = _load_optional(locations["json"], parse_json_extras, "JSON ES", report) or {}
+        extras_eu = _load_optional(locations["json_eu"], parse_json_extras, "JSON EU", report) or {}
 
     kk_items = None
     if args.kulturklik:
@@ -855,14 +977,15 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     report.corrections_loaded = corrections is not None
 
-    # Feed ES caído (y KulturKlik bien): se reutilizan los eventos municipales de la última publicación
-    saved = saved_municipal(Path(args.out), today, report) if not es_events else None
+    # Feed ES caído (y KulturKlik bien): se reutilizan los eventos municipales de la última publicación.
+    # Con --ayuntamiento no: el respaldo son los propios ficheros en bruto, de hasta MAX_SAVED_DAYS días.
+    saved = saved_municipal(Path(args.out), today, report) if not es_events and not args.ayuntamiento else None
     # Si GeoBilbao no responde, se publica igual, sin este paso
     permits = None
     if kk_items is not None:
         permits = _load_optional(args.geobilbao, lambda raw: geobilbao.parse_permits(raw, in_bilbao), "GeoBilbao", report)
     agenda = build_agenda(es_events, eu_events, extras_es, extras_eu, today, now, report, geocoder, kk_items, saved,
-                          permits, corrections)
+                          permits, corrections, municipal_day=municipal.day if municipal else None)
     errors = validate_agenda(agenda)
     if errors or not agenda["eventos"]:
         report.warnings += errors or ["Ningún evento válido tras normalizar"]

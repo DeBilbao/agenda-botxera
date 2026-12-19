@@ -9,27 +9,29 @@ Una web estática con interfaz en castellano, euskera, inglés y francés y cont
 ## Arquitectura en una vista
 
 ```
-KulturKlik (API de Open Data Euskadi; fuente principal, de hoy a 30 días)
-XML Agenda Municipal ES/EU (+ JSON para formato; complemento: permanentes y programas)
-Capa Eventos de GeoBilbao (permisos de uso de la vía pública; solo para ubicar)
-Anillo Verde (GPX del Ayuntamiento; importación única → site/planes/planes.json, pestaña «Planes»)
-Lugares de interés turístico (RDF del Ayuntamiento + data/imprescindibles.json; importación a mano → site/planes/imprescindibles.json)
-Cola de lugares (incidencias «Nuevo lugar» de GitHub; el Mac cada hora: enlace del mapa → OSM → Wikimedia → data/imprescindibles.json)
-Wikidata, Wikipedia y Commons (con --wikimedia, desde el Mac → site/planes/fichas/ y site/planes/fotos/; la web no llama a Wikimedia)
-Euskalmet (el tiempo; desde GitHub Actions, no desde el Mac → site/data/tiempo.json, sin versionar)
-        │  descarga desde un Mac (launchd → scripts/actualizar.sh)
+Mac (launchd → scripts/actualizar.sh): XML Agenda Municipal ES/EU (+ JSON para formato) de www.bilbao.eus,
+  que da 403 a la nube → data/ayuntamiento/ en bruto + descarga.json → commit y push a main
+  (y la cola de lugares: incidencias «Nuevo lugar»; cada hora: enlace del mapa → OSM → Wikimedia → data/imprescindibles.json)
+        │
         ▼
-pipeline/ (Python, solo librería estándar)
-  normaliza → empareja ES/EU → fusiona XML y KulturKlik
-  → ubica: data/lugares.json (OSM, GeoBilbao, confirmados por el usuario) → caché → Nominatim
-  → eventos de KulturKlik sin lugar: lugar deducido del texto → capa Eventos de GeoBilbao
-  → valida → site/data/agenda.json (índice) + site/data/eventos/<id>.json (fichas)
-        │  commit y push a main
-        ▼
-GitHub Actions «Publicar» (cada push a main y cada hora): tests → el tiempo (Euskalmet) → site/ a GitHub Pages
-        │  (dos veces al día, «Comprobar datos publicados» avisa por email si la web está desfasada)
+GitHub Actions «Publicar» (cada hora, minuto 20 UTC, y en cada push a main): tests →
+  pipeline/ (Python, solo librería estándar), build_data.py --ayuntamiento data/ayuntamiento --offline
+    KulturKlik (API de Open Data Euskadi; fuente principal, de hoy a 30 días)
+    + los ficheros municipales si tienen 7 días o menos (complemento: permanentes y programas)
+    + capa Eventos de GeoBilbao (permisos de uso de la vía pública; solo para ubicar)
+    normaliza → empareja ES/EU → fusiona XML y KulturKlik
+    → ubica: data/lugares.json (OSM, GeoBilbao, confirmados por el usuario) → caché (sin Nominatim)
+    → eventos de KulturKlik sin lugar: lugar deducido del texto → capa Eventos de GeoBilbao
+    → valida → site/data/agenda.json (índice) + site/data/eventos/<id>.json (fichas), sin versionar
+    (si no puede generarla: vuelve a publicar la de la web, con sus fichas)
+  → el tiempo (Euskalmet → site/data/tiempo.json, sin versionar) → site/ a GitHub Pages
+        │  (dos veces al día, «Comprobar datos publicados» avisa por email si la agenda publicada no se regenera)
         ▼
 Navegador: site/ estático (HTML, CSS y JS vanilla, módulos ES, sin build) + Leaflet
+
+Importaciones a mano, desde el Mac: Anillo Verde (GPX → site/planes/planes.json), Lugares de interés
+turístico (RDF + data/imprescindibles.json → site/planes/imprescindibles.json) y, con --wikimedia,
+Wikidata, Wikipedia y Commons (→ site/planes/fichas/ y site/planes/fotos/; la web no llama a Wikimedia).
 ```
 
 El detalle está en SPECS §2 (fuentes), §3 (normalización) y §4 (arquitectura y modelo de datos). El diagrama completo está en [`docs/arquitectura.md`](docs/arquitectura.md).
@@ -92,35 +94,37 @@ Están documentadas en SPECS §3 y §12. Estas son las que más fácil se rompen
   - El texto de la previsión, solo el de Euskalmet; **nunca traducido a máquina**. El cielo sale del nombre en castellano del símbolo; uno desconocido es `desconocido`, con aviso.
   - El «ahora» es la previsión de la hora en curso: las lecturas de hoy de la estación de Deusto (C039) dan 404 (SPECS §2.5, §8).
 - **Respaldo:**
-  - Si falla KulturKlik, no se publica nada y la web sigue con los últimos datos buenos.
-  - Si falla el XML municipal, se publica con KulturKlik y con los eventos municipales de la última publicación, si tiene 7 días o menos.
+  - Si falla KulturKlik (o la agenda no se puede generar por otro motivo), «Publicar» vuelve a publicar la agenda de la web con sus fichas (`--respaldo`). Si tampoco puede leerla, el job falla y Pages sigue con el despliegue anterior: **nunca se despliega una web sin agenda**.
+  - Si el Mac no sube el XML municipal, «Publicar» usa los ficheros de `data/ayuntamiento/` mientras `descarga.json` tenga 7 días o menos; después, solo KulturKlik. `fecha_ayuntamiento` es el día de la descarga.
+  - En el Mac, si el XML ES no se descarga o trae 0 eventos, no se toca `data/ayuntamiento/`; si falla el XML EU o un JSON, se borra el anterior, para no emparejar ficheros de días distintos.
 
 ## Acceso a las fuentes
 
 | Fuente | Desde el Mac | Desde GitHub Actions |
 |---|---|---|
-| XML y JSON de `www.bilbao.eus` | Sí | **No**: 403 en todo el dominio, con cualquier User-Agent (cortafuegos del Ayuntamiento, 10-12-2026) |
-| API de KulturKlik (`api.euskadi.eus`) e imágenes (`opendata.euskadi.eus`) | Sí. Sin nuestro User-Agent: con él, la API responde 404 desde el 13-12-2026 | **Sí**: HTTP 200, comprobado el 11-12-2026 con un workflow temporal que ya se ha retirado |
-| GeoBilbao WFS (`www.geobilbao.eus`) | Sí | **Sí**: HTTP 200, comprobado el 13-12-2026 con un paso temporal ya retirado. El pipeline descarga la capa Eventos (`OyS_UsoEspacioPublico`) en cada ejecución; las demás capas se consultan a mano para curar `lugares.json` |
+| XML y JSON de `www.bilbao.eus` | Sí: `descargar_ayuntamiento.py` los sube en bruto a `data/ayuntamiento/` | **No**: 403 en todo el dominio, con cualquier User-Agent (cortafuegos del Ayuntamiento, 10-12-2026) |
+| API de KulturKlik (`api.euskadi.eus`) e imágenes (`opendata.euskadi.eus`) | Sí. Sin nuestro User-Agent: con él, la API responde 404 desde el 13-12-2026 | **Sí**, y es desde donde se usa: una paginación por ejecución de «Publicar» (HTTP 200 comprobado el 11-12-2026). La agenda no la descarga el Mac desde la fase 10 |
+| GeoBilbao WFS (`www.geobilbao.eus`) | Sí | **No desde el 19-12-2026**: 403 en el job `prueba` (el 13-12-2026 daba 200; desde el Mac, 200 el mismo día). Sin ella, los eventos que ubicaría (4 el 19-12-2026) se quedan sin ubicación, con aviso. «Publicar» intenta descargar la capa Eventos (`OyS_UsoEspacioPublico`) en cada ejecución; las demás capas se consultan a mano desde el Mac para curar `lugares.json` |
 | API meteorológica de Euskalmet (`api.euskadi.eus/euskalmet/…`) | Sí (las capturas de las fixtures se hicieron desde el Mac; DeBilbao lanza las órdenes que usan la clave) | **Sí**, y es desde donde se usa: 403 `NULL_JWT_BEARER` sin token, comprobado el 16-12-2026 con el job `prueba`. Una vez falló la conexión por tiempo y la repetición fue bien. Sin User-Agent propio. Como mucho 8 peticiones por pasada |
-| Nominatim | Sí: con caché y como máximo 30 peticiones por ejecución (en la cola de lugares, otras 30 y su propia caché, `data/osmcache.json`, que no se versiona) | No se usa |
+| Nominatim | Sí, solo en la cola de lugares: como máximo 30 peticiones por pasada y su propia caché, `data/osmcache.json`, que no se versiona. `build_data.py` sin `--offline`, a mano: con `data/geocache.json` y como máximo 30 | No se usa: «Publicar» genera la agenda con `--offline` (solo `lugares.json` y `data/geocache.json`) |
 | API de GitHub (incidencias abiertas con la etiqueta `lugar-nuevo`) | Sí: una petición por pasada, sin token (repositorio público) | No se usa |
 | Adjuntos de las incidencias (`github.com/user-attachments/assets/…`) | Sí, sin token: redirigen al almacén S3 de GitHub (`github-production-user-asset-6210df.s3.amazonaws.com`, URL firmada de 5 minutos; comprobado el 15-12-2026). Solo se siguen 3 redirecciones a ese host o a `*.githubusercontent.com`; 3 fotos y 15 MB por lugar | No se usa |
 | Enlaces cortos de Google Maps (`maps.app.goo.gl`) y Apple Maps (`maps.apple`) | Sí: solo se lee la cabecera `Location`, nunca la página. Google da una redirección HTTP a la URL con el pin; Apple, a una página sin coordenadas (15-12-2026) | No se usa |
 
-Como el XML municipal solo se puede descargar desde fuera de la nube, **todo se descarga desde el Mac**.
+Como el XML municipal solo se puede descargar desde fuera de la nube, **el Mac lo descarga y lo sube en bruto**; todo lo demás de la agenda se descarga en GitHub Actions.
 
 ## Actualización de los datos
 
-- **launchd en un Mac siempre encendido.** `scripts/programar-macos.sh` instala el LaunchAgent `io.github.debilbao.agenda-botxera`, que ejecuta `scripts/actualizar.sh` a estas horas:
-  - **7:30 y 10:30**, sin forzar. La segunda es un reintento: no hace nada si los datos ya son de hoy.
+- **La agenda la genera «Publicar» en GitHub Actions**, en cada ejecución: cada hora (minuto 20 UTC) y en cada push a `main`. `site/data/` (agenda, fichas y tiempo) **no se versiona**.
+- **El Mac solo aporta el XML municipal.** `scripts/programar-macos.sh` instala el LaunchAgent `io.github.debilbao.agenda-botxera`, que ejecuta `scripts/actualizar.sh` a estas horas:
+  - **7:30 y 10:30**, sin forzar. La segunda es un reintento: no hace nada si `data/ayuntamiento/descarga.json` ya es de hoy.
   - **13:30**, con `--forzar`, para recoger lo que el Ayuntamiento añade por la mañana.
 - **Clon dedicado** en `~/Servicios/agenda-botxera`, en `main` y con la identidad de git local. **No se trabaja en él.**
-- **Registro** en `~/Library/Logs/agenda-botxera.log`, recortado a 5000 líneas.
-- **Alerta:** el workflow «Comprobar datos publicados» (`.github/workflows/salud.yml`) lee el `agenda.json` publicado en `https://agendabotxera.eus/` hacia las 11:17 y las 15:17 (una hora más tarde en verano) y falla si no tiene los datos de hoy o, por la tarde, los de la pasada de las 13:30. GitHub avisa del fallo por email (SPECS §4.6).
+- **Registro** en `~/Library/Logs/agenda-botxera.log`, recortado a 5000 líneas. El de la generación de la agenda está en el resumen de cada ejecución de «Publicar».
+- **Alerta:** el workflow «Comprobar datos publicados» (`.github/workflows/salud.yml`) lee el `agenda.json` publicado en `https://agendabotxera.eus/` hacia las 11:17 y las 15:17 (una hora más tarde en verano) y falla si `fecha_feed` no es de hoy o si `generado` tiene más de 3 horas. Que `fecha_ayuntamiento` no sea de hoy (el Mac no ha subido el XML) es solo un aviso. GitHub avisa del fallo por email (SPECS §4.6).
 - **Cola de lugares:** un segundo LaunchAgent, `io.github.debilbao.agenda-botxera.cola`, lanza `actualizar.sh --solo-cola` cada hora en punto de 8:00 a 23:00. Con la cola vacía, una petición a la API de GitHub y una línea en el registro. `scripts/procesar-cola.command` la lanza a mano. Nunca corren dos pasadas a la vez (bloqueo en `.git/agenda-botxera.lock`): la de la cola sale y la de la agenda espera hasta 20 minutos.
-- **Opciones:** `scripts/programar-macos.sh --probar` lanza ahora la de la agenda y enseña el registro; `--quitar` quita las dos.
-- `actualizar.sh` pasa los tests, regenera los datos, procesa la cola de lugares, hace commit de `site/data/`, `data/geocache.json` y, si hay lugares nuevos, `data/imprescindibles.json` y `site/planes/` (con `Closes #N` por incidencia), y hace push a `main`. Ese push dispara «Publicar».
+- **Opciones:** `scripts/programar-macos.sh --probar` lanza ahora la de la agenda y enseña el registro; `--quitar` quita las dos. `actualizar.sh --simular` descarga en una copia temporal y enseña qué subiría, sin pull, cola, commit ni push.
+- `actualizar.sh` pasa los tests, descarga los cuatro ficheros municipales a `data/ayuntamiento/` (`pipeline/tools/descargar_ayuntamiento.py`), procesa la cola de lugares, hace commit de `data/ayuntamiento/` y, si hay lugares nuevos, de `data/imprescindibles.json` y `site/planes/` (con `Closes #N` por incidencia), y hace push a `main`. Ese push dispara «Publicar».
 
 ## Stack y estructura
 
@@ -147,6 +151,13 @@ python3 pipeline/build_data.py \
 # Generar los datos con las fuentes reales (una petición por feed o página; con moderación)
 python3 pipeline/build_data.py --out /tmp/agenda-prueba/agenda.json --offline
 
+# Como «Publicar»: con los ficheros municipales que ha subido el Mac y el respaldo de lo publicado
+python3 pipeline/build_data.py --ayuntamiento data/ayuntamiento --offline \
+  --out /tmp/agenda-prueba/agenda.json --respaldo https://agendabotxera.eus/data/agenda.json
+
+# Descargar el XML municipal en bruto (lo hace actualizar.sh en el Mac; solo funciona fuera de la nube)
+python3 pipeline/tools/descargar_ayuntamiento.py --dir /tmp/agenda-prueba/ayuntamiento
+
 # Volver a importar el Anillo Verde (a mano y rara vez; después, subir VERSION con subir_version.py en site/sw.js)
 python3 pipeline/tools/importar_anillo_verde.py
 
@@ -168,14 +179,15 @@ scripts/actualizar.sh --solo-cola                                    # la proces
 # Editar data/imprescindibles.json con un formulario (http://127.0.0.1:8765/; guarda e importa)
 python3 pipeline/tools/editar_imprescindibles.py   # --rdf FICHERO para no descargar el RDF
 
-# Actualizar los datos publicados a mano (normalmente lo hace la tarea del Mac)
-scripts/actualizar.sh            # no hace nada si ya se actualizó hoy; --forzar para repetir
+# Subir el XML municipal a mano (normalmente lo hace la tarea del Mac; «Publicar» genera la agenda)
+scripts/actualizar.sh            # no hace nada si ya se descargó hoy; --forzar para repetir
+scripts/actualizar.sh --simular  # descarga en una copia temporal y enseña qué subiría
 
 # El tiempo a partir de las fixtures (sin red ni clave)
 python3 pipeline/tiempo.py --respuestas pipeline/tests/fixtures/euskalmet \
   --ahora 2026-12-16T13:20 --out /tmp/agenda-prueba/tiempo.json
 
-# Servir la web en local
+# Servir la web en local (site/data/ no se versiona: genera antes la agenda con --out site/data/agenda.json)
 python3 -m http.server 8000 -d site   # → http://localhost:8000
 ```
 

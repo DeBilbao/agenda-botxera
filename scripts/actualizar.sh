@@ -1,40 +1,43 @@
 #!/usr/bin/env bash
-# Actualiza la agenda a mano: descarga los feeds del Ayuntamiento desde este
-# ordenador, regenera site/data/agenda.json y hace push a main. El push lanza el
-# workflow, que publica la web en un par de minutos.
+# Sube la agenda municipal en bruto: descarga desde este ordenador el XML ES/EU y el JSON ES/EU
+# del Ayuntamiento a data/ayuntamiento/ y hace push a main. El push lanza «Publicar», que genera
+# la agenda en GitHub Actions con esos ficheros y KulturKlik y publica la web en unos minutos.
 #
-# Si los datos ya se han generado hoy (fecha_feed = hoy en Europe/Madrid), no hace
-# nada: el primero que lo ejecuta actualiza la agenda para todos.
+# Si ya se han descargado hoy (descarga.json de hoy en Europe/Madrid), no hace nada: el primero
+# que lo ejecuta actualiza los ficheros para todos.
 #
-# Uso:  scripts/actualizar.sh              # actualiza si hace falta
-#       scripts/actualizar.sh --forzar     # regenera aunque ya se haya hecho hoy
+# Uso:  scripts/actualizar.sh              # descarga si hace falta
+#       scripts/actualizar.sh --forzar     # descarga aunque ya se haya hecho hoy
 #       scripts/actualizar.sh --solo-cola  # solo la cola de lugares (incidencias «Nuevo lugar»)
+#       scripts/actualizar.sh --simular    # descarga y enseña qué subiría, sin pull, commit, push ni cola
 #
-# Tras regenerar la agenda procesa también la cola de lugares (pipeline/tools/cola_lugares.py) y
-# publica los lugares nuevos en el mismo commit, con «Closes #N» para que GitHub cierre cada
-# incidencia. Con --solo-cola no toca la agenda; si la cola está vacía, escribe una sola línea.
+# Tras la descarga procesa también la cola de lugares (pipeline/tools/cola_lugares.py) y publica
+# los lugares nuevos en el mismo commit, con «Closes #N» para que GitHub cierre cada incidencia.
+# Con --solo-cola no toca la agenda; si la cola está vacía, escribe una sola línea.
 # Una pasada a la vez: si ya hay otra en marcha, la de la cola sale sin hacer nada y la de la
 # agenda espera hasta 20 minutos.
 #
-# ¿Por qué no desde GitHub Actions? El servidor del Ayuntamiento devuelve 403 a
-# las IPs de los runners (ver SPECS §12).
+# ¿Por qué desde el Mac? El servidor del Ayuntamiento devuelve 403 a las IPs de GitHub Actions
+# (SPECS §12, 10-12-2026). Todo lo demás (KulturKlik, GeoBilbao, Euskalmet) se descarga en
+# Actions; si el Mac no sube los ficheros, la agenda sigue al día con KulturKlik y los municipales
+# valen 7 días (SPECS §4.6).
 
 set -euo pipefail
 
 FORCE=0
 QUEUE_ONLY=0
+DRY_RUN=0
 case "${1:-}" in
   --forzar) FORCE=1 ;;
   --solo-cola) QUEUE_ONLY=1 ;;
+  --simular) DRY_RUN=1; FORCE=1 ;;
   "") ;;
-  *) echo "Uso: $0 [--forzar | --solo-cola]" >&2; exit 2 ;;
+  *) echo "Uso: $0 [--forzar | --solo-cola | --simular]" >&2; exit 2 ;;
 esac
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-DATA_DIR=site/data            # índice (agenda.json) + fichas (eventos/<id>.json)
-DATA=$DATA_DIR/agenda.json
-CACHE=data/geocache.json
+MUNICIPAL=data/ayuntamiento   # XML y JSON municipales en bruto + descarga.json
 PLACES=(data/imprescindibles.json site/planes)   # lo que escribe la cola de lugares
 SITE_URL="https://agendabotxera.eus/"
 
@@ -45,10 +48,11 @@ command -v python3 >/dev/null || fail "Falta python3."
 command -v git >/dev/null || fail "Falta git."
 
 branch="$(git branch --show-current)"
-[ "$branch" = "main" ] || fail "Estás en la rama «${branch}». Cambia a main (git switch main) y vuelve a ejecutarlo."
-git diff --quiet -- "$DATA_DIR" "$CACHE" "${PLACES[@]}" && git diff --cached --quiet -- "$DATA_DIR" "$CACHE" "${PLACES[@]}" \
-  && [ -z "$(git ls-files --others --exclude-standard -- "$DATA_DIR" "${PLACES[@]}")" ] \
-  || fail "Hay cambios sin guardar en $DATA_DIR, $CACHE o ${PLACES[*]}. Revísalos antes de actualizar."
+[ "$branch" = "main" ] || [ "$DRY_RUN" -eq 1 ] \
+  || fail "Estás en la rama «${branch}». Cambia a main (git switch main) y vuelve a ejecutarlo."
+git diff --quiet -- "$MUNICIPAL" "${PLACES[@]}" && git diff --cached --quiet -- "$MUNICIPAL" "${PLACES[@]}" \
+  && [ -z "$(git ls-files --others --exclude-standard -- "$MUNICIPAL" "${PLACES[@]}")" ] \
+  || fail "Hay cambios sin guardar en $MUNICIPAL o ${PLACES[*]}. Revísalos antes de actualizar."
 for folder in pipeline scripts; do
   git diff --quiet -- "$folder" && git diff --cached --quiet -- "$folder" \
     && [ -z "$(git ls-files --others --exclude-standard -- "$folder")" ] \
@@ -105,16 +109,16 @@ if [ "$QUEUE_ONLY" -eq 1 ]; then
   exit 0
 fi
 
-say "Trayendo la última versión del repositorio…"
-git pull --ff-only --quiet || fail "No se ha podido hacer git pull. Resuelve el estado del repo y vuelve a intentarlo."
+if [ "$DRY_RUN" -eq 0 ]; then
+  say "Trayendo la última versión del repositorio…"
+  git pull --ff-only --quiet || fail "No se ha podido hacer git pull. Resuelve el estado del repo y vuelve a intentarlo."
+fi
 
 today="$(TZ=Europe/Madrid date +%F)"
-# Fecha de los datos y del XML municipal usado (si hoy no respondió, la de una publicación anterior)
-read -r current municipal < <(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("fecha_feed",""), d.get("fecha_ayuntamiento", d.get("fecha_feed")) or "-")' "$DATA" 2>/dev/null) || true
-if [ "$current" = "$today" ] && [ "$municipal" != "$today" ] && [ "$FORCE" -eq 0 ]; then
-  say "Hoy se publicó sin el feed del Ayuntamiento (datos municipales del ${municipal}): se vuelve a intentar."
-elif [ "$current" = "$today" ] && [ "$FORCE" -eq 0 ]; then
-  say "La agenda ya está actualizada hoy (${today}). No hace falta hacer nada."
+# Día de la última descarga que llegó a main (descarga.json, en Europe/Madrid)
+downloaded="$(python3 -c 'import json,sys; from datetime import datetime; from zoneinfo import ZoneInfo; print(datetime.fromisoformat(json.load(open(sys.argv[1]))["descargado"]).astimezone(ZoneInfo("Europe/Madrid")).date())' "$MUNICIPAL/descarga.json" 2>/dev/null)" || downloaded=""
+if [ "$downloaded" = "$today" ] && [ "$FORCE" -eq 0 ]; then
+  say "La agenda municipal ya se ha descargado hoy (${today}). No hace falta hacer nada."
   echo "  (Si el Ayuntamiento ha añadido eventos más tarde, usa --forzar.)"
   exit 0
 fi
@@ -122,25 +126,38 @@ fi
 say "Pasando los tests del pipeline…"
 python3 -m unittest discover -s pipeline/tests >/dev/null 2>&1 || fail "Los tests fallan: no se actualiza. Ejecuta: python3 -m unittest discover -s pipeline/tests -v"
 
-say "Descargando la agenda del Ayuntamiento y KulturKlik y generando los datos…"
-# Si falla el feed ES, se publica KulturKlik con los eventos municipales de la última publicación
-# (de hace 7 días como mucho). Si falla KulturKlik, el pipeline no toca los datos y sale con error.
-python3 pipeline/build_data.py --out "$DATA" || fail "No se han podido generar los datos. La web sigue con los anteriores."
+say "Descargando la agenda del Ayuntamiento…"
+# Si el XML ES no responde o no trae eventos, no se toca nada: «Publicar» sigue con los
+# ficheros anteriores (hasta 7 días) y KulturKlik. La simulación descarga en una copia temporal.
+target="$MUNICIPAL"
+if [ "$DRY_RUN" -eq 1 ]; then
+  target="$TMP/ayuntamiento"
+  mkdir -p "$target"
+  if [ -d "$MUNICIPAL" ]; then cp -p "$MUNICIPAL"/* "$target"/ 2>/dev/null || true; fi
+fi
+python3 pipeline/tools/descargar_ayuntamiento.py --dir "$target" \
+  || fail "No se ha podido descargar la agenda municipal. La web sigue al día con KulturKlik y los ficheros anteriores."
 
-# La cola de lugares, en la misma pasada. Si falla, se publica la agenda igualmente.
+if [ "$DRY_RUN" -eq 1 ]; then
+  say "Simulación: esto subiría a $MUNICIPAL/ (sin tocarlo; sin cola de lugares, commit ni push)."
+  mkdir -p "$TMP/vacia"
+  git diff --no-index --stat=100 -- "$( [ -d "$MUNICIPAL" ] && echo "$MUNICIPAL" || echo "$TMP/vacia")" "$target" || true
+  exit 0
+fi
+
+# La cola de lugares, en la misma pasada. Si falla, se suben igualmente los ficheros municipales.
 say "Procesando la cola de lugares…"
 python3 pipeline/tools/cola_lugares.py --cerradas "$TMP/cerradas" || echo "  (La cola no se ha podido procesar: se reintenta en la próxima pasada.)"
 closes="$(closes_lines "$TMP/cerradas" || true)"
 
-# -A: también las fichas nuevas y las de eventos que ya no están
-git add -A -- "$DATA_DIR" "$CACHE" "${PLACES[@]}"
+git add -A -- "$MUNICIPAL" "${PLACES[@]}"
 if git diff --cached --quiet && [ -z "$closes" ]; then
-  say "Los datos no han cambiado: no hay nada que publicar."
+  say "Los ficheros no han cambiado: no hay nada que publicar."
   exit 0
 fi
 
 say "Publicando…"
-git commit --quiet --allow-empty -m "Actualiza los datos de la agenda (${today})" ${closes:+-m "Lugares de la cola:" -m "$closes"}
+git commit --quiet --allow-empty -m "Actualiza la agenda municipal en bruto (${today})" ${closes:+-m "Lugares de la cola:" -m "$closes"}
 git push --quiet || fail "No se ha podido hacer push. El commit está hecho en local: prueba git pull --rebase && git push."
 
-say "Hecho. La web se publicará en un par de minutos: $SITE_URL"
+say "Hecho. «Publicar» generará la agenda y la publicará en unos minutos: $SITE_URL"

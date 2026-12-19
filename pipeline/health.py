@@ -15,7 +15,7 @@ import json
 import os
 import sys
 import time as time_module
-from datetime import date, datetime, time
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from sources import SourceError, read_source
@@ -23,11 +23,10 @@ from sources import SourceError, read_source
 MADRID = ZoneInfo("Europe/Madrid")
 PAGES_URL = "https://agendabotxera.eus/data/agenda.json"
 
-# Horas de la tarea del Mac (launchd, AGENTS.md «Actualización de los datos»): 7:30 y
-# 10:30 sin forzar, y 13:30 con --forzar. Desde AFTERNOON_CHECK se exige que la pasada
-# forzada haya llegado a la web: «generado» tiene que ser de hoy a las FORCED_RUN o más tarde.
-FORCED_RUN = time(13, 30)
-AFTERNOON_CHECK = time(14, 15)
+# «Publicar» regenera la agenda cada hora (minuto 20 UTC; SPECS §4.6). Más de MAX_AGE sin
+# regenerarla son al menos dos ejecuciones perdidas o fallidas: GitHub retrasa a veces los
+# cron, así que una sola no basta para avisar.
+MAX_AGE = timedelta(hours=3)
 
 
 def _parse_day(value) -> date | None:
@@ -61,21 +60,22 @@ def check(agenda: dict, now: datetime) -> tuple[list[str], list[str]]:
     generated = _parse_moment(agenda.get("generado"))
     if generated is None:
         errors.append(f"Falta «generado» o no es una fecha y hora con zona (vale {agenda.get('generado')!r}).")
-    elif now.time() >= AFTERNOON_CHECK:
+    elif now - generated > MAX_AGE:
         generated = generated.astimezone(MADRID)
-        forced = datetime.combine(today, FORCED_RUN, tzinfo=MADRID)
-        if generated < forced:
-            when = generated.strftime("%H:%M") if generated.date() == today else generated.strftime("%Y-%m-%d %H:%M")
-            errors.append(f"La última actualización publicada es de las {when}; "
-                          f"la pasada de las {FORCED_RUN.strftime('%H:%M')} no ha llegado a la web.")
+        when = generated.strftime("a las %H:%M") if generated.date() == today else generated.strftime("el %Y-%m-%d a las %H:%M")
+        hours = int(MAX_AGE.total_seconds() // 3600)
+        errors.append(f"La última agenda publicada se generó {when}, hace más de {hours} horas: "
+                      "«Publicar» no la está regenerando (o no puede y vuelve a publicar la anterior).")
 
     if not agenda.get("eventos"):
         errors.append("La agenda publicada no tiene eventos.")
 
+    # Solo aviso: sin el Mac, la agenda sigue al día con KulturKlik y los ficheros municipales
+    # valen 7 días (SPECS §4.3, §4.6).
     municipal = agenda.get("fecha_ayuntamiento")
     if municipal != today.isoformat():
         warnings.append(f"Los eventos del Ayuntamiento son del {municipal or 'ningún día'}; hoy es {today.isoformat()}. "
-                        "El feed municipal falló y se publicó con los anteriores (SPECS §4.3).")
+                        "El Mac no ha subido hoy el XML municipal (data/ayuntamiento/).")
     return errors, warnings
 
 

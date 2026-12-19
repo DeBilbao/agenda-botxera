@@ -53,16 +53,18 @@ Web estática con interfaz en castellano, euskera, inglés y francés y contenid
 
 ```
 Mac siempre encendido (launchd, 7:30 · 10:30 · 13:30)
-  └─ scripts/actualizar.sh → pipeline Python (solo librería estándar)
+  └─ scripts/actualizar.sh: descarga el XML ES + XML EU (+ JSON para recuperar formato)
+       del Ayuntamiento → data/ayuntamiento/ en bruto → commit y push a main
+GitHub Actions «Publicar» (cada hora y en cada push a main)
+  └─ pasa los tests → pipeline Python (solo librería estándar)
        ├─ KulturKlik (API de Open Data Euskadi): eventos de hoy a 30 días
-       └─ Ayuntamiento: XML ES + XML EU (+ JSON para recuperar formato)
+       └─ Ayuntamiento: los ficheros que ha subido el Mac, si tienen 7 días o menos
        → normaliza cada fuente
        → fusiona: si un evento está en las dos, se queda el de KulturKlik
          con el enlace a la ficha municipal; si solo está en el XML, se añade
-       → ubica los eventos (lugares.json → caché → Nominatim) → valida
-       → escribe site/data/ (índice + una ficha por evento) → commit y push a main
-GitHub Actions (en cada push a main)
-  └─ pasa los tests y publica site/ en GitHub Pages
+       → ubica los eventos (lugares.json → caché) → valida
+       → escribe site/data/ (índice + una ficha por evento), sin versionar
+     → el tiempo (Euskalmet) → publica site/ en GitHub Pages
 Navegador
   └─ site/ estático (HTML + CSS + JS vanilla, módulos ES, sin build)
        lee data/agenda.json → filtra y pinta → Leaflet para el mapa
@@ -71,7 +73,7 @@ Navegador
 
 El navegador **nunca** lee las fuentes directamente: solo lee los ficheros que genera el pipeline en `site/data/`.
 
-Los datos se descargan desde un ordenador y no desde GitHub Actions porque el servidor del Ayuntamiento bloquea las IPs de GitHub (ver [Actualizar la agenda](#actualizar-la-agenda)).
+El XML municipal se descarga desde un ordenador y no desde GitHub Actions porque el servidor del Ayuntamiento bloquea las IPs de GitHub (ver [Actualizar la agenda](#actualizar-la-agenda)). Si el Mac falla, la agenda sigue al día con KulturKlik.
 
 ## Los datos y sus límites
 
@@ -143,9 +145,10 @@ Las muestras reales que usan los tests están en `pipeline/tests/fixtures/`: las
 │   ├─ lugares.json          # lugares curados a mano (OSM y GeoBilbao)
 │   ├─ correcciones.json     # lugar corregido a mano por evento
 │   ├─ imprescindibles.json  # lugares de «Planes» (Imprescindibles y Comer y beber), curados
-│   └─ geocache.json         # caché de Nominatim (la genera el pipeline)
+│   ├─ geocache.json         # caché de Nominatim (la genera el pipeline)
+│   └─ ayuntamiento/         # XML y JSON municipales en bruto que sube el Mac, con descarga.json
 ├─ scripts/
-│   ├─ actualizar.sh         # actualización de los datos
+│   ├─ actualizar.sh         # sube el XML municipal en bruto (y la cola de lugares)
 │   ├─ actualizar.command    # lo mismo con doble clic en macOS
 │   ├─ procesar-cola.command # procesa ya la cola de lugares (doble clic)
 │   └─ programar-macos.sh    # la programa en un Mac (launchd)
@@ -161,9 +164,10 @@ Las muestras reales que usan los tests están en `pipeline/tests/fixtures/`: las
 │   ├─ planes/planes.json    # pestaña «Planes» (Anillo Verde), importado una vez
 │   ├─ planes/imprescindibles.json # pestaña «Planes» (Imprescindibles y Comer y beber): a mano o desde la cola
 │   ├─ planes/fichas/  planes/fotos/ # fichas ampliadas y fotos de los lugares (--wikimedia)
-│   └─ data/                 # generado por el pipeline (se versiona):
+│   └─ data/                 # lo genera «Publicar» en cada despliegue (no se versiona):
 │       ├─ agenda.json       #   índice ligero de todos los eventos
-│       └─ eventos/<id>.json #   ficha de cada evento, se lee al abrirla
+│       ├─ eventos/<id>.json #   ficha de cada evento, se lee al abrirla
+│       └─ tiempo.json       #   el tiempo (Euskalmet)
 ├─ .github/CODEOWNERS       # todo PR pide la revisión de DeBilbao
 └─ .github/workflows/
     ├─ update.yml            # «Publicar»: tests + publicación en Pages
@@ -196,13 +200,15 @@ python3 pipeline/build_data.py --out /tmp/agenda-prueba/agenda.json --offline
 python3 -m http.server 8000 -d site   # → http://localhost:8000
 ```
 
-Los ejemplos escriben en una carpeta aparte para no tocar `site/data/`: los datos publicados los genera la tarea del Mac con `scripts/actualizar.sh`.
+`site/data/` no se versiona: los datos publicados los genera «Publicar» en GitHub Actions. Para probar la web en local, genera antes la agenda con `--out site/data/agenda.json`.
 
 Opciones del pipeline (`python3 pipeline/build_data.py --help`):
 
 | Opción | Qué hace |
 |---|---|
 | `--es`, `--eu` | XML en castellano y en euskera (URL o fichero). Por defecto, los feeds reales |
+| `--ayuntamiento` | Carpeta con los cuatro ficheros municipales en bruto y `descarga.json` (`data/ayuntamiento`), en vez de `--es`, `--eu`, `--json` y `--json-eu`. Solo se usan si la descarga tiene 7 días o menos |
+| `--respaldo` | URL del `agenda.json` publicado: si no se puede generar la agenda, se vuelve a escribir esa, con sus fichas |
 | `--json`, `--json-eu` | JSON para recuperar formato. `''` para omitirlos |
 | `--kulturklik` | `api` (por defecto), una carpeta con las páginas guardadas, o `''` para omitirlo |
 | `--geobilbao` | La capa Eventos de GeoBilbao (SPECS §2.4). Por defecto, el WFS; un fichero lee una descarga guardada; `''` omite el paso. Solo se usa si hay KulturKlik |
@@ -211,7 +217,7 @@ Opciones del pipeline (`python3 pipeline/build_data.py --help`):
 | `--offline` | No consulta Nominatim: usa solo `lugares.json` y la caché |
 | `--today` | Fecha de referencia `AAAA-MM-DD` (por defecto, hoy en Europe/Madrid) |
 
-Si KulturKlik falla, el pipeline **no sobrescribe** los datos y sale con error. Si falla el XML municipal, publica con KulturKlik y los eventos municipales guardados (ver [Los datos y sus límites](#agenda-municipal-ayuntamiento-de-bilbao)).
+Si KulturKlik falla, el pipeline **no sobrescribe** los datos y sale con error; con `--respaldo`, vuelve a escribir la agenda publicada. Si los ficheros municipales tienen más de 7 días, publica solo con KulturKlik (ver [Los datos y sus límites](#agenda-municipal-ayuntamiento-de-bilbao)).
 
 Trucos para probar la web:
 
@@ -221,22 +227,22 @@ Trucos para probar la web:
 
 ## Actualizar la agenda
 
-El servidor del Ayuntamiento **bloquea las IPs de GitHub Actions** (HTTP 403 en todo el dominio, sea cual sea el User-Agent). No se intenta saltar ese bloqueo, así que los datos se descargan desde un ordenador. GitHub Actions sí llega a KulturKlik, pero de momento las dos fuentes se descargan juntas, desde el mismo sitio.
+La agenda la genera el workflow «Publicar» en GitHub Actions **cada hora** y en cada push a `main`, con KulturKlik, la capa Eventos de GeoBilbao y los ficheros municipales de `data/ayuntamiento/`.
 
-Todo lo hace `scripts/actualizar.sh`, que debe ejecutarse desde `main`:
+El servidor del Ayuntamiento **bloquea las IPs de GitHub Actions** (HTTP 403 en todo el dominio, sea cual sea el User-Agent). No se intenta saltar ese bloqueo, así que su XML se descarga desde un ordenador y se sube en bruto. Lo hace `scripts/actualizar.sh`, que debe ejecutarse desde `main`:
 
 1. Hace `git pull`.
-2. Si los datos ya se generaron hoy (hora de Madrid) con el feed municipal, no hace nada. Así, el primero que lo ejecuta actualiza la agenda para todos.
-3. Si no, pasa los tests, descarga las fuentes (una petición por feed o página), regenera los datos, hace commit y push.
-4. El push a `main` lanza el workflow, que publica la web en un par de minutos.
+2. Si los ficheros ya se descargaron hoy (hora de Madrid), no hace nada. Así, el primero que lo ejecuta los actualiza para todos.
+3. Si no, pasa los tests, descarga los cuatro ficheros (una petición por fichero) a `data/ayuntamiento/`, hace commit y push.
+4. El push a `main` lanza «Publicar», que genera la agenda y publica la web en unos minutos.
 
-Su salida resume el número de eventos, los emparejamientos entre fuentes, los lugares sin coordenadas y las categorías desconocidas. Si una fuente falla, el script no estropea los datos publicados.
+Si el XML no se puede descargar, el script no toca los ficheros: «Publicar» sigue usándolos mientras tengan 7 días o menos y, después, publica solo con KulturKlik.
 
 ### Automática, en un Mac
 
 Es el modo normal. En un Mac que esté siempre encendido, `scripts/programar-macos.sh` instala una tarea de launchd (el programador de tareas de macOS) que ejecuta `actualizar.sh` todos los días a las **7:30, 10:30 y 13:30** (hora del Mac). Si a esa hora está dormido, launchd lo ejecuta al despertar.
 
-- **7:30 y 10:30:** sin `--forzar`. La de las 10:30 es un reintento: solo trabaja si la de las 7:30 falló o se publicó sin el feed municipal.
+- **7:30 y 10:30:** sin `--forzar`. La de las 10:30 es un reintento: solo trabaja si la de las 7:30 no llegó a descargar el XML municipal.
 - **13:30:** con `--forzar`, para recoger los eventos que el Ayuntamiento añade a lo largo de la mañana.
 
 Como launchd no admite argumentos distintos por hora, el script decide según la hora a la que se ejecuta. Si se ejecuta a las 13:30 o más tarde (también con `--probar` o cuando el Mac despierta), la pasada es forzada.
@@ -272,17 +278,18 @@ Si no hay un Mac encendido, o para repetir una actualización en el momento:
 
 ```bash
 scripts/actualizar.sh            # o doble clic en scripts/actualizar.command (macOS)
-scripts/actualizar.sh --forzar   # regenera aunque ya se haya hecho hoy
+scripts/actualizar.sh --forzar   # descarga aunque ya se haya hecho hoy
 scripts/actualizar.sh --solo-cola  # solo la cola de lugares (o doble clic en scripts/procesar-cola.command)
+scripts/actualizar.sh --simular  # descarga en una copia temporal y enseña qué subiría, sin commit ni push
 ```
 
 El Ayuntamiento actualiza su agenda a lo largo de la mañana. Si se ejecuta muy temprano, puede que falten eventos municipales: más tarde se puede repetir con `--forzar`.
 
-La versión del workflow con descarga programada dos veces al día está en el historial (commit `15a0991`), por si el Ayuntamiento permite el acceso en el futuro.
+Si el Ayuntamiento permite algún día el acceso desde la nube, «Publicar» podría descargar el XML directamente y el Mac solo haría falta para la cola de lugares.
 
 ## Publicación en GitHub Pages
 
-El workflow [`.github/workflows/update.yml`](.github/workflows/update.yml) («Publicar») pasa los tests y publica `site/` en Pages en cada push a `main`. También se puede lanzar a mano desde **Actions → Publicar → Run workflow**. Los PR pasan los tests con el workflow «Tests» ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)), que no publica nada.
+El workflow [`.github/workflows/update.yml`](.github/workflows/update.yml) («Publicar») pasa los tests, genera la agenda y el tiempo y publica `site/` en Pages en cada push a `main` y cada hora. También se puede lanzar a mano desde **Actions → Publicar → Run workflow**. Los PR pasan los tests con el workflow «Tests» ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)), que no publica nada.
 
 Dos veces al día, el workflow «Comprobar datos publicados» ([`.github/workflows/salud.yml`](.github/workflows/salud.yml)) lee el `agenda.json` publicado y falla si no tiene los datos que tocan; GitHub avisa del fallo por email. Para probarlo a mano: `gh workflow run salud.yml` (o con `-f url=<otro agenda.json>`).
 
@@ -297,7 +304,7 @@ En una cuenta gratuita de GitHub, Pages solo funciona con repositorios **públic
 3. **Permisos de Actions.** En **Settings → Actions → General**, comprueba que Actions está permitido. El workflow declara sus propios permisos (`pages: write` e `id-token: write`).
 4. **URL pública.** Cambia la URL en `site/index.html` (los `hreflang`, `og:url` y `og:image`), `site/robots.txt`, `site/sitemap.xml`, `pipeline/health.py`, `.github/workflows/salud.yml` y `scripts/actualizar.sh`. En un fork, cambia también la URL del repositorio en el `User-Agent` de `pipeline/sources.py` y `pipeline/tools/wikimedia.py`.
 5. **Primera ejecución.** Ve a **Actions → Publicar → Run workflow** (rama `main`). Al terminar, el job `deploy` muestra la URL de la web.
-6. **Datos.** Programa la actualización en un Mac con `scripts/programar-macos.sh` (ver [Automática, en un Mac](#automática-en-un-mac)), o ejecuta `scripts/actualizar.sh` cada día.
+6. **Datos.** «Publicar» genera la agenda cada hora con KulturKlik. Para añadir el XML municipal, programa su descarga en un Mac con `scripts/programar-macos.sh` (ver [Automática, en un Mac](#automática-en-un-mac)), o ejecuta `scripts/actualizar.sh` cada día.
 
 ### Si se renombra el repositorio
 

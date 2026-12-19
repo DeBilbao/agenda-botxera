@@ -32,7 +32,7 @@ Esto complementa `AGENTS.md`. Si cambia una regla técnica general, edita `AGENT
 
 - **Una rama por encargo:** `fase-N-<tema>`, `fix/<tema>` o `docs/<tema>`, creada desde `main` actualizado.
 - Commits pequeños, con el **mensaje en castellano** y en imperativo («Añade el precio a la tarjeta»), y con un cuerpo que explique el porqué cuando no sea obvio. Los tests pasan antes de cada commit.
-- **No hagas commit de `site/data/`** en las ramas: los datos los regenera y publica la tarea programada. Si necesitas regenerarlos para probar, hazlo en otra carpeta.
+- **`site/data/` no se versiona** (`.gitignore`): la agenda y el tiempo los genera «Publicar» en cada despliegue. Para probar la web en local, genera la agenda en `site/data/` (no se sube) o en otra carpeta. **No hagas commit de `data/ayuntamiento/`** en las ramas: lo sube la tarea programada del Mac.
 - Al terminar: push de la rama y **PR con descripción** (`gh pr create`).
 - **Nunca fusiones.** Fusiona DeBilbao, con `gh pr merge <n> --merge --delete-branch`.
 - **Nunca hagas push directo ni `push --force` a `main`.**

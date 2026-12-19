@@ -1,16 +1,18 @@
 # Comprueba que la web publicada tiene los datos que tocan (SPECS §4.6). Lee el
-# agenda.json de Pages, no el del repositorio. Si falla, GitHub manda un email a quien
-# modificó por última vez el cron: es el aviso de que la tarea del Mac no ha publicado.
+# agenda.json de Pages, no el del repositorio (que ya no lo versiona). Si falla, GitHub manda
+# un email a quien modificó por última vez el cron: es el aviso de que «Publicar» no está
+# regenerando la agenda.
 name: Comprobar datos publicados
 
 on:
   schedule:
-    # Los cron de GitHub van en UTC y no siguen el cambio de hora de Madrid:
-    # - 10:17 UTC = 11:17 en invierno y 12:17 en verano: después del reintento de las 10:30.
-    #   Exige que fecha_feed sea de hoy.
-    # - 14:17 UTC = 15:17 en invierno y 16:17 en verano: después de la pasada forzada de las 13:30.
-    #   Exige además que «generado» sea de hoy a las 13:30 o más tarde.
-    # Qué se exige lo decide pipeline/health.py según la hora de Madrid, no el cron.
+    # Los cron de GitHub van en UTC: 10:17 y 14:17 UTC son las 11:17 y las 15:17 en invierno
+    # (12:17 y 16:17 en verano). Qué se exige lo decide pipeline/health.py según la hora de
+    # Madrid, no el cron:
+    # - errores: que fecha_feed no sea de hoy, que «generado» tenga más de 3 horas (la agenda
+    #   se regenera cada hora) o que no haya eventos;
+    # - aviso, sin email: que fecha_ayuntamiento no sea de hoy (el Mac no ha subido el XML
+    #   municipal; la agenda sigue al día con KulturKlik).
     # Minuto 17 y no en punto: a en punto GitHub retrasa o pierde más ejecuciones.
     - cron: "17 10 * * *"
     - cron: "17 14 * * *"
