@@ -115,13 +115,13 @@ Como el XML municipal solo se puede descargar desde fuera de la nube, **el Mac l
 
 ## Actualización de los datos
 
-- **La agenda la genera «Publicar» en GitHub Actions**, en cada ejecución: cada hora (minuto 20 UTC) y en cada push a `main`. `site/data/` (agenda, fichas y tiempo) **no se versiona**.
+- **La agenda la genera «Publicar» en GitHub Actions**, en cada ejecución: con cron programado cada hora (minuto 20 UTC; GitHub puede retrasarlo varias horas) y en cada push a `main`. `site/data/` (agenda, fichas y tiempo) **no se versiona**.
 - **El Mac solo aporta el XML municipal.** `scripts/programar-macos.sh` instala el LaunchAgent `io.github.debilbao.agenda-botxera`, que ejecuta `scripts/actualizar.sh` a estas horas:
   - **7:30 y 10:30**, sin forzar. La segunda es un reintento: no hace nada si `data/ayuntamiento/descarga.json` ya es de hoy.
   - **13:30**, con `--forzar`, para recoger lo que el Ayuntamiento añade por la mañana.
 - **Clon dedicado** en `~/Servicios/agenda-botxera`, en `main` y con la identidad de git local. **No se trabaja en él.**
 - **Registro** en `~/Library/Logs/agenda-botxera.log`, recortado a 5000 líneas. El de la generación de la agenda está en el resumen de cada ejecución de «Publicar».
-- **Alerta:** el workflow «Comprobar datos publicados» (`.github/workflows/salud.yml`) lee el `agenda.json` publicado en `https://agendabotxera.eus/` hacia las 11:17 y las 15:17 (una hora más tarde en verano) y falla si `fecha_feed` no es de hoy o si `generado` tiene más de 3 horas. Que `fecha_ayuntamiento` no sea de hoy (el Mac no ha subido el XML) es solo un aviso. GitHub avisa del fallo por email (SPECS §4.6).
+- **Alerta:** el workflow «Comprobar datos publicados» (`.github/workflows/salud.yml`) lee el `agenda.json` publicado en `https://agendabotxera.eus/` hacia las 11:17 y las 15:17 (una hora más tarde en verano) y falla si `fecha_feed` no es de hoy o si `generado` tiene más de 6 horas (margen por los retrasos de 4 a 6 horas del cron de GitHub). Que `fecha_ayuntamiento` no sea de hoy (el Mac no ha subido el XML) es solo un aviso. GitHub avisa del fallo por email (SPECS §4.6).
 - **Cola de lugares:** un segundo LaunchAgent, `io.github.debilbao.agenda-botxera.cola`, lanza `actualizar.sh --solo-cola` cada hora en punto de 8:00 a 23:00. Con la cola vacía, una petición a la API de GitHub y una línea en el registro. `scripts/procesar-cola.command` la lanza a mano. Nunca corren dos pasadas a la vez (bloqueo en `.git/agenda-botxera.lock`): la de la cola sale y la de la agenda espera hasta 20 minutos.
 - **Opciones:** `scripts/programar-macos.sh --probar` lanza ahora la de la agenda y enseña el registro; `--quitar` quita las dos. `actualizar.sh --simular` descarga en una copia temporal y enseña qué subiría, sin pull, cola, commit ni push.
 - `actualizar.sh` pasa los tests, descarga los cuatro ficheros municipales a `data/ayuntamiento/` (`pipeline/tools/descargar_ayuntamiento.py`), procesa la cola de lugares, hace commit de `data/ayuntamiento/` y, si hay lugares nuevos, de `data/imprescindibles.json` y `site/planes/` (con `Closes #N` por incidencia), y hace push a `main`. Ese push dispara «Publicar».

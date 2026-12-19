@@ -23,7 +23,6 @@
   "tab.planes.short": {"texto": "Planak", "_revisar": true},
   "status.updated": "Datuak: {fecha}, {hora}",
   "status.staleEarly": {"texto": "{fecha} eguneko datuak. Gaurkoak {hora} aldera argitaratzen dira.", "_revisar": true},
-  "status.staleNext": {"texto": "Kontuz: datu hauek {fecha} egunekoak dira. Baliteke gaurko ekitaldi batzuk falta izatea. Hurrengo eguneratzea: {hora} aldera.", "_revisar": true},
   "status.stale": {"texto": "Kontuz: datu hauek {fecha} egunekoak dira. Baliteke gaurko ekitaldi batzuk falta izatea.", "_revisar": true},
   "search.label": "Bilatu ekitaldiak",
   "search.placeholder": "Bilatu izenburua, lekua…",

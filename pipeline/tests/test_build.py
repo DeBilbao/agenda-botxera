@@ -4,14 +4,17 @@ import contextlib
 import copy
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import build_data  # noqa: E402
+from _support import without_step_summary  # noqa: E402
 from geocode import postcode_of  # noqa: E402,F401
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -27,8 +30,23 @@ def run(*args: str, stderr: io.StringIO | None = None) -> int:
         args += ("--kulturklik", "")
     if "--geobilbao" not in args:  # los tests no salen a la red
         args += ("--geobilbao", "")
-    with contextlib.redirect_stderr(stderr or io.StringIO()):
+    with without_step_summary(), contextlib.redirect_stderr(stderr or io.StringIO()):
         return build_data.main(list(args))
+
+
+class StepSummaryTest(unittest.TestCase):
+    def test_build_tests_do_not_touch_github_step_summary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            summary = Path(tmp) / "summary.md"
+            summary.write_text("resumen real\n", encoding="utf-8")
+            with mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}):
+                code = run("--es", ES, "--eu", EU, "--json", JSON_ES, "--json-eu", JSON_EU,
+                           "--out", str(Path(tmp) / "agenda.json"), "--offline", "--today", "2026-12-10",
+                           "--geocache", str(Path(tmp) / "geocache.json"),
+                           "--correcciones", str(Path(tmp) / "no-hay.json"))
+                self.assertEqual(os.environ["GITHUB_STEP_SUMMARY"], str(summary))
+            self.assertEqual(code, 0)
+            self.assertEqual(summary.read_text(encoding="utf-8"), "resumen real\n")
 
 
 class BuildFixturesTest(unittest.TestCase):
@@ -228,12 +246,16 @@ class SafeguardsTest(unittest.TestCase):
     def test_broken_cache_still_publishes_places_and_corrections(self):
         cache = self.dir / "geocache.json"
         cache.write_text("{rota", encoding="utf-8")
+        corrections = self.dir / "correcciones.json"
+        corrections.write_text(json.dumps({"lugar": [{
+            "evento": "2026111600200181", "titulo": "Plot Twist", "lugar": "bbf",
+        }]}), encoding="utf-8")
         log = io.StringIO()
         code = run("--es", ES, "--eu", EU, "--json", JSON_ES, "--json-eu", JSON_EU,
                    "--kulturklik", str(FIXTURES / "kulturklik"),
                    "--geobilbao", str(FIXTURES / "geobilbao" / "Eventos.json"),
                    "--out", str(self.out), "--offline", "--today", "2026-12-10",
-                   "--geocache", str(cache), stderr=log)
+                   "--geocache", str(cache), "--correcciones", str(corrections), stderr=log)
         self.assertEqual(code, 0)
         agenda = build_data.load_agenda(self.out)
         self.assertEqual(len(agenda["eventos"]), 372)

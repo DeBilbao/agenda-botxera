@@ -2,12 +2,68 @@
   "_info": "Correcciones a mano por evento (SPECS §4.5). Se emparejan por el id exacto del evento publicado (KulturKlik o municipal) y mandan sobre todo lo demás: alias de lugares.json, lugar deducido y GeoBilbao. «lugar»: id de lugares.json, o null para quitar un lugar equivocado (el evento queda sin ubicación). «titulo» solo sirve para leer el fichero. «fuente»: dónde se ha comprobado. Las que ya no salen en los datos aparecen en el log como caducadas: se borran a mano.",
   "lugar": [
     {
-      "evento": "2026111600200181",
-      "titulo": "Plot Twist",
-      "lugar": "bbf",
-      "fuente": "https://www.eventbrite.com/e/plot-twist-tickets-2004880962930",
+      "evento": "2026112610450357",
+      "titulo": "Conciertos Corales de Navidad 2026: SAN INAZIO ABESBATZA + CORO CLUB DEPORTIVO",
+      "lugar": "iglesia-san-francisco",
+      "fuente": "https://kulturabarrutik.eus/programa/conciertos-corales-de-naviad-2026/ — lugar confirmado por DeBilbao",
       "confirmado_por": "usuario",
-      "fecha": "2026-12-15"
+      "fecha": "2026-12-19"
+    },
+    {
+      "evento": "2026120113173927",
+      "titulo": "Conciertos Corales de Navidad 2026: SANFRAN KORUE",
+      "lugar": "iglesia-san-francisco",
+      "fuente": "https://kulturabarrutik.eus/programa/conciertos-corales-de-naviad-2026/ — lugar confirmado por DeBilbao",
+      "confirmado_por": "usuario",
+      "fecha": "2026-12-19"
+    },
+    {
+      "evento": "2026120113073891",
+      "titulo": "Kultur Gabonak 2026-2027: IBAI ARTE DANTZA TALDEA",
+      "lugar": "parroquia-rosario",
+      "fuente": "https://kulturabarrutik.eus/wp-content/uploads/agenda_kultur_gabonak_14_2026_A5.pdf — lugar confirmado por DeBilbao",
+      "confirmado_por": "usuario",
+      "fecha": "2026-12-19"
+    },
+    {
+      "evento": "2026121010571529",
+      "titulo": "Festival de Títeres Panpin Dantza 2026: \"Panpin Cabaret\"",
+      "lugar": "san-adrian-18",
+      "fuente": "https://pantzart.org/ — lugar confirmado por DeBilbao",
+      "confirmado_por": "usuario",
+      "fecha": "2026-12-19"
+    },
+    {
+      "evento": "2026081908113210",
+      "titulo": "CANDLELIGHT Bilbao: \"Navidad: Cascanueces y clásicos navideños a la luz de las velas\"",
+      "lugar": "santana-27",
+      "fuente": "https://feverup.com/m/106185 — lugar confirmado por DeBilbao",
+      "confirmado_por": "usuario",
+      "fecha": "2026-12-19"
+    },
+    {
+      "evento": "2026040709334721",
+      "titulo": "CANDLELIGHT Bilbao: \"Bandas Sonoras de Películas Navideñas\"",
+      "lugar": "santana-27",
+      "fuente": "https://feverup.com/m/556095 — lugar confirmado por DeBilbao",
+      "confirmado_por": "usuario",
+      "fecha": "2026-12-19"
+    },
+    {
+      "evento": "2026102713403787",
+      "titulo": "CANDLELIGHT Bilbao: \"Tributo a Michael Jackson\"",
+      "lugar": "santana-27",
+      "fuente": "https://feverup.com/m/784477 — lugar confirmado por DeBilbao",
+      "confirmado_por": "usuario",
+      "fecha": "2026-12-19"
+    },
+    {
+      "evento": "2026102713275617",
+      "titulo": "CANDLELIGHT Bilbao: \"La ley innata\"",
+      "lugar": "santana-27",
+      "fuente": "https://feverup.com/m/584765 — lugar confirmado por DeBilbao",
+      "confirmado_por": "usuario",
+      "fecha": "2026-12-19"
     }
   ]
 }

@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import build_data  # noqa: E402
 import geobilbao  # noqa: E402
+from _support import without_step_summary  # noqa: E402
 from corrections import CorrectionsError, PlaceCorrection, parse_corrections  # noqa: E402
 from geocode import Geocoder, in_bilbao, load_places  # noqa: E402
 
@@ -28,6 +29,16 @@ PLACES = {
     ]
 }
 IDS = {p["id"] for p in PLACES["lugares"]}
+REPOSITORY_CORRECTIONS = {
+    "2026112610450357": "iglesia-san-francisco",
+    "2026120113173927": "iglesia-san-francisco",
+    "2026120113073891": "parroquia-rosario",
+    "2026121010571529": "san-adrian-18",
+    "2026081908113210": "santana-27",
+    "2026040709334721": "santana-27",
+    "2026102713403787": "santana-27",
+    "2026102713275617": "santana-27",
+}
 
 
 def geocoder() -> Geocoder:
@@ -151,11 +162,12 @@ class ValidationTest(unittest.TestCase):
         places = json.loads((ROOT / "data" / "lugares.json").read_text(encoding="utf-8"))["lugares"]
         corrections = parse_corrections((ROOT / "data" / "correcciones.json").read_text(encoding="utf-8"),
                                         {p["id"] for p in places})
-        self.assertEqual(corrections["2026111600200181"].lugar, "bbf")
+        self.assertEqual({eid: correction.lugar for eid, correction in corrections.items()}, REPOSITORY_CORRECTIONS)
+        self.assertNotIn("2026111600200181", corrections, "Plot Twist ya no necesita la corrección caducada")
 
 
 class MainTest(unittest.TestCase):
-    """build_data.main con las fixtures, que ya traen «Plot Twist» (KulturKlik, 15-12-2026)."""
+    """build_data.main con las fixtures, que incluyen «Plot Twist» y los eventos corregidos."""
 
     def run_main(self, corrections: Path, out: Path) -> tuple[int, str]:
         args = [
@@ -166,19 +178,28 @@ class MainTest(unittest.TestCase):
             "--out", str(out), "--offline", "--today", "2026-12-10",
         ]
         log = io.StringIO()  # el resumen va a stderr
-        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(log):
+        with without_step_summary(), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(log):
             code = build_data.main(args)
         return code, log.getvalue()
 
-    def test_repository_corrections(self):
+    def test_repository_corrections_and_removed_plot_twist(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "agenda.json"
             code, log = self.run_main(ROOT / "data" / "correcciones.json", out)
             self.assertEqual(code, 0)
-            self.assertIn("- Correcciones: 1 aplicadas\n  - «\"Plot Twist\"» → Bilbao Berrikuntza Faktoria (BBF)", log)
+            self.assertIn("- Correcciones: 8 aplicadas", log)
             self.assertNotIn("Correcciones caducadas", log)
-            plot = next(e for e in json.loads(out.read_text(encoding="utf-8"))["eventos"] if e["id"] == "2026111600200181")
-            self.assertEqual(plot["lugar"]["es"], "Bilbao Berrikuntza Faktoria (BBF)")
+            events = {e["id"]: e for e in json.loads(out.read_text(encoding="utf-8"))["eventos"]}
+            places = {p["id"]: p for p in json.loads((ROOT / "data" / "lugares.json").read_text(encoding="utf-8"))["lugares"]}
+            for eid, place_id in REPOSITORY_CORRECTIONS.items():
+                with self.subTest(evento=eid):
+                    corrected = events[eid]
+                    self.assertEqual(corrected["lugar"]["es"], places[place_id]["nombre"])
+                    self.assertEqual(corrected["coords"], places[place_id]["coords"])
+                    self.assertEqual(corrected["distrito"], places[place_id]["distrito"])
+                    self.assertFalse(corrected["lugar_deducido"])
+            plot = events["2026111600200181"]
+            self.assertIsNone(plot["lugar"])
             self.assertFalse(plot["lugar_deducido"])
 
     def test_stale_missing_and_invalid(self):

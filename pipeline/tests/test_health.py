@@ -38,16 +38,15 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(errors[0], "Los datos publicados son del 2026-12-12; hoy es 2026-12-13.")
         self.assertIn("se generó el 2026-12-12 a las 13:31", errors[1])
 
-    def test_regenerated_less_than_3_hours_ago(self):
-        self.assertEqual(check(agenda(generado="2026-12-13T12:21:00+01:00"), at(15, 15)), ([], []))
-        self.assertEqual(check(agenda(generado="2026-12-13T12:15:00+01:00"), at(15, 15)), ([], []))
+    def test_regenerated_less_than_6_hours_ago(self):
+        self.assertEqual(check(agenda(generado="2026-12-13T09:21:00+01:00"), at(15, 15)), ([], []))
+        self.assertEqual(check(agenda(generado="2026-12-13T09:15:00+01:00"), at(15, 15)), ([], []))
 
-    def test_not_regenerated_for_more_than_3_hours(self):
-        # Como el 13-12-2026: a las 15:15 seguían los datos de las 7:31
+    def test_not_regenerated_for_more_than_6_hours(self):
         errors, _ = check(agenda(generado="2026-12-13T07:31:04+01:00"), at(15, 15))
         self.assertEqual(len(errors), 1)
-        self.assertIn("se generó a las 07:31, hace más de 3 horas", errors[0])
-        self.assertEqual(len(check(agenda(generado="2026-12-13T12:14:00+01:00"), at(15, 15))[0]), 1)
+        self.assertIn("se generó a las 07:31, hace más de 6 horas", errors[0])
+        self.assertEqual(len(check(agenda(generado="2026-12-13T09:14:00+01:00"), at(15, 15))[0]), 1)
 
     def test_municipal_feed_down_is_only_a_warning(self):
         errors, warnings = check(agenda(fecha_ayuntamiento="2026-12-12"), at(11, 15))
@@ -79,10 +78,12 @@ class CheckTest(unittest.TestCase):
         # Verano (+02:00): a las 16:17 en Madrid valen las 13:31 (+02:00), que en UTC son las 11:31Z
         self.assertEqual(check(agenda(generado="2026-07-15T13:31:00+02:00", **summer), at(16, 17, day=15, month=7)), ([], []))
         self.assertEqual(check(agenda(generado="2026-07-15T11:31:00+00:00", **summer), at(16, 17, day=15, month=7)), ([], []))
-        # 11:31+01:00 son las 12:31 en Madrid: más de 3 horas antes de las 16:17
-        self.assertEqual(len(check(agenda(generado="2026-07-15T11:31:00+01:00", **summer), at(16, 17, day=15, month=7))[0]), 1)
-        # Invierno (+01:00): 12:16 no vale a las 15:17; 12:31Z son las 13:31 en Madrid → vale
-        self.assertEqual(len(check(agenda(generado="2026-12-13T12:16:00+01:00"), at(15, 17))[0]), 1)
+        # 11:31+01:00 son las 12:31 en Madrid: 3 h 46 min, dentro del margen de 6 horas
+        self.assertEqual(check(agenda(generado="2026-07-15T11:31:00+01:00", **summer), at(16, 17, day=15, month=7)), ([], []))
+        self.assertEqual(len(check(agenda(generado="2026-07-15T08:31:00+01:00", **summer), at(16, 17, day=15, month=7))[0]), 1)
+        # Invierno (+01:00): 12:16 solo tiene 3 h 1 min a las 15:17; 09:16 supera las 6 horas
+        self.assertEqual(check(agenda(generado="2026-12-13T12:16:00+01:00"), at(15, 17)), ([], []))
+        self.assertEqual(len(check(agenda(generado="2026-12-13T09:16:00+01:00"), at(15, 17))[0]), 1)
         self.assertEqual(check(agenda(generado="2026-12-13T12:31:00+00:00"), at(15, 17)), ([], []))
 
     def test_now_in_another_zone_is_read_in_madrid(self):

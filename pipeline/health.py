@@ -23,10 +23,9 @@ from sources import SourceError, read_source
 MADRID = ZoneInfo("Europe/Madrid")
 PAGES_URL = "https://agendabotxera.eus/data/agenda.json"
 
-# «Publicar» regenera la agenda cada hora (minuto 20 UTC; SPECS §4.6). Más de MAX_AGE sin
-# regenerarla son al menos dos ejecuciones perdidas o fallidas: GitHub retrasa a veces los
-# cron, así que una sola no basta para avisar.
-MAX_AGE = timedelta(hours=3)
+# «Publicar» tiene un cron horario (minuto 20 UTC; SPECS §4.6), pero desde el 16-12-2026
+# GitHub solo lo dispara cada 4 a 6 horas. Seis horas de margen evitan avisos por ese retraso.
+MAX_AGE = timedelta(hours=6)
 
 
 def _parse_day(value) -> date | None:

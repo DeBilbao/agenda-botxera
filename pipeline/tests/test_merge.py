@@ -15,6 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import build_data  # noqa: E402
+from _support import without_step_summary  # noqa: E402
 from match import match_score, match_sources, same_place, title_score  # noqa: E402
 from normalize import clean_kk_title, kk_free, kk_language, merge_status, split_sold_out, split_status  # noqa: E402
 
@@ -27,7 +28,7 @@ MUNICIPALITY_COORDS = [43.256963, -2.923441]
 def run(*args: str) -> int:
     if "--geobilbao" not in args:  # los tests no salen a la red
         args += ("--geobilbao", "")
-    with contextlib.redirect_stderr(io.StringIO()):
+    with without_step_summary(), contextlib.redirect_stderr(io.StringIO()):
         return build_data.main(list(args))
 
 

@@ -276,6 +276,17 @@ class ConfirmedPlacesTest(unittest.TestCase):
         self.assertEqual((deduced["lugar"], deduced["lugar_deducido"]),
                          ({"es": "Museo del Nacionalismo Vasco", "eu": "Euskal Abertzaletasunaren Museoa"}, True))
 
+    def test_txalainak_is_deduced_in_askabide(self):
+        # Descripción real de KulturKlik (19-12-2026): no necesita corrección a mano.
+        e = event("2026121712104687", "TXALAINAK",
+                  "<p>El 19 de diciembre la banda tributo a Hertzainak <strong>Txalainak </strong>actuará en Askabide.</p>",
+                  categoria="musica")
+        self.locate_real(e)
+        self.assertEqual(e["lugar"], {"es": "Askabide", "eu": "Askabide"})
+        self.assertTrue(e["lugar_deducido"])
+        self.assertEqual(e["coords"], [43.25587, -2.93186])
+        self.assertEqual(e["distrito"], "Ibaiondo")
+
     def test_uribitarte40(self):
         # Texto exacto de KulturKlik: el lugar se reconoce, pero aún no tiene coordenadas
         e = event("1", "Registros personales", lugar='Sala de exposiciones "URIBITARTE40" (BilbaoArte)',

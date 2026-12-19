@@ -16,10 +16,10 @@ on:
   push:
     branches: [main]
   schedule:
-    # Cada hora, todo el día, en el minuto 20 (UTC): 24 despliegues y unas 150 peticiones a
-    # Euskalmet al día. Así la primera hora de la mañana siempre tiene datos de hace menos de
-    # una hora. Lejos del minuto 30 de las pasadas de la agenda en el Mac y del minuto 0 de la
-    # cola de lugares, que hacen push y lanzan su propio despliegue.
+    # Programado cada hora, todo el día, en el minuto 20 (UTC). GitHub puede retrasarlo 4 a 6
+    # horas: la alerta de datos publicados deja un margen de 6 horas. Lejos del minuto 30 de las
+    # pasadas de la agenda en el Mac y del minuto 0 de la cola de lugares, que hacen push y
+    # lanzan su propio despliegue.
     - cron: "20 * * * *"
   workflow_dispatch:
 
@@ -51,7 +51,7 @@ jobs:
           python-version: "3.12"
 
       - name: Tests del pipeline
-        run: python -m unittest discover -s pipeline/tests -v
+        run: env -u GITHUB_STEP_SUMMARY python -m unittest discover -s pipeline/tests -v
 
       # Una descarga de KulturKlik y otra de GeoBilbao. Sin Nominatim (--offline): solo
       # lugares.json y data/geocache.json. Si no se puede generar, vuelve a escribir la agenda
@@ -102,7 +102,7 @@ jobs:
           python-version: "3.12"
 
       - name: Tests del pipeline
-        run: python -m unittest discover -s pipeline/tests
+        run: env -u GITHUB_STEP_SUMMARY python -m unittest discover -s pipeline/tests
 
       - name: ¿Responde Euskalmet desde Actions? (sin token, espera 403 NULL_JWT_BEARER)
         run: |

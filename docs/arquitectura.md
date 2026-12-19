@@ -1,6 +1,6 @@
 # Arquitectura de Agenda Botxera
 
-Estado del 19-12-2026 (`VERSION` v45, fase 10: la agenda se genera en Actions). GitHub dibuja el bloque Mermaid solo, dentro de
+Estado del 19-12-2026 (`VERSION` v46, fase 10: la agenda se genera en Actions). GitHub dibuja el bloque Mermaid solo, dentro de
 un `.md`. El detalle está en [`SPECS.md`](../SPECS.md) §2 (fuentes) y §4 (arquitectura), y las
 reglas en [`AGENTS.md`](../AGENTS.md).
 
@@ -41,7 +41,7 @@ flowchart LR
   end
 
   subgraph ACTIONS["GitHub Actions y Pages"]
-    PUB["«Publicar» (update.yml)<br/>cada push a main y cada hora, todo el día,<br/>minuto 20<br/>tests → la agenda → el tiempo → site/ → Pages"]
+    PUB["«Publicar» (update.yml)<br/>cada push a main y cron horario, minuto 20<br/>(GitHub puede retrasarlo 4–6 h)<br/>tests → la agenda → el tiempo → site/ → Pages"]
     AGENDA["Paso «La agenda» de «Publicar»<br/>build_data.py --ayuntamiento --offline --respaldo<br/>normaliza → empareja ES/EU → fusiona<br/>→ ubica (correcciones → lugares.json → geocache)<br/>→ deducido · GeoBilbao · varios → valida<br/>→ data/agenda.json + eventos/ID.json sin versionar<br/>(municipales si ≤ 7 días; si falla, la publicada)"]
     PAGES["GitHub Pages<br/>agendabotxera.eus (github.io → 301)"]
     SALUD["«Comprobar datos publicados» (salud.yml)<br/>11:17 y 15:17 en invierno"]
@@ -94,5 +94,5 @@ flowchart LR
 | 7:30 · 10:30 · 13:30 (forzada) | Descarga del XML municipal en bruto → `data/ayuntamiento/` | Mac |
 | Cada hora, 8:00–23:00 | Cola de lugares | Mac |
 | Cada push a `main` | «Publicar»: tests, la agenda, el tiempo y despliegue | Actions |
-| Cada hora, minuto 20, todo el día | «Publicar»: la agenda (KulturKlik, GeoBilbao y el XML del Mac si tiene ≤ 7 días) y el tiempo | Actions |
-| 11:17 · 15:17 (invierno; una hora más en verano) | Alerta: agenda de hoy y regenerada hace ≤ 3 horas (el XML municipal viejo, solo aviso) | Actions |
+| Cron programado cada hora, minuto 20 (puede retrasarse 4–6 h) | «Publicar»: la agenda (KulturKlik, GeoBilbao y el XML del Mac si tiene ≤ 7 días) y el tiempo | Actions |
+| 11:17 · 15:17 (invierno; una hora más en verano) | Alerta: agenda de hoy y regenerada hace ≤ 6 horas, por los retrasos del cron (el XML municipal viejo, solo aviso) | Actions |

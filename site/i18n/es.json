@@ -23,7 +23,6 @@
   "tab.planes.short": "Planes",
   "status.updated": "Datos del {fecha}, {hora}",
   "status.staleEarly": "Datos del {fecha}. Los de hoy se publican hacia las {hora}.",
-  "status.staleNext": "Ojo: estos datos son del {fecha}. Puede que falten eventos de hoy. Próxima actualización hacia las {hora}.",
   "status.stale": "Ojo: estos datos son del {fecha}. Puede que falten eventos de hoy.",
   "search.label": "Buscar eventos",
   "search.placeholder": "Buscar por título, lugar…",

@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 import build_data  # noqa: E402
 import descargar_ayuntamiento  # noqa: E402
+from _support import without_step_summary  # noqa: E402
 from sources import DOWNLOAD_INFO, MUNICIPAL_FILES, SourceError  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -37,7 +38,7 @@ def morning(day: int) -> datetime:
 
 
 def quiet(fn, *args, **kwargs):
-    with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()) as out:
+    with without_step_summary(), contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()) as out:
         code = fn(*args, **kwargs)
     return code, out.getvalue()
 

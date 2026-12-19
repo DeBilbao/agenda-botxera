@@ -23,7 +23,6 @@
   "tab.planes.short": {"texto": "Explore", "_revisar": true},
   "status.updated": {"texto": "Data from {fecha}, {hora}", "_revisar": true},
   "status.staleEarly": {"texto": "Data from {fecha}. Today’s data are published around {hora}.", "_revisar": true},
-  "status.staleNext": {"texto": "Note: these data are from {fecha}. Some of today’s events may be missing. Next update around {hora}.", "_revisar": true},
   "status.stale": {"texto": "Note: these data are from {fecha}. Some of today’s events may be missing.", "_revisar": true},
   "search.label": {"texto": "Search events", "_revisar": true},
   "search.placeholder": {"texto": "Search by title, place…", "_revisar": true},
