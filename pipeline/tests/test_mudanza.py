@@ -10,7 +10,7 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parents[2] / "site"
 NEW_ORIGIN = "https://agendabotxera.eus"
-GOATCOUNTER = "https://agendabotxera.goatcounter.com/count"  # recuento de visitas (test_estadisticas.py)
+GOATCOUNTER = "https://zenbat.agendabotxera.eus/count"  # recuento de visitas (test_estadisticas.py)
 KEYS = ("mudanza.app", "mudanza.web", "mudanza.cerrar")
 
 

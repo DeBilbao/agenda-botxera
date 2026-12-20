@@ -46,7 +46,7 @@ Web estática con interfaz en castellano, euskera, inglés y francés y contenid
 - **Modo claro y oscuro**, que sigue al sistema y se puede cambiar a mano.
 - **PWA instalable** que funciona sin conexión tras la primera visita.
 - **Estado en la URL:** cualquier vista con filtros se puede compartir y el botón «atrás» funciona.
-- **Privacidad:** sin cookies y sin recursos de terceros, salvo las teselas del mapa, las imágenes de los eventos, que se cargan desde Open Data Euskadi solo al abrir una ficha y sin enviar de qué página vienen, y el recuento de visitas con [GoatCounter](https://www.goatcounter.com/), sin cookies ni datos personales: solo se envía qué vista o ficha se mira, nunca la búsqueda, los filtros ni la ubicación ([Recuento de visitas](#recuento-de-visitas)).
+- **Privacidad:** sin cookies y sin recursos de terceros, salvo las teselas del mapa, las imágenes de los eventos, que se cargan desde Open Data Euskadi solo al abrir una ficha y sin enviar de qué página vienen, y el recuento de visitas con [GoatCounter](https://www.goatcounter.com/) a través de `zenbat.agendabotxera.eus`, sin cookies ni datos personales: solo se envía qué vista o ficha se mira, nunca la búsqueda, los filtros ni la ubicación ([Recuento de visitas](#recuento-de-visitas)).
 - **Estilo «botxero»:** rojo La Salve, logo del botxo y skyline de la ría, todo de dibujo propio.
 
 ## Cómo funciona
@@ -363,9 +363,9 @@ Los pasos, las comprobaciones y la vuelta atrás están en [`docs/informes/domin
 
 ### Recuento de visitas
 
-Las visitas se cuentan con [GoatCounter](https://www.goatcounter.com/), sin cookies y con datos agregados. El panel está en <https://agendabotxera.goatcounter.com/>.
+Las visitas se cuentan con [GoatCounter](https://www.goatcounter.com/), sin cookies y con datos agregados. El panel está en <https://agendabotxera.goatcounter.com/>. El recuento va por un subdominio propio (`zenbat`, CNAME a GoatCounter) para que no lo corten los bloqueadores que solo miran el dominio.
 
-- **Sin el script de GoatCounter:** `site/js/stats.js` llama directamente a `https://agendabotxera.goatcounter.com/count`, que es lo único de GoatCounter que admite la CSP.
+- **Sin el script de GoatCounter:** `site/js/stats.js` llama directamente a `https://zenbat.agendabotxera.eus/count`, que es lo único de GoatCounter que admite la CSP.
 - **Qué se envía:** la vista (`/`, `/manana`, `/finde`, `/siempre`, `/planes`) o la ficha (`/evento/<id>`, `/plan/<id>`), su título, el ancho de pantalla y, en la primera vista, solo el dominio de la web de la que se llega, si es otra.
 - **Qué no se envía nunca:** la búsqueda, los filtros, el modo lista o mapa, el idioma ni nada de «Dónde estoy» o «Cerca de mí».
 - **Cuándo no cuenta:** fuera de `agendabotxera.eus` (en local, por ejemplo), en navegadores automatizados (`navigator.webdriver`), con `?ahora=` y en los navegadores excluidos. «No rastrear» y Global Privacy Control no lo impiden: el recuento no usa cookies ni datos personales (SPECS §12). Filtrar, buscar o cambiar de idioma no suma visitas.
@@ -383,7 +383,7 @@ Para cambios de código:
 
 - Lee antes [`SPECS.md`](SPECS.md) (qué se construye y por qué) y [`AGENTS.md`](AGENTS.md) (convenciones).
 - **Sin dependencias nuevas:** el pipeline usa solo la librería estándar de Python; el frontend es HTML, CSS y JS vanilla. La única excepción es Leaflet.
-- **Nada de terceros en tiempo de ejecución:** sin CDNs, Google Fonts, analítica con cookies ni cookies. Las excepciones son las teselas de OpenStreetMap, las imágenes de KulturKlik y el recuento de visitas (`/count` de GoatCounter, sin su script).
+- **Nada de terceros en tiempo de ejecución:** sin CDNs, Google Fonts, analítica con cookies ni cookies. Las excepciones son las teselas de OpenStreetMap, las imágenes de KulturKlik y el recuento de visitas (`https://zenbat.agendabotxera.eus/count`, subdominio propio que apunta a GoatCounter, sin su script).
 - Los textos de la interfaz van solo en `site/i18n/*.json` (castellano, euskera, inglés y francés), nunca en el código; cada clave nueva va en todos los diccionarios.
 - Las fechas se calculan siempre en Europe/Madrid.
 - Una rama por cambio (`fase-N-<tema>`, `fix/<tema>` o `docs/<tema>`), creada desde `main` actualizado, y un PR hacia `main`. **Todo PR necesita la aprobación de DeBilbao** (CODEOWNERS), que es quien fusiona. Commits en castellano y en imperativo, con tu identidad noreply de GitHub.

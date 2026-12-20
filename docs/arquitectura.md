@@ -50,7 +50,7 @@ flowchart LR
 
   subgraph WEB["Quien visita la web"]
     NAV["Navegador · es/eu · service worker<br/>lee agenda.json; ficha al abrirla<br/>Leaflet · Planes · sin cookies"]
-    CSP["Terceros de la CSP<br/>teselas OSM · imágenes opendata.euskadi.eus · GoatCounter"]
+    CSP["Terceros de la CSP<br/>teselas OSM · imágenes opendata.euskadi.eus · GoatCounter vía zenbat.agendabotxera.eus"]
     MAIL["Email de GitHub a DeBilbao"]
     IND["Indicador en la cabecera<br/>y página «Tiempo» (?vista=tiempo)"]
   end

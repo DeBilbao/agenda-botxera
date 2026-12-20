@@ -1,4 +1,4 @@
-"""Recuento de visitas con GoatCounter, sin su script (SPECS §12, 15-12-2026).
+"""Recuento de visitas con GoatCounter, sin su script (SPECS §12, 15-12-2026 y 20-12-2026).
 
 Tests de texto sobre los ficheros de site/: el comportamiento se prueba en el navegador.
 """
@@ -11,7 +11,7 @@ from pathlib import Path
 from test_mudanza import csp_directives, read
 
 SITE = Path(__file__).resolve().parents[2] / "site"
-GOATCOUNTER = "https://agendabotxera.goatcounter.com/count"
+GOATCOUNTER = "https://zenbat.agendabotxera.eus/count"
 TEXT_SUFFIXES = {".html", ".js", ".json", ".css", ".webmanifest", ".svg", ".txt", ".xml"}
 
 
@@ -31,13 +31,16 @@ class CspTest(unittest.TestCase):
         self.assertIn(GOATCOUNTER, directives["img-src"])
         others = [
             name for name, values in directives.items()
-            if name not in ("connect-src", "img-src") and any("goatcounter" in v for v in values)
+            if name not in ("connect-src", "img-src") and any("zenbat.agendabotxera.eus" in v for v in values)
         ]
         self.assertEqual(others, [])
         # Solo la ruta /count, no el origen entero.
         for name in ("connect-src", "img-src"):
-            hosts = [v for v in directives[name] if "goatcounter" in v]
+            hosts = [v for v in directives[name] if "zenbat.agendabotxera.eus" in v]
             self.assertEqual(hosts, [GOATCOUNTER], name)
+        # No queda el dominio viejo en ninguna directiva.
+        for name, values in directives.items():
+            self.assertFalse(any("goatcounter.com" in v for v in values), name)
 
     def test_no_goatcounter_script_anywhere(self) -> None:
         for path in SITE.rglob("*"):
@@ -78,6 +81,10 @@ class StatsModuleTest(unittest.TestCase):
         # El parámetro q de GoatCounter (consulta) no se envía nunca.
         self.assertNotRegex(self.text, r"params\.set\('q'")
         self.assertNotRegex(self.text, r"\bq:")
+
+    def test_new_endpoint_in_stats(self) -> None:
+        self.assertIn(f"const ENDPOINT = '{GOATCOUNTER}';", self.text)
+        self.assertNotIn("goatcounter.com", self.text)
 
     def test_domain_listed_in_index_comment(self) -> None:
         comment = re.search(r"<!-- URL pública:[^>]*-->", read("index.html"))
