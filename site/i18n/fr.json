@@ -35,6 +35,8 @@
   "filters.category": {"texto": "Catégorie", "_revisar": true},
   "filters.price": {"texto": "Prix", "_revisar": true},
   "filters.free": {"texto": "Gratuit", "_revisar": true},
+  "filters.who": {"texto": "Pour qui", "_revisar": true},
+  "filters.kids": {"texto": "Avec des enfants", "_revisar": true},
   "filters.language": {"texto": "Langue de l’événement", "_revisar": true},
   "filters.district": {"texto": "Quartier", "_revisar": true},
   "filters.clear": {"texto": "Effacer les filtres", "_revisar": true},

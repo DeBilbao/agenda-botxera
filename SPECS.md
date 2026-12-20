@@ -274,6 +274,21 @@ Todo el HTML se limpia **en el pipeline** con la librería estándar de Python (
 - **Permanente:** un evento es `permanente: true` si `fin - inicio > 30 días`. Estos eventos se muestran en **«Siempre disponible / Beti eskura»** y **no** en Hoy, Mañana o Fin de semana, aunque sí se pueden filtrar y aparecen en el mapa si se activan.
 - **Terminados:** el pipeline descarta los eventos con `fin < hoy`, y el cliente también los oculta.
 
+### 3.7 Marca «Con niños»
+
+`con_ninos` es un booleano en cada evento del índice (nunca `null`), **no una categoría**: se combina con las categorías como «Gratis». La regla está en `normalize.is_for_children()` y el log dice cuántos se marcan y por qué motivo.
+
+Un evento es `con_ninos: true` si se cumple una de estas, en este orden:
+
+1. Categoría `infantiles` (KulturKlik tipo 14 o XML «Infantiles»).
+2. **Título** (ES o EU, sin acentos ni mayúsculas) con una de estas marcas, como palabra o raíz: `infantil`, `niños`/`niñas`, `famili` (familia, familiar, familiak, familian), `haur` (haur, haurrentzat, haurrentzako), `umeentzat`, `txiki` como palabra suelta o final de palabra (`ABAO TXIKI`, `Zinetxiki`) pero no dentro de otra palabra, `cuentacuentos`, `ipuin-kontaketa`/`ipuin kontaketa`, `kontukontari`, `títeres`, `marionetas`, `txotxongilo`, `Olentzero`, `Reyes Magos`, `Errege Mago`, o una franja de edad entre paréntesis (`(0-3 años)`, `(4-6 urte)`).
+3. **Descripción** (texto plano ES y EU) con una frase explícita de público: `público infantil`, `público familiar`, `actividad familiar`, `actividades infantiles`, `dirigido/a/os/as a niños`, `dirigido a familias`, `dirigido al público infantil`, o una franja de edad con tope de 12 años (`de 4 a 10 años`, `entre 3 y 6 años`, `1-3 años`, `4-6 urte`).
+4. **Título** con un programa o ciclo de `data/con_ninos.json` (`programas`: hoy `Zinetxiki`, `ABAO Txiki`, `Panpin Dantza`, `Gabonak Arte` y `Ene Kantak`; nombres comparados sin mayúsculas ni acentos).
+
+**Nunca** se marca si el título contiene `premio`, `concurso`, `sariak` o `lehiaketa` (son convocatorias), aunque diga «infantil», ni si una corrección a mano `con_ninos: false` de `data/correcciones.json` lo desmarca; una corrección `true` también manda sobre la regla.
+
+**Mejor no marcar que marcar mal.** En la descripción no se usan «a partir de N años» / «N urtetik gora» (es una edad mínima: los Candlelight son para adultos), «en familia» / «para toda la familia» / «todos los públicos» / «guztientzat» (reclamo publicitario y biografías), `infantil`/`haurrentzako`/`niño` sueltos (biografías, argumentos, notas de programa) ni `mago`/`magia`/`ilusionismo`. Se acepta que se escapen algunos eventos; se añaden con la lista de programas o con correcciones.
+
 ---
 
 ## 4. Arquitectura
@@ -320,10 +335,10 @@ Navegador
 │   ├─ build_data.py         # CLI: descarga, fusión, ubicación, validación y escritura
 │   ├─ sources.py            # lectura de URL o fichero, parseo del XML y del JSON municipal
 │   ├─ kulturklik.py         # descarga y normalización de KulturKlik
-│   ├─ normalize.py          # fechas, horas, títulos, HTML, categorías, desfiles y rutas
+│   ├─ normalize.py          # fechas, horas, títulos, HTML, categorías, desfiles, rutas y «Con niños»
 │   ├─ match.py              # emparejamiento ES/EU y XML ↔ KulturKlik
 │   ├─ geocode.py            # lugares.json → caché → Nominatim; lugar deducido
-│   ├─ corrections.py        # lee y valida data/correcciones.json (lugar corregido a mano por evento)
+│   ├─ corrections.py        # lee y valida data/correcciones.json (lugar y «Con niños» a mano por evento)
 │   ├─ geobilbao.py          # capa Eventos de GeoBilbao: lugar y hora de eventos de KulturKlik sin lugar
 │   ├─ health.py             # comprueba que la web publicada tiene los datos de hoy (workflow «Comprobar datos publicados»)
 │   ├─ euskalmet.py          # cliente de Euskalmet: clave PEM, JWT RS256 sin dependencias, peticiones contadas
@@ -344,7 +359,8 @@ Navegador
 │       └─ test_*.py         # unittest
 ├─ data/
 │   ├─ lugares.json          # curado: alias → nombre, coords, distrito y origen (osm, geobilbao, usuario)
-│   ├─ correcciones.json     # curado: lugar corregido a mano por id de evento (o null para quitarlo), §4.5
+│   ├─ correcciones.json     # curado: lugar y «Con niños» corregidos a mano por id de evento, §4.5
+│   ├─ con_ninos.json        # curado: programas y ciclos infantiles conocidos, §3.7
 │   ├─ imprescindibles.json  # curado: lugares de «Planes» (Imprescindibles del RDF y lugares propios de la cola: nombres ES/EU, categoría, dirección, OSM, QID, nota)
 │   ├─ geocache.json         # caché automática de Nominatim (se versiona; en Actions solo se lee)
 │   ├─ ayuntamiento/         # lo que sube el Mac: agenda_es.xml, agenda_eu.xml, eventos_es.json, eventos_eu.json (byte a byte) y descarga.json
@@ -379,6 +395,7 @@ python3 pipeline/build_data.py \
   [--ayuntamiento data/ayuntamiento] [--respaldo https://agendabotxera.eus/data/agenda.json] \
   [--kulturklik api|<directorio>|''] [--geobilbao <url|fichero>|''] \
   [--lugares data/lugares.json] [--geocache data/geocache.json] [--correcciones data/correcciones.json] \
+  [--con-ninos data/con_ninos.json] \
   --out site/data/agenda.json [--offline] [--today AAAA-MM-DD]
 ```
 
@@ -389,6 +406,7 @@ python3 pipeline/build_data.py \
   - `''` omite KulturKlik.
 - `--geobilbao`: la capa Eventos de GeoBilbao (§2.4). Por defecto, el WFS; un fichero lee una descarga guardada; `''` omite el paso. Solo se usa si hay KulturKlik.
 - `--correcciones`: correcciones a mano por evento (§4.5). Si el fichero no existe, no se aplica ninguna; si no es válido, el build falla.
+- `--con-ninos`: programas y ciclos infantiles de `data/con_ninos.json` (§3.7). Si falta o no es válido, el build falla.
 - `--ayuntamiento`: carpeta con los cuatro ficheros municipales en bruto y `descarga.json` (`data/ayuntamiento/`); sustituye a `--es`, `--eu`, `--json` y `--json-eu`. Solo se usan si la descarga tiene **7 días o menos** (en Europe/Madrid); si no, o si falta `descarga.json`, aviso y solo KulturKlik. `fecha_ayuntamiento` es el día de la descarga. Con esta opción no se reutiliza la publicación anterior (§4.3): el respaldo son los propios ficheros.
 - `--respaldo`: URL del `agenda.json` publicado. Si la agenda no se puede generar por cualquier motivo, se descargan ese índice y todas sus fichas (con `?t=`, sin la caché de Pages), se validan y se escriben en `--out`, con un `::warning::` y código 0. Si falta algo, `::error::`, código 1 y no se escribe nada.
 - `--offline` no hace peticiones de geocodificación: usa solo `lugares.json` y la caché. «Publicar» lo usa siempre: las direcciones nuevas se quedan sin coordenadas hasta que se añadan a `lugares.json` o a la caché, y el log las lista.
@@ -436,6 +454,7 @@ El pipeline escribe primero las fichas, después el índice, y al final borra la
     "id_eu": "1279251721850",           // solo XML; o null
     "fuente": "kulturklik",             // kulturklik | ayuntamiento
     "categoria": "musica",              // §3.4
+    "con_ninos": false,                 // marca aparte, no categoría: con niños (§3.7); nunca null
     "titulo":    { "es": "…", "eu": "…" },
     "lugar":     { "es": "Santana 27", "eu": "Santana 27" },                // o null
     "direccion": { "es": "Calle Telleria 27 48004 Bilbao", "eu": "…" },     // o null
@@ -473,7 +492,7 @@ El pipeline escribe primero las fichas, después el índice, y al final borra la
 }
 ```
 
-Los eventos municipales llevan `estado`, `precio`, `web_url`, `entradas_url` y `hora_texto_eu` a `null` e `imagenes` a `[]`. El cliente también acepta el formato 1 (todo en `agenda.json`), por si hay uno guardado sin conexión, y una agenda publicada antes de `hora_texto_eu` (sin el campo) se sigue mostrando con `hora_texto` en castellano.
+Los eventos municipales llevan `estado`, `precio`, `web_url`, `entradas_url` y `hora_texto_eu` a `null` e `imagenes` a `[]`. El cliente también acepta el formato 1 (todo en `agenda.json`), por si hay uno guardado sin conexión, y una agenda publicada antes de `hora_texto_eu` (sin el campo) se sigue mostrando con `hora_texto` en castellano. Si falta `con_ninos` (agenda antigua o respaldo), cuenta como `false`.
 
 #### `site/planes/planes.json` (pestaña «Planes», fase 8)
 
@@ -637,12 +656,13 @@ Lo escribe `pipeline/tiempo.py` en «Publicar» (§4.6); **no se versiona**. Hor
 
 ### 4.5 Geocodificación y mapa
 
-- **Correcciones a mano, lo primero** (`data/correcciones.json`, `pipeline/corrections.py`): dicen «este evento es en este lugar» cuando la fuente no lo dice, o lo dice mal. Se emparejan por el **id exacto** del evento publicado (KulturKlik o municipal) y **mandan sobre todo lo demás**: alias, lugar deducido y GeoBilbao, que no se aplican al evento corregido.
+- **Correcciones a mano, lo primero** (`data/correcciones.json`, `pipeline/corrections.py`): dicen «este evento es en este lugar» cuando la fuente no lo dice, o lo dice mal, y si un evento es «Con niños» (§3.7). Se emparejan por el **id exacto** del evento publicado (KulturKlik o municipal) y **mandan sobre todo lo demás**: alias, lugar deducido y GeoBilbao, que no se aplican al evento corregido; `con_ninos` manda sobre la regla automática.
   - `"lugar": "<id de lugares.json>"`: lugar = `nombre` / `nombre_eu` del curado, con sus coordenadas y su distrito (tomados del lugar, no de la dirección del feed, que no se toca), `varios_lugares: false` y `lugar_deducido: false`, porque lo ha confirmado una persona.
   - `"lugar": null`: quita un lugar equivocado; `lugar`, `direccion`, `coords` y `distrito` quedan a `null` («mejor sin lugar que equivocado»).
+  - En la lista `"con_ninos"`, cada entrada lleva `"evento"` y `"con_ninos": true | false`; `true` marca el evento y `false` lo desmarca aunque la regla lo habría marcado.
   - `titulo`, `fuente`, `confirmado_por` y `fecha` son para quien lee el fichero; no se usan para emparejar.
-  - **El build falla** con un id de lugar que no existe, un evento repetido o un JSON mal formado. Sin fichero, no pasa nada.
-  - **Log:** «Correcciones: N aplicadas» (título → lugar) y, aparte, las **caducadas** (su evento ya no sale), que se borran a mano.
+  - **El build falla** con un id de lugar que no existe, un evento repetido, un `con_ninos` que no sea booleano o un JSON mal formado. Sin fichero, no pasa nada.
+  - **Log:** «Correcciones: N aplicadas» (título → lugar), «Correcciones «con_ninos»: N aplicadas» y, aparte, las **caducadas** de cada lista (su evento ya no sale), que se borran a mano.
 - **Orden de búsqueda** (sin corrección):
   1. `data/lugares.json`: lugares curados, con alias por nombre o dirección en ES y EU. Hoy tiene 88.
   2. `data/geocache.json`.
@@ -775,9 +795,10 @@ Lo escribe `pipeline/tiempo.py` en «Publicar» (§4.6); **no se versiona**. Hor
 
 ### 5.3 Filtros y búsqueda
 
-- El botón **«Filtros»** abre el mismo panel en todos los tamaños. Incluye categorías en el orden de `CATEGORIES` (selección múltiple), **Gratis**, **Idioma** (castellano / euskera / bilingüe) y **Distrito** (solo si hay datos). Los recuentos se consultan en el panel.
+- El botón **«Filtros»** abre el mismo panel en todos los tamaños. Incluye categorías en el orden de `CATEGORIES` (selección múltiple), **Gratis** (grupo «Precio»), **Con niños** (grupo «Para quién», justo después), **Idioma** (castellano / euskera / bilingüe) y **Distrito** (solo si hay datos). Los recuentos se consultan en el panel.
+- **Con niños:** filtro aparte que se combina con las categorías (como «Gratis»), con su recuento; se oculta si no hay ningún evento con `con_ninos` en la vista (salvo si está marcado). Estado `ninos` en la URL (`ninos=1`), cuenta como filtro activo, lo borra «Borrar filtros» y se conserva al cambiar de pestaña. En «Planes» no aparece (los lugares no tienen la marca); una agenda sin el campo lo trata como `false`.
 - **Fila rápida de chips** con desplazamiento horizontal y sin categorías vacías:
-  - Por debajo de 576 px se muestran «Cerca de mí» (si hay geolocalización) y «Gratis». «Filtros» lleva icono y texto desde 360 px; por debajo, solo el icono, con el texto oculto pero legible para el lector de pantalla. El contador de filtros activos se ve en todos los anchos. El botón Lista/Mapa siempre lleva texto (§5.2).
+  - Por debajo de 576 px se muestran «Cerca de mí» (si hay geolocalización), «Gratis» y «Con niños» (justo después de «Gratis»). «Filtros» lleva icono y texto desde 360 px; por debajo, solo el icono, con el texto oculto pero legible para el lector de pantalla. El contador de filtros activos se ve en todos los anchos. El botón Lista/Mapa siempre lleva texto (§5.2).
   - Desde 576 px se añaden las categorías en el orden de `QUICK_ORDER` de `filters.js`. El tabulador sigue el orden visual.
   - Desde 1024 px el buscador y los filtros ocupan una sola barra fija bajo la cabecera, a lo ancho de la lista y el mapa. Las categorías llevan el icono del panel y, al seleccionarlas, el fondo toma el color de la categoría.
     - La fila se puede recorrer con las flechas de los extremos, la rueda o arrastrando con el ratón (`js/dragscroll.js`, a partir de 6 px se anula el clic). Las flechas y el degradado solo aparecen donde queda contenido.
@@ -1011,6 +1032,7 @@ Prioridad: **A**, lo siguiente que conviene hacer; **B**, importante sin prisa; 
 | **Quitar el puente de mudanza** (junio de 2027) | C | — | `checkMoved()`, `NEW_ORIGIN`, el aviso y `savedPreference()` en `app.js`; `?mudanza` en `sw.js`; `tema` en `theme-init.js`; `.moved` y `#moved-notice`; las claves `mudanza.*`; `https://agendabotxera.eus` en `connect-src`, y `test_mudanza.py`. A la vez que las migraciones del cambio de nombre, si coincide. Lista en el [informe](docs/informes/dominio-propio.md) §7 |
 | **Iframes de YouTube → enlace** | C | — | SPECS §2.2 y §3.5 lo prometen, pero el saneador los quita. O se implementa con un test, o se quita la promesa |
 | **`<h1>` en la página** | C | — | No hay ninguno. Detalle de accesibilidad |
+| **Marca «Con niños» en los lugares de «Planes», etiqueta en la tarjeta/ficha y filtro por edades** | C | 8 | **Fuera de alcance del encargo del 20-12-2026**, que solo añade el filtro de eventos: los lugares no tienen el dato en las fuentes (haría falta marcarlos a mano en `data/imprescindibles.json`), la tarjeta y la ficha no llevan etiqueta visible, y no hay filtro por edades. Encargos aparte si se quieren |
 | **GeoBilbao desde Actions** (403 desde el 19-12-2026) | A | — | Sin la capa Eventos, «Publicar» deja sin ubicación los eventos que ubicaba (4 el 19-12-2026). Propuesta: que el Mac suba también la capa en bruto a `data/ayuntamiento/` y `build_data.py --ayuntamiento` la lea de ahí, con la misma caducidad. Decide DeBilbao (§12, 19-12-2026) |
 | **Aviso local en el Mac** si `actualizar.sh` termina con error | C | — | Una notificación de macOS (por ejemplo, con `osascript`) al fallar la tarea. Complementa la alerta de datos caducados (§4.6), que avisa por email horas después |
 
@@ -1257,3 +1279,4 @@ Ideas que no están en el plan (§7) ni en los pendientes (§8):
 | 2026-12-19 | **Horario en euskera de KulturKlik y distrito de San Francisco de Asís (v47).** (1) **Horario.** El índice añade `hora_texto_eu` (cadena o `null`): en KulturKlik, `clean_text(openingHoursEu)` solo si existe y difiere de `hora_texto`; si falta `openingHoursEs` pero hay `openingHoursEu`, `hora_texto` sigue en `null` y `hora_inicio`/`hora_fin` salen solo de `hora_texto`. Los eventos municipales lo llevan a `null` (las fechas y horas del XML EU no son fiables); al fusionar se conserva el de KulturKlik, y si GeoBilbao reescribe `hora_texto` se pone a `null`. `match.py` y `filters.js` siguen usando `hora_texto`. En la web, `hourText(event)` de `i18n.js` devuelve `hora_texto_eu` con `lang="eu"` si la interfaz está en euskera, `hora_texto` con `lang="es"` en `es`/`en`/`fr`, y `hora_texto_eu` si falta `hora_texto`; se usa en la nota de la tarjeta (`timeNote()` funciona igual con el texto en euskera), en la fila «Horario» de la ficha y en el `.ics`. Una agenda publicada sin el campo sigue funcionando. **Límite:** los 390 eventos de KulturKlik que traen el mismo texto en castellano en `openingHoursEs` y `openingHoursEu` (de 603 en las fixtures) siguen en castellano con `lang="es"`; no se traduce a máquina. El texto «1 y 15 de diciembre» que vio el usuario ya no está en los datos publicados del 19-12-2026, así que no se pudo ver qué trae su `openingHoursEu`. (2) **Distrito.** `iglesia-san-francisco` pasa de `Ibaiondo` a `Abando`, como dice OSM (`way/203275368`); se reescribe su `nota` para quitar la discrepancia y se conservan coordenadas y `confirmado_por`. `VERSION` v47 |
 | 2026-12-20 | **El mapa de «Hoy» no depende de la nota de eventos sin ubicación (v48).** En Safari del iPhone, una extensión bloqueadora sustituye `Element.prototype.append` por una versión que supone que todos los argumentos son nodos y lanza al recibir texto; no ocurre en la webapp de la pantalla de inicio, donde no hay extensiones. `syncMap()` pasaba un espacio suelto a `append()` y un texto a `replaceChildren()`, así que la excepción impedía crear o actualizar el mapa y dejaba también sin enlace «Ver la lista». **Regla:** a `Element.append` y parecidos solo se les pasan nodos; los textos se insertan con `append()` de `dom.js` o `document.createTextNode`. Además, `ensureMap().then(…)` se inicia antes de pintar la nota, para que un adorno no pueda tumbar el mapa. Test estático en `test_mapa.py` |
 | 2026-12-20 | **Recuento de visitas desde `zenbat.agendabotxera.eus` (v49)**, por decisión de DeBilbao: Wipr (Safari, iOS y macOS) y Ghostery (Edge) bloquean `goatcounter.com` por su nombre; sus bloqueadores miran solo la URL, no a dónde apunta un subdominio por DNS. Se usa la opción oficial *Custom domain* de GoatCounter con un `CNAME` en DonDominio (`zenbat` → `agendabotxera.goatcounter.com.`), **sin Cloudflare ni reenviador propio** (decisión de DeBilbao). El nombre `zenbat` («cuántos») es neutro: en la lista de AdGuard de dominios propios de GoatCounter (345 entradas, 20-12-2026), 217 empiezan por `stats.`, 33 por `analytics.` y otras por `goat`, `gc`, `counter`, `count` o `visit`. La ruta `/count` no cambia (hoy ninguna regla genérica de EasyPrivacy, AdGuard ni uBlock la bloquea en un `.eus`). Mismos datos y mismas condiciones que en la fila del 15-12-2026; solo cambian el endpoint (`https://zenbat.agendabotxera.eus/count` en `site/js/stats.js`) y la CSP (`connect-src` e `img-src`), y **no se deja el dominio viejo**. El panel sigue en `https://agendabotxera.goatcounter.com/` y los textos del pie no cambian. Matiza las filas del 15-12-2026 en el endpoint y la CSP, no en lo que se envía ni en cuándo se cuenta. **Riesgo anotado:** si el subdominio acaba en una lista (AdGuard rastrea las listas propias por DNS), se vuelve a perder ese recuento; entonces se valora un reenviador propio, sin Cloudflare. No fusionar hasta que `https://zenbat.agendabotxera.eus/` responda con certificado válido |
+| 2026-12-20 | **Filtro «Con niños» (v50).** No es una categoría nueva sino una **marca aparte** `con_ninos` (booleana en el índice, nunca `null`) que se combina con las categorías, como «Gratis», porque la categoría `infantiles` casi no se usa (1 de 282 eventos el 20-12-2026) y la actividad infantil real llega como cine, teatro-danza, otros o festival; ni KulturKlik ni el XML traen público o edad. Regla conservadora en `normalize.is_for_children()`: categoría `infantiles`; marcas del título (`infantil`, `niños`/`niñas`, `famili`, `haur`, `umeentzat`, `txiki` al final de palabra, `cuentacuentos`, `ipuin-kontaketa`, `kontukontari`, `títeres`, `marionetas`, `txotxongilo`, `Olentzero`, `Reyes Magos`, `Errege Mago`, franja de edad entre paréntesis); frases explícitas de público o franja de edad con tope de 12 años en la descripción; y programas de `data/con_ninos.json` (`Zinetxiki`, `ABAO Txiki`, `Panpin Dantza`, `Gabonak Arte`, `Ene Kantak`; todos los de Gabonak Arte son del festival infantil, comprobado). **Nunca** con `premio`, `concurso`, `sariak` o `lehiaketa` en el título ni con corrección `con_ninos: false`; las correcciones de la lista `con_ninos` de `data/correcciones.json` (booleano obligatorio) mandan y registran caducadas. **Se descartan** en la descripción «a partir de N años» / «N urtetik gora» (edad mínima; Candlelight), «en familia» / «para toda la familia» / «todos los públicos» / «guztientzat» (reclamo y biografías), `infantil`/`haurrentzako`/`niño` sueltos (biografías, argumentos, notas) y `mago`/`magia`/`ilusionismo` (Dakris, María Zambrano): mejor no marcar que marcar mal. Con la agenda del 20-12-2026 (282 eventos): 50 marcados (38 título, 5 descripción, 1 categoría, 6 programas); 44 sin contar los programas. En la web, chip «Con niños» en el panel en grupo propio «Para quién» justo después de «Precio» y en la fila rápida justo después de «Gratis», con recuento y oculto si no hay ninguno; URL `ninos=1`; sin etiqueta en la tarjeta y fuera de «Planes» (§8). Textos nuevos en los cuatro diccionarios con `_revisar` en eu/en/fr |

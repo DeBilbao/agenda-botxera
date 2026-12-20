@@ -35,6 +35,8 @@
   "filters.category": "Kategoria",
   "filters.price": "Prezioa",
   "filters.free": "Doan",
+  "filters.who": {"texto": "Norentzat", "_revisar": true},
+  "filters.kids": {"texto": "Haurrekin", "_revisar": true},
   "filters.language": "Ekitaldiaren hizkuntza",
   "filters.district": "Barrutia",
   "filters.clear": "Garbitu iragazkiak",

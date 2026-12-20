@@ -59,9 +59,15 @@ from normalize import (  # noqa: E402
     extract_phones,
     fold,
     html_to_text,
+    is_for_children,
     is_parade_title,
     is_program_title,
     is_route_title,
+    KIDS_REASON_CATEGORY,
+    KIDS_REASON_CORRECTION,
+    KIDS_REASON_DESCRIPTION,
+    KIDS_REASON_PROGRAMS,
+    KIDS_REASON_TITLE,
     kk_category,
     kk_free,
     kk_language,
@@ -97,6 +103,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_PLACES = REPO_ROOT / "data" / "lugares.json"
 DEFAULT_GEOCACHE = REPO_ROOT / "data" / "geocache.json"
 DEFAULT_CORRECTIONS = REPO_ROOT / "data" / "correcciones.json"
+DEFAULT_CON_NINOS = REPO_ROOT / "data" / "con_ninos.json"
 
 SOURCE_INFO = {
     "nombre": "Ayuntamiento de Bilbao — Open Data",
@@ -139,6 +146,12 @@ class Report:
     corrections_loaded: bool = False  # hay data/correcciones.json
     corrections_applied: list[tuple[str, str]] = field(default_factory=list)  # título → lugar (o «sin lugar»)
     corrections_stale: list[tuple[str, str]] = field(default_factory=list)  # (id, título) que ya no salen
+    kids_marked: int = 0
+    kids_reasons: dict[str, int] = field(default_factory=dict)
+    kids_by_description: list[str] = field(default_factory=list)
+    kids_by_programs: list[str] = field(default_factory=list)
+    kids_corrections_applied: list[tuple[str, bool]] = field(default_factory=list)
+    kids_corrections_stale: list[tuple[str, str]] = field(default_factory=list)
     saved_municipal: tuple[str, int, int] | None = None  # feed ES caído: (fecha, reutilizados, terminados)
     warnings: list[str] = field(default_factory=list)
 
@@ -174,6 +187,28 @@ class Report:
                 out.append(f"- Correcciones caducadas (el evento ya no sale; bórralas a mano de data/correcciones.json): "
                            f"{len(self.corrections_stale)}")
                 out += [f"  - {i} «{t}»" for i, t in self.corrections_stale]
+        reasons = self.kids_reasons
+        out.append(
+            f"- Con niños: {self.kids_marked} eventos "
+            f"(título {reasons.get(KIDS_REASON_TITLE, 0)}, "
+            f"descripción {reasons.get(KIDS_REASON_DESCRIPTION, 0)}, "
+            f"categoría {reasons.get(KIDS_REASON_CATEGORY, 0)}, "
+            f"programas {reasons.get(KIDS_REASON_PROGRAMS, 0)}, "
+            f"correcciones {reasons.get(KIDS_REASON_CORRECTION, 0)})"
+        )
+        if self.kids_by_description:
+            out.append(f"- Con niños por la descripción (los más dudosos): {len(self.kids_by_description)}")
+            out += [f"  - «{t}»" for t in self.kids_by_description]
+        if self.kids_by_programs:
+            out.append(f"- Con niños por programas: {len(self.kids_by_programs)}")
+            out += [f"  - «{t}»" for t in self.kids_by_programs]
+        if self.kids_corrections_applied:
+            out.append(f"- Correcciones «con_ninos»: {len(self.kids_corrections_applied)} aplicadas")
+            out += [f"  - «{t}» → {'con niños' if v else 'sin niños'}" for t, v in self.kids_corrections_applied]
+        if self.kids_corrections_stale:
+            out.append("- Correcciones «con_ninos» caducadas (el evento ya no sale; bórralas a mano de "
+                       f"data/correcciones.json): {len(self.kids_corrections_stale)}")
+            out += [f"  - {i} «{t}»" for i, t in self.kids_corrections_stale]
         if self.geobilbao_permits is not None:
             out.append(f"- GeoBilbao (capa Eventos, {self.geobilbao_permits} permisos): "
                        f"{len(self.geobilbao_placed)} ubicados, {len(self.geobilbao_multi)} en varios lugares, "
@@ -263,6 +298,7 @@ def build_event(es: dict, eu: dict | None, extras_es: dict, extras_eu: dict, rep
         "horas_dia": parse_day_hours(hour_text, start, end),
         "gratuito": parse_free(es["leyenda_tipo"]),
         "idioma": parse_language(es["leyenda_idioma"]),
+        "con_ninos": False,
         "descripcion_html": _bilingual(desc_es, desc_eu),
         "enlaces": {"es": links_es or links_eu, "eu": links_eu or links_es},
         "telefonos": phones,
@@ -336,6 +372,7 @@ def build_kk_event(item: dict, report: Report) -> dict | None:
         "horas_dia": None,
         "gratuito": kk_free(price_es),
         "idioma": kk_language(item.get("language")),
+        "con_ninos": False,
         "descripcion_html": _bilingual(desc_es, desc_eu),
         "enlaces": {"es": links_es or links_eu, "eu": links_eu or links_es},
         "telefonos": extract_phones(" ".join([html_to_text(desc_es), html_to_text(desc_eu)])),
@@ -440,6 +477,52 @@ def municipal_folder(folder: Path, today: date, report: Report) -> MunicipalFold
     if age > 0:
         report.warnings.append(f"Ficheros municipales del {day.isoformat()} (el Mac no los ha subido hoy)")
     return MunicipalFolder(day, {key: str(folder / name) for key, name in MUNICIPAL_FILES.items()})
+
+
+def load_children_programs(path: Path) -> tuple[str, ...]:
+    """Nombres de programas o ciclos infantiles de data/con_ninos.json (SPECS §3.7)."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"con_ninos.json no es JSON válido: {exc}") from exc
+    items = data.get("programas") if isinstance(data, dict) else None
+    if not isinstance(items, list) or not all(isinstance(x, str) and x.strip() for x in items):
+        raise ValueError("con_ninos.json: «programas» debe ser una lista de nombres")
+    return tuple(dict.fromkeys(x.strip() for x in items))
+
+
+def mark_children(events: list[dict], report: Report, corrections=None,
+                  programs: tuple[str, ...] = ()) -> None:
+    """Marca `con_ninos` y su motivo (SPECS §3.7). Las correcciones a mano mandan sobre la regla."""
+    kids_corrections = getattr(corrections, "con_ninos", {}) if corrections is not None else {}
+    corrected: set[str] = set()
+    report.kids_marked = 0
+    report.kids_reasons = {}
+    report.kids_by_description = []
+    report.kids_by_programs = []
+    for event in events:
+        titles = event.get("titulo") or {}
+        title_es, title_eu = titles.get("es"), titles.get("eu")
+        desc = event.get("descripcion_html") or {}
+        desc_text = " ".join(text for text in (html_to_text(desc.get(lang)) for lang in ("es", "eu")) if text)
+        is_kid, reason = is_for_children(title_es, title_eu, desc_text, event.get("categoria"), programs)
+        title = title_es or title_eu or event.get("id", "")
+        correction = kids_corrections.get(event.get("id"))
+        if correction is not None:
+            is_kid = bool(correction.con_ninos)
+            reason = KIDS_REASON_CORRECTION if is_kid else None
+            corrected.add(event["id"])
+            report.kids_corrections_applied.append((title, correction.con_ninos))
+        event["con_ninos"] = bool(is_kid)
+        if is_kid:
+            report.kids_marked += 1
+            report.kids_reasons[reason] = report.kids_reasons.get(reason, 0) + 1
+            if reason == KIDS_REASON_DESCRIPTION:
+                report.kids_by_description.append(title)
+            elif reason == KIDS_REASON_PROGRAMS:
+                report.kids_by_programs.append(title)
+    report.kids_corrections_stale = [(c.evento, c.titulo) for c in kids_corrections.values()
+                                     if c.evento not in corrected]
 
 
 def _sort_key(event: dict) -> tuple:
@@ -572,6 +655,7 @@ def build_agenda(
     permits: list[geobilbao.Permit] | None = None,
     corrections: dict[str, PlaceCorrection] | None = None,
     municipal_day: date | None = None,
+    children_programs: tuple[str, ...] = (),
 ) -> dict:
     """`municipal_day`: día en que se descargó el XML municipal (data/ayuntamiento/descarga.json);
     sin él, se da por descargado hoy."""
@@ -613,6 +697,8 @@ def build_agenda(
                     kk[key] = kk[key] or value
         events = merge_sources(events, kk_events, report)
         sources = [KK_SOURCE_INFO, SOURCE_INFO]
+
+    mark_children(events, report, corrections, children_programs)
 
     if geocoder:
         report.geobilbao_permits = None if permits is None else len(permits)
@@ -704,6 +790,8 @@ def validate_agenda(agenda: dict) -> list[str]:
             errors.append(f"{eid}: idioma no válido")
         if event.get("gratuito") not in (True, False, None):
             errors.append(f"{eid}: gratuito no válido")
+        if "con_ninos" in event and not isinstance(event["con_ninos"], bool):
+            errors.append(f"{eid}: «con_ninos» debe ser true o false")
         if event.get("fuente") not in ("ayuntamiento", "kulturklik"):
             errors.append(f"{eid}: fuente no válida")
         for name in _PLACE_FLAGS_DEFAULT:
@@ -901,6 +989,8 @@ def main(argv: list[str] | None = None, *, reader=read_source) -> int:
                         help="capa Eventos de GeoBilbao (URL o fichero), para ubicar eventos de KulturKlik sin lugar ('' para omitir)")
     parser.add_argument("--correcciones", type=Path, default=DEFAULT_CORRECTIONS,
                         help="correcciones a mano por evento (JSON); si no existe, no se aplica ninguna")
+    parser.add_argument("--con-ninos", dest="con_ninos", type=Path, default=DEFAULT_CON_NINOS,
+                        help="programas y ciclos infantiles conocidos (JSON)")
     parser.add_argument("--today", type=date.fromisoformat, help="fecha de referencia AAAA-MM-DD (Europe/Madrid por defecto)")
     args = parser.parse_args(argv)
 
@@ -987,6 +1077,13 @@ def generate(args: argparse.Namespace) -> int:
         return 1
     report.corrections_loaded = corrections is not None
 
+    try:
+        children_programs = load_children_programs(args.con_ninos)
+    except (OSError, ValueError) as exc:
+        report.warnings.append(f"Con niños: {exc}")
+        _write_summary(report, ok=False)
+        return 1
+
     # Feed ES caído (y KulturKlik bien): se reutilizan los eventos municipales de la última publicación.
     # Con --ayuntamiento no: el respaldo son los propios ficheros en bruto, de hasta MAX_SAVED_DAYS días.
     saved = saved_municipal(Path(args.out), today, report) if not es_events and not args.ayuntamiento else None
@@ -995,7 +1092,8 @@ def generate(args: argparse.Namespace) -> int:
     if kk_items is not None:
         permits = _load_optional(args.geobilbao, lambda raw: geobilbao.parse_permits(raw, in_bilbao), "GeoBilbao", report)
     agenda = build_agenda(es_events, eu_events, extras_es, extras_eu, today, now, report, geocoder, kk_items, saved,
-                          permits, corrections, municipal_day=municipal.day if municipal else None)
+                          permits, corrections, municipal_day=municipal.day if municipal else None,
+                          children_programs=children_programs)
     errors = validate_agenda(agenda)
     if errors or not agenda["eventos"]:
         report.warnings += errors or ["Ningún evento válido tras normalizar"]

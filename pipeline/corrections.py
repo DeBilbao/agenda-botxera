@@ -1,7 +1,8 @@
 """Correcciones a mano por evento (SPECS §4.5): data/correcciones.json.
 
-Dicen «este evento es en este lugar» cuando la fuente no lo dice (o lo dice mal). Se emparejan
-por id exacto del evento publicado y mandan sobre todo lo demás: alias, deducción y GeoBilbao.
+Dicen «este evento es en este lugar» cuando la fuente no lo dice (o lo dice mal) y si un
+evento es «Con niños». Se emparejan por id exacto del evento publicado y mandan sobre todo
+lo demás: alias, deducción, GeoBilbao y la regla automática de `con_ninos`.
 """
 
 from __future__ import annotations
@@ -22,9 +23,32 @@ class PlaceCorrection:
     titulo: str = ""   # solo para leer el fichero; no se usa para emparejar
 
 
-def parse_corrections(raw: str, place_ids: set[str]) -> dict[str, PlaceCorrection]:
-    """Correcciones de lugar por id de evento. Falla con un id de lugar desconocido,
-    un evento repetido o un JSON mal formado."""
+@dataclass(frozen=True)
+class KidsCorrection:
+    evento: str
+    con_ninos: bool
+    titulo: str = ""
+
+
+class Corrections(dict[str, PlaceCorrection]):
+    """Correcciones de lugar (como un dict, por compatibilidad) y las de «Con niños» aparte."""
+
+    def __init__(
+        self,
+        lugar: dict[str, PlaceCorrection] | None = None,
+        con_ninos: dict[str, KidsCorrection] | None = None,
+    ) -> None:
+        super().__init__(lugar or {})
+        self.lugar: dict[str, PlaceCorrection] = dict(self)
+        self.con_ninos: dict[str, KidsCorrection] = dict(con_ninos or {})
+
+
+def parse_corrections(raw: str, place_ids: set[str]) -> Corrections:
+    """Correcciones por id de evento: lista «lugar» y lista «con_ninos».
+
+    Falla con un id de lugar desconocido, un evento repetido dentro de una lista, un valor
+    que no sea booleano en «con_ninos» o un JSON mal formado.
+    """
     try:
         data = json.loads(raw)
     except json.JSONDecodeError as exc:
@@ -44,10 +68,26 @@ def parse_corrections(raw: str, place_ids: set[str]) -> dict[str, PlaceCorrectio
         if item["evento"] in out:
             raise CorrectionsError(f"correcciones.json: evento repetido: «{item['evento']}»")
         out[item["evento"]] = PlaceCorrection(item["evento"], place, str(item.get("titulo") or ""))
-    return out
+
+    kids_items = data.get("con_ninos", []) if isinstance(data, dict) else []
+    if not isinstance(kids_items, list):
+        raise CorrectionsError("correcciones.json: «con_ninos» debe ser una lista")
+    kids: dict[str, KidsCorrection] = {}
+    for item in kids_items:
+        if not isinstance(item, dict) or not isinstance(item.get("evento"), str) or not item["evento"]:
+            raise CorrectionsError(f"correcciones.json: entrada sin «evento»: {item!r}")
+        if "con_ninos" not in item:
+            raise CorrectionsError(f"correcciones.json: «{item['evento']}» sin «con_ninos» (true o false)")
+        value = item["con_ninos"]
+        if not isinstance(value, bool):
+            raise CorrectionsError(f"correcciones.json: «{item['evento']}»: «con_ninos» debe ser true o false")
+        if item["evento"] in kids:
+            raise CorrectionsError(f"correcciones.json: evento repetido en «con_ninos»: «{item['evento']}»")
+        kids[item["evento"]] = KidsCorrection(item["evento"], value, str(item.get("titulo") or ""))
+    return Corrections(out, kids)
 
 
-def load_corrections(path: Path, place_ids: set[str]) -> dict[str, PlaceCorrection] | None:
+def load_corrections(path: Path, place_ids: set[str]) -> Corrections | None:
     """None si no hay fichero (no pasa nada); si lo hay, validado contra los ids de lugares.json."""
     if not path.exists():
         return None

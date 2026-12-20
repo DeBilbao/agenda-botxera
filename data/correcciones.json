@@ -1,5 +1,5 @@
 {
-  "_info": "Correcciones a mano por evento (SPECS §4.5). Se emparejan por el id exacto del evento publicado (KulturKlik o municipal) y mandan sobre todo lo demás: alias de lugares.json, lugar deducido y GeoBilbao. «lugar»: id de lugares.json, o null para quitar un lugar equivocado (el evento queda sin ubicación). «titulo» solo sirve para leer el fichero. «fuente»: dónde se ha comprobado. Las que ya no salen en los datos aparecen en el log como caducadas: se borran a mano.",
+  "_info": "Correcciones a mano por evento (SPECS §4.5). Se emparejan por el id exacto del evento publicado (KulturKlik o municipal) y mandan sobre todo lo demás. «lugar»: id de lugares.json, o null para quitar un lugar equivocado (el evento queda sin ubicación); manda sobre alias de lugares.json, lugar deducido y GeoBilbao. «con_ninos»: true o false para marcar o desmarcar un evento como «Con niños»; manda sobre la regla automática (SPECS §3.7). «titulo» solo sirve para leer el fichero. «fuente»: dónde se ha comprobado. Las que ya no salen en los datos aparecen en el log como caducadas: se borran a mano.",
   "lugar": [
     {
       "evento": "2026112610450357",
@@ -65,5 +65,6 @@
       "confirmado_por": "usuario",
       "fecha": "2026-12-19"
     }
-  ]
+  ],
+  "con_ninos": []
 }

@@ -5,6 +5,7 @@ from __future__ import annotations
 import html
 import re
 import unicodedata
+from collections.abc import Iterable
 from datetime import date, datetime
 from html.parser import HTMLParser
 
@@ -586,3 +587,85 @@ def kk_free(price: str | None) -> bool | None:
     if re.search(r"\d", value) and ("€" in value or "eur" in value):
         return False
     return None
+
+
+# --- Marca «Con niños» (SPECS §3.7) ------------------------------------------
+
+KIDS_REASON_TITLE = "titulo"
+KIDS_REASON_DESCRIPTION = "descripcion"
+KIDS_REASON_CATEGORY = "categoria"
+KIDS_REASON_PROGRAMS = "programas"
+KIDS_REASON_CORRECTION = "correcciones"
+
+# Convocatorias, no planes: nunca llevan la marca aunque digan «infantil».
+_KIDS_VETO_RE = re.compile(r"\b(?:premio|concurso|sariak|lehiaketa)")
+
+# Raíces que sí son marcas de público infantil (se comparan sobre texto plegado: minúsculas y sin acentos).
+_KIDS_TITLE_RE = re.compile(
+    r"\b(?:infantil|famili|haur|olentzero|txotxongilo|ipuin[\s-]+kontaket|"
+    r"kontu[\s-]?kontari|errege\s+mago)"
+    r"|\b(?:ninos?|ninas?|umeentzat|cuentacuentos|titeres?|marionetas?)\b"
+    r"|\breyes\s+magos?\b"
+    r"|txiki\b"
+)
+
+# Franja de edad: «0-3 años», «4-6 urte», «entre 3 y 6 años», «de 4 a 10 años».
+_KIDS_AGE_RANGE = r"(\d{1,2})\s*(?:-|–|—|a|y|eta)\s*(\d{1,2})\s*(?:anos?|urte\w*)\b"
+_KIDS_TITLE_AGE_RE = re.compile(r"\(\s*" + _KIDS_AGE_RANGE + r"\s*\)")
+_KIDS_DESC_AGE_RE = re.compile(r"(?<!\d)" + _KIDS_AGE_RANGE)
+
+# Frases explícitas de público en la descripción. No se usan «en familia», «para toda la
+# familia», «todos los públicos», «a partir de N años» ni «infantil» suelto (dan falsos positivos).
+_KIDS_DESC_PHRASES_RE = re.compile(
+    r"\bpublico\s+(?:infantil|familiar)\b"
+    r"|\bactividad(?:es)?\s+familiar(?:es)?\b"
+    r"|\bactividad(?:es)?\s+infantiles?\b"
+    r"|\bdirigid[oa]s?\s+a\s+(?:ninos?|ninas?|familias?|publico\s+infantil)\b"
+    r"|\bdirigid[oa]s?\s+al\s+publico\s+infantil\b"
+)
+
+
+def _age_range_ok(match: re.Match[str]) -> bool:
+    start, end = int(match.group(1)), int(match.group(2))
+    return start < end and end <= 12
+
+
+def _kids_program_re(programs: Iterable[str] | None) -> re.Pattern[str] | None:
+    names = []
+    for name in programs or ():
+        folded = fold(str(name))
+        if folded and folded not in names:
+            names.append(folded)
+    if not names:
+        return None
+    return re.compile(r"(?<!\w)(?:" + "|".join(re.escape(name) for name in names) + r")(?!\w)")
+
+
+def is_for_children(
+    title_es: str | None,
+    title_eu: str | None,
+    desc_text: str | None,
+    category: str | None,
+    programs: Iterable[str] = (),
+) -> tuple[bool, str | None]:
+    """Marca «Con niños» (SPECS §3.7): (lo es, motivo para el log o None).
+
+    Reglas conservadoras, en orden: categoría `infantiles`, marcas del título (ES o EU),
+    frases explícitas o franja de edad (tope 12 años) en la descripción, y programas
+    conocidos de `data/con_ninos.json`. El título con «premio», «concurso», «sariak» o
+    «lehiaketa» nunca se marca. Las correcciones a mano mandan aparte (build_data).
+    """
+    titles = " | ".join(t for t in (fold(title_es or ""), fold(title_eu or "")) if t)
+    if _KIDS_VETO_RE.search(titles):
+        return False, None
+    if category == "infantiles":
+        return True, KIDS_REASON_CATEGORY
+    if _KIDS_TITLE_RE.search(titles) or any(_age_range_ok(m) for m in _KIDS_TITLE_AGE_RE.finditer(titles)):
+        return True, KIDS_REASON_TITLE
+    desc = fold(desc_text or "")
+    if _KIDS_DESC_PHRASES_RE.search(desc) or any(_age_range_ok(m) for m in _KIDS_DESC_AGE_RE.finditer(desc)):
+        return True, KIDS_REASON_DESCRIPTION
+    program_re = _kids_program_re(programs)
+    if program_re and program_re.search(titles):
+        return True, KIDS_REASON_PROGRAMS
+    return False, None

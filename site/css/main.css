@@ -645,6 +645,8 @@ html { -webkit-tap-highlight-color: transparent; }
   user-select: none;
 }
 
+.chip[hidden] { display: none; }
+
 .chip .icon { color: var(--chip-color); }
 
 .chip__input {

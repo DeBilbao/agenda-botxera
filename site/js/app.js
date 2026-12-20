@@ -1,26 +1,26 @@
 // Punto de entrada: carga datos e idioma, conecta eventos y pinta.
 
-import { detectLang, loadLang, t, plural, pick, LANGS, hourText } from './i18n.js?v=49';
-import { madridNow, madridParts, addDays, formatLong, formatShort } from './dates.js?v=49';
-import { readState, writeState, clearFilters, VIEWS } from './state.js?v=49';
+import { detectLang, loadLang, t, plural, pick, LANGS, hourText } from './i18n.js?v=50';
+import { madridNow, madridParts, addDays, formatLong, formatShort } from './dates.js?v=50';
+import { readState, writeState, clearFilters, VIEWS } from './state.js?v=50';
 import {
   prepareEvents, buildView, categoryCounts, districts, viewCandidates, matches,
-} from './filters.js?v=49';
+} from './filters.js?v=50';
 import {
   renderList, renderError, renderResults, renderFilterPanel, renderQuickFilters, syncFilterControls, NEAR_DEFAULT,
-} from './render.js?v=49';
-import { geolocationAvailable, createLocator } from './locate.js?v=49';
-import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=49';
-import { renderDetail, fillDetail } from './detail.js?v=49';
+} from './render.js?v=50';
+import { geolocationAvailable, createLocator } from './locate.js?v=50';
+import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=50';
+import { renderDetail, fillDetail } from './detail.js?v=50';
 import {
   loadPlans, visiblePlans, drawnPlans, stagesOf, renderPlanList, renderPlanLoading, renderPlanFilters, renderPlanCategories, renderPlanDetail,
   fillPlanDetail, loadPlanFicha, cachedPlanFicha, activeCategories,
-} from './planes.js?v=49';
-import { h, append } from './dom.js?v=49';
-import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=49';
-import { enableDragScroll, trackHeight } from './dragscroll.js?v=49';
-import { countView } from './stats.js?v=49';
-import { loadWeather, usableWeather, renderWeatherChip, renderWeatherPage } from './tiempo.js?v=49';
+} from './planes.js?v=50';
+import { h, append } from './dom.js?v=50';
+import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=50';
+import { enableDragScroll, trackHeight } from './dragscroll.js?v=50';
+import { countView } from './stats.js?v=50';
+import { loadWeather, usableWeather, renderWeatherChip, renderWeatherPage } from './tiempo.js?v=50';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -225,11 +225,11 @@ function renderTabs() {
 }
 
 function viewKey(s) {
-  return JSON.stringify([s.vista, s.cats, s.gratis, s.idiomas, s.distritos, s.q, s.ahora, s.modo, s.perm, s.tipos, s.pcats]);
+  return JSON.stringify([s.vista, s.cats, s.gratis, s.ninos, s.idiomas, s.distritos, s.q, s.ahora, s.modo, s.perm, s.tipos, s.pcats]);
 }
 
 function activeFilterCount() {
-  return state.cats.length + state.idiomas.length + state.distritos.length + (state.gratis ? 1 : 0) + (nearParam() ? 1 : 0);
+  return state.cats.length + state.idiomas.length + state.distritos.length + (state.gratis ? 1 : 0) + (state.ninos ? 1 : 0) + (nearParam() ? 1 : 0);
 }
 
 // ---------- «Dónde estoy» y «Cerca de mí» ----------
@@ -445,7 +445,7 @@ function highlightCards(ids) {
 
 function ensureMap() {
   if (!mapLoading) {
-    mapLoading = import('./map.js?v=49')
+    mapLoading = import('./map.js?v=50')
       .then((module) => module.createMainMap(els.map, { onHighlight: highlightCards, onLocate: geoOn ? toggleLocate : null }))
       .then((ctl) => {
         mapCtl = ctl;
@@ -856,6 +856,10 @@ function onFilterChange(input) {
   const { filter } = input.dataset;
   if (filter === 'gratis') {
     update({ gratis: input.checked });
+    return;
+  }
+  if (filter === 'ninos') {
+    update({ ninos: input.checked });
     return;
   }
   const key = { cat: 'cats', idioma: 'idiomas', distrito: 'distritos', tipo: 'tipos', pcat: 'pcats' }[filter];
