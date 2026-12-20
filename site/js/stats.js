@@ -1,10 +1,12 @@
-// Recuento de visitas con GoatCounter (SPECS §12, 15-12-2026), sin su script (count.js):
-// se llama a /count con los parámetros estables de su «Tracking pixel» (goatcounter.com/help/pixel).
+// Recuento de visitas con GoatCounter (SPECS §12, 15-12-2026 y 20-12-2026), sin su script (count.js):
+// se llama a /count con los parámetros estables de su «Tracking pixel» (/help/pixel).
+// Va por un subdominio propio (zenbat.agendabotxera.eus, CNAME a GoatCounter) para que no lo corten
+// los bloqueadores que solo miran el dominio.
 // Solo salen la ruta (vista o ficha), el título, el ancho de pantalla y, en la primera vista, el
 // referente de otro origen. Nunca la URL real: ni búsqueda, ni filtros, ni idioma, ni ubicación.
 
 const SITE_HOST = 'agendabotxera.eus'; // si cambia el dominio, cámbialo aquí (ver index.html)
-const ENDPOINT = 'https://agendabotxera.goatcounter.com/count';
+const ENDPOINT = 'https://zenbat.agendabotxera.eus/count';
 const OPT_OUT_KEY = 'agenda-botxera:no-contar';
 
 // ?contar=no|si: se lee al cargar el módulo; writeState() lo quita después de la URL.
