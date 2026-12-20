@@ -35,6 +35,8 @@
   "filters.category": "Categoría",
   "filters.price": "Precio",
   "filters.free": "Gratis",
+  "filters.who": "Para quién",
+  "filters.kids": "Con niños",
   "filters.language": "Idioma del evento",
   "filters.district": "Distrito",
   "filters.clear": "Borrar filtros",

@@ -1,0 +1,10 @@
+{
+  "_info": "Programas y ciclos infantiles conocidos (SPECS §3.7 y §12, 20-12-2026). Si el título ES o EU de un evento contiene uno de estos nombres (sin distinguir mayúsculas ni acentos), se marca con_ninos: true, salvo que el título sea una convocatoria (premio, concurso, sariak, lehiaketa) o haya una corrección a mano. Añade aquí solo programas infantiles comprobados: mejor no marcar que marcar mal.",
+  "programas": [
+    "Zinetxiki",
+    "ABAO Txiki",
+    "Panpin Dantza",
+    "Gabonak Arte",
+    "Ene Kantak"
+  ]
+}

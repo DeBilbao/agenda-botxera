@@ -1,11 +1,11 @@
 // Pintado de la lista, las tarjetas, los filtros y los estados (SPECS §5.2–5.4, §5.7).
 
-import { h, icon, clear, append, joinParts } from './dom.js?v=49';
-import { t, plural, pickLang, langIfOther, hourText } from './i18n.js?v=49';
-import { formatLong, formatUntil, capitalize } from './dates.js?v=49';
-import { CATEGORIES, QUICK_ORDER, EVENT_LANGS, dayTimes } from './filters.js?v=49';
-import { hasFilters } from './state.js?v=49';
-import { formatDistance } from './geo.js?v=49';
+import { h, icon, clear, append, joinParts } from './dom.js?v=50';
+import { t, plural, pickLang, langIfOther, hourText } from './i18n.js?v=50';
+import { formatLong, formatUntil, capitalize } from './dates.js?v=50';
+import { CATEGORIES, QUICK_ORDER, EVENT_LANGS, dayTimes } from './filters.js?v=50';
+import { hasFilters } from './state.js?v=50';
+import { formatDistance } from './geo.js?v=50';
 
 export const NEAR_RADII = [500, 1000, 2000];
 export const NEAR_DEFAULT = 1000;
@@ -171,8 +171,8 @@ export function renderResults(el, total, state, nearActive = false) {
 
 // ---------- Filtros ----------
 
-function chip({ name, value, label, iconName, cat, count, lang = null }) {
-  return h('label', { class: 'chip', 'data-cat': cat },
+function chip({ name, value, label, iconName, cat, count, lang = null, hideEmpty = false }) {
+  return h('label', { class: 'chip', 'data-cat': cat, 'data-hide-empty': hideEmpty ? '' : null },
     h('input', { class: 'chip__input', type: 'checkbox', 'data-filter': name, value }),
     iconName ? icon(iconName, 'icon icon--sm') : null,
     h('span', { lang: langIfOther(lang) }, label),
@@ -181,6 +181,11 @@ function chip({ name, value, label, iconName, cat, count, lang = null }) {
 
 function categoryChip(cat) {
   return chip({ name: 'cat', value: cat, cat, label: t(`cat.${cat}`), iconName: `cat-${cat}`, count: true });
+}
+
+// Marca aparte, como «Gratis»: se combina con las categorías y se oculta si no hay ninguno.
+function kidsChip() {
+  return chip({ name: 'ninos', value: 'ninos', label: t('filters.kids'), count: true, hideEmpty: true });
 }
 
 function group(legend, chips) {
@@ -205,6 +210,7 @@ export function renderFilterPanel(container, districtList, { geo = false } = {})
     geo ? nearGroup(`near-${container.id}`) : null,
     group(t('filters.category'), CATEGORIES.map(categoryChip)),
     group(t('filters.price'), [chip({ name: 'gratis', value: '1', label: t('filters.free') })]),
+    group(t('filters.who'), [kidsChip()]),
     group(t('filters.language'), EVENT_LANGS.map((l) => chip({ name: 'idioma', value: l, label: t(`idioma.${l}`) }))),
     districtList.length ? group(t('filters.district'), districtList.map((d) => chip({ name: 'distrito', value: d, label: d, lang: 'es' }))) : null,
   ]);
@@ -218,6 +224,7 @@ export function renderQuickFilters(container, { geo = false } = {}) {
     geo ? h('button', { class: 'chip chip--near', type: 'button', 'data-action': 'near-toggle', 'aria-pressed': 'false' },
       icon('i-locate', 'icon icon--sm'), h('span', { class: 'chip__label' }, t('near.chip'))) : null,
     chip({ name: 'gratis', value: '1', label: t('filters.free') }),
+    kidsChip(),
     ...QUICK_ORDER.map(categoryChip),
   ]);
 }
@@ -232,7 +239,7 @@ export function syncFilterControls(root, state, counts, near = { radius: 0, busy
     else button.removeAttribute('aria-busy');
     button.querySelector('.chip__label').textContent = near.radius ? t('near.chipRadius', { d: formatDistance(near.radius) }) : t('near.chip');
   }
-  const selected = { cat: state.cats, idioma: state.idiomas, distrito: state.distritos, gratis: state.gratis ? ['1'] : [], tipo: state.tipos, pcat: state.pcats || [] };
+  const selected = { cat: state.cats, idioma: state.idiomas, distrito: state.distritos, gratis: state.gratis ? ['1'] : [], ninos: state.ninos ? ['ninos'] : [], tipo: state.tipos, pcat: state.pcats || [] };
   for (const input of root.querySelectorAll('input[data-filter]')) {
     // Un filtro que no está aquí se salta: no debe cortar el repintado (ni dejar el mapa anterior).
     const values = selected[input.dataset.filter];
@@ -242,7 +249,10 @@ export function syncFilterControls(root, state, counts, near = { radius: 0, busy
     const n = counts[span.dataset.count] ?? 0;
     span.textContent = n;
     const label = span.closest('.chip');
+    const checked = label.querySelector('input').checked;
     // Las categorías vacías se ocultan de la fila rápida, salvo si están seleccionadas.
-    label.classList.toggle('chip--empty', n === 0 && !label.querySelector('input').checked);
+    label.classList.toggle('chip--empty', n === 0 && !checked);
+    // «Con niños» se oculta entera (también en el panel) si no hay ninguno, salvo si está marcado.
+    if (label.hasAttribute('data-hide-empty')) label.hidden = n === 0 && !checked;
   }
 }

@@ -1,7 +1,7 @@
 // Selección de eventos por vista, filtros, búsqueda y agrupación (SPECS §5.2–5.3).
 
-import { addDays, weekendDays } from './dates.js?v=49';
-import { distanceMeters } from './geo.js?v=49';
+import { addDays, weekendDays } from './dates.js?v=50';
+import { distanceMeters } from './geo.js?v=50';
 
 export const CATEGORIES = [
   'musica', 'teatro-danza', 'cine', 'exposiciones', 'festival', 'fiestas', 'bertsolarismo',
@@ -133,21 +133,24 @@ export function viewCandidates(events, vista, today) {
 }
 
 // `near` = { pos, radius, dist }: «Cerca de mí» (en memoria, no forma parte de `state`).
-export function matches(event, state, { ignoreCats = false, near = null } = {}) {
+export function matches(event, state, { ignoreCats = false, ignoreNinos = false, near = null } = {}) {
   if (near && (!locatable(event) || near.dist(event) > near.radius)) return false;
   if (!ignoreCats && state.cats.length && !state.cats.includes(event.categoria)) return false;
   if (state.gratis && event.gratuito !== true) return false;
+  if (!ignoreNinos && state.ninos && event.con_ninos !== true) return false;
   if (state.idiomas.length && !state.idiomas.includes(event.idioma)) return false;
   if (state.distritos.length && !state.distritos.includes(event.distrito)) return false;
   const words = fold(state.q).split(/\s+/).filter(Boolean);
   return words.every((w) => event._search.includes(w));
 }
 
-// Cuántos eventos de cada categoría quedan con el resto de filtros aplicados.
+// Cuántos eventos de cada categoría y «Con niños» quedan con el resto de filtros aplicados.
 export function categoryCounts(candidates, state, near = null) {
   const counts = Object.fromEntries(CATEGORIES.map((c) => [c, 0]));
+  counts.ninos = 0;
   for (const e of candidates) {
     if (matches(e, state, { ignoreCats: true, near })) counts[e.categoria] = (counts[e.categoria] || 0) + 1;
+    if (e.con_ninos === true && matches(e, state, { ignoreNinos: true, near })) counts.ninos += 1;
   }
   return counts;
 }

@@ -35,6 +35,8 @@
   "filters.category": {"texto": "Category", "_revisar": true},
   "filters.price": {"texto": "Price", "_revisar": true},
   "filters.free": {"texto": "Free", "_revisar": true},
+  "filters.who": {"texto": "Who it’s for", "_revisar": true},
+  "filters.kids": {"texto": "With kids", "_revisar": true},
   "filters.language": {"texto": "Event language", "_revisar": true},
   "filters.district": {"texto": "District", "_revisar": true},
   "filters.clear": {"texto": "Clear filters", "_revisar": true},

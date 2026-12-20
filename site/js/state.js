@@ -1,5 +1,5 @@
 // Estado de la interfaz, reflejado en la URL (SPECS §5.3):
-//   ?lang=eu&vista=finde&cat=musica,teatro-danza&gratis=1&idioma=eu&distrito=Deusto&q=jazz&modo=mapa&perm=1#/evento/123
+//   ?lang=eu&vista=finde&cat=musica,teatro-danza&gratis=1&ninos=1&idioma=eu&distrito=Deusto&q=jazz&modo=mapa&perm=1#/evento/123
 // modo=mapa: mapa en lugar de lista (móvil y tablet). perm=1: el mapa incluye «Siempre disponible».
 // Planes: ?vista=planes&tipo=imprescindible,comer&pcat=museo,bar#/plan/guggenheim (tipo: chips de tipo
 // de plan; pcat: categorías de los lugares, solo con «Imprescindibles» o «Comer y beber» marcado; cat
@@ -25,6 +25,7 @@ export function readState(location = window.location) {
     vista: VIEWS.includes(vista) ? vista : 'hoy',
     cats: splitList(params.get('cat')),
     gratis: params.get('gratis') === '1',
+    ninos: params.get('ninos') === '1',
     idiomas: splitList(params.get('idioma')),
     distritos: splitList(params.get('distrito')),
     q: params.get('q') || '',
@@ -44,6 +45,7 @@ export function stateToUrl(state) {
   if (state.vista !== 'hoy') params.set('vista', state.vista);
   if (state.cats.length) params.set('cat', state.cats.join(','));
   if (state.gratis) params.set('gratis', '1');
+  if (state.ninos) params.set('ninos', '1');
   if (state.idiomas.length) params.set('idioma', state.idiomas.join(','));
   if (state.distritos.length) params.set('distrito', state.distritos.join(','));
   if (state.q.trim()) params.set('q', state.q.trim());
@@ -64,9 +66,9 @@ export function writeState(state, { push = false } = {}) {
 }
 
 export function hasFilters(state) {
-  return Boolean(state.cats.length || state.gratis || state.idiomas.length || state.distritos.length || state.q.trim());
+  return Boolean(state.cats.length || state.gratis || state.ninos || state.idiomas.length || state.distritos.length || state.q.trim());
 }
 
 export function clearFilters(state) {
-  return { ...state, cats: [], gratis: false, idiomas: [], distritos: [], q: '' };
+  return { ...state, cats: [], gratis: false, ninos: false, idiomas: [], distritos: [], q: '' };
 }
