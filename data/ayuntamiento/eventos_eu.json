@@ -3,80 +3,72 @@
 
 	[
 			
-		{"fecha_desde":"2026-12-19","id":"1279252010499","direccion":"Zorrotza. Frontoia","hora":"18:00","titulo":"Dantza ikuskizuna \/ Alarde de danzas.\r\nDantza Plazetan. Ibai Arte Dantza\r\nTaldea.","tipo":"Antzerkia eta Dantza","lugar":"Zorrotza. Frontoia","fecha_hasta":"2026-12-19"		
+		{"fecha_desde":"2026-12-20","id":"1279252024004","direccion":"Kalea Done Bikendi 2 48001 Bilbao","hora":"17:30","titulo":"Umeentzako\r\nikuskizuna \/ Espectáculo infantil.\r\n\u201COlentzeroren sekretua\u201D.\r\nZirtaka Antzerki Taldea.","tipo":"Haurrentzako Ekitaldiak","lugar":"Kafe Antzokia","fecha_hasta":"2026-12-20"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Euskarazko jarduera"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252024004&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":""}]},
+			
+		{"fecha_desde":"2026-12-20","id":"1279252027236","direccion":"Plaza Etxetxua 11 48012 Bilbao","hora":"18:00","titulo":"La Casilla. Pabellón.\r\nAdinekoentzako dantza egiteko\r\nsaioak \/ Bailables para las\r\npersonas mayores. Jamaika.","tipo":"Antzerkia eta Dantza","lugar":"Pabellón Municipal de Deportes","fecha_hasta":"2026-12-20"		
 			,"observaciones":"",
 		  "info":""
 		,"leyenda":[{"tipo":"Doako jarduera"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252010499&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Basurto - Zorroza"}]},
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252027236&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":""}]},
 			
-		{"fecha_desde":"2026-12-19","id":"1279252009941","direccion":"Kalea Telleria 27 48004 Bilbao","hora":"19:00\/21:15","titulo":"Kontzertua. Delira\r\n+ Green Sun Cult + Overture + Txerri\r\nUgerrak. \/ Kontzertua. Lia Kali.","tipo":"Musika","lugar":"Santana 27","fecha_hasta":"2026-12-19"		
+		{"fecha_desde":"2026-12-20","id":"1279252026760","direccion":"Abando. Tren geltokia \/ Estación de tren","hora":"12:30","titulo":"Abando. Tren geltokia \/\r\nEstación de tren. Dantza soziala.\r\nTango argentinarra \/ Baile social.\r\nTango argentino. \u201CNeguko milonga \/\r\nMilonga de invierno\u201D.\r\nGarúa Tango elkartea.","tipo":"Antzerkia eta Dantza","lugar":"Abando. Tren geltokia \/ Estación de tren","fecha_hasta":"2026-12-20"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Doako jarduera"},{"idioma":"Saioa gaztelaniaz"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252026760&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":"Abando"}]},
+			
+		{"fecha_desde":"2026-12-20","id":"1279252026295","direccion":"Abusu","hora":"11:30","titulo":"Abusu. Zirkua. Kalejira\r\n\/ Pasacalles. Kultur Gabonak.\r\n\u201COlentzero\u201D. Zirkozaurre.","tipo":"Antzerkia eta Dantza","lugar":"Abusu","fecha_hasta":"2026-12-20"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Doako jarduera"},{"idioma":"Saioa gaztelaniaz"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252026295&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":"Ibaiondo"}]},
+			
+		{"fecha_desde":"2026-12-20","id":"1279252025915","direccion":"Hika Ateneo","hora":"13:00","titulo":"Antzerkia\r\n\/ Teatro. \u201CImpro perrea AntifA\u201D.\r\nHarrikada Teatra.","tipo":"Antzerkia eta Dantza","lugar":"Hika Ateneo","fecha_hasta":"2026-12-20"		
 			,"observaciones":"",
 		  "info":""
 		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252009941&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252025915&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":"Ibaiondo"}]},
+			
+		{"fecha_desde":"2026-12-20","id":"1279252025148","direccion":"San Nikolas Baseliza","hora":"12:00","titulo":"Kontzertu korala.\r\nGabonetako abesbatza kontzertuak\r\n\/ Conciertos corales de Navidad.\r\nSanfran Korue.","tipo":"Musika","lugar":"San Nikolas Baseliza","fecha_hasta":"2026-12-20"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Doako jarduera"},{"idioma":"Saioa gaztelaniaz"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252025148&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":"Ibaiondo"}]},
+			
+		{"fecha_desde":"2026-12-20","id":"1279252016361","direccion":"Etorbidea Abandoibarra 4 48011 Bilbao","hora":"12:00\/19:00","titulo":"Kontzertua. Bilbao Musika. \u201CIbilbideak\r\n\/ Caminos\u201D. Coral S. Juan Bautista\r\nAbesbatza + Bilboko Udal Musika\r\nBanda. Zuz. \/ Dir.: José R. Pascual-\r\nVilaplana + Basilio Astúlez. \/ Kontzertu\r\nkorala. \u201CGabonetako soinuak \/\r\nSonidos de Navidad\u201D. Bilboko Koral\r\nElkartea \/ Sociedad Coral de Bilbao.","tipo":"Musika","lugar":"Euskalduna Jauregia. Palacio de Congresos y de la Música","fecha_hasta":"2026-12-20"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252016361&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
 				{"distrito":""}]},
+			
+		{"fecha_desde":"2026-12-20","id":"1279252015950","direccion":"","hora":"17:30\/18:00","titulo":"Antzerkia \/ Teatro. \u201CJajas en el\r\nbarrio\u201D. Ana Morgade + Raquel Hervás\r\n+ Laura del Val. \/ Antzerkia. Inprobisazioa \/ Teatro.\r\nImprovisación. \u201CJamming sessions\u201D.\r\nJamming produccionings.","tipo":"Antzerkia eta Dantza","lugar":"","fecha_hasta":"2026-12-20"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252015950&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
+			
+		{"fecha_desde":"2026-12-20","id":"1279252015612","direccion":"","hora":"12:30","titulo":"Ikuskizuna \/ Espectáculo. \u201CTadeo\r\nJones y la lámpara maravillosa\u201D","tipo":"Haurrentzako Ekitaldiak","lugar":"","fecha_hasta":"2026-12-20"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252015612&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
 			
 		{"fecha_desde":"2026-12-19","id":"1279252024454","direccion":"","hora":"19:30\/19:00","titulo":"Antzerkia \/\r\nTeatro. \u201CEscupir al cielo\u201D.\r\nZuz. \/ Dir.: Javier Esteban Lamarca.","tipo":"Antzerkia eta Dantza","lugar":"","fecha_hasta":"2026-12-20"		
 			,"observaciones":"",
 		  "info":""
 		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
 				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252024454&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
-			
-		{"fecha_desde":"2026-12-19","id":"1279252023593","direccion":"Kalea Done Bikendi 2 48001 Bilbao","hora":"22:00","titulo":"Kontzertua.\r\nRuper Ordorika + Mugalariak.","tipo":"Musika","lugar":"Kafe Antzokia","fecha_hasta":"2026-12-19"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Euskarazko jarduera"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252023593&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":""}]},
-			
-		{"fecha_desde":"2026-12-19","id":"1279252023180","direccion":"Abando. San Francisco de Asis Eliza - Quinta Parroquia","hora":"19:30","titulo":"Abando. San Francisco de\r\nAsis Eliza - Quinta Parroquia.\r\nKontzertu korala. Gabonetako\r\nabesbatza kontzertuak \/ Conciertos\r\ncorales de Navidad. San Inazio\r\nAbesbatza + Coro Club Deportivo.","tipo":"Musika","lugar":"Abando. San Francisco de Asis Eliza - Quinta Parroquia","fecha_hasta":"2026-12-19"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Doako jarduera"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252023180&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Abando"}]},
-			
-		{"fecha_desde":"2026-12-19","id":"1279252022849","direccion":"Plaza Museo 2 48009 Bilbao","hora":"19:00","titulo":"Zinema. \u201CThe\r\nSugarland Express (Loca evasión)\u201D.\r\nSteven Spielberg. Gaztelerazko\r\nazpitituluak \/ Subtítulos en castellano.","tipo":"Zinea","lugar":"Museo de Bellas Artes de Bilbao","fecha_hasta":"2026-12-19"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252022849&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":""}]},
-			
-		{"fecha_desde":"2026-12-19","id":"1279251994441","direccion":"La Sinsorga","hora":"10:00\/20:00","titulo":"La Sinsorga. Topaketa \/\r\nEncuentro. \u201C¿Qué le preguntarías a\r\nuna sexóloga?\u201D. Flor Arriola. \/ Umorezko\r\nbakarrizketa \/ Monólogo de humor.\r\n\u201CEl papelón de mi vida\u201D.\r\nItxaso Labaka Goikotxea.","tipo":"Jardunaldia, Hitzaldia eta Kongresua","lugar":"La Sinsorga","fecha_hasta":"2026-12-19"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279251994441&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Ibaiondo"}]},
-			
-		{"fecha_desde":"2026-12-19","id":"1279252020583","direccion":"Etorbidea Abandoibarra 4 48011 Bilbao","hora":"20:00","titulo":"Kontzertua. \u201CP*OPERA\u201D.\r\nJanus Lester.","tipo":"Musika","lugar":"Euskalduna Jauregia. Palacio de Congresos y de la Música","fecha_hasta":"2026-12-19"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252020583&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":""}]},
-			
-		{"fecha_desde":"2026-12-19","id":"1279252015158","direccion":"","hora":"18:30\/19:00","titulo":"Ikuskizuna \/ Espectáculo. \u201CGabon\r\nkontua \/ Cuento de Navidad\u201D.\r\nZuz. \/ Dir.: Iñaki Hernández Robledo +\r\nEneko García + Nicolás Serrano. !\u201C\r\n\/ Magia. \u201CSin límtes\u201D. Óscar Durán.","tipo":"Haurrentzako Ekitaldiak","lugar":"","fecha_hasta":"2026-12-19"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252015158&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
-			
-		{"fecha_desde":"2026-12-17","id":"1279251995546","direccion":"Kaia Mesedeetako 1 48003 Bilbao","hora":"20:00\/21:00","titulo":"Kontzertua. 35.\r\nGaztea maketa lehiaketa. \/ Bertoko taldeen\r\nkontzertua \/ Concierto de bandas\r\nlocales. Eneko Jangz + Monday\r\nPotions + Silkat. \/ Kontzertua.\r\nNo quiero + Mi hermana Corina.","tipo":"Musika","lugar":"Bilborock","fecha_hasta":"2026-12-19"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279251995546&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":""}]},
-			
-		{"fecha_desde":"2026-12-17","id":"1279251993292","direccion":"Jazzon Aretoa","hora":"20:00\/19:00","titulo":"Jazz\r\nkontzertua. Bilbaina Jazz Club. BJC.\r\nGustav Lundgren organ trio. \/ Jazz kontzertua. Bilbaina Jazz Club.\r\nBJC. Four Clovers. \/ Jazz\r\nkontzertua. Bilbaina Jazz Club. BJC.\r\nPablo Maza quartet.","tipo":"Musika","lugar":"Jazzon Aretoa","fecha_hasta":"2026-12-19"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279251993292&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Abando"}]},
 			
 		{"fecha_desde":"2026-12-03","id":"1279251644398","direccion":"Plaza Arriaga 1 48005 Bilbao","titulo":"Musikala. \u201CThe book of Mormon\u201D.\r\nZuz. \/ Dir.: David Serrano + Joan Miquel\r\nPérez.","tipo":"Musika","lugar":"Teatro Arriaga","fecha_hasta":"2026-12-30"		
 			,"observaciones":"",
