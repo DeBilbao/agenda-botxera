@@ -199,6 +199,7 @@ python3 -m http.server 8000 -d site   # → http://localhost:8000
   - Módulos ES pequeños (`state.js`, `filters.js`, `render.js`, `map.js`, `detail.js`, `i18n.js`, `ics.js`…), sin globals.
   - `textContent` por defecto. `innerHTML` solo para `descripcion_html`, que ya llega saneado.
   - No pases `null` a `Element.append`, porque lo escribe como texto.
+  - A `Element.append` y parecidos (`prepend`, `before`, `after`, `replaceChildren`) solo se les pasan nodos; los textos, con `append()` de `dom.js` o `document.createTextNode`. Una extensión de Safari puede sustituir esos métodos y fallar con textos sueltos.
 - **Service worker:** al cambiar la lista de ficheros o el comportamiento de la caché, sube `VERSION` en `site/sw.js` con `python3 pipeline/tools/subir_version.py`.
 - **URL versionadas:** todas las URL de JS, CSS y JSON de la app llevan `?v=<número de VERSION>` (`VERSION = 'v19'` → `?v=19`): `index.html`, cada `import` de `site/js/`, `i18n.js`, `planes.js`, Leaflet en `map.js` y `SHELL`. Los datos (`data/`) no se versionan. Para subirla, usa `python3 pipeline/tools/subir_version.py --nota "…"`; no los edites a mano. `test_versions.py` lo vigila.
 - **`site/js/boot.js`:** script clásico que enseña un aviso si la app no arranca. Es la única excepción a la regla de i18n: sus textos van en el propio fichero, en castellano, euskera, inglés y francés.
