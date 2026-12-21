@@ -8,6 +8,7 @@ Uso (SPECS §4.2):
       [--kulturklik api|<directorio>|'']
       [--geobilbao <url|fichero>|'']   # capa Eventos de GeoBilbao, solo para ubicar (SPECS §4.5)
       [--correcciones data/correcciones.json]   # lugar corregido a mano por evento (SPECS §4.5)
+      [--destacados data/destacados.json]       # grandes citas para «Destacado hoy» (SPECS §3.8)
       [--respaldo https://agendabotxera.eus/data/agenda.json]
       --out site/data/agenda.json [--offline] [--today AAAA-MM-DD]
 
@@ -43,6 +44,7 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from corrections import CorrectionsError, PlaceCorrection, load_corrections  # noqa: E402
+import featured  # noqa: E402
 import geobilbao  # noqa: E402
 from geocode import Geocoder, deduce_place, in_bilbao, load_cache, load_places  # noqa: E402
 import kulturklik  # noqa: E402
@@ -104,6 +106,7 @@ DEFAULT_PLACES = REPO_ROOT / "data" / "lugares.json"
 DEFAULT_GEOCACHE = REPO_ROOT / "data" / "geocache.json"
 DEFAULT_CORRECTIONS = REPO_ROOT / "data" / "correcciones.json"
 DEFAULT_CON_NINOS = REPO_ROOT / "data" / "con_ninos.json"
+DEFAULT_DESTACADOS = REPO_ROOT / "data" / "destacados.json"
 
 SOURCE_INFO = {
     "nombre": "Ayuntamiento de Bilbao — Open Data",
@@ -152,6 +155,9 @@ class Report:
     kids_by_programs: list[str] = field(default_factory=list)
     kids_corrections_applied: list[tuple[str, bool]] = field(default_factory=list)
     kids_corrections_stale: list[tuple[str, str]] = field(default_factory=list)
+    featured: list[tuple[str, str]] = field(default_factory=list)  # (cita, id del evento destacado)
+    featured_corrections_applied: list[str] = field(default_factory=list)  # títulos con destacado: false
+    featured_corrections_stale: list[tuple[str, str]] = field(default_factory=list)
     saved_municipal: tuple[str, int, int] | None = None  # feed ES caído: (fecha, reutilizados, terminados)
     warnings: list[str] = field(default_factory=list)
 
@@ -209,6 +215,15 @@ class Report:
             out.append("- Correcciones «con_ninos» caducadas (el evento ya no sale; bórralas a mano de "
                        f"data/correcciones.json): {len(self.kids_corrections_stale)}")
             out += [f"  - {i} «{t}»" for i, t in self.kids_corrections_stale]
+        out.append(f"- Destacados: {len(self.featured)}"
+                   + (f" ({', '.join(f'{c} → {i}' for c, i in self.featured)})" if self.featured else ""))
+        if self.featured_corrections_applied:
+            out.append(f"- Correcciones «destacado»: {len(self.featured_corrections_applied)} aplicadas")
+            out += [f"  - «{t}» → sin destacar" for t in self.featured_corrections_applied]
+        if self.featured_corrections_stale:
+            out.append("- Correcciones «destacado» caducadas (el evento ya no sale; bórralas a mano de "
+                       f"data/correcciones.json): {len(self.featured_corrections_stale)}")
+            out += [f"  - {i} «{t}»" for i, t in self.featured_corrections_stale]
         if self.geobilbao_permits is not None:
             out.append(f"- GeoBilbao (capa Eventos, {self.geobilbao_permits} permisos): "
                        f"{len(self.geobilbao_placed)} ubicados, {len(self.geobilbao_multi)} en varios lugares, "
@@ -525,6 +540,18 @@ def mark_children(events: list[dict], report: Report, corrections=None,
                                      if c.evento not in corrected]
 
 
+def mark_featured(events: list[dict], report: Report, citas: tuple[featured.Cita, ...], today: date,
+                  corrections=None) -> None:
+    """«Destacado hoy» (SPECS §3.8): marca un evento por cita y día. Nunca crea eventos.
+    Las correcciones `destacado: false` quitan un falso positivo."""
+    vetoes = getattr(corrections, "destacado", {}) if corrections is not None else {}
+    by_id = {e["id"]: e for e in events}
+    report.featured = featured.mark_featured(events, citas, today, frozenset(vetoes))
+    report.featured_corrections_applied = [
+        (by_id[i]["titulo"] or {}).get("es") or i for i in vetoes if i in by_id]
+    report.featured_corrections_stale = [(c.evento, c.titulo) for c in vetoes.values() if c.evento not in by_id]
+
+
 def _sort_key(event: dict) -> tuple:
     return (event["permanente"], event["hora_inicio"] or "99:99", fold(event["titulo"]["es"] if event["titulo"] else ""), event["id"])
 
@@ -656,6 +683,7 @@ def build_agenda(
     corrections: dict[str, PlaceCorrection] | None = None,
     municipal_day: date | None = None,
     children_programs: tuple[str, ...] = (),
+    citas: tuple[featured.Cita, ...] = (),
 ) -> dict:
     """`municipal_day`: día en que se descargó el XML municipal (data/ayuntamiento/descarga.json);
     sin él, se da por descargado hoy."""
@@ -703,6 +731,8 @@ def build_agenda(
     if geocoder:
         report.geobilbao_permits = None if permits is None else len(permits)
         locate_events(events, geocoder, report, permits, corrections)
+
+    mark_featured(events, report, citas, today, corrections)
 
     events.sort(key=_sort_key)
     report.published = len(events)
@@ -792,6 +822,7 @@ def validate_agenda(agenda: dict) -> list[str]:
             errors.append(f"{eid}: gratuito no válido")
         if "con_ninos" in event and not isinstance(event["con_ninos"], bool):
             errors.append(f"{eid}: «con_ninos» debe ser true o false")
+        errors += [f"{eid}: {e}" for e in _featured_errors(event)]
         if event.get("fuente") not in ("ayuntamiento", "kulturklik"):
             errors.append(f"{eid}: fuente no válida")
         for name in _PLACE_FLAGS_DEFAULT:
@@ -810,6 +841,32 @@ def validate_agenda(agenda: dict) -> list[str]:
             value = event.get(name)
             if value is not None and not isinstance(value, str):
                 errors.append(f"{eid}: «{name}» debe ser null o cadena")
+    return errors
+
+
+def _featured_errors(event: dict) -> list[str]:
+    """`destacado` e `imagen` son opcionales (solo los lleva el evento destacado, SPECS §4.4)."""
+    errors: list[str] = []
+    if "destacado" in event:
+        value = event["destacado"]
+        name = value.get("nombre") if isinstance(value, dict) else None
+        days = value.get("dias") if isinstance(value, dict) else None
+        ok = (isinstance(value, dict) and set(value) == {"cita", "nombre", "dias"}
+              and isinstance(value["cita"], str) and value["cita"]
+              and isinstance(name, dict) and set(name) == {"es", "eu"}
+              and all(isinstance(v, str) and v for v in name.values())
+              and isinstance(days, list) and days)
+        if ok:
+            try:
+                ok = all(isinstance(d, str) and date.fromisoformat(d).isoformat() == d for d in days)
+            except ValueError:
+                ok = False
+        if not ok:
+            errors.append("«destacado» debe ser {cita, nombre: {es, eu}, dias: [AAAA-MM-DD, …]}")
+    if "imagen" in event:
+        value = event["imagen"]
+        if value is not None and not (isinstance(value, str) and value.startswith(KK_IMAGE_PREFIX)):
+            errors.append(f"«imagen» debe ser null o una URL de {KK_IMAGE_PREFIX}")
     return errors
 
 
@@ -991,6 +1048,8 @@ def main(argv: list[str] | None = None, *, reader=read_source) -> int:
                         help="correcciones a mano por evento (JSON); si no existe, no se aplica ninguna")
     parser.add_argument("--con-ninos", dest="con_ninos", type=Path, default=DEFAULT_CON_NINOS,
                         help="programas y ciclos infantiles conocidos (JSON)")
+    parser.add_argument("--destacados", type=Path, default=DEFAULT_DESTACADOS,
+                        help="grandes citas del año para «Destacado hoy» (JSON)")
     parser.add_argument("--today", type=date.fromisoformat, help="fecha de referencia AAAA-MM-DD (Europe/Madrid por defecto)")
     args = parser.parse_args(argv)
 
@@ -1084,6 +1143,13 @@ def generate(args: argparse.Namespace) -> int:
         _write_summary(report, ok=False)
         return 1
 
+    try:
+        citas = featured.load_citas(args.destacados)
+    except (OSError, ValueError) as exc:
+        report.warnings.append(f"Destacados: {exc}")
+        _write_summary(report, ok=False)
+        return 1
+
     # Feed ES caído (y KulturKlik bien): se reutilizan los eventos municipales de la última publicación.
     # Con --ayuntamiento no: el respaldo son los propios ficheros en bruto, de hasta MAX_SAVED_DAYS días.
     saved = saved_municipal(Path(args.out), today, report) if not es_events and not args.ayuntamiento else None
@@ -1093,7 +1159,7 @@ def generate(args: argparse.Namespace) -> int:
         permits = _load_optional(args.geobilbao, lambda raw: geobilbao.parse_permits(raw, in_bilbao), "GeoBilbao", report)
     agenda = build_agenda(es_events, eu_events, extras_es, extras_eu, today, now, report, geocoder, kk_items, saved,
                           permits, corrections, municipal_day=municipal.day if municipal else None,
-                          children_programs=children_programs)
+                          children_programs=children_programs, citas=citas)
     errors = validate_agenda(agenda)
     if errors or not agenda["eventos"]:
         report.warnings += errors or ["Ningún evento válido tras normalizar"]

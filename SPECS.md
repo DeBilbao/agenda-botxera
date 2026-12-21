@@ -289,6 +289,18 @@ Un evento es `con_ninos: true` si se cumple una de estas, en este orden:
 
 **Mejor no marcar que marcar mal.** En la descripción no se usan «a partir de N años» / «N urtetik gora» (es una edad mínima: los Candlelight son para adultos), «en familia» / «para toda la familia» / «todos los públicos» / «guztientzat» (reclamo publicitario y biografías), `infantil`/`haurrentzako`/`niño` sueltos (biografías, argumentos, notas de programa) ni `mago`/`magia`/`ilusionismo`. Se acepta que se escapen algunos eventos; se añaden con la lista de programas o con correcciones.
 
+### 3.8 «Destacado hoy»
+
+Las grandes citas del año (Cabalgata de Reyes, Aste Nagusia, Feria de Santo Tomás…) se destacan **el mismo día en que se celebran, nunca antes**: la web es para decidir qué hacer sobre la marcha, no para planificar ni para hacer promoción turística. La regla está en `pipeline/featured.py` y la lista, curada a mano, en `data/destacados.json`.
+
+- Cada cita lleva `id` (slug), `nombre` `{es, eu}` (el que sale en la tarjeta, porque el título de la fuente suele ser «Programa…»), `cuando` (una o varias ventanas `{desde, hasta}` en `MM-DD`, sin año; si `desde` es mayor que `hasta`, la ventana cruza el cambio de año), `titulos` y, si hace falta, `excluir`.
+- Un evento es **candidato** si su título ES o EU contiene uno de los `titulos` y ninguna palabra de `excluir` (sin mayúsculas ni acentos y **por palabras completas**: los signos cuentan como espacio, así que «FANT» no coincide con «fantasía» y «Musika-Música» coincide con «Musika Música»), y está activo (`inicio` ≤ día ≤ `fin`) algún día de la ventana, desde la fecha de la publicación. La ventana se evalúa con el año de cada día.
+- **No son candidatos** los permanentes (no salen en «Hoy», «Mañana» ni «Fin de semana»), los aplazados y cancelados (siguen en la lista con su etiqueta) ni los que tienen una corrección `destacado: false` (§4.5). Un evento solo puede ser de una cita: la primera del fichero.
+- **Un solo evento por cita y día.** Entre varios candidatos gana el que lleva «programa» o «egitaraua» en el título; si no, el de más días (`fin` − `inicio`); si no, el de título más corto; y si siguen empatados, el de id menor.
+- Al elegido se le añaden en el índice `destacado` (con los días en que es el elegido) e `imagen` (§4.4). Los demás eventos no llevan esos campos.
+- **Nunca se crea un evento.** Si la cita no viene en las fuentes, no sale nada: mejor no destacar que destacar mal.
+- **Log:** «Destacados: N (cita → id, …)», y las correcciones `destacado` aplicadas y caducadas.
+
 ---
 
 ## 4. Arquitectura
@@ -338,7 +350,8 @@ Navegador
 │   ├─ normalize.py          # fechas, horas, títulos, HTML, categorías, desfiles, rutas y «Con niños»
 │   ├─ match.py              # emparejamiento ES/EU y XML ↔ KulturKlik
 │   ├─ geocode.py            # lugares.json → caché → Nominatim; lugar deducido
-│   ├─ corrections.py        # lee y valida data/correcciones.json (lugar y «Con niños» a mano por evento)
+│   ├─ corrections.py        # lee y valida data/correcciones.json (lugar, «Con niños» y «destacado» a mano por evento)
+│   ├─ featured.py           # «Destacado hoy»: lee data/destacados.json y marca un evento por cita y día, §3.8
 │   ├─ geobilbao.py          # capa Eventos de GeoBilbao: lugar y hora de eventos de KulturKlik sin lugar
 │   ├─ health.py             # comprueba que la web publicada tiene los datos de hoy (workflow «Comprobar datos publicados»)
 │   ├─ euskalmet.py          # cliente de Euskalmet: clave PEM, JWT RS256 sin dependencias, peticiones contadas
@@ -359,8 +372,9 @@ Navegador
 │       └─ test_*.py         # unittest
 ├─ data/
 │   ├─ lugares.json          # curado: alias → nombre, coords, distrito y origen (osm, geobilbao, usuario)
-│   ├─ correcciones.json     # curado: lugar y «Con niños» corregidos a mano por id de evento, §4.5
+│   ├─ correcciones.json     # curado: lugar, «Con niños» y «destacado» corregidos a mano por id de evento, §4.5
 │   ├─ con_ninos.json        # curado: programas y ciclos infantiles conocidos, §3.7
+│   ├─ destacados.json       # curado: grandes citas del año para «Destacado hoy» (ventanas MM-DD y títulos), §3.8
 │   ├─ imprescindibles.json  # curado: lugares de «Planes» (Imprescindibles del RDF y lugares propios de la cola: nombres ES/EU, categoría, dirección, OSM, QID, nota)
 │   ├─ geocache.json         # caché automática de Nominatim (se versiona; en Actions solo se lee)
 │   ├─ ayuntamiento/         # lo que sube el Mac: agenda_es.xml, agenda_eu.xml, eventos_es.json, eventos_eu.json (byte a byte) y descarga.json
@@ -395,7 +409,7 @@ python3 pipeline/build_data.py \
   [--ayuntamiento data/ayuntamiento] [--respaldo https://agendabotxera.eus/data/agenda.json] \
   [--kulturklik api|<directorio>|''] [--geobilbao <url|fichero>|''] \
   [--lugares data/lugares.json] [--geocache data/geocache.json] [--correcciones data/correcciones.json] \
-  [--con-ninos data/con_ninos.json] \
+  [--con-ninos data/con_ninos.json] [--destacados data/destacados.json] \
   --out site/data/agenda.json [--offline] [--today AAAA-MM-DD]
 ```
 
@@ -407,6 +421,7 @@ python3 pipeline/build_data.py \
 - `--geobilbao`: la capa Eventos de GeoBilbao (§2.4). Por defecto, el WFS; un fichero lee una descarga guardada; `''` omite el paso. Solo se usa si hay KulturKlik.
 - `--correcciones`: correcciones a mano por evento (§4.5). Si el fichero no existe, no se aplica ninguna; si no es válido, el build falla.
 - `--con-ninos`: programas y ciclos infantiles de `data/con_ninos.json` (§3.7). Si falta o no es válido, el build falla.
+- `--destacados`: grandes citas del año de `data/destacados.json` (§3.8). Si falta o no es válido, el build falla.
 - `--ayuntamiento`: carpeta con los cuatro ficheros municipales en bruto y `descarga.json` (`data/ayuntamiento/`); sustituye a `--es`, `--eu`, `--json` y `--json-eu`. Solo se usan si la descarga tiene **7 días o menos** (en Europe/Madrid); si no, o si falta `descarga.json`, aviso y solo KulturKlik. `fecha_ayuntamiento` es el día de la descarga. Con esta opción no se reutiliza la publicación anterior (§4.3): el respaldo son los propios ficheros.
 - `--respaldo`: URL del `agenda.json` publicado. Si la agenda no se puede generar por cualquier motivo, se descargan ese índice y todas sus fichas (con `?t=`, sin la caché de Pages), se validan y se escriben en `--out`, con un `::warning::` y código 0. Si falta algo, `::error::`, código 1 y no se escribe nada.
 - `--offline` no hace peticiones de geocodificación: usa solo `lugares.json` y la caché. «Publicar» lo usa siempre: las direcciones nuevas se quedan sin coordenadas hasta que se añadan a `lugares.json` o a la caché, y el log las lista.
@@ -474,7 +489,11 @@ El pipeline escribe primero las fichas, después el índice, y al final borra la
     "idioma": "es",                     // es | eu | bilingue | null
     "organiza": { "es": "…", "eu": "…" },  // o null; en el índice porque se busca en él
     "estado": null,                     // aplazado | cancelado | agotado | null
-    "precio": { "es": "10 / 12 €", "eu": "10 / 12 €" }   // o null; texto tal cual
+    "precio": { "es": "10 / 12 €", "eu": "10 / 12 €" },  // o null; texto tal cual
+    // Solo en el evento elegido de una gran cita (§3.8); los demás no llevan estos dos campos:
+    "destacado": { "cita": "santo-tomas", "nombre": { "es": "Feria de Santo Tomás", "eu": "San Tomas azoka" },
+                   "dias": ["2026-12-21"] },   // días (AAAA-MM-DD) en que se destaca
+    "imagen": "https://opendata.euskadi.eus/…"   // la primera de `imagenes` de la ficha, o null
   }]
 }
 
@@ -492,7 +511,7 @@ El pipeline escribe primero las fichas, después el índice, y al final borra la
 }
 ```
 
-Los eventos municipales llevan `estado`, `precio`, `web_url`, `entradas_url` y `hora_texto_eu` a `null` e `imagenes` a `[]`. El cliente también acepta el formato 1 (todo en `agenda.json`), por si hay uno guardado sin conexión, y una agenda publicada antes de `hora_texto_eu` (sin el campo) se sigue mostrando con `hora_texto` en castellano. Si falta `con_ninos` (agenda antigua o respaldo), cuenta como `false`.
+Los eventos municipales llevan `estado`, `precio`, `web_url`, `entradas_url` y `hora_texto_eu` a `null` e `imagenes` a `[]`. El cliente también acepta el formato 1 (todo en `agenda.json`), por si hay uno guardado sin conexión, y una agenda publicada antes de `hora_texto_eu` (sin el campo) se sigue mostrando con `hora_texto` en castellano. Si falta `con_ninos` (agenda antigua o respaldo), cuenta como `false`. `destacado` e `imagen` son opcionales: una agenda sin ellos no destaca nada.
 
 #### `site/planes/planes.json` (pestaña «Planes», fase 8)
 
@@ -660,9 +679,10 @@ Lo escribe `pipeline/tiempo.py` en «Publicar» (§4.6); **no se versiona**. Hor
   - `"lugar": "<id de lugares.json>"`: lugar = `nombre` / `nombre_eu` del curado, con sus coordenadas y su distrito (tomados del lugar, no de la dirección del feed, que no se toca), `varios_lugares: false` y `lugar_deducido: false`, porque lo ha confirmado una persona.
   - `"lugar": null`: quita un lugar equivocado; `lugar`, `direccion`, `coords` y `distrito` quedan a `null` («mejor sin lugar que equivocado»).
   - En la lista `"con_ninos"`, cada entrada lleva `"evento"` y `"con_ninos": true | false`; `true` marca el evento y `false` lo desmarca aunque la regla lo habría marcado.
+  - En la lista `"destacado"`, cada entrada lleva `"evento"` y `"destacado": false` (no admite otro valor): quita un falso positivo de «Destacado hoy» (§3.8); el evento deja de ser candidato y puede ganar otro.
   - `titulo`, `fuente`, `confirmado_por` y `fecha` son para quien lee el fichero; no se usan para emparejar.
-  - **El build falla** con un id de lugar que no existe, un evento repetido, un `con_ninos` que no sea booleano o un JSON mal formado. Sin fichero, no pasa nada.
-  - **Log:** «Correcciones: N aplicadas» (título → lugar), «Correcciones «con_ninos»: N aplicadas» y, aparte, las **caducadas** de cada lista (su evento ya no sale), que se borran a mano.
+  - **El build falla** con un id de lugar que no existe, un evento repetido, un `con_ninos` que no sea booleano, un `destacado` que no sea `false` o un JSON mal formado. Sin fichero, no pasa nada.
+  - **Log:** «Correcciones: N aplicadas» (título → lugar), «Correcciones «con_ninos»: N aplicadas», «Correcciones «destacado»: N aplicadas» y, aparte, las **caducadas** de cada lista (su evento ya no sale), que se borran a mano.
 - **Orden de búsqueda** (sin corrección):
   1. `data/lugares.json`: lugares curados, con alias por nombre o dirección en ES y EU. Hoy tiene 88.
   2. `data/geocache.json`.
@@ -782,7 +802,11 @@ Lo escribe `pipeline/tiempo.py` en «Publicar» (§4.6); **no se versiona**. Hor
 - En el **móvil**, las pestañas van en una barra inferior fija. En **tablet y escritorio**, van en la cabecera.
 - **El logo y el nombre llevan a la portada «como al entrar»:** «Hoy», sin filtros de eventos ni búsqueda (como «Borrar filtros»), con «Cerca de mí» apagado, en modo lista y arriba, en una entrada nueva del historial (Atrás vuelve a donde se estaba). Conservan el idioma, el tema, el punto de «Dónde estoy» y los chips de «Planes»; cierran el panel de filtros si está abierto y el foco se queda en el logo. Nombre accesible: «Agenda Botxera, ir a la portada».
 - **Lista / Mapa:** por debajo de 1024 px, **un solo botón con icono y texto que nombra la otra vista**: en la lista, «Mapa»; en el mapa, «Lista» (patrón «Mostrar mapa» de las apps de mapas). No es un interruptor, así que no lleva `aria-pressed`: el nombre accesible empieza por el texto visible («Mapa, ver los eventos en el mapa»; en «Planes», «…los planes…») y el foco se queda en el botón al pulsarlo. A partir de 1024 px la vista es **dividida**: lista a la izquierda y mapa a la derecha, sincronizados.
-- **«Hoy», en este orden:**
+- **«Destacado hoy»** (§3.8): en «Hoy», «Mañana» y «Fin de semana», si un evento de la vista lleva `destacado` con uno de sus `dias` en un día de la vista, sale un bloque **encima de la primera sección**, titulado «Destacado hoy», «Destacado mañana» o «Destacado este fin de semana».
+  - Como mucho **2 tarjetas**, por orden de `inicio`. El evento **sale del resto de la lista** (no se repite) y el recuento no cambia. Respeta la búsqueda, los filtros y «Cerca de mí»: lo que un filtro deja fuera tampoco sale en el bloque. En «Hoy», un destacado que ya ha empezado (todos sus pases pasados) se queda en «Ya empezados» y no sale en el bloque.
+  - **Tarjeta:** borde de 2 px y fondo suave con el color de la categoría; **foto** (`imagen`, solo de `opendata.euskadi.eus`, decorativa con `alt=""`) arriba a todo el ancho, en 2:1 y `object-fit: cover`, y a partir de 600 px a la izquierda (15 rem) con el texto a la derecha; sin `imagen` o si falla al cargar, se quita y la tarjeta queda solo con texto. Encima del título, una línea pequeña en mayúsculas con el icono de la categoría: «Hoy en Bilbao · {nombre}», «Mañana en Bilbao · {nombre}» o «Sábado en Bilbao · {nombre}» (el nombre de la cita, con su `lang` si no coincide con la interfaz); su color es el de la categoría mezclado con el del texto (≥ 6:1 en claro y en oscuro con todas las categorías). El título enlaza a la ficha, como en las tarjetas normales. Debajo, la hora y el lugar, solo de los datos («Horario variable · Arenal · Ibaiondo», «17:30 · Varios lugares»).
+  - **El mapa no cambia:** el evento conserva su pin.
+- **«Hoy», en este orden** (debajo de «Destacado hoy», si lo hay):
   1. Las franjas: «Por la mañana» (antes de 14:00), «Por la tarde» (14:00–20:00), «Por la noche» (desde 20:00) y «Todo el día / horario variable».
   2. **«Exposiciones»**, en su propia sección y ordenadas por fecha de fin.
   3. «Ya empezados»: grupo plegado con los eventos de horas exactas cuyo último pase ya ha pasado.
@@ -1280,3 +1304,4 @@ Ideas que no están en el plan (§7) ni en los pendientes (§8):
 | 2026-12-20 | **El mapa de «Hoy» no depende de la nota de eventos sin ubicación (v48).** En Safari del iPhone, una extensión bloqueadora sustituye `Element.prototype.append` por una versión que supone que todos los argumentos son nodos y lanza al recibir texto; no ocurre en la webapp de la pantalla de inicio, donde no hay extensiones. `syncMap()` pasaba un espacio suelto a `append()` y un texto a `replaceChildren()`, así que la excepción impedía crear o actualizar el mapa y dejaba también sin enlace «Ver la lista». **Regla:** a `Element.append` y parecidos solo se les pasan nodos; los textos se insertan con `append()` de `dom.js` o `document.createTextNode`. Además, `ensureMap().then(…)` se inicia antes de pintar la nota, para que un adorno no pueda tumbar el mapa. Test estático en `test_mapa.py` |
 | 2026-12-20 | **Recuento de visitas desde `zenbat.agendabotxera.eus` (v49)**, por decisión de DeBilbao: Wipr (Safari, iOS y macOS) y Ghostery (Edge) bloquean `goatcounter.com` por su nombre; sus bloqueadores miran solo la URL, no a dónde apunta un subdominio por DNS. Se usa la opción oficial *Custom domain* de GoatCounter con un `CNAME` en DonDominio (`zenbat` → `agendabotxera.goatcounter.com.`), **sin Cloudflare ni reenviador propio** (decisión de DeBilbao). El nombre `zenbat` («cuántos») es neutro: en la lista de AdGuard de dominios propios de GoatCounter (345 entradas, 20-12-2026), 217 empiezan por `stats.`, 33 por `analytics.` y otras por `goat`, `gc`, `counter`, `count` o `visit`. La ruta `/count` no cambia (hoy ninguna regla genérica de EasyPrivacy, AdGuard ni uBlock la bloquea en un `.eus`). Mismos datos y mismas condiciones que en la fila del 15-12-2026; solo cambian el endpoint (`https://zenbat.agendabotxera.eus/count` en `site/js/stats.js`) y la CSP (`connect-src` e `img-src`), y **no se deja el dominio viejo**. El panel sigue en `https://agendabotxera.goatcounter.com/` y los textos del pie no cambian. Matiza las filas del 15-12-2026 en el endpoint y la CSP, no en lo que se envía ni en cuándo se cuenta. **Riesgo anotado:** si el subdominio acaba en una lista (AdGuard rastrea las listas propias por DNS), se vuelve a perder ese recuento; entonces se valora un reenviador propio, sin Cloudflare. No fusionar hasta que `https://zenbat.agendabotxera.eus/` responda con certificado válido |
 | 2026-12-20 | **Filtro «Con niños» (v50).** No es una categoría nueva sino una **marca aparte** `con_ninos` (booleana en el índice, nunca `null`) que se combina con las categorías, como «Gratis», porque la categoría `infantiles` casi no se usa (1 de 282 eventos el 20-12-2026) y la actividad infantil real llega como cine, teatro-danza, otros o festival; ni KulturKlik ni el XML traen público o edad. Regla conservadora en `normalize.is_for_children()`: categoría `infantiles`; marcas del título (`infantil`, `niños`/`niñas`, `famili`, `haur`, `umeentzat`, `txiki` al final de palabra, `cuentacuentos`, `ipuin-kontaketa`, `kontukontari`, `títeres`, `marionetas`, `txotxongilo`, `Olentzero`, `Reyes Magos`, `Errege Mago`, franja de edad entre paréntesis); frases explícitas de público o franja de edad con tope de 12 años en la descripción; y programas de `data/con_ninos.json` (`Zinetxiki`, `ABAO Txiki`, `Panpin Dantza`, `Gabonak Arte`, `Ene Kantak`; todos los de Gabonak Arte son del festival infantil, comprobado). **Nunca** con `premio`, `concurso`, `sariak` o `lehiaketa` en el título ni con corrección `con_ninos: false`; las correcciones de la lista `con_ninos` de `data/correcciones.json` (booleano obligatorio) mandan y registran caducadas. **Se descartan** en la descripción «a partir de N años» / «N urtetik gora» (edad mínima; Candlelight), «en familia» / «para toda la familia» / «todos los públicos» / «guztientzat» (reclamo y biografías), `infantil`/`haurrentzako`/`niño` sueltos (biografías, argumentos, notas) y `mago`/`magia`/`ilusionismo` (Dakris, María Zambrano): mejor no marcar que marcar mal. Con la agenda del 20-12-2026 (282 eventos): 50 marcados (38 título, 5 descripción, 1 categoría, 6 programas); 44 sin contar los programas. En la web, chip «Con niños» en el panel en grupo propio «Para quién» justo después de «Precio» y en la fila rápida justo después de «Gratis», con recuento y oculto si no hay ninguno; URL `ninos=1`; sin etiqueta en la tarjeta y fuera de «Planes» (§8). Textos nuevos en los cuatro diccionarios con `_revisar` en eu/en/fr |
+| 2026-12-21 | **«Destacado hoy» (v51).** El 21-12-2026 la Feria de Santo Tomás (KulturKlik `2026111111230683`) salía en el puesto 16 de 25 de «Hoy», en «Todo el día / horario variable», por no tener hora. DeBilbao decide destacar las grandes citas del año **el mismo día en que se celebran, nunca antes** (la web es para decidir sobre la marcha, no para planificar ni para promoción turística), **un solo evento por cita y día** (preferencia: «programa»/«egitaraua» en el título, más días, título más corto, id menor) y **nunca crear eventos**: si la cita no viene en las fuentes, no sale nada. Lista curada en `data/destacados.json` con ventanas `MM-DD` sin año (valen todos los años; las que cruzan el año se evalúan con el año de cada día) y títulos comparados por palabras completas («FANT» ≠ «fantasía»); 17 citas iniciales de DeBilbao. Corrección `destacado: false` en `data/correcciones.json` para los falsos positivos. En el índice, `destacado` {cita, nombre, dias} e `imagen` (primera de `imagenes`), solo en el elegido, para no engordarlo. Decisiones de implementación no escritas en el encargo: no son candidatos los **permanentes** (no salen en las vistas de días), los **aplazados y cancelados** (no se destaca lo que no se celebra; siguen en la lista con su etiqueta) ni un evento ya marcado por otra cita; `dias` empieza en la fecha de la publicación; en «Hoy», un destacado que ya ha empezado se queda en «Ya empezados». Diseño **con foto**, por decisión de DeBilbao: bloque encima de la primera sección en «Hoy», «Mañana» y «Fin de semana», 2 tarjetas como mucho por orden de `inicio`, el evento sale del resto de la lista sin cambiar el recuento, respeta filtros y búsqueda, y el mapa no cambia. Con los datos del 21-12-2026: Santo Tomás (21-12), el desfile de Olentzero (23 y 24-12) y la Cabalgata de Reyes (05-01). Textos nuevos en los cuatro diccionarios con `_revisar` en eu/en/fr. La categoría «Destacados» de «Planes» va en un encargo aparte |

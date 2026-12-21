@@ -1227,6 +1227,49 @@ body.is-map-mode {
 .card__lead-icon { width: 1.5rem; height: 1.5rem; }
 .card__summary { font-size: 0.9375rem; font-weight: 600; }
 
+/* «Destacado hoy» (SPECS §5.2): borde y fondo del color de la categoría, foto arriba en el
+   móvil y a la izquierda desde 600 px. Sin foto (o si falla), solo texto. */
+.section--featured .cards { gap: 1rem; }
+.card.card--featured {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--cat);
+  background: color-mix(in srgb, var(--cat) 8%, var(--surface));
+}
+.card.card--featured:hover, .card.card--featured.card--hl { background: color-mix(in srgb, var(--cat) 14%, var(--surface)); }
+.card--featured .card__body { gap: 0.5rem; padding: 1rem 0.875rem 1.125rem; }
+.card__photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  background: color-mix(in srgb, var(--cat) 16%, var(--surface));
+}
+/* Mezclado con el color del texto: más oscuro en claro, más claro en oscuro (≥ 4,5:1). */
+.card__kicker {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  color: color-mix(in srgb, var(--cat) 70%, var(--text));
+  font-size: 0.75rem;
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.card__kicker .icon { flex: none; margin-top: 0.0625rem; }
+.card--featured .card__title { font-size: 1.1875rem; }
+.card__facts { color: var(--muted); font-size: 0.875rem; }
+.card__facts-time { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+@media (min-width: 37.5em) {
+  .card.card--featured:has(.card__photo) { grid-template-columns: 15rem minmax(0, 1fr); }
+  .card--featured .card__photo { height: 100%; min-height: 8.5rem; aspect-ratio: auto; }
+  .card--featured .card__body { align-content: center; padding: 1.125rem 1.25rem; }
+}
+
 .card__cat {
   display: inline-flex;
   align-items: center;

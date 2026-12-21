@@ -103,7 +103,12 @@ class NearMapTest(unittest.TestCase):
         self.assertIn("buildView(events, state, now.date, now.time, state.lang, nearParam())", app)
         filters = read("js/filters.js")
         self.assertIn("if (near) near = { ...near, dist: distanceFn(near) };", filters)
-        self.assertIn("return { sections, total, candidates, near, excluded };", filters)
+        self.assertIn("return { sections: rest, featured, total, candidates, near, excluded };", filters)
+
+    def test_featured_events_keep_their_pin(self) -> None:
+        # «Destacado hoy» saca el evento de las secciones, pero el mapa no cambia (SPECS §5.2).
+        body = function_body(read("js/app.js"), "function mapEvents(")
+        self.assertIn("for (const { event } of view.featured || []) items.set(event.id, event);", body)
 
 
 class MiniMapTest(unittest.TestCase):

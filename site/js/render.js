@@ -1,11 +1,11 @@
 // Pintado de la lista, las tarjetas, los filtros y los estados (SPECS §5.2–5.4, §5.7).
 
-import { h, icon, clear, append, joinParts } from './dom.js?v=50';
-import { t, plural, pickLang, langIfOther, hourText } from './i18n.js?v=50';
-import { formatLong, formatUntil, capitalize } from './dates.js?v=50';
-import { CATEGORIES, QUICK_ORDER, EVENT_LANGS, dayTimes } from './filters.js?v=50';
-import { hasFilters } from './state.js?v=50';
-import { formatDistance } from './geo.js?v=50';
+import { h, icon, clear, append, joinParts } from './dom.js?v=51';
+import { t, list, plural, pickLang, langIfOther, hourText } from './i18n.js?v=51';
+import { formatLong, formatUntil, capitalize, weekday } from './dates.js?v=51';
+import { CATEGORIES, QUICK_ORDER, EVENT_LANGS, dayTimes } from './filters.js?v=51';
+import { hasFilters } from './state.js?v=51';
+import { formatDistance } from './geo.js?v=51';
 
 export const NEAR_RADII = [500, 1000, 2000];
 export const NEAR_DEFAULT = 1000;
@@ -90,6 +90,70 @@ function card(event, day, distance) {
   );
 }
 
+// ---------- Destacado hoy (SPECS §5.2) ----------
+
+// Las imágenes solo se enlazan desde KulturKlik (CSP, SPECS §6).
+const IMAGE_ORIGIN = 'https://opendata.euskadi.eus/';
+
+function featuredTitle(vista) {
+  if (vista === 'manana') return t('featured.tomorrow');
+  if (vista === 'finde') return t('featured.weekend');
+  return t('featured.today');
+}
+
+// «Hoy en Bilbao», «Mañana en Bilbao» o «Sábado en Bilbao».
+function featuredWhen(vista, day) {
+  if (vista === 'manana') return t('featured.whenTomorrow');
+  if (vista === 'finde') return t('featured.whenDay', { dia: capitalize(list('date.days')[weekday(day)] ?? '') });
+  return t('featured.whenToday');
+}
+
+// Hora y lugar, solo de los datos: «Horario variable · Arenal · Ibaiondo».
+function featuredFacts(event, day, distance) {
+  const { times } = dayTimes(event, day);
+  const time = !times.length ? t('time.variable')
+    : event.hora_fin && !event.horas_dia ? `${times[0]}–${event.hora_fin}` : times.join(' · ');
+  const parts = [h('span', { class: 'card__facts-time' }, time)];
+  if (event.varios_lugares && !event.lugar) {
+    parts.push(h('span', {}, t('place.various')));
+  } else {
+    const lugar = pickLang(event.lugar);
+    if (lugar) parts.push(h('span', { lang: langIfOther(lugar.lang) }, lugar.text));
+    if (event.distrito) parts.push(h('span', { lang: langIfOther('es') }, event.distrito));
+    if (!event.coords) parts.push(h('span', { class: 'card__nomap' }, t('map.noLocation')));
+  }
+  const meters = event.coords && distance ? distance(event) : null;
+  return h('p', { class: 'card__facts' }, joinParts(parts), meters != null ? [' · ', distanceTag(meters)] : null);
+}
+
+function featuredCard({ event, day }, vista, distance) {
+  const title = pickLang(event.titulo);
+  const name = pickLang(event.destacado?.nombre);
+  const src = typeof event.imagen === 'string' && event.imagen.startsWith(IMAGE_ORIGIN) ? event.imagen : null;
+  // Decorativa (alt vacío): el título ya lo dice. Si falla, se quita y la tarjeta queda solo con texto.
+  const photo = src ? h('img', {
+    class: 'card__photo', src, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer',
+    onerror: (ev) => ev.currentTarget.remove(),
+  }) : null;
+  return h('li', { class: 'card card--featured', 'data-cat': event.categoria, 'data-id': event.id, 'data-estado': event.estado || null },
+    photo,
+    h('div', { class: 'card__body' },
+      h('p', { class: 'card__kicker' }, icon(`cat-${event.categoria}`, 'icon icon--sm'),
+        h('span', {}, featuredWhen(vista, day), name ? [' · ', h('span', { lang: langIfOther(name.lang) }, name.text)] : null)),
+      h('h3', { class: 'card__title' },
+        h('a', { class: 'card__link', href: `#/evento/${event.id}`, 'data-event': event.id, lang: langIfOther(title?.lang) }, title?.text ?? '')),
+      featuredFacts(event, day, distance),
+    ),
+  );
+}
+
+function renderFeatured(featured, vista, distance) {
+  const title = featuredTitle(vista);
+  return h('section', { class: 'section section--featured', 'aria-label': title },
+    h('h2', { class: 'section__title' }, title),
+    h('ul', { class: 'cards', role: 'list' }, featured.map((f) => featuredCard(f, vista, distance))));
+}
+
 // ---------- Lista ----------
 
 function sectionTitle(section) {
@@ -148,6 +212,7 @@ export function renderList(container, view, state, distance = null) {
     container.append(emptyState(state, view));
     return;
   }
+  if (view.featured?.length) container.append(renderFeatured(view.featured, state.vista, distance));
   container.append(...view.sections.map((section) => renderSection(section, distance)));
 }
 
