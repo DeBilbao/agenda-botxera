@@ -3,82 +3,29 @@
 
 	[
 			
-		{"fecha_desde":"20-12-2026","id":"1279252023864","direccion":"Calle San Vicente 2 48001 Bilbao","hora":"17:30","titulo":"Umeentzako\r\nikuskizuna \/ Espectáculo infantil.\r\n\u201COlentzeroren sekretua\u201D.\r\nZirtaka Antzerki Taldea.","tipo":"Infantiles","lugar":"Kafe Antzokia","fecha_hasta":"20-12-2026"		
+		{"fecha_desde":"21-12-2026","id":"1279252030171","direccion":"Muelle Merced de la 1 48003 Bilbao","hora":"19:00","titulo":"Erromeria. Bilbao\r\nMusika. Bilboko Udal Musika Eskola\r\n\/ Escuela de Música Municipal de\r\nBilbao.","tipo":"Teatro y Danza","lugar":"Bilborock","fecha_hasta":"21-12-2026"		
 			,"observaciones":"",
 		  "info":""
-		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en euskera"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252023864&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+		,"leyenda":[{"tipo":"Evento gratuito"},{"idioma":"Evento en castellano"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252030171&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
 				{"distrito":""}]},
 			
-		{"fecha_desde":"20-12-2026","id":"1279252027068","direccion":"Plaza Casilla 11 48012 Bilbao","hora":"18:00","titulo":"La Casilla. Pabellón.\r\nAdinekoentzako dantza egiteko\r\nsaioak \/ Bailables para las\r\npersonas mayores. Jamaika.","tipo":"Teatro y Danza","lugar":"Pabellón Municipal de Deportes","fecha_hasta":"20-12-2026"		
+		{"fecha_desde":"21-12-2026","id":"1279252029727","direccion":"San Inazio","hora":"18:30","titulo":"San Inazio. Erraldoien\r\nkalejira \/ Pasacalles de gigantes.\r\nDantza Plazetan. Ondalan Erraldoien\r\nKonpartsa.","tipo":"Teatro y Danza","lugar":"San Inazio","fecha_hasta":"21-12-2026"		
 			,"observaciones":"",
 		  "info":""
 		,"leyenda":[{"tipo":"Evento gratuito"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252027068&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":""}]},
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252029727&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":"Deusto"}]},
 			
-		{"fecha_desde":"20-12-2026","id":"1279252026521","direccion":"Abando. Tren geltokia \/ Estación de tren","hora":"12:30","titulo":"Abando. Tren geltokia \/\r\nEstación de tren. Dantza soziala.\r\nTango argentinarra \/ Baile social.\r\nTango argentino. \u201CNeguko milonga \/\r\nMilonga de invierno\u201D.\r\nGarúa Tango elkartea.","tipo":"Teatro y Danza","lugar":"Abando. Tren geltokia \/ Estación de tren","fecha_hasta":"20-12-2026"		
+		{"fecha_desde":"21-12-2026","id":"1279252027814","direccion":"Deustu. Mediterráneo, 2","hora":"18:00","titulo":"Piano kontzertua. Bilbao Musika.\r\nBilboko Udal Musika Eskola \/ Escuela\r\nde Música Municipal de Bilbao.","tipo":"Música","lugar":"Deustu. Mediterráneo, 2","fecha_hasta":"21-12-2026"		
 			,"observaciones":"",
 		  "info":""
 		,"leyenda":[{"tipo":"Evento gratuito"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252026521&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Abando"}]},
-			
-		{"fecha_desde":"20-12-2026","id":"1279252026137","direccion":"Abusu","hora":"11:30","titulo":"Abusu. Zirkua. Kalejira\r\n\/ Pasacalles. Kultur Gabonak.\r\n\u201COlentzero\u201D. Zirkozaurre.","tipo":"Teatro y Danza","lugar":"Abusu","fecha_hasta":"20-12-2026"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Evento gratuito"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252026137&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Ibaiondo"}]},
-			
-		{"fecha_desde":"20-12-2026","id":"1279252025688","direccion":"Hika Ateneo","hora":"13:00","titulo":"Antzerkia\r\n\/ Teatro. \u201CImpro perrea AntifA\u201D.\r\nHarrikada Teatra.","tipo":"Teatro y Danza","lugar":"Hika Ateneo","fecha_hasta":"20-12-2026"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252025688&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Ibaiondo"}]},
-			
-		{"fecha_desde":"20-12-2026","id":"1279252024850","direccion":"San Nikolas Baseliza","hora":"12:00","titulo":"Kontzertu korala.\r\nGabonetako abesbatza kontzertuak\r\n\/ Conciertos corales de Navidad.\r\nSanfran Korue.","tipo":"Música","lugar":"San Nikolas Baseliza","fecha_hasta":"20-12-2026"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Evento gratuito"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252024850&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Ibaiondo"}]},
-			
-		{"fecha_desde":"20-12-2026","id":"1279252016221","direccion":"Avenida Abandoibarra 4 48011 Bilbao","hora":"12:00\/19:00","titulo":"Kontzertua. Bilbao Musika. \u201CIbilbideak\r\n\/ Caminos\u201D. Coral S. Juan Bautista\r\nAbesbatza + Bilboko Udal Musika\r\nBanda. Zuz. \/ Dir.: José R. Pascual-\r\nVilaplana + Basilio Astúlez. \/ Kontzertu\r\nkorala. \u201CGabonetako soinuak \/\r\nSonidos de Navidad\u201D. Bilboko Koral\r\nElkartea \/ Sociedad Coral de Bilbao.","tipo":"Música","lugar":"Euskalduna Jauregia. Palacio de Congresos y de la Música","fecha_hasta":"20-12-2026"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252016221&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":""}]},
-			
-		{"fecha_desde":"20-12-2026","id":"1279252015814","direccion":"","hora":"17:30\/18:00","titulo":"Antzerkia \/ Teatro. \u201CJajas en el\r\nbarrio\u201D. Ana Morgade + Raquel Hervás\r\n+ Laura del Val. \/ Antzerkia. Inprobisazioa \/ Teatro.\r\nImprovisación. \u201CJamming sessions\u201D.\r\nJamming produccionings.","tipo":"Teatro y Danza","lugar":"","fecha_hasta":"20-12-2026"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252015814&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
-			
-		{"fecha_desde":"20-12-2026","id":"1279252015418","direccion":"","hora":"12:30","titulo":"Ikuskizuna \/ Espectáculo. \u201CTadeo\r\nJones y la lámpara maravillosa\u201D","tipo":"Infantiles","lugar":"","fecha_hasta":"20-12-2026"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252015418&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
-			
-		{"fecha_desde":"19-12-2026","id":"1279252024281","direccion":"","hora":"19:30\/19:00","titulo":"Antzerkia \/\r\nTeatro. \u201CEscupir al cielo\u201D.\r\nZuz. \/ Dir.: Javier Esteban Lamarca.","tipo":"Teatro y Danza","lugar":"","fecha_hasta":"20-12-2026"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252024281&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
-			
-		{"fecha_desde":"14-12-2026","id":"1279251946348","direccion":"Bilbao","titulo":"Concurso Carteles Carnavales 2027. Votación on-line","organiza":"Área de Igualdad y Fiestas ","tipo":"Premios y Concursos","lugar":"Bilbao","fecha_hasta":"20-12-2026"		
-			,"observaciones":"<p>Las obras&nbsp;<strong>&quot;BILBAO DENTRO DE LA SARDINA&quot;, &quot;A SIMPLE VISTA&quot;, &quot;MISMA R&Iacute;A, MIL COLORES&quot;, &quot;DE BILBAO A LA LUNA&hellip; DE CARNAVAL&quot;, &quot;EZKATAZKO MOZORROA&quot; </strong>y<strong> &quot;BILBAO Y SUS PERSONAJES: HARTZA&quot;</strong>&nbsp;han sido elegidas como finalistas en el <span class=\"negrita\">Concurso de Carteles de Carnavales de Bilbao 2027</span>. De entre ellas saldr&aacute; la imagen representativa de los Carnavales de la Villa, que se celebrar&aacute;n este a&ntilde;o del 4 al 9 de febrero.&nbsp;</p><p>La ciudadan&iacute;a podr&aacute; votar,&nbsp;del 14 al 20 de diciembre, de dos maneras: online <a href=\"https://www.bilbao.eushttp://www.bilbao.net/cs/Satellite?c=Page&amp;cid=1279161995518&amp;language=es&amp;pageid=1279161995518&amp;pagename=Bilbaonet%2FPage%2FBIO_formulario\" target=\"_blank\">a trav&eacute;s de la p&aacute;gina web del Ayuntamiento de Bilbao</a>&nbsp;y de forma presencial en el Euskal Museoa de Bilbao (Horario: de 10:00 a 19:00 horas, lunes, mi&eacute;rcoles, jueves, viernes y s&aacute;bado, y de 10:00 a 14:00 horas el domingo. El martes, el museo permanece cerrado).</p><p>El peso de la votaci&oacute;n popular&nbsp;a trav&eacute;s de estas dos v&iacute;as (online y presencial) tendr&aacute; un 70% de representaci&oacute;n en la decisi&oacute;n final&nbsp;(35% en cada caso)&nbsp;y el dictamen del jurado un 30%.</p><p>La imagen ganadora se dar&aacute; a conocer el&nbsp;30 de diciembre.&nbsp;</p><p>El autor o autora de la obra ganadora recibir&aacute; un premio de 2.000 euros.</p>",
-		  "info":""
-		,"leyenda":[{"tipo":"Evento gratuito"},{"idioma":"Evento biling&uuml;e (Euskera y Castellano)"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279251946348&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Bilbao"}]},
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252027814&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":"Deusto"}]},
 			
 		{"fecha_desde":"03-12-2026","id":"1279251644160","direccion":"Plaza Arriaga 1 48005 Bilbao","titulo":"Musikala. \u201CThe book of Mormon\u201D.\r\nZuz. \/ Dir.: David Serrano + Joan Miquel\r\nPérez.","tipo":"Música","lugar":"Teatro Arriaga","fecha_hasta":"30-12-2026"		
-			,"observaciones":"<p>Las obras&nbsp;<strong>&quot;BILBAO DENTRO DE LA SARDINA&quot;, &quot;A SIMPLE VISTA&quot;, &quot;MISMA R&Iacute;A, MIL COLORES&quot;, &quot;DE BILBAO A LA LUNA&hellip; DE CARNAVAL&quot;, &quot;EZKATAZKO MOZORROA&quot; </strong>y<strong> &quot;BILBAO Y SUS PERSONAJES: HARTZA&quot;</strong>&nbsp;han sido elegidas como finalistas en el <span class=\"negrita\">Concurso de Carteles de Carnavales de Bilbao 2027</span>. De entre ellas saldr&aacute; la imagen representativa de los Carnavales de la Villa, que se celebrar&aacute;n este a&ntilde;o del 4 al 9 de febrero.&nbsp;</p><p>La ciudadan&iacute;a podr&aacute; votar,&nbsp;del 14 al 20 de diciembre, de dos maneras: online <a href=\"https://www.bilbao.eushttp://www.bilbao.net/cs/Satellite?c=Page&amp;cid=1279161995518&amp;language=es&amp;pageid=1279161995518&amp;pagename=Bilbaonet%2FPage%2FBIO_formulario\" target=\"_blank\">a trav&eacute;s de la p&aacute;gina web del Ayuntamiento de Bilbao</a>&nbsp;y de forma presencial en el Euskal Museoa de Bilbao (Horario: de 10:00 a 19:00 horas, lunes, mi&eacute;rcoles, jueves, viernes y s&aacute;bado, y de 10:00 a 14:00 horas el domingo. El martes, el museo permanece cerrado).</p><p>El peso de la votaci&oacute;n popular&nbsp;a trav&eacute;s de estas dos v&iacute;as (online y presencial) tendr&aacute; un 70% de representaci&oacute;n en la decisi&oacute;n final&nbsp;(35% en cada caso)&nbsp;y el dictamen del jurado un 30%.</p><p>La imagen ganadora se dar&aacute; a conocer el&nbsp;30 de diciembre.&nbsp;</p><p>El autor o autora de la obra ganadora recibir&aacute; un premio de 2.000 euros.</p>",
+			,"observaciones":"",
 		  "info":"<p><a href=\"https://www.teatroarriaga.eus/programacion/the-book-of-mormon/\" target=\"_blank\">https://www.teatroarriaga.eus/programacion/the-book-of-mormon/</a></p>"
 		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
 				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279251644160&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
