@@ -1,27 +1,27 @@
 // Punto de entrada: carga datos e idioma, conecta eventos y pinta.
 
-import { detectLang, loadLang, t, plural, pick, LANGS, hourText } from './i18n.js?v=52';
-import { madridNow, madridParts, addDays, formatLong, formatShort } from './dates.js?v=52';
-import { readState, writeState, clearFilters, VIEWS } from './state.js?v=52';
+import { detectLang, loadLang, t, plural, pick, LANGS, hourText } from './i18n.js?v=53';
+import { madridNow, madridParts, addDays, formatLong, formatShort } from './dates.js?v=53';
+import { readState, writeState, clearFilters, VIEWS } from './state.js?v=53';
 import {
   prepareEvents, buildView, categoryCounts, districts, viewCandidates, matches,
-} from './filters.js?v=52';
+} from './filters.js?v=53';
 import {
   renderList, renderError, renderResults, renderFilterPanel, renderQuickFilters, syncFilterControls, NEAR_DEFAULT,
-} from './render.js?v=52';
-import { geolocationAvailable, createLocator } from './locate.js?v=52';
-import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=52';
-import { renderDetail, fillDetail } from './detail.js?v=52';
+} from './render.js?v=53';
+import { geolocationAvailable, createLocator } from './locate.js?v=53';
+import { distanceMeters, inBilbaoArea, formatDistance } from './geo.js?v=53';
+import { renderDetail, fillDetail } from './detail.js?v=53';
 import {
   loadPlans, visiblePlans, drawnPlans, stagesOf, renderPlanList, renderPlanLoading, renderPlanFilters, renderPlanCategories, renderPlanDetail,
-  fillPlanDetail, loadPlanFicha, cachedPlanFicha, activeCategories, orderPlans,
-} from './planes.js?v=52';
-import { citasToday } from './citas.js?v=52';
-import { h, append } from './dom.js?v=52';
-import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=52';
-import { enableDragScroll, trackHeight } from './dragscroll.js?v=52';
-import { countView } from './stats.js?v=52';
-import { loadWeather, usableWeather, renderWeatherChip, renderWeatherPage } from './tiempo.js?v=52';
+  fillPlanDetail, loadPlanFicha, cachedPlanFicha, activeCategories, orderPlans, plansIntro, EVENT_LINK_DAYS_AHEAD,
+} from './planes.js?v=53';
+import { citasToday, citasSoon } from './citas.js?v=53';
+import { h, append } from './dom.js?v=53';
+import { buildIcs, icsFilename, downloadIcs } from './ics.js?v=53';
+import { enableDragScroll, trackHeight } from './dragscroll.js?v=53';
+import { countView } from './stats.js?v=53';
+import { loadWeather, usableWeather, renderWeatherChip, renderWeatherPage } from './tiempo.js?v=53';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -403,7 +403,9 @@ function renderPlanes() {
     return;
   }
   const today = madridNow(state.ahora).date;
-  renderPlanList(els.list, orderPlans(visiblePlans(plans, state), today), anchorInArea() ? anchor : null, citasToday(events, today));
+  // El texto de entrada de los Destacados, solo con su chip marcado.
+  const intro = state.tipos.includes('destacado') ? plansIntro() : null;
+  renderPlanList(els.list, orderPlans(visiblePlans(plans, state), today), anchorInArea() ? anchor : null, citasToday(events, today), intro);
   renderPlanFilters(els.planFilters, plans, state);
   renderPlanCategories(els.planCats, plans, state);
   syncMap();
@@ -448,7 +450,7 @@ function highlightCards(ids) {
 
 function ensureMap() {
   if (!mapLoading) {
-    mapLoading = import('./map.js?v=52')
+    mapLoading = import('./map.js?v=53')
       .then((module) => module.createMainMap(els.map, { onHighlight: highlightCards, onLocate: geoOn ? toggleLocate : null }))
       .then((ctl) => {
         mapCtl = ctl;
@@ -612,7 +614,9 @@ function syncPlanDetail() {
   const plan = findPlan(state.plan);
   // Ficha ampliada (foto y texto): undefined mientras llega; sin `ficha`, la corta.
   const ficha = plan?.ficha ? cachedPlanFicha(plan) : null;
-  renderPlanDetail(els.detailBody, plan, plans, anchorInArea() ? anchor : null, ficha, citasToday(events, madridNow(state.ahora).date));
+  const today = madridNow(state.ahora).date;
+  renderPlanDetail(els.detailBody, plan, plans, anchorInArea() ? anchor : null, ficha, citasToday(events, today),
+    citasSoon(events, today, EVENT_LINK_DAYS_AHEAD));
   const opened = !els.detail.open;
   if (opened) els.detail.showModal();
   focusDialogStart(els.detail, { opened });
