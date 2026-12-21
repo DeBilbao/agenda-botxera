@@ -5,6 +5,7 @@ está instalado; si no, se salta.
 """
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -31,16 +32,21 @@ PLACES = {"lugares": [
 GPS_JPEG = ROOT / "pipeline" / "tests" / "fixtures" / "fotos" / "con-gps.jpg"
 
 
+def four(es, eu, en, fr):
+    return {"es": es, "eu": eu, "en": en, "fr": fr}
+
+
 def cita(**extra):
     base = {
         "id": "santo-tomas",
-        "nombre": {"es": "Feria de Santo Tomás", "eu": "San Tomas azoka"},
+        "nombre": four("Feria de Santo Tomás", "San Tomas azoka", "Saint Thomas Fair", "Foire de la Saint-Thomas"),
         "cuando": [{"desde": "12-21", "hasta": "12-21"}],
         "titulos": ["Santo Tomás"],
-        "cuando_texto": {"es": "21 de diciembre", "eu": "Abenduaren 21ean"},
-        "descripcion": {"es": "El campo vizcaíno llega a El Arenal.", "eu": "Bizkaiko baserria Areatzara iristen da."},
-        "web": None,
-        "revisar_eu": True,
+        "cuando_texto": four("21 de diciembre", "Abenduaren 21ean", "21 December", "Le 21 décembre"),
+        "apartados": [{"clave": "cuando_donde", "texto": four("En El Arenal.", "Areatzan.", "In El Arenal.", "À El Arenal.")}],
+        "enlaces": [{"texto": four("Web oficial", "Webgune ofiziala", "Official website", "Site officiel"),
+                     "url": "https://www.bilbokokonpartsak.eus/?lang=es"}],
+        "revisar": ["eu", "en", "fr"],
     }
     base.update(extra)
     return {k: v for k, v in base.items() if v is not ...}
@@ -58,7 +64,11 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(tomas["id"], "cita-santo-tomas")
         self.assertEqual(tomas["cita"], "santo-tomas")
         self.assertEqual(tomas["tipo"], "destacado")
-        self.assertEqual(tomas["titulo"], {"es": "Feria de Santo Tomás", "eu": "San Tomas azoka"})
+        self.assertEqual(tomas["titulo"], four("Feria de Santo Tomás", "San Tomas azoka", "Saint Thomas Fair", "Foire de la Saint-Thomas"))
+        self.assertEqual(tomas["apartados"][0]["clave"], "cuando_donde")
+        self.assertEqual(tomas["enlaces"][0]["url"], "https://www.bilbokokonpartsak.eus/?lang=es")
+        self.assertNotIn("revisar", tomas)
+        self.assertNotIn("web", tomas)
         self.assertEqual(tomas["coords"], [43.26079, -2.9234])
         self.assertEqual(tomas["coords_origen"], "lugares.json:arenal")
         self.assertEqual(tomas["lugar_nombre"], {"es": "El Arenal", "eu": "Areatza"})
@@ -70,19 +80,65 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(data["generado"], "2026-12-21T12:00:00+01:00")
         self.assertIn("1 con lugar, 1 sin lugar", summary[0])
 
-    def test_missing_texts(self):
-        for key in ("cuando_texto", "descripcion"):
-            for lang in ("es", "eu"):
-                texts = {"es": "Algo", "eu": "Zerbait"}
-                texts[lang] = "  "
-                with self.subTest(key=key, lang=lang), self.assertRaisesRegex(imp.ImportError_, f"«{key}» en {lang}"):
-                    imp.build(raw(cita(**{key: texts})), PLACES, NOW)
-            with self.subTest(key=key, missing=True), self.assertRaisesRegex(imp.ImportError_, f"falta «{key}»"):
-                imp.build(raw(cita(**{key: ...})), PLACES, NOW)
+    def test_missing_es_is_an_error(self):
+        texts = four("  ", "Zerbait", "Something", "Quelque chose")
+        # El nombre lo valida antes «Destacado hoy» (featured.py), con es y eu obligatorios.
+        with self.assertRaisesRegex(imp.ImportError_, "«nombre» debe ser"):
+            imp.build(raw(cita(nombre=texts)), PLACES, NOW)
+        cases = {
+            "cuando_texto": cita(cuando_texto=texts),
+            "apartado": cita(apartados=[{"clave": "acceso", "texto": {"eu": "Doan."}}]),
+            "enlace": cita(enlaces=[{"texto": {"en": "Website"}, "url": "https://zinebi.eus/"}]),
+        }
+        for where, item in cases.items():
+            with self.subTest(where=where), self.assertRaisesRegex(imp.ImportError_, f"{where}.*falta el texto en es"):
+                imp.build(raw(item), PLACES, NOW)
+        with self.assertRaisesRegex(imp.ImportError_, "cuando_texto: falta el texto"):
+            imp.build(raw(cita(cuando_texto=...)), PLACES, NOW)
+        with self.assertRaisesRegex(imp.ImportError_, "«apartados»"):
+            imp.build(raw(cita(apartados=[])), PLACES, NOW)
+
+    def test_missing_other_language_is_a_warning(self):
+        data, summary = imp.build(raw(cita(apartados=[{"clave": "acceso", "texto": {"es": "Gratis.", "eu": "Doan."}}])), PLACES, NOW)
+        self.assertEqual(data["planes"][0]["apartados"][0]["texto"], {"es": "Gratis.", "eu": "Doan."})
+        warnings = [line for line in summary if "⚠" in line]
+        self.assertEqual(len(warnings), 2, summary)
+        self.assertTrue(any("falta en" in w for w in warnings) and any("falta fr" in w for w in warnings))
+
+    def test_unknown_section_key(self):
+        with self.assertRaisesRegex(imp.ImportError_, "clave de apartado desconocida «horario»"):
+            imp.build(raw(cita(apartados=[{"clave": "horario", "texto": four("a", "b", "c", "d")}])), PLACES, NOW)
+
+    def test_links_only_https(self):
+        for url in ("http://zinebi.eus/", "zinebi.eus", "https://", "https://zinebi .eus/", 3):
+            link = {"texto": four("Web oficial", "Webgune ofiziala", "Official website", "Site officiel"), "url": url}
+            with self.subTest(url=url), self.assertRaisesRegex(imp.ImportError_, "debe ser https"):
+                imp.build(raw(cita(enlaces=[link])), PLACES, NOW)
+        data, _ = imp.build(raw(cita(enlaces=[])), PLACES, NOW)
+        self.assertEqual(data["planes"][0]["enlaces"], [])
+        with self.assertRaisesRegex(imp.ImportError_, "ya no se usan"):
+            imp.build(raw(cita(web="https://zinebi.eus/")), PLACES, NOW)
+
+    def test_duplicate_ids(self):
+        with self.assertRaisesRegex(imp.ImportError_, "cita repetida: «santo-tomas»"):
+            imp.build(raw(cita(), cita()), PLACES, NOW)
 
     def test_texts_must_not_expire(self):
-        with self.assertRaisesRegex(imp.ImportError_, "año"):
-            imp.build(raw(cita(descripcion={"es": "La edición de 2026 trae 200 casetas.", "eu": "Bai."})), PLACES, NOW)
+        for text, what in (("La edición de 2026 trae 200 casetas.", "año"), ("Entrada: 5 €.", "precio"),
+                           ("Quitado: el cartel.", "Quitado")):
+            with self.subTest(text=text), self.assertRaisesRegex(imp.ImportError_, what):
+                imp.build(raw(cita(apartados=[{"clave": "acceso", "texto": four(text, "a", "b", "c")}])), PLACES, NOW)
+
+    def test_intro(self):
+        intro = {"titulo": four("Cómo elegir", "Nola aukeratu", "How to choose", "Comment choisir"),
+                 "puntos": [{"etiqueta": four("Con niños", "Haurrekin", "With children", "Avec des enfants"),
+                             "texto": four("Kalealdia.", "Kalealdia.", "Kalealdia.", "Kalealdia.")}],
+                 "revisar": ["eu", "en", "fr"]}
+        data, _ = imp.build(json.dumps({"intro": intro, "citas": [cita()]}), PLACES, NOW)
+        self.assertEqual(data["intro"], {k: v for k, v in intro.items() if k != "revisar"})
+        self.assertEqual(list(data), ["generado", "intro", "planes"])
+        with self.assertRaisesRegex(imp.ImportError_, "intro"):
+            imp.build(json.dumps({"intro": {"titulo": intro["titulo"], "puntos": []}, "citas": [cita()]}), PLACES, NOW)
 
     def test_unknown_place_or_without_coords(self):
         for lugar in ("no-existe", "sin-punto"):
@@ -102,13 +158,6 @@ class BuildTest(unittest.TestCase):
         data, _ = imp.build(raw(cita(qid="Q5858852", foto=False)), PLACES, NOW)
         self.assertNotIn("qid", data["planes"][0])
 
-    def test_web_only_https_or_null(self):
-        for web in ("http://example.org/", "example.org", 3):
-            with self.subTest(web=web), self.assertRaisesRegex(imp.ImportError_, "«web»"):
-                imp.build(raw(cita(web=web)), PLACES, NOW)
-        data, _ = imp.build(raw(cita(web="https://zinebi.eus/")), PLACES, NOW)
-        self.assertEqual(data["planes"][0]["web"], "https://zinebi.eus/")
-
     def test_ids_do_not_clash(self):
         for taken in ({"cita-santo-tomas"}, {"cita-otra"}):
             with self.subTest(taken=taken), self.assertRaisesRegex(imp.ImportError_, "prefijo"):
@@ -125,6 +174,42 @@ class BuildTest(unittest.TestCase):
     def test_cuando_is_validated_like_destacado_hoy(self):
         with self.assertRaisesRegex(imp.ImportError_, "no existe"):
             imp.build(raw(cita(cuando=[{"desde": "02-30", "hasta": "03-01"}])), PLACES, NOW)
+
+    def test_curated_fichas(self):
+        # Las 17 fichas de DeBilbao (21-12-2026): con es y «Cuándo y dónde», sin nada que caduque
+        # y solo con webs oficiales y estables (ni prensa, ni terceros, ni fichas de una edición).
+        doc = json.loads(imp.CITAS.read_text(encoding="utf-8"))
+        self.assertEqual(len(doc["citas"]), 17)
+        banned = ("elcorreo.com", "radionervion.com", "bizkeliza.org", "rockthesport.com", "festhome.com",
+                  "bbk.eus", "kulturklik.euskadi.eus")
+        texts = []
+
+        def collect(field):
+            texts.extend(field.values())
+
+        for point in doc["intro"]["puntos"]:
+            collect(point["etiqueta"])
+            collect(point["texto"])
+        collect(doc["intro"]["titulo"])
+        for item in doc["citas"]:
+            with self.subTest(cita=item["id"]):
+                self.assertTrue(item["apartados"])
+                self.assertIn("cuando_donde", [a["clave"] for a in item["apartados"]])
+                for field in (item["nombre"], item["cuando_texto"], *(a["texto"] for a in item["apartados"]),
+                              *(e["texto"] for e in item["enlaces"])):
+                    self.assertTrue(field.get("es"))
+                    collect(field)
+                for link in item["enlaces"]:
+                    host = link["url"].split("/")[2]
+                    self.assertTrue(link["url"].startswith("https://"))
+                    self.assertFalse(any(host == d or host.endswith("." + d) for d in banned), link["url"])
+                self.assertNotIn("web", item)
+                self.assertNotIn("descripcion", item)
+        for text in texts:
+            self.assertIsNone(re.search(r"20\d\d|€|Quitado", text), text)
+        # Sin enlaces: el de la agenda sale solo cuando el evento del año está publicado.
+        without = sorted(i["id"] for i in doc["citas"] if not i["enlaces"])
+        self.assertEqual(without, ["gau-zuria", "olentzero", "reyes", "santa-agueda"])
 
     def test_curated_list_matches_published_file(self):
         # site/planes/destacados.json es la importación de data/destacados.json, sin ids repetidos
@@ -266,6 +351,23 @@ class OrderJsTest(unittest.TestCase):
         self.assertEqual(got, [["santo-tomas", "a"]])
         got = self.run_js(f"return [...c.citasToday({json.dumps(events)}, '2026-12-22')];")
         self.assertEqual(got, [])
+
+    def test_citas_soon_only_with_days_ahead(self):
+        events = [
+            {"id": "a", "destacado": {"cita": "santo-tomas", "dias": ["2026-12-21"]}},
+            {"id": "b", "destacado": {"cita": "olentzero", "dias": ["2026-12-24", "2026-12-23"]}},
+            {"id": "c", "destacado": {"cita": "reyes", "dias": ["2027-01-05"]}},
+        ]
+        soon = "return [...c.citasSoon({events}, '2026-12-21', {n})].map(([k, v]) => [k, v.event.id, v.day]);"
+        # Con 0 (lo decidido), nada: solo «Hoy en la agenda», como antes.
+        self.assertEqual(self.run_js(soon.format(events=json.dumps(events), n=0)), [])
+        # Con 2, Olentzero (primer día, el 23); ni hoy (citasToday) ni Reyes (fuera del margen).
+        self.assertEqual(self.run_js(soon.format(events=json.dumps(events), n=2)), [["olentzero", "b", "2026-12-23"]])
+        self.assertEqual(len(self.run_js(soon.format(events=json.dumps(events), n=15))), 2)
+
+    def test_event_link_days_ahead_is_zero(self):
+        source = (ROOT / "site" / "js" / "planes.js").read_text(encoding="utf-8")
+        self.assertIn("export const EVENT_LINK_DAYS_AHEAD = 0;", source)
 
 
 if __name__ == "__main__":

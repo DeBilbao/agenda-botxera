@@ -94,9 +94,10 @@ def parse_citas(raw: str) -> tuple[Cita, ...]:
             raise ValueError(f"destacados.json: cita repetida: «{cid}»")
         seen.add(cid)
         name = item.get("nombre")
-        if not (isinstance(name, dict) and set(name) == {"es", "eu"}
+        # es y eu son obligatorios; en y fr solo los usa Planes (la agenda es bilingüe, §4.4).
+        if not (isinstance(name, dict) and {"es", "eu"} <= set(name) <= {"es", "eu", "en", "fr"}
                 and all(isinstance(v, str) and v.strip() for v in name.values())):
-            raise ValueError(f"destacados.json: «{cid}»: «nombre» debe ser {{es, eu}} con texto")
+            raise ValueError(f"destacados.json: «{cid}»: «nombre» debe ser {{es, eu}} (y, si acaso, en y fr) con texto")
         windows = item.get("cuando")
         if not isinstance(windows, list) or not windows:
             raise ValueError(f"destacados.json: «{cid}»: «cuando» debe ser una lista de ventanas")
@@ -105,7 +106,7 @@ def parse_citas(raw: str) -> tuple[Cita, ...]:
             if not isinstance(window, dict) or "desde" not in window or "hasta" not in window:
                 raise ValueError(f"destacados.json: «{cid}»: cada ventana lleva «desde» y «hasta»")
             parsed.append(Window(_parse_md(window["desde"], cid), _parse_md(window["hasta"], cid)))
-        out.append(Cita(cid, {k: v.strip() for k, v in name.items()}, tuple(parsed),
+        out.append(Cita(cid, {k: name[k].strip() for k in ("es", "eu")}, tuple(parsed),
                         _texts(item, "titulos", cid, True), _texts(item, "excluir", cid, False)))
     return tuple(out)
 

@@ -2063,3 +2063,16 @@ summary.weather__day-row::-webkit-details-marker { display: none; }
   .weather__title { font-size: 2.25rem; }
 }
 
+
+/* Texto de entrada de los Destacados («Cómo elegir según el plan»), plegado encima de la lista. */
+.plan-intro {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+}
+/* Con su triángulo de siempre (display: list-item) y la altura de toque de los demás controles. */
+.plan-intro__title { padding-block: 0.625rem; font-weight: 650; cursor: pointer; }
+.plan-intro__list { display: grid; gap: 0.5rem; margin: 0.25rem 0 0.5rem; padding: 0; list-style: none; }
+.plan-intro__list strong { display: block; }

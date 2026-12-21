@@ -4,17 +4,20 @@
 //   Los que tienen `ficha` traen aparte (planes/fichas/<id>.json) foto, texto de Wikipedia y más.
 //   imprescindibles.json no lleva ?v=: crece con la cola de lugares y el service worker lo pide
 //   a la red primero (SPECS §12, 15-12-2026).
-// - Destacados (planes/destacados.json): las grandes citas del año, con cuándo caen (sin año), su
-//   descripción, su web y, si tienen un sitio principal, su punto. Ids `cita-<id>`; la foto de
+// - Destacados (planes/destacados.json): las grandes citas del año, con cuándo caen (sin año), sus
+//   apartados («Cuándo y dónde», «Qué encontrarás»…), sus enlaces y, si tienen un sitio principal,
+//   su punto; arriba, el texto de entrada de la categoría (`intro`). Textos en es, eu, en y fr; si
+//   falta el idioma de la interfaz, el castellano con lang="es". Ids `cita-<id>`; la foto de
 //   Commons, si la hay, en planes/fichas/cita-<id>.json. Si hoy la cita está en la agenda
 //   (`destacado.cita`, SPECS §3.8), la tarjeta dice «Hoy» y la ficha enlaza el evento.
 
-import { h, icon, clear } from './dom.js?v=52';
-import { t, pickLang, getLang, langIfOther } from './i18n.js?v=52';
-import { directionsUrl, externalLink, hintElement, titleBlock, translateHintText, translateHintTextForLang } from './detail.js?v=52';
-import { distanceToRoute, distanceMeters, formatDistance } from './geo.js?v=52';
-import { distanceTag } from './render.js?v=52';
-import { byNext } from './citas.js?v=52';
+import { h, icon, clear } from './dom.js?v=53';
+import { t, pickLang, getLang, langIfOther } from './i18n.js?v=53';
+import { directionsUrl, externalLink, hintElement, titleBlock, translateHintText, translateHintTextForLang } from './detail.js?v=53';
+import { distanceToRoute, distanceMeters, formatDistance } from './geo.js?v=53';
+import { distanceTag } from './render.js?v=53';
+import { byNext } from './citas.js?v=53';
+import { formatLong } from './dates.js?v=53';
 
 // Primero las grandes citas, luego ver lugares, comer y tomar algo y después un paseo (chips y
 // lista sin chips). Un tipo sin planes no tiene chip («Comer y beber», mientras no haya ninguno).
@@ -27,18 +30,27 @@ export const PLACE_CATEGORIES = {
 // ?v= con el que se ha cargado este módulo: las fotos se piden con él, como las fichas.
 const ASSET_QUERY = new URL(import.meta.url).search;
 export const TYPE_ICON = { destacado: 'i-cita', paseo: 'i-planes', imprescindible: 'i-landmark', comer: 'i-comer' };
-const FILES = ['planes/destacados.json?v=52', 'planes/imprescindibles.json', 'planes/planes.json?v=52'];
+const FILES = ['planes/destacados.json?v=53', 'planes/imprescindibles.json', 'planes/planes.json?v=53'];
 const typeOrder = (plan) => PLAN_TYPES.indexOf(plan.tipo);
+// Días antes de la cita en que la ficha ya enlaza su evento de la agenda («En la agenda: …»).
+// 0: solo el mismo día («Hoy en la agenda: …»), como decidió DeBilbao (SPECS §12, 21-12-2026).
+export const EVENT_LINK_DAYS_AHEAD = 0;
 
 // Una gran cita (Destacados): puede no tener punto (sin `coords`, «Varios lugares»).
 export const isCita = (plan) => plan.tipo === 'destacado';
 // Un plan de un solo punto (imprescindible) frente a un recorrido (paseo).
 export const isPlace = (plan) => !plan.trazado && !isCita(plan);
 
+// Texto de entrada de los Destacados («Cómo elegir según el plan»), de planes/destacados.json.
+let citasIntro = null;
+export const plansIntro = () => citasIntro;
+
 async function fetchPlans(url) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${url}: ${res.status}`);
-  return (await res.json()).planes || [];
+  const data = await res.json();
+  if (data.intro) citasIntro = data.intro;
+  return data.planes || [];
 }
 const LICENSE_URL = 'https://creativecommons.org/licenses/by/3.0/es/';
 const OSM_LICENSE_URL = 'https://www.openstreetmap.org/copyright';
@@ -186,9 +198,31 @@ function card(plan, pos, today) {
   );
 }
 
-export function renderPlanList(container, plans, pos = null, today = new Map()) {
+// Texto de entrada de los Destacados: título y puntos con la etiqueta en negrita. Plegado
+// (<details>, cerrado) para no empujar la lista en el móvil.
+function citasIntroBlock(intro) {
+  const title = pickLang(intro?.titulo);
+  if (!title || !intro.puntos?.length) return null;
+  return h('details', { class: 'plan-intro' },
+    h('summary', { class: 'plan-intro__title' }, h('span', { lang: langIfOther(title.lang) }, title.text)),
+    h('ul', { class: 'plan-intro__list', role: 'list' }, intro.puntos.map((point) => {
+      const label = pickLang(point.etiqueta);
+      const text = pickLang(point.texto);
+      return h('li', {},
+        h('strong', { lang: langIfOther(label?.lang) }, label?.text ?? ''),
+        h('span', { lang: langIfOther(text?.lang) }, text?.text ?? ''));
+    })));
+}
+
+// `intro`: texto de entrada de los Destacados (solo con su chip marcado) o null.
+export function renderPlanList(container, plans, pos = null, today = new Map(), intro = null) {
+  // Se conserva abierto o cerrado al repintar (cambio de idioma, posición…).
+  const wasOpen = container.querySelector('.plan-intro')?.open;
   clear(container);
   container.removeAttribute('aria-busy');
+  const block = intro ? citasIntroBlock(intro) : null;
+  if (block && wasOpen) block.open = true;
+  if (block) container.append(block);
   container.append(h('ul', { class: 'cards', role: 'list' }, plans.map((plan) => card(plan, pos, today))));
 }
 
@@ -292,7 +326,7 @@ function actions(plan, ficha = null) {
       ? h('a', { class: 'button', href: directions }, icon('i-route', 'icon icon--sm'), h('span', {}, label))
       : externalLink(directions, label, 'i-route', 'button'),
     place ? null : externalLink(plan.gpx_url, t('plan.gpx'), 'i-file'),
-    // En las citas, solo la web oficial de data/destacados.json (nunca la de Wikidata).
+    // Las citas no llevan web aquí (nunca la de Wikidata): sus enlaces van en «Enlaces».
     // La web que pega DeBilbao (o la de OSM, en los de la cola) manda sobre la de Wikidata.
     plan.web || (!isCita(plan) && ficha?.web) ? externalLink(plan.web || ficha.web, t('plan.web'), 'i-external') : null,
     h('button', { class: 'button button--ghost', type: 'button', 'data-action': 'share' }, icon('i-share', 'icon icon--sm'), h('span', {}, t('detail.share'))));
@@ -300,7 +334,7 @@ function actions(plan, ficha = null) {
 
 async function routeMap(container, plan, plans) {
   try {
-    const { renderRouteMap, renderPlaceMap } = await import('./map.js?v=52');
+    const { renderRouteMap, renderPlaceMap } = await import('./map.js?v=53');
     if (!plan.trazado) await renderPlaceMap(container, plan);
     else await renderRouteMap(container, plan, stagesOf(plan, plans));
   } catch (error) {
@@ -421,7 +455,7 @@ function wikiText(texto) {
 // muestran en un idioma distinto del de la interfaz. Mientras llega la ficha, se sabe que un
 // lugar con ficha ampliada tendrá extracto (en castellano o euskera).
 function planHintText(plan, ficha) {
-  const fields = [ficha?.texto, plan.nota, plan.descripcion];
+  const fields = [ficha?.texto, plan.nota, plan.descripcion, ...(plan.apartados || []).map((a) => a.texto)];
   for (const field of fields) {
     const text = translateHintText(field);
     if (text) return text;
@@ -485,17 +519,43 @@ function citaFacts(plan, pos) {
       distance != null ? h('span', {}, distanceTag(distance)) : null));
 }
 
-// «Hoy en la agenda: {titulo}», enlazado a la ficha del evento. Solo si hoy es la cita destacada.
-function todayInAgenda(event) {
-  if (!event) return null;
-  const title = pickLang(event.titulo);
-  const [before, after = ''] = t('plan.todayInAgenda', { titulo: '\u0000' }).split('\u0000');
+// «Hoy en la agenda: {titulo}», enlazado a la ficha del evento, si hoy es la cita destacada. Con
+// EVENT_LINK_DAYS_AHEAD > 0, también antes: «En la agenda: {fecha} · {titulo}» (`soon`: { event, day }).
+function todayInAgenda(event, soon = null) {
+  const target = event || soon?.event;
+  if (!target) return null;
+  const title = pickLang(target.titulo);
+  const text = event ? t('plan.todayInAgenda', { titulo: '\u0000' })
+    : t('plan.inAgenda', { fecha: formatLong(soon.day), titulo: '\u0000' });
+  const [before, after = ''] = text.split('\u0000');
   return h('p', { class: 'detail__today' }, icon('i-cita', 'icon icon--sm'),
     h('span', {}, before,
-      h('a', { href: `#/evento/${event.id}`, 'data-event': event.id, lang: langIfOther(title?.lang) }, title?.text ?? ''), after));
+      h('a', { href: `#/evento/${target.id}`, 'data-event': target.id, lang: langIfOther(title?.lang) }, title?.text ?? ''), after));
 }
 
-// Web, descripción (la nuestra, nunca la de Wikipedia), foto de Commons si la hay y fuentes.
+// Apartados de la ficha, en orden: título (plan.apartado.<clave>) y texto en un párrafo.
+function citaSections(plan) {
+  return (plan.apartados || []).map((section) => {
+    const text = pickLang(section.texto);
+    if (!text?.text) return null;
+    return h('section', { class: 'detail__section' },
+      h('h3', { class: 'detail__heading' }, t(`plan.apartado.${section.clave}`)),
+      h('p', { class: 'detail__description prose', lang: langIfOther(text.lang) }, text.text));
+  });
+}
+
+// Enlaces oficiales de la cita, como los «Enlaces» de un evento (se abren en otra pestaña).
+function citaLinks(plan) {
+  if (!plan.enlaces?.length) return null;
+  return h('section', { class: 'detail__section' },
+    h('h3', { class: 'detail__heading' }, t('detail.links')),
+    h('ul', { class: 'detail__links', role: 'list' }, plan.enlaces.map((link) => {
+      const label = pickLang(link.texto);
+      return h('li', {}, externalLink(link.url, label?.text || link.url, 'i-external', 'detail__link', label?.lang));
+    })));
+}
+
+// Apartados y enlaces (los nuestros, nunca los de Wikipedia), foto de Commons si la hay y fuentes.
 // `ficha`: undefined mientras llega la foto; null si no hay o no ha llegado (la ficha queda corta).
 function fillCitaDetail(more, plan, ficha) {
   const focused = more.contains(document.activeElement) ? document.activeElement.dataset.action : null;
@@ -503,19 +563,17 @@ function fillCitaDetail(more, plan, ficha) {
   const loading = plan.ficha && ficha === undefined;
   if (loading) more.setAttribute('aria-busy', 'true');
   else more.removeAttribute('aria-busy');
-  const description = pickLang(plan.descripcion);
   more.append(...[
     actions(plan),
-    description?.text ? h('section', { class: 'detail__section' },
-      h('h3', { class: 'detail__heading' }, t('detail.description')),
-      h('p', { class: 'detail__description prose', lang: langIfOther(description.lang) }, description.text)) : null,
+    ...citaSections(plan),
+    citaLinks(plan),
     loading ? null : photo(ficha?.foto),
     attribution(plan, ficha || null),
   ].filter(Boolean));
   if (focused) more.querySelector(`[data-action="${focused}"]`)?.focus();
 }
 
-function renderCitaDetail(container, plan, pos, ficha, event) {
+function renderCitaDetail(container, plan, pos, ficha, event, soon) {
   const title = pickLang(plan.titulo);
   const hint = planHintText(plan, ficha);
   const mapBox = plan.coords ? h('div', { class: 'detail__map', 'aria-hidden': 'true' }) : null;
@@ -526,7 +584,7 @@ function renderCitaDetail(container, plan, pos, ficha, event) {
     h('div', { class: 'detail__content' },
       titleBlock(title, hint ? hintElement(hint) : null),
       citaFacts(plan, pos),
-      todayInAgenda(event),
+      todayInAgenda(event, soon),
       mapBox,
       h('div', { class: 'detail__more' })));
   fillCitaDetail(container.querySelector('.detail__more'), plan, ficha);
@@ -537,7 +595,7 @@ function renderCitaDetail(container, plan, pos, ficha, event) {
 const fichas = new Map();
 export async function loadPlanFicha(plan) {
   if (fichas.has(plan.id)) return fichas.get(plan.id);
-  const res = await fetch(`planes/fichas/${encodeURIComponent(plan.id)}.json?v=52`);
+  const res = await fetch(`planes/fichas/${encodeURIComponent(plan.id)}.json?v=53`);
   if (!res.ok) throw new Error(`Ficha ${plan.id}: ${res.status}`);
   const ficha = await res.json();
   fichas.set(plan.id, ficha);
@@ -547,8 +605,9 @@ export const cachedPlanFicha = (plan) => fichas.get(plan.id);
 
 // `plans`: null si no se han podido cargar (aviso con «Reintentar»). `pos`: posición o null.
 // `ficha` (lugares con ficha ampliada): undefined mientras llega, null si no ha llegado.
-// `today`: evento de hoy por id de cita (Destacados).
-export function renderPlanDetail(container, plan, plans, pos = null, ficha = undefined, today = new Map()) {
+// `today`: evento de hoy por id de cita (Destacados); `soon`: { event, day } de los próximos
+// EVENT_LINK_DAYS_AHEAD días (vacío con 0).
+export function renderPlanDetail(container, plan, plans, pos = null, ficha = undefined, today = new Map(), soon = new Map()) {
   clear(container);
   if (!plan) {
     container.removeAttribute('data-cat');
@@ -563,7 +622,7 @@ export function renderPlanDetail(container, plan, plans, pos = null, ficha = und
 
   container.dataset.cat = plan.tipo;
   if (isCita(plan)) {
-    renderCitaDetail(container, plan, pos, ficha, today.get(plan.cita));
+    renderCitaDetail(container, plan, pos, ficha, today.get(plan.cita), soon.get(plan.cita));
     return;
   }
   const place = isPlace(plan);
