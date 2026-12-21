@@ -1,7 +1,7 @@
 // Selección de eventos por vista, filtros, búsqueda y agrupación (SPECS §5.2–5.3).
 
-import { addDays, weekendDays } from './dates.js?v=50';
-import { distanceMeters } from './geo.js?v=50';
+import { addDays, weekendDays } from './dates.js?v=51';
+import { distanceMeters } from './geo.js?v=51';
 
 export const CATEGORIES = [
   'musica', 'teatro-danza', 'cine', 'exposiciones', 'festival', 'fiestas', 'bertsolarismo',
@@ -169,9 +169,42 @@ function groupBySlot(events, day, lang, dist = null) {
   return sections.filter((s) => s.items.length);
 }
 
+// «Destacado hoy» (SPECS §5.2): como mucho dos, por orden de `inicio`.
+export const FEATURED_MAX = 2;
+
+// Día de la vista en que se destaca el evento, o null.
+function featuredDay(event, days) {
+  return event.destacado?.dias?.find((d) => days.includes(d)) ?? null;
+}
+
+// Saca de las secciones los eventos destacados de la vista (no los ya empezados, que van
+// plegados) y los devuelve aparte: [{ event, day }]. Las secciones que se quedan vacías se quitan.
+function takeFeatured(sections, vista, today) {
+  if (!['hoy', 'manana', 'finde'].includes(vista)) return { sections, featured: [] };
+  const days = viewDays(vista, today);
+  const found = new Map();
+  for (const section of sections) {
+    if (section.collapsed) continue;
+    for (const e of section.items) {
+      const day = featuredDay(e, days);
+      if (day && !found.has(e.id)) found.set(e.id, { event: e, day });
+    }
+  }
+  const featured = [...found.values()]
+    .sort((a, b) => a.event.inicio.localeCompare(b.event.inicio))
+    .slice(0, FEATURED_MAX);
+  if (!featured.length) return { sections, featured };
+  const ids = new Set(featured.map((f) => f.event.id));
+  const rest = sections
+    .map((s) => ({ ...s, items: s.items.filter((e) => !ids.has(e.id)) }))
+    .filter((s) => s.items.length);
+  return { sections: rest, featured };
+}
+
 /**
  * Secciones de la lista para la vista activa.
- * Devuelve { sections: [{ key, titleKey?, day?, items, collapsed? }], total, candidates, near, excluded }.
+ * Devuelve { sections: [{ key, titleKey?, day?, items, collapsed? }], featured: [{ event, day }],
+ * total, candidates, near, excluded }. Los destacados salen de las secciones, pero siguen en el total.
  *
  * `near` = { pos, radius } activa «Cerca de mí» (SPECS §5.2): solo lo que está a menos de
  * `radius` metros y, en «Hoy», sin lo ya pasado y con «Ahora o en la próxima hora» delante.
@@ -230,5 +263,6 @@ export function buildView(events, state, today, now, lang, near = null) {
 
   // En «Hoy» con «Cerca de mí», lo ya pasado no se pinta ni se cuenta.
   const total = near && state.vista === 'hoy' ? sections.reduce((n, s) => n + s.items.length, 0) : filtered.length;
-  return { sections, total, candidates, near, excluded };
+  const { sections: rest, featured } = takeFeatured(sections, state.vista, today);
+  return { sections: rest, featured, total, candidates, near, excluded };
 }
