@@ -1,5 +1,5 @@
 {
-  "_info": "Grandes citas del año para «Destacado hoy» (SPECS §3.8 y §12, 21-12-2026). Una cita se destaca solo el mismo día en que se celebra, nunca antes, y solo si ya viene en las fuentes: no se crea ningún evento. Un evento es candidato si su título ES o EU contiene uno de los «titulos» (sin distinguir mayúsculas ni acentos y por palabras completas: «FANT» no coincide con «fantasía»), no contiene ninguna palabra de «excluir» y está activo algún día de una ventana «cuando» (MM-DD, sin año; una ventana con «desde» mayor que «hasta» cruza el cambio de año). Se destaca un solo evento por cita y día: el que tenga «programa» o «egitaraua» en el título; si no, el de más días; si no, el de título más corto; y, si siguen empatados, el de id menor. Para quitar un falso positivo, corrección «destacado»: false en data/correcciones.json. Mejor no destacar que destacar mal.",
+  "_info": "Grandes citas del año para «Destacado hoy» (SPECS §3.8 y §12, 21-12-2026). Una cita se destaca solo el mismo día en que se celebra, nunca antes, y solo si ya viene en las fuentes: no se crea ningún evento. Un evento es candidato si su título ES o EU contiene uno de los «titulos» (sin distinguir mayúsculas ni acentos y por palabras completas: «FANT» no coincide con «fantasía»), no contiene ninguna palabra de «excluir» y está activo algún día de una ventana «cuando» (MM-DD, sin año; una ventana con «desde» mayor que «hasta» cruza el cambio de año). Se destaca un solo evento por cita y día: el que tenga «programa» o «egitaraua» en el título; si no, el de más días; si no, el de título más corto; y, si siguen empatados, el de id menor. Para quitar un falso positivo, corrección «destacado»: false en data/correcciones.json. Mejor no destacar que destacar mal. Planes (SPECS §5.2 y §12, 21-12-2026): «cuando_texto» y «descripcion» ({es, eu}, sin años ni nada que caduque), «web» (la oficial y estable, o null), «lugar» (opcional, id de data/lugares.json) y «qid» (opcional, solo confirmado por DeBilbao, para la foto de Commons) solo los usa la categoría «Destacados» de Planes; el pipeline de la agenda los ignora. «revisar_eu»: true hasta validar el euskera. Después de cambiar este fichero, vuelve a importar: python3 pipeline/tools/importar_destacados.py (con --wikimedia, también las fotos) y sube VERSION con subir_version.py.",
   "citas": [
     {
       "id": "reyes",
@@ -18,7 +18,17 @@
         "Cabalgata de Reyes",
         "Errege Magoen kabalgata",
         "Errege Magoen desfilea"
-      ]
+      ],
+      "cuando_texto": {
+        "es": "5 de enero, por la tarde",
+        "eu": "Urtarrilaren 5ean, arratsaldez"
+      },
+      "descripcion": {
+        "es": "Las carrozas de los Reyes Magos recorren la Gran Vía hasta el Ayuntamiento. El desfile es gratuito.",
+        "eu": "Errege Magoen karrozak Kale Nagusian barrena ibiltzen dira Udaletxeraino. Desfilea doakoa da."
+      },
+      "web": null,
+      "revisar_eu": true
     },
     {
       "id": "santa-agueda",
@@ -35,7 +45,17 @@
       "titulos": [
         "Santa Águeda",
         "Santa Ageda"
-      ]
+      ],
+      "cuando_texto": {
+        "es": "4 de febrero",
+        "eu": "Otsailaren 4an"
+      },
+      "descripcion": {
+        "es": "La víspera de Santa Águeda, coros y cuadrillas cantan coplas por el Casco Viejo y marcan el ritmo golpeando el suelo con las makilas.",
+        "eu": "Santa Ageda bezperan, abesbatzek eta koadrillek koplak abesten dituzte Zazpikaleetan, eta makilekin lurra joz markatzen dute erritmoa."
+      },
+      "web": null,
+      "revisar_eu": true
     },
     {
       "id": "gutun-zuria",
@@ -51,7 +71,18 @@
       ],
       "titulos": [
         "Gutun Zuria"
-      ]
+      ],
+      "cuando_texto": {
+        "es": "Finales de febrero",
+        "eu": "Otsailaren amaieran"
+      },
+      "descripcion": {
+        "es": "El festival de las letras de Azkuna Zentroa: conversaciones con autores y propuestas escénicas para escuchar cómo se hace una obra.",
+        "eu": "Azkuna Zentroako letren jaialdia: idazleekin solasaldiak eta eszena-proposamenak, lan bat nola egiten den entzuteko."
+      },
+      "web": "https://gutunzuria.azkunazentroa.eus/",
+      "lugar": "azkuna-zentroa",
+      "revisar_eu": true
     },
     {
       "id": "musika-musica",
@@ -68,7 +99,18 @@
       "titulos": [
         "Musika-Música",
         "Musika Música"
-      ]
+      ],
+      "cuando_texto": {
+        "es": "Principios de marzo",
+        "eu": "Martxoaren hasieran"
+      },
+      "descripcion": {
+        "es": "Un fin de semana de música clásica, con conciertos sinfónicos y de cámara.",
+        "eu": "Musika klasikoko asteburu bat, kontzertu sinfonikoekin eta ganbera-kontzertuekin."
+      },
+      "web": "https://musika-musica.bilbao.eus/",
+      "lugar": "euskalduna",
+      "revisar_eu": true
     },
     {
       "id": "basque-fest",
@@ -84,7 +126,17 @@
       ],
       "titulos": [
         "Basque Fest"
-      ]
+      ],
+      "cuando_texto": {
+        "es": "Semana Santa",
+        "eu": "Aste Santuan"
+      },
+      "descripcion": {
+        "es": "Una buena puerta de entrada a la cultura vasca: música, gastronomía, herri kirolak y romerías, con muchas actividades gratuitas.",
+        "eu": "Euskal kulturan sartzeko ate ona: musika, gastronomia, herri kirolak eta erromeriak, jarduera doako askorekin."
+      },
+      "web": null,
+      "revisar_eu": true
     },
     {
       "id": "fant",
@@ -100,7 +152,17 @@
       ],
       "titulos": [
         "FANT"
-      ]
+      ],
+      "cuando_texto": {
+        "es": "Mayo",
+        "eu": "Maiatzean"
+      },
+      "descripcion": {
+        "es": "El festival de cine fantástico y de terror, con sección oficial y cortos vascos.",
+        "eu": "Zinema fantastikoaren eta beldurrezkoaren jaialdia, sail ofizialarekin eta euskal film laburrekin."
+      },
+      "web": "https://fantbilbao.eus/",
+      "revisar_eu": true
     },
     {
       "id": "gau-zuria",
@@ -117,7 +179,17 @@
       "titulos": [
         "Gau Zuria",
         "Noche Blanca"
-      ]
+      ],
+      "cuando_texto": {
+        "es": "Junio",
+        "eu": "Ekainean"
+      },
+      "descripcion": {
+        "es": "Instalaciones de luz, arte y sonido junto a la ría para celebrar la fundación de la Villa. Mejor escoger un tramo que intentar verlo todo.",
+        "eu": "Argi, arte eta soinu instalazioak itsasadarraren ondoan, Hiribilduaren sorrera ospatzeko. Hobe zati bat aukeratzea dena ikusi nahi izatea baino."
+      },
+      "web": null,
+      "revisar_eu": true
     },
     {
       "id": "kalealdia",
@@ -133,7 +205,17 @@
       ],
       "titulos": [
         "Kalealdia"
-      ]
+      ],
+      "cuando_texto": {
+        "es": "Finales de junio y principios de julio",
+        "eu": "Ekainaren amaieran eta uztailaren hasieran"
+      },
+      "descripcion": {
+        "es": "Circo, danza y teatro de calle, en su mayoría de acceso libre. Con peques, mira la edad recomendada.",
+        "eu": "Kaleko zirkua, dantza eta antzerkia, gehienak sarrera librekoak. Haurrekin, begiratu gomendatutako adina."
+      },
+      "web": "https://bilbokokalealdia.eus/",
+      "revisar_eu": true
     },
     {
       "id": "bbk-live",
@@ -149,7 +231,17 @@
       ],
       "titulos": [
         "BBK Live"
-      ]
+      ],
+      "cuando_texto": {
+        "es": "Principios de julio",
+        "eu": "Uztailaren hasieran"
+      },
+      "descripcion": {
+        "es": "Tres días de música en Kobetamendi. Hay bono y entradas de día.",
+        "eu": "Hiru eguneko musika Kobetamendin. Abonua eta eguneko sarrerak daude."
+      },
+      "web": "https://bilbaobbklive.com/",
+      "revisar_eu": true
     },
     {
       "id": "blues",
@@ -166,7 +258,18 @@
       "titulos": [
         "Blues Festival",
         "Bilbao Blues"
-      ]
+      ],
+      "cuando_texto": {
+        "es": "Julio",
+        "eu": "Uztailean"
+      },
+      "descripcion": {
+        "es": "Blues gratuito al aire libre en El Arenal.",
+        "eu": "Doako blues kontzertuak aire zabalean, Areatzan."
+      },
+      "web": null,
+      "lugar": "arenal",
+      "revisar_eu": true
     },
     {
       "id": "aste-nagusia",
@@ -183,7 +286,17 @@
       "titulos": [
         "Aste Nagusia",
         "Semana Grande"
-      ]
+      ],
+      "cuando_texto": {
+        "es": "Segunda quincena de agosto",
+        "eu": "Abuztuaren bigarren hamabostaldian"
+      },
+      "descripcion": {
+        "es": "Nueve días de fiesta en la calle: el txupinazo, Marijaia, las txosnas de las comparsas en El Arenal, conciertos gratuitos y fuegos artificiales por la noche.",
+        "eu": "Bederatzi egun jai kalean: txupinazoa, Marijaia, konpartsen txosnak Areatzan, doako kontzertuak eta su artifizialak gauez."
+      },
+      "web": null,
+      "revisar_eu": true
     },
     {
       "id": "open-bilbao",
@@ -199,7 +312,17 @@
       ],
       "titulos": [
         "Open Bilbao"
-      ]
+      ],
+      "cuando_texto": {
+        "es": "Finales de septiembre o principios de octubre",
+        "eu": "Irailaren amaieran edo urriaren hasieran"
+      },
+      "descripcion": {
+        "es": "Visitas gratuitas a edificios singulares, algunos normalmente cerrados al público. Algunas necesitan inscripción.",
+        "eu": "Eraikin bereziak doan bisitatzeko aukera, horietako batzuk normalean itxita egoten dira. Batzuetan izena eman behar da."
+      },
+      "web": "https://www.openhousebilbao.org/",
+      "revisar_eu": true
     },
     {
       "id": "begona",
@@ -218,7 +341,17 @@
         "Begoñako erromeria",
         "Virgen de Begoña",
         "Begoñako Ama"
-      ]
+      ],
+      "cuando_texto": {
+        "es": "En torno al 11 de octubre",
+        "eu": "Urriaren 11 inguruan"
+      },
+      "descripcion": {
+        "es": "La subida desde el Arriaga por las Calzadas de Mallona hasta la basílica, con música y danzas.",
+        "eu": "Arriagatik Mallonako galtzadetan gora basilikaraino egiten den igoera, musika eta dantzekin."
+      },
+      "web": null,
+      "revisar_eu": true
     },
     {
       "id": "night-run",
@@ -235,7 +368,17 @@
       "titulos": [
         "Night Run",
         "Night Marathon"
-      ]
+      ],
+      "cuando_texto": {
+        "es": "Octubre",
+        "eu": "Urrian"
+      },
+      "descripcion": {
+        "es": "Carrera nocturna por las calles de Bilbao, con 10 km y media maratón.",
+        "eu": "Gaueko lasterketa Bilboko kaleetan, 10 km-ko eta maratoi erdiko distantziekin."
+      },
+      "web": null,
+      "revisar_eu": true
     },
     {
       "id": "zinebi",
@@ -251,7 +394,17 @@
       ],
       "titulos": [
         "Zinebi"
-      ]
+      ],
+      "cuando_texto": {
+        "es": "Noviembre",
+        "eu": "Azaroan"
+      },
+      "descripcion": {
+        "es": "Documentales y cortometrajes que no suelen llegar a la cartelera comercial.",
+        "eu": "Ohiko zinema-aretoetara iristen ez diren dokumentalak eta film laburrak."
+      },
+      "web": "https://zinebi.eus/",
+      "revisar_eu": true
     },
     {
       "id": "santo-tomas",
@@ -268,7 +421,18 @@
       "titulos": [
         "Santo Tomás",
         "San Tomas"
-      ]
+      ],
+      "cuando_texto": {
+        "es": "21 de diciembre",
+        "eu": "Abenduaren 21ean"
+      },
+      "descripcion": {
+        "es": "El campo vizcaíno llega a El Arenal: productores de queso, miel, pan de caserío y verdura, y talo con txistorra.",
+        "eu": "Bizkaiko baserria Areatzara iristen da: gazta, eztia, baserriko ogia eta barazkiak, eta taloa txistorrarekin."
+      },
+      "web": null,
+      "lugar": "arenal",
+      "revisar_eu": true
     },
     {
       "id": "olentzero",
@@ -284,7 +448,17 @@
       ],
       "titulos": [
         "Olentzero"
-      ]
+      ],
+      "cuando_texto": {
+        "es": "23 de diciembre",
+        "eu": "Abenduaren 23an"
+      },
+      "descripcion": {
+        "es": "La kalejira de Olentzero y Mari Domingi baja por la Gran Vía hasta el Arriaga. Uno de los mejores planes navideños con peques.",
+        "eu": "Olentzero eta Mari Domingiren kalejira Kale Nagusian behera jaisten da Arriagaraino. Haurrekin, Gabonetako plan onenetako bat."
+      },
+      "web": null,
+      "revisar_eu": true
     }
   ]
 }

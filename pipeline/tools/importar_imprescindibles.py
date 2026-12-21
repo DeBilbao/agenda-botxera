@@ -84,6 +84,8 @@ BOX = {"lat": (43.21, 43.30), "lon": (-3.02, -2.87)}
 WARN_M = 50
 
 QID_RE = re.compile(r"^Q[1-9]\d*$")
+# Las fichas y fotos de los Destacados (importar_destacados.py) comparten carpetas: nunca se tocan aquí.
+CITA_PREFIX = "cita-"
 
 RDF = "{http://www.w3.org/1999/02/22-rdf-syntax-ns#}"
 XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
@@ -266,6 +268,8 @@ def build(rdf: bytes | None, selection: dict, places: dict, now: datetime) -> tu
         pid = entry["id"]
         if pid in seen:
             raise ImportError_(f"Id repetido en la selección: {pid}")
+        if pid.startswith(CITA_PREFIX):
+            raise ImportError_(f"{pid}: el prefijo «{CITA_PREFIX}» es de los Destacados (importar_destacados.py)")
         seen.add(pid)
         qid = entry.get("qid")
         if qid is not None:
@@ -384,10 +388,10 @@ def write_wikimedia(fichas: dict, photos: dict, fichas_dir: Path, fotos_dir: Pat
     if not prune:
         return
     for path in fichas_dir.glob("*.json"):
-        if path.name not in keep_fichas:
+        if path.name not in keep_fichas and not path.name.startswith(CITA_PREFIX):
             path.unlink()
     for path in fotos_dir.iterdir():
-        if path.is_file() and path.name not in keep_fotos:
+        if path.is_file() and path.name not in keep_fotos and not path.name.startswith(CITA_PREFIX):
             path.unlink()
 
 
