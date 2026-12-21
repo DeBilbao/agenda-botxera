@@ -4,15 +4,21 @@
 //   Los que tienen `ficha` traen aparte (planes/fichas/<id>.json) foto, texto de Wikipedia y más.
 //   imprescindibles.json no lleva ?v=: crece con la cola de lugares y el service worker lo pide
 //   a la red primero (SPECS §12, 15-12-2026).
+// - Destacados (planes/destacados.json): las grandes citas del año, con cuándo caen (sin año), su
+//   descripción, su web y, si tienen un sitio principal, su punto. Ids `cita-<id>`; la foto de
+//   Commons, si la hay, en planes/fichas/cita-<id>.json. Si hoy la cita está en la agenda
+//   (`destacado.cita`, SPECS §3.8), la tarjeta dice «Hoy» y la ficha enlaza el evento.
 
-import { h, icon, clear } from './dom.js?v=51';
-import { t, pickLang, getLang, langIfOther } from './i18n.js?v=51';
-import { directionsUrl, externalLink, hintElement, titleBlock, translateHintText, translateHintTextForLang } from './detail.js?v=51';
-import { distanceToRoute, distanceMeters, formatDistance } from './geo.js?v=51';
-import { distanceTag } from './render.js?v=51';
+import { h, icon, clear } from './dom.js?v=52';
+import { t, pickLang, getLang, langIfOther } from './i18n.js?v=52';
+import { directionsUrl, externalLink, hintElement, titleBlock, translateHintText, translateHintTextForLang } from './detail.js?v=52';
+import { distanceToRoute, distanceMeters, formatDistance } from './geo.js?v=52';
+import { distanceTag } from './render.js?v=52';
+import { byNext } from './citas.js?v=52';
 
-// Primero ver lugares, luego comer y tomar algo y después un paseo (chips y lista sin chips).
-export const PLAN_TYPES = ['imprescindible', 'comer', 'paseo'];
+// Primero las grandes citas, luego ver lugares, comer y tomar algo y después un paseo (chips y
+// lista sin chips). Un tipo sin planes no tiene chip («Comer y beber», mientras no haya ninguno).
+export const PLAN_TYPES = ['destacado', 'imprescindible', 'comer', 'paseo'];
 // Categorías de cada tipo de lugar, en el orden de CATEGORIES del importador (subselector `pcat`).
 export const PLACE_CATEGORIES = {
   imprescindible: ['museo', 'iglesia', 'arquitectura'],
@@ -20,12 +26,14 @@ export const PLACE_CATEGORIES = {
 };
 // ?v= con el que se ha cargado este módulo: las fotos se piden con él, como las fichas.
 const ASSET_QUERY = new URL(import.meta.url).search;
-export const TYPE_ICON = { paseo: 'i-planes', imprescindible: 'i-landmark', comer: 'i-comer' };
-const FILES = ['planes/imprescindibles.json', 'planes/planes.json?v=51'];
+export const TYPE_ICON = { destacado: 'i-cita', paseo: 'i-planes', imprescindible: 'i-landmark', comer: 'i-comer' };
+const FILES = ['planes/destacados.json?v=52', 'planes/imprescindibles.json', 'planes/planes.json?v=52'];
 const typeOrder = (plan) => PLAN_TYPES.indexOf(plan.tipo);
 
+// Una gran cita (Destacados): puede no tener punto (sin `coords`, «Varios lugares»).
+export const isCita = (plan) => plan.tipo === 'destacado';
 // Un plan de un solo punto (imprescindible) frente a un recorrido (paseo).
-export const isPlace = (plan) => !plan.trazado;
+export const isPlace = (plan) => !plan.trazado && !isCita(plan);
 
 async function fetchPlans(url) {
   const res = await fetch(url);
@@ -59,9 +67,17 @@ export function stagesOf(plan, plans) {
   return plans.filter((p) => p.id.startsWith(`${plan.id}-etapa-`));
 }
 
-// Recorridos que se dibujan en el mapa: los que no se componen de otros.
+// Lo que se dibuja en el mapa: los recorridos que no se componen de otros, los lugares y las citas
+// con punto (sin `coords`, no hay pin).
 export function drawnPlans(plans) {
-  return plans.filter((p) => !stagesOf(p, plans).length);
+  return plans.filter((p) => (isCita(p) ? Boolean(p.coords) : !stagesOf(p, plans).length));
+}
+
+// Orden de la lista: el de PLAN_TYPES y, dentro de los Destacados, por la próxima vez que llega
+// cada cita desde `today` (AAAA-MM-DD). Sin cuenta atrás: el orden es lo único que cambia.
+export function orderPlans(plans, today) {
+  const rank = new Map(byNext(plans.filter(isCita), today).map((plan, i) => [plan.id, i]));
+  return [...plans].sort((a, b) => typeOrder(a) - typeOrder(b) || (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0));
 }
 
 // Categorías marcadas que valen con los tipos marcados (las de un tipo desmarcado no cuentan).
@@ -134,9 +150,24 @@ function placeCard(plan, pos) {
   );
 }
 
+// Gran cita: cuándo cae (sin año) y el nombre; «Hoy» si hoy es la cita destacada de la agenda.
+function citaCard(plan, today) {
+  const title = pickLang(plan.titulo);
+  return h('li', { class: 'card card--plan', 'data-cat': plan.tipo, 'data-id': plan.id },
+    h('p', { class: 'card__lead', 'aria-hidden': 'true' }, icon(TYPE_ICON[plan.tipo], 'icon card__lead-icon')),
+    h('div', { class: 'card__body' },
+      h('p', { class: 'card__cat' }, icon(TYPE_ICON[plan.tipo], 'icon icon--sm'), dataSpan(plan.cuando_texto)),
+      h('h3', { class: 'card__title' },
+        h('a', { class: 'card__link', href: `#/plan/${plan.id}`, 'data-plan': plan.id, lang: langIfOther(title?.lang) }, title?.text ?? '')),
+      today ? h('ul', { class: 'badges' }, h('li', { class: 'badge badge--today' }, t('plan.today'))) : null,
+    ),
+  );
+}
+
 // `pos`: posición de la persona ([lat, lon]) o null. Con ella, distancia al punto más cercano
-// del recorrido (o al lugar); no filtra ni reordena.
-function card(plan, pos) {
+// del recorrido (o al lugar); no filtra ni reordena. `today`: evento de hoy por id de cita.
+function card(plan, pos, today) {
+  if (isCita(plan)) return citaCard(plan, today.get(plan.cita));
   if (isPlace(plan)) return placeCard(plan, pos);
   const near = pos ? distanceToRoute(pos, plan.trazado) : null;
   const title = pickLang(plan.titulo);
@@ -155,10 +186,10 @@ function card(plan, pos) {
   );
 }
 
-export function renderPlanList(container, plans, pos = null) {
+export function renderPlanList(container, plans, pos = null, today = new Map()) {
   clear(container);
   container.removeAttribute('aria-busy');
-  container.append(h('ul', { class: 'cards', role: 'list' }, plans.map((plan) => card(plan, pos))));
+  container.append(h('ul', { class: 'cards', role: 'list' }, plans.map((plan) => card(plan, pos, today))));
 }
 
 export function renderPlanLoading(container) {
@@ -251,24 +282,26 @@ function attribution(plan, ficha) {
 }
 
 function actions(plan, ficha = null) {
-  const place = isPlace(plan);
-  const target = place ? { coords: plan.coords, lugar: plan.titulo } : { coords: plan.salida.coords, lugar: plan.salida.nombre };
-  const directions = directionsUrl(target);
+  const place = !plan.trazado;
+  const target = !plan.coords && place ? null
+    : place ? { coords: plan.coords, lugar: plan.lugar_nombre || plan.titulo } : { coords: plan.salida.coords, lugar: plan.salida.nombre };
+  const directions = target ? directionsUrl(target) : null;
   const label = t(place ? 'detail.directions' : 'plan.directions');
   return h('div', { class: 'detail__actions' },
-    directions.startsWith('geo:')
+    !directions ? null : directions.startsWith('geo:')
       ? h('a', { class: 'button', href: directions }, icon('i-route', 'icon icon--sm'), h('span', {}, label))
       : externalLink(directions, label, 'i-route', 'button'),
     place ? null : externalLink(plan.gpx_url, t('plan.gpx'), 'i-file'),
+    // En las citas, solo la web oficial de data/destacados.json (nunca la de Wikidata).
     // La web que pega DeBilbao (o la de OSM, en los de la cola) manda sobre la de Wikidata.
-    plan.web || ficha?.web ? externalLink(plan.web || ficha?.web, t('plan.web'), 'i-external') : null,
+    plan.web || (!isCita(plan) && ficha?.web) ? externalLink(plan.web || ficha.web, t('plan.web'), 'i-external') : null,
     h('button', { class: 'button button--ghost', type: 'button', 'data-action': 'share' }, icon('i-share', 'icon icon--sm'), h('span', {}, t('detail.share'))));
 }
 
 async function routeMap(container, plan, plans) {
   try {
-    const { renderRouteMap, renderPlaceMap } = await import('./map.js?v=51');
-    if (isPlace(plan)) await renderPlaceMap(container, plan);
+    const { renderRouteMap, renderPlaceMap } = await import('./map.js?v=52');
+    if (!plan.trazado) await renderPlaceMap(container, plan);
     else await renderRouteMap(container, plan, stagesOf(plan, plans));
   } catch (error) {
     console.warn(error);
@@ -414,6 +447,10 @@ export function fillPlanDetail(container, plan, ficha, pos = null) {
   const more = container.querySelector('.detail__more');
   if (!more) return;
   updatePlanHint(container, plan, ficha);
+  if (isCita(plan)) {
+    fillCitaDetail(more, plan, ficha);
+    return;
+  }
   const focused = more.contains(document.activeElement) ? document.activeElement.dataset.action : null;
   container.querySelector('.detail__facts')?.replaceWith(placeFacts(plan, pos, ficha || null));
   clear(more);
@@ -436,11 +473,71 @@ export function fillPlanDetail(container, plan, ficha, pos = null) {
   if (focused) more.querySelector(`[data-action="${focused}"]`)?.focus();
 }
 
+// ---------- Ficha de una gran cita (Destacados) ----------
+
+// Cuándo (sin año) y dónde: el sitio principal o «Varios lugares».
+function citaFacts(plan, pos) {
+  const place = pickLang(plan.lugar_nombre);
+  const distance = pos && plan.coords ? distanceMeters(pos, plan.coords) : null;
+  return h('dl', { class: 'detail__facts' },
+    row(t('detail.when'), h('span', { class: 'detail__strong', lang: langIfOther(pickLang(plan.cuando_texto)?.lang) }, pickLang(plan.cuando_texto)?.text ?? '')),
+    row(t('detail.where'), place ? h('span', { lang: langIfOther(place.lang) }, place.text) : t('place.various'),
+      distance != null ? h('span', {}, distanceTag(distance)) : null));
+}
+
+// «Hoy en la agenda: {titulo}», enlazado a la ficha del evento. Solo si hoy es la cita destacada.
+function todayInAgenda(event) {
+  if (!event) return null;
+  const title = pickLang(event.titulo);
+  const [before, after = ''] = t('plan.todayInAgenda', { titulo: '\u0000' }).split('\u0000');
+  return h('p', { class: 'detail__today' }, icon('i-cita', 'icon icon--sm'),
+    h('span', {}, before,
+      h('a', { href: `#/evento/${event.id}`, 'data-event': event.id, lang: langIfOther(title?.lang) }, title?.text ?? ''), after));
+}
+
+// Web, descripción (la nuestra, nunca la de Wikipedia), foto de Commons si la hay y fuentes.
+// `ficha`: undefined mientras llega la foto; null si no hay o no ha llegado (la ficha queda corta).
+function fillCitaDetail(more, plan, ficha) {
+  const focused = more.contains(document.activeElement) ? document.activeElement.dataset.action : null;
+  clear(more);
+  const loading = plan.ficha && ficha === undefined;
+  if (loading) more.setAttribute('aria-busy', 'true');
+  else more.removeAttribute('aria-busy');
+  const description = pickLang(plan.descripcion);
+  more.append(...[
+    actions(plan),
+    description?.text ? h('section', { class: 'detail__section' },
+      h('h3', { class: 'detail__heading' }, t('detail.description')),
+      h('p', { class: 'detail__description prose', lang: langIfOther(description.lang) }, description.text)) : null,
+    loading ? null : photo(ficha?.foto),
+    attribution(plan, ficha || null),
+  ].filter(Boolean));
+  if (focused) more.querySelector(`[data-action="${focused}"]`)?.focus();
+}
+
+function renderCitaDetail(container, plan, pos, ficha, event) {
+  const title = pickLang(plan.titulo);
+  const hint = planHintText(plan, ficha);
+  const mapBox = plan.coords ? h('div', { class: 'detail__map', 'aria-hidden': 'true' }) : null;
+  container.append(
+    h('header', { class: 'detail__header' },
+      h('p', { class: 'detail__cat' }, icon(TYPE_ICON[plan.tipo], 'icon icon--sm'), t('plan.kind.destacado')),
+      closeButton()),
+    h('div', { class: 'detail__content' },
+      titleBlock(title, hint ? hintElement(hint) : null),
+      citaFacts(plan, pos),
+      todayInAgenda(event),
+      mapBox,
+      h('div', { class: 'detail__more' })));
+  fillCitaDetail(container.querySelector('.detail__more'), plan, ficha);
+  if (mapBox) routeMap(mapBox, plan, []);
+}
+
 // Ficha ampliada de un lugar (planes/fichas/<id>.json), una vez por sesión.
 const fichas = new Map();
 export async function loadPlanFicha(plan) {
   if (fichas.has(plan.id)) return fichas.get(plan.id);
-  const res = await fetch(`planes/fichas/${encodeURIComponent(plan.id)}.json?v=51`);
+  const res = await fetch(`planes/fichas/${encodeURIComponent(plan.id)}.json?v=52`);
   if (!res.ok) throw new Error(`Ficha ${plan.id}: ${res.status}`);
   const ficha = await res.json();
   fichas.set(plan.id, ficha);
@@ -450,7 +547,8 @@ export const cachedPlanFicha = (plan) => fichas.get(plan.id);
 
 // `plans`: null si no se han podido cargar (aviso con «Reintentar»). `pos`: posición o null.
 // `ficha` (lugares con ficha ampliada): undefined mientras llega, null si no ha llegado.
-export function renderPlanDetail(container, plan, plans, pos = null, ficha = undefined) {
+// `today`: evento de hoy por id de cita (Destacados).
+export function renderPlanDetail(container, plan, plans, pos = null, ficha = undefined, today = new Map()) {
   clear(container);
   if (!plan) {
     container.removeAttribute('data-cat');
@@ -464,6 +562,10 @@ export function renderPlanDetail(container, plan, plans, pos = null, ficha = und
   }
 
   container.dataset.cat = plan.tipo;
+  if (isCita(plan)) {
+    renderCitaDetail(container, plan, pos, ficha, today.get(plan.cita));
+    return;
+  }
   const place = isPlace(plan);
   const mapBox = h('div', { class: `detail__map${place ? '' : ' detail__map--route'}`, 'aria-hidden': 'true' });
   const description = pickLang(plan.descripcion);

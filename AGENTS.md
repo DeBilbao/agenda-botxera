@@ -30,8 +30,9 @@ GitHub Actions «Publicar» (cada hora, minuto 20 UTC, y en cada push a main): t
 Navegador: site/ estático (HTML, CSS y JS vanilla, módulos ES, sin build) + Leaflet
 
 Importaciones a mano, desde el Mac: Anillo Verde (GPX → site/planes/planes.json), Lugares de interés
-turístico (RDF + data/imprescindibles.json → site/planes/imprescindibles.json) y, con --wikimedia,
-Wikidata, Wikipedia y Commons (→ site/planes/fichas/ y site/planes/fotos/; la web no llama a Wikimedia).
+turístico (RDF + data/imprescindibles.json → site/planes/imprescindibles.json), Destacados
+(data/destacados.json → site/planes/destacados.json) y, con --wikimedia, Wikidata, Wikipedia y Commons
+(→ site/planes/fichas/ y site/planes/fotos/; la web no llama a Wikimedia).
 ```
 
 El detalle está en SPECS §2 (fuentes), §3 (normalización) y §4 (arquitectura y modelo de datos). El diagrama completo está en [`docs/arquitectura.md`](docs/arquitectura.md).
@@ -177,6 +178,11 @@ python3 pipeline/tools/subir_version.py --nota "qué cambia"
 python3 pipeline/tools/cola_lugares.py --pendientes /tmp/cola.json   # solo mira la cola
 python3 pipeline/tools/cola_lugares.py                               # la procesa (escribe; sin commit)
 scripts/actualizar.sh --solo-cola                                    # la procesa y publica
+
+# Volver a importar los Destacados de «Planes» tras cambiar data/destacados.json (después, subir VERSION con subir_version.py)
+python3 pipeline/tools/importar_destacados.py
+# … y además las fotos de Commons de las citas con QID confirmado por DeBilbao (solo la foto; desde el Mac)
+python3 pipeline/tools/importar_destacados.py --wikimedia
 
 # Editar data/imprescindibles.json con un formulario (http://127.0.0.1:8765/; guarda e importa)
 python3 pipeline/tools/editar_imprescindibles.py   # --rdf FICHERO para no descargar el RDF

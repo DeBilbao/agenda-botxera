@@ -80,10 +80,11 @@ class InterfazTest(unittest.TestCase):
         self.assertTrue(strings("es")["view.toList"].startswith(strings("es")["view.list"]))
         self.assertTrue(strings("es")["brand.home"].startswith(strings("es")["app.name"]))
 
-    def test_imprescindibles_first(self) -> None:
+    def test_destacados_then_imprescindibles_first(self) -> None:
+        # Destacados primero (SPECS §12, 21-12-2026); después, como antes, Imprescindibles.
         planes = read("js/planes.js")
         types = re.search(r"export const PLAN_TYPES = \[([^\]]*)\]", planes).group(1)
-        self.assertEqual(re.findall(r"'(\w+)'", types)[0], "imprescindible")
+        self.assertEqual(re.findall(r"'(\w+)'", types), ["destacado", "imprescindible", "comer", "paseo"])
         files = re.search(r"const FILES = \[([^\]]*)\]", planes).group(1)
         self.assertLess(files.index("imprescindibles.json"), files.index("planes.json"))
 

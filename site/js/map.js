@@ -1,11 +1,11 @@
 // Mapa con Leaflet (SPECS §4.5). Se carga de forma diferida: solo cuando se
 // muestra el mapa o una ficha con coordenadas.
 
-import { h, icon } from './dom.js?v=51';
-import { t, pick, pickLang, plural, langIfOther } from './i18n.js?v=51';
+import { h, icon } from './dom.js?v=52';
+import { t, pick, pickLang, plural, langIfOther } from './i18n.js?v=52';
 
-const LEAFLET_JS = 'vendor/leaflet/leaflet.js?v=51';
-const LEAFLET_CSS = 'vendor/leaflet/leaflet.css?v=51';
+const LEAFLET_JS = 'vendor/leaflet/leaflet.js?v=52';
+const LEAFLET_CSS = 'vendor/leaflet/leaflet.css?v=52';
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const BILBAO = [43.2603, -2.9334];
 
@@ -110,10 +110,12 @@ function startElement(plan) {
   return h('span', { class: 'marker', 'data-cat': plan.tipo }, icon('i-planes', 'icon marker__icon'));
 }
 
-// Lugar (Imprescindible o «Comer y beber»): marcador más pequeño, porque en el centro hay muchos juntos.
+// Lugar (Imprescindible, «Comer y beber» o una gran cita con punto): marcador más pequeño, porque
+// en el centro hay muchos juntos.
+const PLACE_ICON = { comer: 'i-comer', destacado: 'i-cita' };
 function placeElement(plan, small = true) {
   return h('span', { class: small ? 'marker marker--sm' : 'marker', 'data-cat': plan.tipo },
-    icon(plan.tipo === 'comer' ? 'i-comer' : 'i-landmark', 'icon marker__icon'));
+    icon(PLACE_ICON[plan.tipo] || 'i-landmark', 'icon marker__icon'));
 }
 
 const placeIcon = (L, plan) => L.divIcon({ html: placeElement(plan), className: 'marker-wrap', iconSize: [28, 28], iconAnchor: [14, 14] });
