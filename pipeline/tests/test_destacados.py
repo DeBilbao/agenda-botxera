@@ -150,6 +150,19 @@ class LoadTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, message):
                     featured.parse_citas(raw)
 
+    def test_name_in_four_languages_but_agenda_stays_bilingual(self):
+        # en y fr solo los usa Planes: el evento de la agenda lleva el nombre {es, eu} (§4.4).
+        raw = json.dumps({"citas": [{"id": "a", "nombre": {"es": "A", "eu": "B", "en": "C", "fr": "D"},
+                                     "cuando": [{"desde": "12-21", "hasta": "12-21"}], "titulos": ["Azoka"]}]})
+        citas = featured.parse_citas(raw)
+        self.assertEqual(citas[0].nombre, {"es": "A", "eu": "B"})
+        e = event("1", "Azoka", "2026-12-21")
+        featured.mark_featured([e], citas, date(2026, 12, 21))
+        self.assertEqual(e["destacado"]["nombre"], {"es": "A", "eu": "B"})
+        for name in ({"es": "A", "en": "C"}, {"es": "A", "eu": "B", "de": "E"}):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "nombre"):
+                featured.parse_citas(raw.replace('{"es": "A", "eu": "B", "en": "C", "fr": "D"}', json.dumps(name)))
+
     def test_invalid_file_stops_the_build(self):
         with tempfile.TemporaryDirectory() as tmp:
             bad = Path(tmp) / "destacados.json"

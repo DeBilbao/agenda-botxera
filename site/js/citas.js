@@ -44,3 +44,22 @@ export function citasToday(events, today) {
   }
   return found;
 }
+
+// Evento de la agenda de cada cita cuyo primer día (`destacado.dias`) llega dentro de
+// `daysAhead` días, sin contar hoy (hoy lo da citasToday): { event, day }, por id de cita.
+// Con daysAhead 0, ninguno (SPECS §12, 21-12-2026: el enlace sale solo el mismo día).
+export function citasSoon(events, today, daysAhead) {
+  const found = new Map();
+  if (!(daysAhead > 0)) return found;
+  const now = utc(today);
+  for (const event of events || []) {
+    const mark = event.destacado;
+    if (!mark?.cita || !Array.isArray(mark.dias) || !mark.dias.length) continue;
+    const first = [...mark.dias].sort()[0];
+    const days = Math.round((utc(first) - now) / DAY_MS);
+    if (days < 1 || days > daysAhead) continue;
+    const prev = found.get(mark.cita);
+    if (!prev || first < prev.day) found.set(mark.cita, { event, day: first });
+  }
+  return found;
+}

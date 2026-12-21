@@ -6,11 +6,15 @@ Se ejecuta a mano, después de cambiar data/destacados.json:
     python3 pipeline/tools/importar_destacados.py --wikimedia   # y las fotos de Commons de las citas con QID
 
 Lee data/destacados.json (la misma lista que usa «Destacado hoy», §3.8) y data/lugares.json, y
-escribe site/planes/destacados.json con un plan de tipo `destacado` por cita. Los campos de Planes
-(`cuando_texto`, `descripcion`, `web`, `lugar`, `qid`, `foto`) los ignora el pipeline de la agenda.
+escribe site/planes/destacados.json con un plan de tipo `destacado` por cita y el texto de entrada
+de la categoría (`intro`). Los campos de Planes (`cuando_texto`, `apartados`, `enlaces`, `lugar`,
+`qid`, `foto`, y `en` y `fr` de `nombre`) los ignora el pipeline de la agenda.
 
-- Las fichas no caducan: ni años ni nada de una edición concreta (se rechaza un año en los textos).
-  La fecha exacta del año la da «Destacado hoy» cuando llega el día.
+- Textos en cuatro idiomas ({es, eu, en, fr}): falta `es` → error; falta `eu`, `en` o `fr` → aviso
+  (la web pone el castellano con lang="es").
+- Las fichas no caducan: ni años ni precios ni nada de una edición concreta (se rechaza un año,
+  «€» o «Quitado» en los textos). La fecha exacta del año la da «Destacado hoy» cuando llega el día.
+- `apartados`: {clave, texto}, con `clave` de APARTADOS. `enlaces`: {texto, url}, solo https.
 - Coordenadas: solo las de `lugar` en data/lugares.json; sin `lugar`, no hay pin (la ficha dice
   «Varios lugares»). Nunca las del municipio.
 - Ids con el prefijo `cita-`, para que `#/plan/<id>` no choque con los demás planes.
@@ -52,7 +56,15 @@ FOTOS = ROOT / "site" / "planes" / "fotos"
 PREFIX = "cita-"
 QID_RE = re.compile(r"^Q[1-9]\d*$")
 YEAR_RE = re.compile(r"\b(?:19|20)\d{2}\b")
-TEXT_MAX = 400
+# Lo que delata un texto que caduca o una nota de revisión que no se publica.
+EXPIRING = (("€", "un precio"), ("Quitado", "la nota «Quitado», que no se publica"))
+LANGS = ("es", "eu", "en", "fr")
+REVIEW_LANGS = ("eu", "en", "fr")
+# Tipos de apartado de las fichas; el título de cada uno sale de i18n (plan.apartado.<clave>).
+APARTADOS = ("cuando_donde", "que_encontraras", "que_hacer", "acceso", "acceso_visita", "acceso_accesibilidad",
+             "acceso_recepcion", "entradas", "entradas_idiomas", "entradas_logistica", "inscripcion_dorsal")
+SHORT_MAX = 400   # nombre, cuándo, textos de enlace, etiquetas
+TEXT_MAX = 1200   # apartados y puntos de la introducción
 # Recuadro de validación de coordenadas (SPECS §4.5), como en importar_imprescindibles.py.
 BOX = {"lat": (43.21, 43.30), "lon": (-3.02, -2.87)}
 
@@ -65,22 +77,87 @@ def plan_id(cita_id: str) -> str:
     return f"{PREFIX}{cita_id}"
 
 
-def _texts(cid: str, item: dict, key: str) -> dict[str, str]:
-    value = item.get(key)
+def _texts(where: str, value, warnings: list[str], limit: int = SHORT_MAX) -> dict[str, str]:
+    """Texto {es, eu, en, fr}: `es` obligatorio; si falta otro idioma, aviso en `warnings`."""
     if not isinstance(value, dict):
-        raise ImportError_(f"{cid}: falta «{key}» {{es, eu}}")
+        raise ImportError_(f"{where}: falta el texto {{es, eu, en, fr}}")
+    extra = sorted(set(value) - set(LANGS))
+    if extra:
+        raise ImportError_(f"{where}: idioma desconocido {', '.join(extra)}")
     out = {}
-    for lang in ("es", "eu"):
+    for lang in LANGS:
         text = value.get(lang)
-        if not isinstance(text, str) or not text.strip():
-            raise ImportError_(f"{cid}: falta el texto «{key}» en {lang}")
+        if text is None or (isinstance(text, str) and not text.strip()):
+            if lang == "es":
+                raise ImportError_(f"{where}: falta el texto en es")
+            warnings.append(f"{where}: falta {lang} (la web pondrá el castellano)")
+            continue
+        if not isinstance(text, str):
+            raise ImportError_(f"{where}: el texto en {lang} no es texto")
         text = text.strip()
-        if len(text) > TEXT_MAX:
-            raise ImportError_(f"{cid}: «{key}» en {lang} pasa de {TEXT_MAX} caracteres")
+        if len(text) > limit:
+            raise ImportError_(f"{where}: el texto en {lang} pasa de {limit} caracteres")
         if YEAR_RE.search(text):
-            raise ImportError_(f"{cid}: «{key}» en {lang} lleva un año («{YEAR_RE.search(text)[0]}»): la ficha no debe caducar")
+            raise ImportError_(f"{where}: el texto en {lang} lleva un año («{YEAR_RE.search(text)[0]}»): la ficha no debe caducar")
+        for mark, what in EXPIRING:
+            if mark in text:
+                raise ImportError_(f"{where}: el texto en {lang} lleva {what}: la ficha no debe caducar")
         out[lang] = text
     return out
+
+
+def _url(where: str, url) -> str:
+    if not (isinstance(url, str) and url.startswith("https://") and len(url) > len("https://")
+            and not any(c.isspace() for c in url)):
+        raise ImportError_(f"{where}: la URL debe ser https («{url}»)")
+    return url
+
+
+def _apartados(cid: str, value, warnings: list[str]) -> list[dict]:
+    if not isinstance(value, list) or not value:
+        raise ImportError_(f"{cid}: «apartados» debe ser una lista con al menos un apartado")
+    out = []
+    for n, item in enumerate(value, 1):
+        if not isinstance(item, dict) or set(item) != {"clave", "texto"}:
+            raise ImportError_(f"{cid}: el apartado {n} debe ser {{clave, texto}}")
+        if item["clave"] not in APARTADOS:
+            raise ImportError_(f"{cid}: clave de apartado desconocida «{item['clave']}» (una de: {', '.join(APARTADOS)})")
+        out.append({"clave": item["clave"],
+                    "texto": _texts(f"{cid}: apartado «{item['clave']}»", item["texto"], warnings, TEXT_MAX)})
+    return out
+
+
+def _enlaces(cid: str, value, warnings: list[str]) -> list[dict]:
+    if not isinstance(value, list):
+        raise ImportError_(f"{cid}: «enlaces» debe ser una lista (vacía si no hay)")
+    out = []
+    for n, item in enumerate(value, 1):
+        if not isinstance(item, dict) or set(item) != {"texto", "url"}:
+            raise ImportError_(f"{cid}: el enlace {n} debe ser {{texto, url}}")
+        out.append({"texto": _texts(f"{cid}: enlace {n}", item["texto"], warnings),
+                    "url": _url(f"{cid}: enlace {n}", item["url"])})
+    return out
+
+
+def _revisar(where: str, value) -> None:
+    if value is not None and not (isinstance(value, list) and all(v in REVIEW_LANGS for v in value)):
+        raise ImportError_(f"{where}: «revisar» debe ser una lista de idiomas ({', '.join(REVIEW_LANGS)})")
+
+
+def _intro(value, warnings: list[str]) -> dict | None:
+    """«Cómo elegir según el plan»: título y puntos {etiqueta, texto}."""
+    if value is None:
+        return None
+    if not isinstance(value, dict) or not isinstance(value.get("puntos"), list) or not value["puntos"]:
+        raise ImportError_("intro: debe ser {titulo, puntos: [{etiqueta, texto}, …]}")
+    _revisar("intro", value.get("revisar"))
+    puntos = []
+    for n, item in enumerate(value["puntos"], 1):
+        if not isinstance(item, dict) or set(item) != {"etiqueta", "texto"}:
+            raise ImportError_(f"intro: el punto {n} debe ser {{etiqueta, texto}}")
+        puntos.append({"etiqueta": _texts(f"intro: punto {n}", item["etiqueta"], warnings),
+                       "texto": _texts(f"intro: punto {n}", item["texto"], warnings, TEXT_MAX)})
+    return {"titulo": _texts("intro: titulo", value.get("titulo"), warnings), "puntos": puntos}
 
 
 def in_box(point: list[float]) -> bool:
@@ -94,7 +171,10 @@ def build(raw: str, places: dict, now: datetime, taken: set[str] = frozenset()) 
         citas = featured.parse_citas(raw)  # id, nombre y ventanas «cuando», como «Destacado hoy»
     except ValueError as exc:
         raise ImportError_(str(exc)) from exc
-    items_raw = {i["id"]: i for i in json.loads(raw)["citas"]}
+    doc = json.loads(raw)
+    items_raw = {i["id"]: i for i in doc["citas"]}
+    warnings: list[str] = []
+    intro = _intro(doc.get("intro"), warnings)
     known = {p["id"]: p for p in places["lugares"]}
     # Ningún otro plan usa el prefijo: así los ids de las citas no pueden chocar con ninguno.
     clash = sorted(i for i in taken if i.startswith(PREFIX))
@@ -104,9 +184,6 @@ def build(raw: str, places: dict, now: datetime, taken: set[str] = frozenset()) 
     for cita in citas:
         item = items_raw[cita.id]
         pid = plan_id(cita.id)
-        web = item.get("web")
-        if web is not None and not (isinstance(web, str) and web.startswith("https://") and " " not in web):
-            raise ImportError_(f"{cita.id}: «web» debe ser una URL https o null")
         qid = item.get("qid")
         if qid is not None:
             if not QID_RE.match(str(qid)):
@@ -119,8 +196,9 @@ def build(raw: str, places: dict, now: datetime, taken: set[str] = frozenset()) 
                 raise ImportError_(f"{cita.id}: «foto» va con «qid»")
             if not (item["foto"] is False or (isinstance(item["foto"], str) and item["foto"].strip())):
                 raise ImportError_(f"{cita.id}: «foto» debe ser el nombre de un fichero de Commons o false")
-        if "revisar_eu" in item and not isinstance(item["revisar_eu"], bool):
-            raise ImportError_(f"{cita.id}: «revisar_eu» debe ser true o false")
+        if "web" in item or "descripcion" in item:
+            raise ImportError_(f"{cita.id}: «web» y «descripcion» ya no se usan: van en «enlaces» y «apartados»")
+        _revisar(cita.id, item.get("revisar"))
         coords = None
         lugar = item.get("lugar")
         if lugar is not None:
@@ -136,12 +214,12 @@ def build(raw: str, places: dict, now: datetime, taken: set[str] = frozenset()) 
             "id": pid,
             "tipo": "destacado",
             "cita": cita.id,
-            "titulo": dict(cita.nombre),
+            "titulo": _texts(f"{cita.id}: nombre", item.get("nombre"), warnings),
             "cuando": [{"desde": f"{w.desde[0]:02d}-{w.desde[1]:02d}", "hasta": f"{w.hasta[0]:02d}-{w.hasta[1]:02d}"}
                        for w in cita.cuando],
-            "cuando_texto": _texts(cita.id, item, "cuando_texto"),
-            "descripcion": _texts(cita.id, item, "descripcion"),
-            "web": web,
+            "cuando_texto": _texts(f"{cita.id}: cuando_texto", item.get("cuando_texto"), warnings),
+            "apartados": _apartados(cita.id, item.get("apartados"), warnings),
+            "enlaces": _enlaces(cita.id, item.get("enlaces"), warnings),
             "coords": coords,
         }
         if coords is not None:
@@ -150,9 +228,14 @@ def build(raw: str, places: dict, now: datetime, taken: set[str] = frozenset()) 
             plan["lugar_nombre"] = {"es": place["nombre"], **({"eu": place["nombre_eu"]} if place.get("nombre_eu") else {})}
         plans.append(plan)
     summary = [f"{len(plans)} citas: {len(plans) - len(without_place)} con lugar, {len(without_place)} sin lugar"
-               f" («Varios lugares»: {', '.join(without_place) or '—'}); {sum(1 for p in plans if p['web'])} con web;"
-               f" {len(qids)} con QID"]
-    return {"generado": now.isoformat(timespec="seconds"), "planes": plans}, summary
+               f" («Varios lugares»: {', '.join(without_place) or '—'}); {sum(1 for p in plans if p['enlaces'])} con enlaces;"
+               f" {len(qids)} con QID; {'con' if intro else 'sin'} introducción"]
+    summary += [f"  ⚠ {w}" for w in warnings]
+    data = {"generado": now.isoformat(timespec="seconds")}
+    if intro:
+        data["intro"] = intro
+    data["planes"] = plans
+    return data, summary
 
 
 def qids_of(raw: str) -> dict[str, dict]:
@@ -206,7 +289,7 @@ def write_wikimedia(fichas: dict, photos: dict, fichas_dir: Path, fotos_dir: Pat
 
 def serialize(data: dict) -> str:
     # Una línea por cita: legible en los diffs.
-    head = json.dumps({"generado": data["generado"]}, ensure_ascii=False)[:-1]
+    head = json.dumps({k: v for k, v in data.items() if k != "planes"}, ensure_ascii=False)[:-1]
     rows = ",\n".join("  " + json.dumps(p, ensure_ascii=False, separators=(",", ":")) for p in data["planes"])
     return f'{head}, "planes": [\n{rows}\n]}}\n'
 
