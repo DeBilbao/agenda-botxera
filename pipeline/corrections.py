@@ -1,8 +1,9 @@
 """Correcciones a mano por evento (SPECS §4.5): data/correcciones.json.
 
-Dicen «este evento es en este lugar» cuando la fuente no lo dice (o lo dice mal) y si un
-evento es «Con niños». Se emparejan por id exacto del evento publicado y mandan sobre todo
-lo demás: alias, deducción, GeoBilbao y la regla automática de `con_ninos`.
+Dicen «este evento es en este lugar» cuando la fuente no lo dice (o lo dice mal), si un
+evento es «Con niños» y si un evento no se debe destacar. Se emparejan por id exacto del evento
+publicado y mandan sobre todo lo demás: alias, deducción, GeoBilbao, la regla automática de
+`con_ninos` y la de «Destacado hoy».
 """
 
 from __future__ import annotations
@@ -30,6 +31,12 @@ class KidsCorrection:
     titulo: str = ""
 
 
+@dataclass(frozen=True)
+class FeaturedCorrection:
+    evento: str
+    titulo: str = ""  # `destacado` solo admite false: quita un falso positivo de «Destacado hoy»
+
+
 class Corrections(dict[str, PlaceCorrection]):
     """Correcciones de lugar (como un dict, por compatibilidad) y las de «Con niños» aparte."""
 
@@ -37,17 +44,19 @@ class Corrections(dict[str, PlaceCorrection]):
         self,
         lugar: dict[str, PlaceCorrection] | None = None,
         con_ninos: dict[str, KidsCorrection] | None = None,
+        destacado: dict[str, FeaturedCorrection] | None = None,
     ) -> None:
         super().__init__(lugar or {})
         self.lugar: dict[str, PlaceCorrection] = dict(self)
         self.con_ninos: dict[str, KidsCorrection] = dict(con_ninos or {})
+        self.destacado: dict[str, FeaturedCorrection] = dict(destacado or {})
 
 
 def parse_corrections(raw: str, place_ids: set[str]) -> Corrections:
-    """Correcciones por id de evento: lista «lugar» y lista «con_ninos».
+    """Correcciones por id de evento: listas «lugar», «con_ninos» y «destacado».
 
     Falla con un id de lugar desconocido, un evento repetido dentro de una lista, un valor
-    que no sea booleano en «con_ninos» o un JSON mal formado.
+    que no sea booleano en «con_ninos», un «destacado» que no sea false o un JSON mal formado.
     """
     try:
         data = json.loads(raw)
@@ -84,7 +93,20 @@ def parse_corrections(raw: str, place_ids: set[str]) -> Corrections:
         if item["evento"] in kids:
             raise CorrectionsError(f"correcciones.json: evento repetido en «con_ninos»: «{item['evento']}»")
         kids[item["evento"]] = KidsCorrection(item["evento"], value, str(item.get("titulo") or ""))
-    return Corrections(out, kids)
+
+    featured_items = data.get("destacado", []) if isinstance(data, dict) else []
+    if not isinstance(featured_items, list):
+        raise CorrectionsError("correcciones.json: «destacado» debe ser una lista")
+    featured: dict[str, FeaturedCorrection] = {}
+    for item in featured_items:
+        if not isinstance(item, dict) or not isinstance(item.get("evento"), str) or not item["evento"]:
+            raise CorrectionsError(f"correcciones.json: entrada sin «evento»: {item!r}")
+        if item.get("destacado", None) is not False:
+            raise CorrectionsError(f"correcciones.json: «{item['evento']}»: «destacado» solo admite false")
+        if item["evento"] in featured:
+            raise CorrectionsError(f"correcciones.json: evento repetido en «destacado»: «{item['evento']}»")
+        featured[item["evento"]] = FeaturedCorrection(item["evento"], str(item.get("titulo") or ""))
+    return Corrections(out, kids, featured)
 
 
 def load_corrections(path: Path, place_ids: set[str]) -> Corrections | None:

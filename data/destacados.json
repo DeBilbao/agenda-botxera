@@ -1,0 +1,290 @@
+{
+  "_info": "Grandes citas del año para «Destacado hoy» (SPECS §3.8 y §12, 21-12-2026). Una cita se destaca solo el mismo día en que se celebra, nunca antes, y solo si ya viene en las fuentes: no se crea ningún evento. Un evento es candidato si su título ES o EU contiene uno de los «titulos» (sin distinguir mayúsculas ni acentos y por palabras completas: «FANT» no coincide con «fantasía»), no contiene ninguna palabra de «excluir» y está activo algún día de una ventana «cuando» (MM-DD, sin año; una ventana con «desde» mayor que «hasta» cruza el cambio de año). Se destaca un solo evento por cita y día: el que tenga «programa» o «egitaraua» en el título; si no, el de más días; si no, el de título más corto; y, si siguen empatados, el de id menor. Para quitar un falso positivo, corrección «destacado»: false en data/correcciones.json. Mejor no destacar que destacar mal.",
+  "citas": [
+    {
+      "id": "reyes",
+      "nombre": {
+        "es": "Cabalgata de Reyes",
+        "eu": "Errege Magoen kabalgata"
+      },
+      "cuando": [
+        {
+          "desde": "01-05",
+          "hasta": "01-05"
+        }
+      ],
+      "titulos": [
+        "Cabalgata Reyes",
+        "Cabalgata de Reyes",
+        "Errege Magoen kabalgata",
+        "Errege Magoen desfilea"
+      ]
+    },
+    {
+      "id": "santa-agueda",
+      "nombre": {
+        "es": "Víspera de Santa Águeda",
+        "eu": "Santa Ageda bezpera"
+      },
+      "cuando": [
+        {
+          "desde": "02-04",
+          "hasta": "02-05"
+        }
+      ],
+      "titulos": [
+        "Santa Águeda",
+        "Santa Ageda"
+      ]
+    },
+    {
+      "id": "gutun-zuria",
+      "nombre": {
+        "es": "Gutun Zuria",
+        "eu": "Gutun Zuria"
+      },
+      "cuando": [
+        {
+          "desde": "02-15",
+          "hasta": "03-10"
+        }
+      ],
+      "titulos": [
+        "Gutun Zuria"
+      ]
+    },
+    {
+      "id": "musika-musica",
+      "nombre": {
+        "es": "Musika · Música",
+        "eu": "Musika · Música"
+      },
+      "cuando": [
+        {
+          "desde": "02-25",
+          "hasta": "03-15"
+        }
+      ],
+      "titulos": [
+        "Musika-Música",
+        "Musika Música"
+      ]
+    },
+    {
+      "id": "basque-fest",
+      "nombre": {
+        "es": "Bilbao Basque Fest",
+        "eu": "Bilbao Basque Fest"
+      },
+      "cuando": [
+        {
+          "desde": "03-15",
+          "hasta": "04-30"
+        }
+      ],
+      "titulos": [
+        "Basque Fest"
+      ]
+    },
+    {
+      "id": "fant",
+      "nombre": {
+        "es": "FANT",
+        "eu": "FANT"
+      },
+      "cuando": [
+        {
+          "desde": "05-01",
+          "hasta": "05-31"
+        }
+      ],
+      "titulos": [
+        "FANT"
+      ]
+    },
+    {
+      "id": "gau-zuria",
+      "nombre": {
+        "es": "Gau Zuria · Noche Blanca",
+        "eu": "Gau Zuria · Noche Blanca"
+      },
+      "cuando": [
+        {
+          "desde": "06-01",
+          "hasta": "06-30"
+        }
+      ],
+      "titulos": [
+        "Gau Zuria",
+        "Noche Blanca"
+      ]
+    },
+    {
+      "id": "kalealdia",
+      "nombre": {
+        "es": "Bilboko Kalealdia",
+        "eu": "Bilboko Kalealdia"
+      },
+      "cuando": [
+        {
+          "desde": "06-20",
+          "hasta": "07-10"
+        }
+      ],
+      "titulos": [
+        "Kalealdia"
+      ]
+    },
+    {
+      "id": "bbk-live",
+      "nombre": {
+        "es": "Bilbao BBK Live",
+        "eu": "Bilbao BBK Live"
+      },
+      "cuando": [
+        {
+          "desde": "07-01",
+          "hasta": "07-20"
+        }
+      ],
+      "titulos": [
+        "BBK Live"
+      ]
+    },
+    {
+      "id": "blues",
+      "nombre": {
+        "es": "Bilbao Blues Festival",
+        "eu": "Bilbao Blues Festival"
+      },
+      "cuando": [
+        {
+          "desde": "07-01",
+          "hasta": "07-31"
+        }
+      ],
+      "titulos": [
+        "Blues Festival",
+        "Bilbao Blues"
+      ]
+    },
+    {
+      "id": "aste-nagusia",
+      "nombre": {
+        "es": "Aste Nagusia",
+        "eu": "Aste Nagusia"
+      },
+      "cuando": [
+        {
+          "desde": "08-10",
+          "hasta": "08-31"
+        }
+      ],
+      "titulos": [
+        "Aste Nagusia",
+        "Semana Grande"
+      ]
+    },
+    {
+      "id": "open-bilbao",
+      "nombre": {
+        "es": "OPEN Bilbao",
+        "eu": "OPEN Bilbao"
+      },
+      "cuando": [
+        {
+          "desde": "09-20",
+          "hasta": "10-10"
+        }
+      ],
+      "titulos": [
+        "Open Bilbao"
+      ]
+    },
+    {
+      "id": "begona",
+      "nombre": {
+        "es": "Romería de Begoña",
+        "eu": "Begoñako erromeria"
+      },
+      "cuando": [
+        {
+          "desde": "10-09",
+          "hasta": "10-12"
+        }
+      ],
+      "titulos": [
+        "Romería de Begoña",
+        "Begoñako erromeria",
+        "Virgen de Begoña",
+        "Begoñako Ama"
+      ]
+    },
+    {
+      "id": "night-run",
+      "nombre": {
+        "es": "Bilbao Night Run",
+        "eu": "Bilbao Night Run"
+      },
+      "cuando": [
+        {
+          "desde": "10-01",
+          "hasta": "10-31"
+        }
+      ],
+      "titulos": [
+        "Night Run",
+        "Night Marathon"
+      ]
+    },
+    {
+      "id": "zinebi",
+      "nombre": {
+        "es": "ZINEBI",
+        "eu": "ZINEBI"
+      },
+      "cuando": [
+        {
+          "desde": "11-01",
+          "hasta": "11-30"
+        }
+      ],
+      "titulos": [
+        "Zinebi"
+      ]
+    },
+    {
+      "id": "santo-tomas",
+      "nombre": {
+        "es": "Feria de Santo Tomás",
+        "eu": "San Tomas azoka"
+      },
+      "cuando": [
+        {
+          "desde": "12-21",
+          "hasta": "12-21"
+        }
+      ],
+      "titulos": [
+        "Santo Tomás",
+        "San Tomas"
+      ]
+    },
+    {
+      "id": "olentzero",
+      "nombre": {
+        "es": "Olentzero y Mari Domingi",
+        "eu": "Olentzero eta Mari Domingi"
+      },
+      "cuando": [
+        {
+          "desde": "12-23",
+          "hasta": "12-24"
+        }
+      ],
+      "titulos": [
+        "Olentzero"
+      ]
+    }
+  ]
+}
