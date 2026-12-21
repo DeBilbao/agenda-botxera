@@ -26,15 +26,15 @@ flowchart LR
     ACT["scripts/actualizar.sh<br/>git pull → tests → descargar_ayuntamiento.py<br/>(4 ficheros en bruto, validados)<br/>→ cola de lugares → commit + push"]
     LC["LaunchAgent cola<br/>cada hora, 8:00–23:00"]
     COLA["cola_lugares.py (--solo-cola)<br/>enlace → OSM → Wikimedia<br/>fotos sin metadatos → «Closes #N»"]
-    MANO["A mano, rara vez (rama → PR)<br/>importar_anillo_verde · importar_imprescindibles<br/>editar_imprescindibles"]
+    MANO["A mano, rara vez (rama → PR)<br/>importar_anillo_verde · importar_imprescindibles<br/>editar_imprescindibles · importar_destacados<br/>(--wikimedia: fotos con QID confirmado)"]
   end
 
   subgraph GH["GitHub · DeBilbao/agenda-botxera"]
     subgraph MAIN["rama main"]
       SITE["site/ · la web (sin build)"]
       RAW["data/ayuntamiento/ · en bruto<br/>agenda_es/eu.xml · eventos_es/eu.json<br/>descarga.json"]
-      CUR["data/ · curado<br/>lugares · correcciones · geocache · imprescindibles"]
-      PLN["site/planes/ · generado<br/>planes · imprescindibles · fichas · fotos"]
+      CUR["data/ · curado<br/>lugares · correcciones · geocache · imprescindibles<br/>destacados (agenda y Planes)"]
+      PLN["site/planes/ · generado<br/>planes · imprescindibles · destacados · fichas · fotos"]
     end
     ISS["Incidencias «Nuevo lugar»<br/>solo autor id 33664199"]
     PR["Pull request<br/>«Tests» en verde · fusiona DeBilbao"]
@@ -72,6 +72,8 @@ flowchart LR
   COLA <-->|consulta con caché| NOM
   COLA -->|commit + push| PLN
   PLAN --> MANO -->|PR| PLN
+  CUR -->|destacados.json| MANO
+  WM -->|solo fotos, con --wikimedia| MANO
 
   MAIN -->|cada push| PUB --> PAGES -->|HTTPS| NAV --> CSP
   SALUD -->|lee lo publicado| PAGES

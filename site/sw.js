@@ -8,7 +8,9 @@
 // - planes/imprescindibles.json (Imprescindibles y «Comer y beber»): network-first, sin ?v=,
 //   como el índice de la agenda: crece con la cola de lugares sin subir VERSION (SPECS §12,
 //   15-12-2026). Sin red, la última copia.
-// - Fichas y fotos de los lugares (planes/fichas/<id>.json, planes/fotos/): no van en SHELL;
+// - planes/destacados.json (Destacados de «Planes»): en SHELL, con ?v=, como planes.json; se
+//   importa a mano (importar_destacados.py) y después se sube VERSION.
+// - Fichas y fotos de los lugares y las citas (planes/fichas/<id>.json, planes/fotos/): no van en SHELL;
 //   pasan por cache-first al abrirlas. Un lugar nuevo es una URL nueva y el nombre de cada foto
 //   lleva un hash de su contenido; las fichas se renuevan al subir VERSION (caché nueva).
 // - data/tiempo.json (el tiempo, Euskalmet): network-first, como el índice; sin red, la última
@@ -22,7 +24,7 @@
 
 // Al subirla, usa pipeline/tools/subir_version.py: cambia VERSION y el ?v= de todas las URL de JS, CSS y JSON de la
 // app (index.html, los import de js/, i18n.js, planes.js, map.js y SHELL); lo vigila test_versions.py.
-const VERSION = 'v51'; // v51: Destacado hoy. v50: Filtro «Con niños». v49: El recuento de visitas va por zenbat.agendabotxera.eus
+const VERSION = 'v52'; // v52: Destacados en Planes. v51: Destacado hoy. v50: Filtro «Con niños»
 const SHELL_CACHE = `agenda-shell-${VERSION}`;
 const DATA_CACHE = 'agenda-data';
 const DATA_PATH = 'data/agenda.json';
@@ -34,30 +36,32 @@ const SHELL = [
   './',
   'index.html',
   'manifest.webmanifest',
-  'css/main.css?v=51',
-  'js/theme-init.js?v=51',
-  'js/boot.js?v=51',
-  'js/app.js?v=51',
-  'js/dates.js?v=51',
-  'js/detail.js?v=51',
-  'js/dom.js?v=51',
-  'js/dragscroll.js?v=51',
-  'js/filters.js?v=51',
-  'js/i18n.js?v=51',
-  'js/ics.js?v=51',
-  'js/map.js?v=51',
-  'js/geo.js?v=51',
-  'js/locate.js?v=51',
-  'js/planes.js?v=51',
-  'js/render.js?v=51',
-  'js/state.js?v=51',
-  'js/stats.js?v=51',
-  'js/tiempo.js?v=51',
-  'i18n/es.json?v=51',
-  'i18n/eu.json?v=51',
-  'i18n/en.json?v=51',
-  'i18n/fr.json?v=51',
-  'planes/planes.json?v=51',
+  'css/main.css?v=52',
+  'js/theme-init.js?v=52',
+  'js/boot.js?v=52',
+  'js/app.js?v=52',
+  'js/citas.js?v=52',
+  'js/dates.js?v=52',
+  'js/detail.js?v=52',
+  'js/dom.js?v=52',
+  'js/dragscroll.js?v=52',
+  'js/filters.js?v=52',
+  'js/i18n.js?v=52',
+  'js/ics.js?v=52',
+  'js/map.js?v=52',
+  'js/geo.js?v=52',
+  'js/locate.js?v=52',
+  'js/planes.js?v=52',
+  'js/render.js?v=52',
+  'js/state.js?v=52',
+  'js/stats.js?v=52',
+  'js/tiempo.js?v=52',
+  'i18n/es.json?v=52',
+  'i18n/eu.json?v=52',
+  'i18n/en.json?v=52',
+  'i18n/fr.json?v=52',
+  'planes/planes.json?v=52',
+  'planes/destacados.json?v=52',
   'icons/sprite.svg',
   'fonts/big-shoulders-display-800-latin.woff2',
   'icons/favicon.svg',

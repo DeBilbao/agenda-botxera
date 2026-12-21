@@ -36,6 +36,7 @@
   --cat-paseo-2: #689f38;   /* segundo tono, para la otra etapa en el mapa (3:1) */
   --cat-imprescindible: #80590f; /* bronce: «Imprescindibles» de «Planes» */
   --cat-comer: #a2361f;     /* teja: «Comer y beber» de «Planes» (6,3:1 sobre el fondo) */
+  --cat-destacado: #5b3a9e; /* violeta: «Destacados» de «Planes» */
   --you: #1a73e8;           /* «Dónde estoy»: azul propio, ninguna categoría es de este tono */
 
   --radius: 0.75rem;
@@ -91,6 +92,7 @@
     --cat-paseo-2: #dcedc8;
     --cat-imprescindible: #e6be6a;
     --cat-comer: #ff9e85;
+    --cat-destacado: #c3a8f5;
     --you: #5c9dff;
   }
 }
@@ -129,6 +131,7 @@
   --cat-paseo-2: #dcedc8;
   --cat-imprescindible: #e6be6a;
   --cat-comer: #ff9e85;
+  --cat-destacado: #c3a8f5;
   --you: #5c9dff;
 }
 
@@ -147,6 +150,7 @@
 [data-cat="paseo"] { --cat: var(--cat-paseo); }
 [data-cat="imprescindible"] { --cat: var(--cat-imprescindible); }
 [data-cat="comer"] { --cat: var(--cat-comer); }
+[data-cat="destacado"] { --cat: var(--cat-destacado); }
 
 /* ---------- Base ---------- */
 
@@ -1350,6 +1354,9 @@ body.is-map-mode {
 .badge--cancelado { border-color: var(--primary); background: var(--primary); color: var(--primary-contrast); }
 .badge--agotado { border-color: var(--text); color: var(--text); }
 
+/* «Hoy» en una gran cita de «Planes»: hoy está en la agenda (texto, no solo color). */
+.badge--today { border-color: var(--cat); color: var(--cat); font-weight: 750; }
+
 /* ---------- Notas y estados ---------- */
 
 .note {
@@ -1613,6 +1620,20 @@ dialog::backdrop { background: var(--backdrop); }
 .detail__source { color: var(--muted); font-size: 0.8125rem; }
 .detail__source a { color: inherit; }
 .detail__translate-hint { color: var(--muted); font-size: 0.8125rem; margin: 0; }
+
+/* «Hoy en la agenda: …» en la ficha de una gran cita: enlace al evento de hoy. */
+.detail__today {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--cat);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+.detail__today .icon { flex: none; margin-top: 0.1875rem; color: var(--cat); }
+.detail__today a { color: inherit; }
 
 .detail__heading {
   font-size: 0.8125rem;

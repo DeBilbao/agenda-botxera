@@ -472,3 +472,70 @@ def collect(places: list[dict], client: Client, today: str) -> tuple[dict, dict,
                      f" · foto {foto} · web {'sí' if info['web'] else 'no'} · {gap}"
                      + (f" · ⚠ {'; '.join(notes)}" if notes else ""))
     return fichas, photos, lines
+
+
+# ---------- Solo la foto (Destacados de Planes) ----------
+
+def collect_photos(items: list[dict], client: Client, today: str,
+                   clean: Callable[[bytes], bytes] | None = None) -> tuple[dict, dict, list[str]]:
+    """Solo la foto de Commons (P18, o `foto` si se fija a mano; `foto: False` = sin foto) de cada
+    elemento con QID: ni texto de Wikipedia ni web ni coordenadas. Para las citas de «Destacados»,
+    cuyo texto es nuestro y que no siempre tienen un punto (no se comprueba P625).
+
+    `items`: [{id, qid, foto?}]. `clean`: limpia los bytes de un JPEG (sin metadatos).
+    Devuelve (fichas por id, fotos por id: (bytes, fichero, ancho, alto), líneas del resumen).
+    Solo hay ficha si hay foto válida. Lanza WikimediaError si falla la red o llega algo roto."""
+    lines: list[str] = []
+    with_qid = [i for i in items if i.get("qid")]
+    if not with_qid:
+        return {}, {}, lines
+    try:
+        entities = client.entities([i["qid"] for i in with_qid], "claims")
+        parsed = {i["id"]: parse_entity(entities[i["qid"]]) for i in with_qid}
+    except (KeyError, TypeError, ValueError) as exc:
+        raise WikimediaError(f"Wikidata: respuesta inesperada ({exc})") from exc
+    files = {}
+    for item in with_qid:
+        if item.get("foto") is False:
+            lines.append(f"  {item['id']} {item['qid']}: «foto»: false; sin foto")
+            continue
+        name = item.get("foto") or parsed[item["id"]]["p18"]
+        if name:
+            files[item["id"]] = name
+        else:
+            lines.append(f"  {item['id']} {item['qid']}: sin P18 en Wikidata; sin foto")
+    try:
+        pages = client.imageinfo(sorted(set(files.values()))) if files else {}
+    except (KeyError, TypeError) as exc:
+        raise WikimediaError(f"Commons: respuesta inesperada ({exc})") from exc
+    fichas, photos = {}, {}
+    for item in with_qid:
+        pid, qid = item["id"], item["qid"]
+        if pid not in files:
+            continue
+        meta, warning = photo_from_imageinfo(pages.get(files[pid], {"missing": True}))
+        if not meta:
+            lines.append(f"  ⚠ {pid} {qid}: foto «{files[pid]}»: {warning}; sin foto")
+            continue
+        data = client.get(meta.pop("thumb"))
+        try:
+            width, height, ext = image_size(data)
+            if ext == "jpg" and clean is not None:
+                data = clean(data)
+        except Exception as exc:  # noqa: BLE001 — una foto rota (o que no se puede limpiar) no se publica
+            raise WikimediaError(f"{pid}: foto no válida ({exc})") from exc
+        name = f"{pid}-{hashlib.sha1(data).hexdigest()[:8]}.{ext}"
+        photos[pid] = (data, name, width, height)
+        fichas[pid] = {
+            "id": pid,
+            "qid": qid,
+            "texto": None,
+            "foto": {"src": f"planes/fotos/{name}", "ancho": width, "alto": height, **meta},
+            "web": None,
+            "anio": None,
+            "arquitectos": [],
+            "wikidata_url": f"https://www.wikidata.org/wiki/{qid}",
+            "consultado": today,
+        }
+        lines.append(f"  {pid} {qid}: foto {meta['autor']} ({meta['licencia']}, {len(data) // 1024} KB)")
+    return fichas, photos, lines
