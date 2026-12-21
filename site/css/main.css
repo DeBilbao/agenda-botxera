@@ -35,8 +35,8 @@
   --cat-paseo: #33691e;     /* verde monte: «Planes» */
   --cat-paseo-2: #689f38;   /* segundo tono, para la otra etapa en el mapa (3:1) */
   --cat-imprescindible: #80590f; /* bronce: «Imprescindibles» de «Planes» */
-  --cat-comer: #a2361f;     /* teja: «Comer y beber» de «Planes» (6,3:1 sobre el fondo) */
-  --cat-destacado: #5b3a9e; /* violeta: «Destacados» de «Planes» */
+  --cat-comer: #1b5e8c;     /* azul ría: «Comer y beber» de «Planes» */
+  --cat-destacado: var(--primary); /* rojo de la marca: «Destacados» de «Planes» */
   --you: #1a73e8;           /* «Dónde estoy»: azul propio, ninguna categoría es de este tono */
 
   --radius: 0.75rem;
@@ -91,8 +91,8 @@
     --cat-paseo: #9ccc65;
     --cat-paseo-2: #dcedc8;
     --cat-imprescindible: #e6be6a;
-    --cat-comer: #ff9e85;
-    --cat-destacado: #c3a8f5;
+    --cat-comer: #8cc4ee;
+    --cat-destacado: var(--primary);
     --you: #5c9dff;
   }
 }
@@ -130,8 +130,8 @@
   --cat-paseo: #9ccc65;
   --cat-paseo-2: #dcedc8;
   --cat-imprescindible: #e6be6a;
-  --cat-comer: #ff9e85;
-  --cat-destacado: #c3a8f5;
+  --cat-comer: #8cc4ee;
+  --cat-destacado: var(--primary);
   --you: #5c9dff;
 }
 

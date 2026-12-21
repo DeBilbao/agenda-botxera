@@ -11,13 +11,13 @@
 //   Commons, si la hay, en planes/fichas/cita-<id>.json. Si hoy la cita está en la agenda
 //   (`destacado.cita`, SPECS §3.8), la tarjeta dice «Hoy» y la ficha enlaza el evento.
 
-import { h, icon, clear } from './dom.js?v=53';
-import { t, pickLang, getLang, langIfOther } from './i18n.js?v=53';
-import { directionsUrl, externalLink, hintElement, titleBlock, translateHintText, translateHintTextForLang } from './detail.js?v=53';
-import { distanceToRoute, distanceMeters, formatDistance } from './geo.js?v=53';
-import { distanceTag } from './render.js?v=53';
-import { byNext } from './citas.js?v=53';
-import { formatLong } from './dates.js?v=53';
+import { h, icon, clear } from './dom.js?v=54';
+import { t, pickLang, getLang, langIfOther } from './i18n.js?v=54';
+import { directionsUrl, externalLink, hintElement, titleBlock, translateHintText, translateHintTextForLang } from './detail.js?v=54';
+import { distanceToRoute, distanceMeters, formatDistance } from './geo.js?v=54';
+import { distanceTag } from './render.js?v=54';
+import { byNext } from './citas.js?v=54';
+import { formatLong } from './dates.js?v=54';
 
 // Primero las grandes citas, luego ver lugares, comer y tomar algo y después un paseo (chips y
 // lista sin chips). Un tipo sin planes no tiene chip («Comer y beber», mientras no haya ninguno).
@@ -30,7 +30,7 @@ export const PLACE_CATEGORIES = {
 // ?v= con el que se ha cargado este módulo: las fotos se piden con él, como las fichas.
 const ASSET_QUERY = new URL(import.meta.url).search;
 export const TYPE_ICON = { destacado: 'i-cita', paseo: 'i-planes', imprescindible: 'i-landmark', comer: 'i-comer' };
-const FILES = ['planes/destacados.json?v=53', 'planes/imprescindibles.json', 'planes/planes.json?v=53'];
+const FILES = ['planes/destacados.json?v=54', 'planes/imprescindibles.json', 'planes/planes.json?v=54'];
 const typeOrder = (plan) => PLAN_TYPES.indexOf(plan.tipo);
 // Días antes de la cita en que la ficha ya enlaza su evento de la agenda («En la agenda: …»).
 // 0: solo el mismo día («Hoy en la agenda: …»), como decidió DeBilbao (SPECS §12, 21-12-2026).
@@ -334,7 +334,7 @@ function actions(plan, ficha = null) {
 
 async function routeMap(container, plan, plans) {
   try {
-    const { renderRouteMap, renderPlaceMap } = await import('./map.js?v=53');
+    const { renderRouteMap, renderPlaceMap } = await import('./map.js?v=54');
     if (!plan.trazado) await renderPlaceMap(container, plan);
     else await renderRouteMap(container, plan, stagesOf(plan, plans));
   } catch (error) {
@@ -595,7 +595,7 @@ function renderCitaDetail(container, plan, pos, ficha, event, soon) {
 const fichas = new Map();
 export async function loadPlanFicha(plan) {
   if (fichas.has(plan.id)) return fichas.get(plan.id);
-  const res = await fetch(`planes/fichas/${encodeURIComponent(plan.id)}.json?v=53`);
+  const res = await fetch(`planes/fichas/${encodeURIComponent(plan.id)}.json?v=54`);
   if (!res.ok) throw new Error(`Ficha ${plan.id}: ${res.status}`);
   const ficha = await res.json();
   fichas.set(plan.id, ficha);

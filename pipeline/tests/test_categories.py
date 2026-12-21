@@ -133,6 +133,22 @@ class FrontendCoherenceTest(unittest.TestCase):
                 # Imprescindibles: texto de la categoría, chip y marcador, como el de paseo.
                 self.assertGreaterEqual(contrast(tokens["--cat-imprescindible"], surface), 4.5)
                 self.assertGreaterEqual(contrast(tokens["--cat-imprescindible"], mix(tokens["--cat-imprescindible"], surface, 0.14)), 3)
+                # «Comer y beber» y «Destacados»: como el de paseo; Destacados usa el rojo de la marca.
+                self.assertGreaterEqual(contrast(tokens["--cat-comer"], surface), 4.5)
+                self.assertGreaterEqual(contrast(tokens["--cat-comer"], mix(tokens["--cat-comer"], surface, 0.14)), 3)
+                destacado = tokens["--primary"]
+                self.assertGreaterEqual(contrast(destacado, surface), 4.5)
+                self.assertGreaterEqual(contrast(destacado, mix(destacado, surface, 0.14)), 3)
+                # Chip marcado en el móvil: el texto es --primary-contrast sobre --cat.
+                for color in (tokens["--cat-comer"], destacado):
+                    self.assertGreaterEqual(contrast(tokens["--primary-contrast"], color), 4.5)
+
+    def test_destacado_and_comer_colors(self):
+        css = (SITE / "css" / "main.css").read_text(encoding="utf-8")
+        self.assertIn("--cat-destacado: var(--primary); /* rojo de la marca: «Destacados» de «Planes» */", css)
+        self.assertEqual(css.count("--cat-destacado: var(--primary);"), 3)
+        self.assertIn("--cat-comer: #1b5e8c;     /* azul ría: «Comer y beber» de «Planes» */", css)
+        self.assertEqual(css.count("--cat-comer: #8cc4ee;"), 2)
 
     def test_automatic_and_manual_dark_mode_match(self):
         css = (SITE / "css" / "main.css").read_text(encoding="utf-8")
