@@ -21,6 +21,7 @@ Web estática con interfaz en castellano, euskera, inglés y francés y contenid
 - [Desarrollo en local](#desarrollo-en-local)
 - [Actualizar la agenda](#actualizar-la-agenda)
   - [Automática, en un Mac](#automática-en-un-mac)
+  - [Automática, en Linux (Raspberry Pi)](#automática-en-linux-raspberry-pi)
   - [A mano](#a-mano)
 - [Publicación en GitHub Pages](#publicación-en-github-pages)
 - [Cómo colaborar](#cómo-colaborar)
@@ -52,9 +53,11 @@ Web estática con interfaz en castellano, euskera, inglés y francés y contenid
 ## Cómo funciona
 
 ```
-Mac siempre encendido (launchd, 7:30 · 10:30 · 13:30)
-  └─ scripts/actualizar.sh: descarga el XML ES + XML EU (+ JSON para recuperar formato)
-       del Ayuntamiento → data/ayuntamiento/ en bruto → commit y push a main
+Raspberry Pi siempre encendida (systemd, 7:30 · 10:30 · 13:30, hora de Madrid)
+  └─ scripts/actualizar.sh --sin-cola: descarga el XML ES + XML EU (+ JSON para recuperar
+       formato) del Ayuntamiento → data/ayuntamiento/ en bruto → commit y push a main
+Mac siempre encendido (launchd, cada hora de 8:00 a 23:00)
+  └─ scripts/actualizar.sh --solo-cola: la cola de lugares → commit y push a main
 GitHub Actions «Publicar» (cada hora y en cada push a main)
   └─ pasa los tests → pipeline Python (solo librería estándar)
        ├─ KulturKlik (API de Open Data Euskadi): eventos de hoy a 30 días
@@ -73,7 +76,7 @@ Navegador
 
 El navegador **nunca** lee las fuentes directamente: solo lee los ficheros que genera el pipeline en `site/data/`.
 
-El XML municipal se descarga desde un ordenador y no desde GitHub Actions porque el servidor del Ayuntamiento bloquea las IPs de GitHub (ver [Actualizar la agenda](#actualizar-la-agenda)). Si el Mac falla, la agenda sigue al día con KulturKlik.
+El XML municipal se descarga desde un ordenador y no desde GitHub Actions porque el servidor del Ayuntamiento bloquea las IPs de GitHub (ver [Actualizar la agenda](#actualizar-la-agenda)). Si ese equipo falla, la agenda sigue al día con KulturKlik.
 
 ## Los datos y sus límites
 
@@ -146,12 +149,13 @@ Las muestras reales que usan los tests están en `pipeline/tests/fixtures/`: las
 │   ├─ correcciones.json     # lugar corregido a mano por evento
 │   ├─ imprescindibles.json  # lugares de «Planes» (Imprescindibles y Comer y beber), curados
 │   ├─ geocache.json         # caché de Nominatim (la genera el pipeline)
-│   └─ ayuntamiento/         # XML y JSON municipales en bruto que sube el Mac, con descarga.json
+│   └─ ayuntamiento/         # XML y JSON municipales en bruto que sube la Raspberry Pi (o el Mac), con descarga.json
 ├─ scripts/
 │   ├─ actualizar.sh         # sube el XML municipal en bruto (y la cola de lugares)
 │   ├─ actualizar.command    # lo mismo con doble clic en macOS
 │   ├─ procesar-cola.command # procesa ya la cola de lugares (doble clic)
-│   └─ programar-macos.sh    # la programa en un Mac (launchd)
+│   ├─ programar-macos.sh    # la programa en un Mac (launchd); --solo-cola, solo la cola
+│   └─ programar-linux.sh    # programa la agenda en Linux (systemd de usuario; Raspberry Pi)
 ├─ docs/captura.png          # captura del README (no se publica)
 ├─ docs/informes/            # informes de fuentes de datos
 ├─ docs/cola-lugares.md      # apuntar lugares desde el móvil (formulario y atajo del iPhone)
@@ -231,16 +235,18 @@ La agenda la genera el workflow «Publicar» en GitHub Actions **cada hora** y e
 
 El servidor del Ayuntamiento **bloquea las IPs de GitHub Actions** (HTTP 403 en todo el dominio, sea cual sea el User-Agent). No se intenta saltar ese bloqueo, así que su XML se descarga desde un ordenador y se sube en bruto. Lo hace `scripts/actualizar.sh`, que debe ejecutarse desde `main`:
 
-1. Hace `git pull`.
+1. Se pone al día con `main` (y sube antes lo que una pasada anterior no pudo subir).
 2. Si los ficheros ya se descargaron hoy (hora de Madrid), no hace nada. Así, el primero que lo ejecuta los actualiza para todos.
 3. Si no, pasa los tests, descarga los cuatro ficheros (una petición por fichero) a `data/ayuntamiento/`, hace commit y push.
 4. El push a `main` lanza «Publicar», que genera la agenda y publica la web en unos minutos.
+
+**Dos equipos publican en `main`**: la Raspberry Pi sube la agenda y el Mac, la cola de lugares. Si el push se rechaza porque `main` ha avanzado, el script hace `git pull --rebase` y lo reintenta una vez; si hay conflicto (los dos han cambiado los mismos ficheros), aborta el rebase y falla con un mensaje claro. El commit que no se ha podido subir no bloquea nada: la pasada siguiente lo pone encima de `main` y lo sube y, si vuelve a chocar y solo toca datos que la tarea vuelve a generar, lo aparta en `refs/agenda-botxera/sin-subir/…` y descarga de nuevo.
 
 Si el XML no se puede descargar, el script no toca los ficheros: «Publicar» sigue usándolos mientras tengan 7 días o menos y, después, publica solo con KulturKlik.
 
 ### Automática, en un Mac
 
-Es el modo normal. En un Mac que esté siempre encendido, `scripts/programar-macos.sh` instala una tarea de launchd (el programador de tareas de macOS) que ejecuta `actualizar.sh` todos los días a las **7:30, 10:30 y 13:30** (hora del Mac). Si a esa hora está dormido, launchd lo ejecuta al despertar.
+Hasta diciembre de 2026 era el modo normal; ahora la agenda la descarga la Raspberry Pi ([Automática, en Linux](#automática-en-linux-raspberry-pi)) y el Mac se queda solo con la cola de lugares (`programar-macos.sh --solo-cola`, más abajo). En un Mac que esté siempre encendido, `scripts/programar-macos.sh` instala una tarea de launchd (el programador de tareas de macOS) que ejecuta `actualizar.sh` todos los días a las **7:30, 10:30 y 13:30** (hora del Mac). Si a esa hora está dormido, launchd lo ejecuta al despertar.
 
 - **7:30 y 10:30:** sin `--forzar`. La de las 10:30 es un reintento: solo trabaja si la de las 7:30 no llegó a descargar el XML municipal.
 - **13:30:** con `--forzar`, para recoger los eventos que el Ayuntamiento añade a lo largo de la mañana.
@@ -256,10 +262,13 @@ git clone https://github.com/DeBilbao/agenda-botxera.git ~/Servicios/agenda-botx
 cd ~/Servicios/agenda-botxera
 git config user.name "DeBilbao"
 git config user.email "33664199+DeBilbao@users.noreply.github.com"
-scripts/programar-macos.sh            # instala (o reinstala) las dos tareas
-scripts/programar-macos.sh --probar   # lanza ahora la de la agenda, como launchd, y enseña el registro
-scripts/programar-macos.sh --quitar   # las desinstala
+scripts/programar-macos.sh              # instala (o reinstala) las dos tareas
+scripts/programar-macos.sh --solo-cola  # deja solo la de la cola y quita la de la agenda
+scripts/programar-macos.sh --probar     # lanza ahora la de la agenda, como launchd, y enseña el registro
+scripts/programar-macos.sh --quitar     # las desinstala
 ```
+
+Con `--solo-cola`, el Mac solo procesa la cola de lugares (que necesita `sips`, de macOS) y la descarga municipal la hace otro equipo.
 
 Antes de instalar, el script comprueba que:
 
@@ -272,20 +281,62 @@ El registro de cada ejecución, con fecha, hora, tipo de pasada (reintento o for
 
 Como esta tarea hace commits en `main` varias veces al día, antes de trabajar en otro clon haz `git pull`.
 
+### Automática, en Linux (Raspberry Pi)
+
+Es el modo normal desde diciembre de 2026: una Raspberry Pi 4 con Debian 13 (arm64, Python 3.13 y systemd), siempre encendida, descarga la agenda municipal. `scripts/programar-linux.sh` instala un **servicio y un temporizador de systemd de usuario** (`agenda-botxera.service` y `agenda-botxera.timer`) que ejecutan `actualizar.sh --sin-cola`:
+
+- a las **7:30 y 10:30**, sin forzar, y a las **13:30**, con `--forzar` (las tres en hora de **Europe/Madrid**, sea cual sea la zona del equipo);
+- con `Persistent=true`: si a esa hora estaba apagada, la pasada se hace al arrancar (y, si es después de las 13:30, es forzada);
+- **nunca** procesa la cola de lugares, que sigue en el Mac.
+
+El registro va a **journald**: `journalctl --user -u agenda-botxera.service`. Si una pasada falla, ejecuta una **orden de aviso** opcional, `ORDEN "mensaje" "título"` (por defecto `/usr/local/bin/avisar`, si existe). Que falte o falle el aviso no cambia el resultado de la pasada.
+
+El push se hace con una **deploy key con escritura**, una clave SSH que solo da acceso a este repositorio (ver [La deploy key de la Raspberry Pi](#la-deploy-key-de-la-raspberry-pi)). En la Raspberry Pi, con tu usuario y no con `sudo`:
+
+```bash
+ssh-keygen -t ed25519 -N "" -C agenda-botxera -f ~/.ssh/agenda_botxera
+# Añade ~/.ssh/agenda_botxera.pub en GitHub (Settings → Deploy keys → Add deploy key, con «Allow write access»)
+git clone -c core.sshCommand="ssh -i ~/.ssh/agenda_botxera -o IdentitiesOnly=yes" \
+  git@github.com:DeBilbao/agenda-botxera.git ~/Servicios/agenda-botxera
+cd ~/Servicios/agenda-botxera
+git config user.name "DeBilbao"
+git config user.email "33664199+DeBilbao@users.noreply.github.com"
+sudo loginctl enable-linger "$USER"     # para que la tarea corra sin sesión abierta
+scripts/programar-linux.sh              # instala (o reinstala) la tarea
+scripts/programar-linux.sh --probar     # la lanza ahora y enseña el registro
+scripts/programar-linux.sh --quitar     # la quita
+scripts/programar-linux.sh --aviso /ruta/a/otra-orden   # instala con otra orden de aviso («ninguno», sin aviso)
+```
+
+Antes de instalar, el script comprueba que el clon está en `main` y tiene su propia identidad de git, que la tarea encontrará un `python3` ≥ 3.11, que `git push` funciona **sin pedir credenciales** (push de prueba con `--dry-run` y `BatchMode=yes`) y que **linger** está activo; si no lo está, indica la orden. La orden de aviso hay que repetirla con `--aviso` cada vez que se reinstala.
+
+**Para pasar la agenda del Mac a la Raspberry Pi**, seguido y lejos de las 7:30, 10:30 y 13:30: instala y prueba la tarea en la Raspberry Pi y, después, en el Mac, `~/Servicios/agenda-botxera/scripts/programar-macos.sh --solo-cola`.
+
+#### La deploy key de la Raspberry Pi
+
+La Raspberry Pi no tiene la cuenta de DeBilbao, sino una **deploy key con escritura**: una clave SSH ligada solo a este repositorio. Los commits llevan como autor la identidad noreply de DeBilbao (la del clon), pero el push lo hace la clave.
+
+El *ruleset* «Proteger main» exige PR, aprobación y tests, y hasta ahora su única excepción era DeBilbao. Para que la Raspberry Pi pueda hacer push directo a `main`, hay que añadir **«Deploy keys»** a la lista de excepciones (*Bypass list*, «Always allow») del ruleset: **Settings → Rules → Rulesets → Proteger main → Bypass list → Add bypass → Deploy keys**. Así:
+
+- Cualquier deploy key **con escritura** del repositorio se salta el ruleset, así que debe haber **solo una**, la de la Raspberry Pi. Las de solo lectura no pueden hacer push.
+- La clave privada vive solo en la Raspberry Pi (`~/.ssh/agenda_botxera`), sin frase, para que la tarea no pida nada. **Nunca** va al repositorio ni a un PR.
+- Si la Raspberry Pi se pierde o se reinstala, borra la clave en **Settings → Deploy keys** y crea otra.
+
 ### A mano
 
-Si no hay un Mac encendido, o para repetir una actualización en el momento:
+Si no hay ningún equipo programado, o para repetir una actualización en el momento:
 
 ```bash
 scripts/actualizar.sh            # o doble clic en scripts/actualizar.command (macOS)
 scripts/actualizar.sh --forzar   # descarga aunque ya se haya hecho hoy
+scripts/actualizar.sh --sin-cola # la agenda sin la cola de lugares (combinable con --forzar)
 scripts/actualizar.sh --solo-cola  # solo la cola de lugares (o doble clic en scripts/procesar-cola.command)
 scripts/actualizar.sh --simular  # descarga en una copia temporal y enseña qué subiría, sin commit ni push
 ```
 
 El Ayuntamiento actualiza su agenda a lo largo de la mañana. Si se ejecuta muy temprano, puede que falten eventos municipales: más tarde se puede repetir con `--forzar`.
 
-Si el Ayuntamiento permite algún día el acceso desde la nube, «Publicar» podría descargar el XML directamente y el Mac solo haría falta para la cola de lugares.
+Si el Ayuntamiento permite algún día el acceso desde la nube, «Publicar» podría descargar el XML directamente y la Raspberry Pi dejaría de hacer falta.
 
 ## Publicación en GitHub Pages
 
@@ -304,7 +355,7 @@ En una cuenta gratuita de GitHub, Pages solo funciona con repositorios **públic
 3. **Permisos de Actions.** En **Settings → Actions → General**, comprueba que Actions está permitido. El workflow declara sus propios permisos (`pages: write` e `id-token: write`).
 4. **URL pública.** Cambia la URL en `site/index.html` (los `hreflang`, `og:url` y `og:image`), `site/robots.txt`, `site/sitemap.xml`, `pipeline/health.py`, `.github/workflows/salud.yml` y `scripts/actualizar.sh`. En un fork, cambia también la URL del repositorio en el `User-Agent` de `pipeline/sources.py` y `pipeline/tools/wikimedia.py`.
 5. **Primera ejecución.** Ve a **Actions → Publicar → Run workflow** (rama `main`). Al terminar, el job `deploy` muestra la URL de la web.
-6. **Datos.** «Publicar» genera la agenda cada hora con KulturKlik. Para añadir el XML municipal, programa su descarga en un Mac con `scripts/programar-macos.sh` (ver [Automática, en un Mac](#automática-en-un-mac)), o ejecuta `scripts/actualizar.sh` cada día.
+6. **Datos.** «Publicar» genera la agenda cada hora con KulturKlik. Para añadir el XML municipal, programa su descarga en un equipo Linux con `scripts/programar-linux.sh` (ver [Automática, en Linux](#automática-en-linux-raspberry-pi)) o en un Mac con `scripts/programar-macos.sh` (ver [Automática, en un Mac](#automática-en-un-mac)), o ejecuta `scripts/actualizar.sh` cada día.
 
 ### Si se renombra el repositorio
 
@@ -313,7 +364,7 @@ Con [dominio propio](#dominio-propio), renombrar el repositorio **ya no cambia l
 La URL de Pages depende del nombre del repo (`https://<usuario>.github.io/<repo>/`) y **no se redirige**: la antigua da 404. El repo se llamó `bilbao-agenda-claude` y luego `bilbao-agenda` (web en `https://debilbao.github.io/bilbao-agenda/`); hoy es `agenda-botxera`. El último cambio se hizo así:
 
 1. **Preparar el PR** con las URLs nuevas (paso 4 de la guía anterior, más README, SPECS y AGENTS), `VERSION` del service worker subida y, en `site/js/app.js`, la baja del service worker del ámbito viejo: si no, quien vuelva a la dirección antigua sigue viendo la app vieja desde la caché, con los datos congelados, en vez de un 404. Se puede preparar antes de renombrar: GitHub redirige los push del nombre viejo al nuevo.
-2. **Renombrar**, lejos de las horas de la tarea del Mac (7:30, 10:30 y 13:30): **Settings → General → Repository name** → **Rename**. Desde ese momento la URL antigua da 404 y la web se sirve en la nueva, con los enlaces internos viejos hasta fusionar el PR.
+2. **Renombrar**, lejos de las horas de la descarga municipal (7:30, 10:30 y 13:30): **Settings → General → Repository name** → **Rename**. Desde ese momento la URL antigua da 404 y la web se sirve en la nueva, con los enlaces internos viejos hasta fusionar el PR.
 3. **Cambiar el remoto** en cada clon (el de trabajo y `~/Servicios/agenda-botxera`), y también en OpenCode y en la configuración del proyecto de Claude:
    ```bash
    git remote set-url origin https://github.com/DeBilbao/agenda-botxera.git
@@ -397,7 +448,7 @@ Para cambios de código:
 | Documento | Para qué sirve |
 |---|---|
 | [`SPECS.md`](SPECS.md) | Misión, fuentes, arquitectura, UX, plan por fases, pendientes y **registro de decisiones** (§12) |
-| [docs/arquitectura.md](docs/arquitectura.md) | Diagrama de arquitectura: fuentes, Mac, GitHub, Actions y navegador, y los cinco relojes |
+| [docs/arquitectura.md](docs/arquitectura.md) | Diagrama de arquitectura: fuentes, Raspberry Pi, Mac, GitHub, Actions y navegador, y los cinco relojes |
 | [`AGENTS.md`](AGENTS.md) | Reglas técnicas para cualquier agente de IA (y útiles para personas): arquitectura, reglas de datos, acceso a las fuentes y actualización |
 | [`CLAUDE.md`](CLAUDE.md) | Cómo trabaja Claude Code en el repositorio: encargos, flujo de git y verificación |
 

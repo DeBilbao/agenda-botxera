@@ -9,9 +9,10 @@ Una web estática con interfaz en castellano, euskera, inglés y francés y cont
 ## Arquitectura en una vista
 
 ```
-Mac (launchd → scripts/actualizar.sh): XML Agenda Municipal ES/EU (+ JSON para formato) de www.bilbao.eus,
-  que da 403 a la nube → data/ayuntamiento/ en bruto + descarga.json → commit y push a main
-  (y la cola de lugares: incidencias «Nuevo lugar»; cada hora: enlace del mapa → OSM → Wikimedia → data/imprescindibles.json)
+Raspberry Pi (systemd → scripts/actualizar.sh --sin-cola): XML Agenda Municipal ES/EU (+ JSON para formato)
+  de www.bilbao.eus, que da 403 a la nube → data/ayuntamiento/ en bruto + descarga.json → commit y push a main
+Mac (launchd → actualizar.sh --solo-cola, cada hora): la cola de lugares, incidencias «Nuevo lugar»:
+  enlace del mapa → OSM → Wikimedia → data/imprescindibles.json → commit y push a main
         │
         ▼
 GitHub Actions «Publicar» (cada hora, minuto 20 UTC, y en cada push a main): tests →
@@ -64,7 +65,7 @@ PR sin fusionar, conflictos de §12 y `VERSION`), «Verificación estándar», �
 El repositorio tiene colaboradores con rol Write. Con más de una persona:
 
 - **Todo entra por un PR**, desde una rama del propio repositorio creada desde `main` actualizado (nombres en CLAUDE.md).
-- **Aprueba y fusiona DeBilbao.** CODEOWNERS (`* @DeBilbao`) le pide la revisión en cada PR; la aprobación es `gh pr review N --approve` y la fusión, `gh pr merge N --merge --delete-branch`. El ruleset de `main` exige PR, 1 aprobación de Code Owners y los tests en verde, con DeBilbao como única excepción (SPECS §4.6).
+- **Aprueba y fusiona DeBilbao.** CODEOWNERS (`* @DeBilbao`) le pide la revisión en cada PR; la aprobación es `gh pr review N --approve` y la fusión, `gh pr merge N --merge --delete-branch`. El ruleset de `main` exige PR, 1 aprobación de Code Owners y los tests en verde. Sus excepciones son DeBilbao y el actor «Deploy keys», para la deploy key con escritura de la Raspberry Pi, que debe ser la única (SPECS §4.6).
 - **Dos PR que suben `VERSION` y `?v=`:** el que se fusiona en segundo lugar pone su rama al día con `main` (merge, no rebase), sube `VERSION` y todos los `?v=` con `subir_version.py --a <mayor que los dos>` y pasa `test_versions.py`. Los conflictos de SPECS §12 se resuelven igual: se conservan las filas de los dos lados.
 - **Los agentes de los colaboradores siguen las mismas reglas:** no fusionan, no hacen push a `main` y no cambian la configuración de GitHub (regla 8). Cada persona hace commit con su propia identidad noreply de GitHub, nunca con un email personal.
 
@@ -98,14 +99,14 @@ Están documentadas en SPECS §3 y §12. Estas son las que más fácil se rompen
   - El «ahora» es la previsión de la hora en curso: las lecturas de hoy de la estación de Deusto (C039) dan 404 (SPECS §2.5, §8).
 - **Respaldo:**
   - Si falla KulturKlik (o la agenda no se puede generar por otro motivo), «Publicar» vuelve a publicar la agenda de la web con sus fichas (`--respaldo`). Si tampoco puede leerla, el job falla y Pages sigue con el despliegue anterior: **nunca se despliega una web sin agenda**.
-  - Si el Mac no sube el XML municipal, «Publicar» usa los ficheros de `data/ayuntamiento/` mientras `descarga.json` tenga 7 días o menos; después, solo KulturKlik. `fecha_ayuntamiento` es el día de la descarga.
-  - En el Mac, si el XML ES no se descarga o trae 0 eventos, no se toca `data/ayuntamiento/`; si falla el XML EU o un JSON, se borra el anterior, para no emparejar ficheros de días distintos.
+  - Si la Raspberry Pi no sube el XML municipal, «Publicar» usa los ficheros de `data/ayuntamiento/` mientras `descarga.json` tenga 7 días o menos; después, solo KulturKlik. `fecha_ayuntamiento` es el día de la descarga.
+  - En el equipo que descarga, si el XML ES no se descarga o trae 0 eventos, no se toca `data/ayuntamiento/`; si falla el XML EU o un JSON, se borra el anterior, para no emparejar ficheros de días distintos.
 
 ## Acceso a las fuentes
 
 | Fuente | Desde el Mac | Desde GitHub Actions |
 |---|---|---|
-| XML y JSON de `www.bilbao.eus` | Sí: `descargar_ayuntamiento.py` los sube en bruto a `data/ayuntamiento/` | **No**: 403 en todo el dominio, con cualquier User-Agent (cortafuegos del Ayuntamiento, 10-12-2026) |
+| XML y JSON de `www.bilbao.eus` | Sí: `descargar_ayuntamiento.py` los sube en bruto a `data/ayuntamiento/`. Desde diciembre de 2026 lo hace la Raspberry Pi de casa, con el mismo script | **No**: 403 en todo el dominio, con cualquier User-Agent (cortafuegos del Ayuntamiento, 10-12-2026) |
 | API de KulturKlik (`api.euskadi.eus`) e imágenes (`opendata.euskadi.eus`) | Sí. Sin nuestro User-Agent: con él, la API responde 404 desde el 13-12-2026 | **Sí**, y es desde donde se usa: una paginación por ejecución de «Publicar» (HTTP 200 comprobado el 11-12-2026). La agenda no la descarga el Mac desde la fase 10 |
 | GeoBilbao WFS (`www.geobilbao.eus`) | Sí | **No desde el 19-12-2026**: 403 en el job `prueba` (el 13-12-2026 daba 200; desde el Mac, 200 el mismo día). Sin ella, los eventos que ubicaría (4 el 19-12-2026) se quedan sin ubicación, con aviso. «Publicar» intenta descargar la capa Eventos (`OyS_UsoEspacioPublico`) en cada ejecución; las demás capas se consultan a mano desde el Mac para curar `lugares.json` |
 | API meteorológica de Euskalmet (`api.euskadi.eus/euskalmet/…`) | Sí (las capturas de las fixtures se hicieron desde el Mac; DeBilbao lanza las órdenes que usan la clave) | **Sí**, y es desde donde se usa: 403 `NULL_JWT_BEARER` sin token, comprobado el 16-12-2026 con el job `prueba`. Una vez falló la conexión por tiempo y la repetición fue bien. Sin User-Agent propio. Como mucho 8 peticiones por pasada |
@@ -114,20 +115,23 @@ Están documentadas en SPECS §3 y §12. Estas son las que más fácil se rompen
 | Adjuntos de las incidencias (`github.com/user-attachments/assets/…`) | Sí, sin token: redirigen al almacén S3 de GitHub (`github-production-user-asset-6210df.s3.amazonaws.com`, URL firmada de 5 minutos; comprobado el 15-12-2026). Solo se siguen 3 redirecciones a ese host o a `*.githubusercontent.com`; 3 fotos y 15 MB por lugar | No se usa |
 | Enlaces cortos de Google Maps (`maps.app.goo.gl`) y Apple Maps (`maps.apple`) | Sí: solo se lee la cabecera `Location`, nunca la página. Google da una redirección HTTP a la URL con el pin; Apple, a una página sin coordenadas (15-12-2026) | No se usa |
 
-Como el XML municipal solo se puede descargar desde fuera de la nube, **el Mac lo descarga y lo sube en bruto**; todo lo demás de la agenda se descarga en GitHub Actions.
+Como el XML municipal solo se puede descargar desde fuera de la nube, **la Raspberry Pi lo descarga y lo sube en bruto** (antes, el Mac); todo lo demás de la agenda se descarga en GitHub Actions.
 
 ## Actualización de los datos
 
 - **La agenda la genera «Publicar» en GitHub Actions**, en cada ejecución: con cron programado cada hora (minuto 20 UTC; GitHub puede retrasarlo varias horas) y en cada push a `main`. `site/data/` (agenda, fichas y tiempo) **no se versiona**.
-- **El Mac solo aporta el XML municipal.** `scripts/programar-macos.sh` instala el LaunchAgent `io.github.debilbao.agenda-botxera`, que ejecuta `scripts/actualizar.sh` a estas horas:
+- **La Raspberry Pi solo aporta el XML municipal.** Una Raspberry Pi 4 con Debian 13 (arm64, Python 3.13). `scripts/programar-linux.sh` instala el servicio y el temporizador de systemd de usuario `agenda-botxera`, que ejecutan `scripts/actualizar.sh --sin-cola` a estas horas de **Europe/Madrid**, con `Persistent=true`:
   - **7:30 y 10:30**, sin forzar. La segunda es un reintento: no hace nada si `data/ayuntamiento/descarga.json` ya es de hoy.
   - **13:30**, con `--forzar`, para recoger lo que el Ayuntamiento añade por la mañana.
-- **Clon dedicado** en `~/Servicios/agenda-botxera`, en `main` y con la identidad de git local. **No se trabaja en él.**
-- **Registro** en `~/Library/Logs/agenda-botxera.log`, recortado a 5000 líneas. El de la generación de la agenda está en el resumen de cada ejecución de «Publicar».
-- **Alerta:** el workflow «Comprobar datos publicados» (`.github/workflows/salud.yml`) lee el `agenda.json` publicado en `https://agendabotxera.eus/` hacia las 11:17 y las 15:17 (una hora más tarde en verano) y falla si `fecha_feed` no es de hoy o si `generado` tiene más de 6 horas (margen por los retrasos de 4 a 6 horas del cron de GitHub). Que `fecha_ayuntamiento` no sea de hoy (el Mac no ha subido el XML) es solo un aviso. GitHub avisa del fallo por email (SPECS §4.6).
+  - Registro en journald (`journalctl --user -u agenda-botxera.service`). Si falla, una orden de aviso opcional (`/usr/local/bin/avisar "mensaje" "título"` por defecto, si existe), que no cambia el resultado. Necesita linger. Push con una **deploy key con escritura**, que es excepción del ruleset «Proteger main» (SPECS §4.6).
+- **El Mac solo procesa la cola de lugares** (usa `sips`): `scripts/programar-macos.sh --solo-cola` deja el LaunchAgent de la cola y quita el de la agenda. Sin opciones, instala los dos, como antes.
+- **Dos equipos publican en `main`.** Si el push se rechaza, `actualizar.sh` hace `git pull --rebase` y reintenta una vez; con conflicto, aborta el rebase y falla. Un commit sin subir se sube en la pasada siguiente; si choca y solo toca datos de la tarea, se aparta en `refs/agenda-botxera/sin-subir/` y se vuelve a generar.
+- **Clon dedicado** en `~/Servicios/agenda-botxera` en cada equipo, en `main` y con la identidad de git local. **No se trabaja en él.**
+- **Registro** del Mac en `~/Library/Logs/agenda-botxera.log`, recortado a 5000 líneas. El de la generación de la agenda está en el resumen de cada ejecución de «Publicar».
+- **Alerta:** el workflow «Comprobar datos publicados» (`.github/workflows/salud.yml`) lee el `agenda.json` publicado en `https://agendabotxera.eus/` hacia las 11:17 y las 15:17 (una hora más tarde en verano) y falla si `fecha_feed` no es de hoy o si `generado` tiene más de 6 horas (margen por los retrasos de 4 a 6 horas del cron de GitHub). Que `fecha_ayuntamiento` no sea de hoy (la Raspberry Pi no ha subido el XML) es solo un aviso. GitHub avisa del fallo por email (SPECS §4.6).
 - **Cola de lugares:** un segundo LaunchAgent, `io.github.debilbao.agenda-botxera.cola`, lanza `actualizar.sh --solo-cola` cada hora en punto de 8:00 a 23:00. Con la cola vacía, una petición a la API de GitHub y una línea en el registro. `scripts/procesar-cola.command` la lanza a mano. Nunca corren dos pasadas a la vez (bloqueo en `.git/agenda-botxera.lock`): la de la cola sale y la de la agenda espera hasta 20 minutos.
-- **Opciones:** `scripts/programar-macos.sh --probar` lanza ahora la de la agenda y enseña el registro; `--quitar` quita las dos. `actualizar.sh --simular` descarga en una copia temporal y enseña qué subiría, sin pull, cola, commit ni push.
-- `actualizar.sh` pasa los tests, descarga los cuatro ficheros municipales a `data/ayuntamiento/` (`pipeline/tools/descargar_ayuntamiento.py`), procesa la cola de lugares, hace commit de `data/ayuntamiento/` y, si hay lugares nuevos, de `data/imprescindibles.json` y `site/planes/` (con `Closes #N` por incidencia), y hace push a `main`. Ese push dispara «Publicar».
+- **Opciones:** `programar-linux.sh` y `programar-macos.sh` tienen `--probar` (lanza ahora la de la agenda y enseña el registro) y `--quitar`. `actualizar.sh --sin-cola` no procesa la cola (combinable con `--forzar`). `actualizar.sh --simular` descarga en una copia temporal y enseña qué subiría, sin pull, cola, commit ni push.
+- `actualizar.sh` pasa los tests, descarga los cuatro ficheros municipales a `data/ayuntamiento/` (`pipeline/tools/descargar_ayuntamiento.py`), procesa la cola de lugares (salvo con `--sin-cola`), hace commit de `data/ayuntamiento/` y, si hay lugares nuevos, de `data/imprescindibles.json` y `site/planes/` (con `Closes #N` por incidencia), y hace push a `main`. Ese push dispara «Publicar».
 
 ## Stack y estructura
 
@@ -154,11 +158,11 @@ python3 pipeline/build_data.py \
 # Generar los datos con las fuentes reales (una petición por feed o página; con moderación)
 python3 pipeline/build_data.py --out /tmp/agenda-prueba/agenda.json --offline
 
-# Como «Publicar»: con los ficheros municipales que ha subido el Mac y el respaldo de lo publicado
+# Como «Publicar»: con los ficheros municipales que ha subido la Raspberry Pi y el respaldo de lo publicado
 python3 pipeline/build_data.py --ayuntamiento data/ayuntamiento --offline \
   --out /tmp/agenda-prueba/agenda.json --respaldo https://agendabotxera.eus/data/agenda.json
 
-# Descargar el XML municipal en bruto (lo hace actualizar.sh en el Mac; solo funciona fuera de la nube)
+# Descargar el XML municipal en bruto (lo hace actualizar.sh en la Raspberry Pi; solo funciona fuera de la nube)
 python3 pipeline/tools/descargar_ayuntamiento.py --dir /tmp/agenda-prueba/ayuntamiento
 
 # Volver a importar el Anillo Verde (a mano y rara vez; después, subir VERSION con subir_version.py en site/sw.js)
@@ -187,8 +191,9 @@ python3 pipeline/tools/importar_destacados.py --wikimedia
 # Editar data/imprescindibles.json con un formulario (http://127.0.0.1:8765/; guarda e importa)
 python3 pipeline/tools/editar_imprescindibles.py   # --rdf FICHERO para no descargar el RDF
 
-# Subir el XML municipal a mano (normalmente lo hace la tarea del Mac; «Publicar» genera la agenda)
+# Subir el XML municipal a mano (normalmente lo hace la Raspberry Pi; «Publicar» genera la agenda)
 scripts/actualizar.sh            # no hace nada si ya se descargó hoy; --forzar para repetir
+scripts/actualizar.sh --sin-cola --forzar  # como la Raspberry Pi a las 13:30: sin la cola de lugares
 scripts/actualizar.sh --simular  # descarga en una copia temporal y enseña qué subiría
 
 # El tiempo a partir de las fixtures (sin red ni clave)

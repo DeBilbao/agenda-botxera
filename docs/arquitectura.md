@@ -1,6 +1,6 @@
 # Arquitectura de Agenda Botxera
 
-Estado del 19-12-2026 (`VERSION` v46, fase 10: la agenda se genera en Actions). GitHub dibuja el bloque Mermaid solo, dentro de
+Estado del 22-12-2026 (fase 12: la descarga municipal pasa a una Raspberry Pi; la cola de lugares sigue en el Mac). GitHub dibuja el bloque Mermaid solo, dentro de
 un `.md`. El detalle está en [`SPECS.md`](../SPECS.md) §2 (fuentes) y §4 (arquitectura), y las
 reglas en [`AGENTS.md`](../AGENTS.md).
 
@@ -21,10 +21,14 @@ flowchart LR
     EUSK["Euskalmet (API) · CC BY 4.0<br/>previsión de hoy y 7 días"]
   end
 
+  subgraph PI["Raspberry Pi de casa (systemd de usuario)"]
+    LA["agenda-botxera.timer<br/>7:30 · 10:30 · 13:30 forzada<br/>Europe/Madrid · Persistent=true"]
+    ACT["scripts/actualizar.sh --sin-cola<br/>al día con main → tests → descargar_ayuntamiento.py<br/>(4 ficheros en bruto, validados)<br/>→ commit + push (deploy key)<br/>rechazado: pull --rebase y un reintento"]
+    AV["Orden de aviso opcional<br/>si la pasada falla · journald"]
+  end
+
   subgraph MAC["Mac de casa (launchd)"]
-    LA["LaunchAgent agenda<br/>7:30 · 10:30 · 13:30 forzada"]
-    ACT["scripts/actualizar.sh<br/>git pull → tests → descargar_ayuntamiento.py<br/>(4 ficheros en bruto, validados)<br/>→ cola de lugares → commit + push"]
-    LC["LaunchAgent cola<br/>cada hora, 8:00–23:00"]
+    LC["LaunchAgent cola (--solo-cola)<br/>cada hora, 8:00–23:00"]
     COLA["cola_lugares.py (--solo-cola)<br/>enlace → OSM → Wikimedia<br/>fotos sin metadatos → «Closes #N»"]
     MANO["A mano, rara vez (rama → PR)<br/>importar_anillo_verde · importar_imprescindibles<br/>editar_imprescindibles · importar_destacados<br/>(--wikimedia: fotos con QID confirmado)"]
   end
@@ -38,6 +42,7 @@ flowchart LR
     end
     ISS["Incidencias «Nuevo lugar»<br/>solo autor id 33664199"]
     PR["Pull request<br/>«Tests» en verde · fusiona DeBilbao"]
+    RS["Ruleset «Proteger main»<br/>excepciones: DeBilbao y «Deploy keys»"]
   end
 
   subgraph ACTIONS["GitHub Actions y Pages"]
@@ -58,8 +63,9 @@ flowchart LR
   CHAT(["Chat con Claude → encargo"]) --> CC["Claude Code o colaborador (43curious)<br/>rama → PR"] --> PR -->|fusiona| MAIN
 
   LA --> ACT
-  XML -->|desde el Mac, 1 petición por fichero| ACT
-  ACT -->|commit + push| RAW
+  ACT -.->|si falla| AV
+  XML -->|desde la Raspberry Pi, 1 petición por fichero| ACT
+  ACT -->|commit + push, excepción del ruleset| RS --> RAW
 
   KK & GEO -->|desde Actions, una vez por ejecución| AGENDA
   RAW & CUR -->|lee| AGENDA
@@ -70,7 +76,7 @@ flowchart LR
   LC --> COLA
   WM & MAPS --> COLA
   COLA <-->|consulta con caché| NOM
-  COLA -->|commit + push| PLN
+  COLA -->|commit + push, como DeBilbao| PLN
   PLAN --> MANO -->|PR| PLN
   CUR -->|destacados.json| MANO
   WM -->|solo fotos, con --wikimedia| MANO
@@ -93,8 +99,8 @@ flowchart LR
 
 | Cuándo | Qué | Dónde |
 |---|---|---|
-| 7:30 · 10:30 · 13:30 (forzada) | Descarga del XML municipal en bruto → `data/ayuntamiento/` | Mac |
-| Cada hora, 8:00–23:00 | Cola de lugares | Mac |
+| 7:30 · 10:30 · 13:30 (forzada), hora de Madrid | Descarga del XML municipal en bruto → `data/ayuntamiento/` | Raspberry Pi (systemd) |
+| Cada hora, 8:00–23:00 | Cola de lugares | Mac (launchd) |
 | Cada push a `main` | «Publicar»: tests, la agenda, el tiempo y despliegue | Actions |
 | Cron programado cada hora, minuto 20 (puede retrasarse 4–6 h) | «Publicar»: la agenda (KulturKlik, GeoBilbao y el XML del Mac si tiene ≤ 7 días) y el tiempo | Actions |
 | 11:17 · 15:17 (invierno; una hora más en verano) | Alerta: agenda de hoy y regenerada hace ≤ 6 horas, por los retrasos del cron (el XML municipal viejo, solo aviso) | Actions |
