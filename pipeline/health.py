@@ -69,12 +69,12 @@ def check(agenda: dict, now: datetime) -> tuple[list[str], list[str]]:
     if not agenda.get("eventos"):
         errors.append("La agenda publicada no tiene eventos.")
 
-    # Solo aviso: sin el Mac, la agenda sigue al día con KulturKlik y los ficheros municipales
+    # Solo aviso: sin la Raspberry Pi, la agenda sigue al día con KulturKlik y los ficheros municipales
     # valen 7 días (SPECS §4.3, §4.6).
     municipal = agenda.get("fecha_ayuntamiento")
     if municipal != today.isoformat():
         warnings.append(f"Los eventos del Ayuntamiento son del {municipal or 'ningún día'}; hoy es {today.isoformat()}. "
-                        "El Mac no ha subido hoy el XML municipal (data/ayuntamiento/).")
+                        "La Raspberry Pi no ha subido hoy el XML municipal (data/ayuntamiento/).")
     return errors, warnings
 
 

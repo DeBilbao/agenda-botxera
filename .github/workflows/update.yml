@@ -2,8 +2,8 @@
 #
 # La agenda (site/data/agenda.json y eventos/) se genera aquí en cada ejecución, cada hora y
 # en cada push, con KulturKlik, la capa Eventos de GeoBilbao y los ficheros municipales en
-# bruto que sube el Mac a data/ayuntamiento/ (scripts/actualizar.sh): el servidor del
-# Ayuntamiento devuelve 403 a las IPs de GitHub Actions. Si el Mac no los sube, se usan
+# bruto que sube la Raspberry Pi a data/ayuntamiento/ (scripts/actualizar.sh): el servidor del
+# Ayuntamiento devuelve 403 a las IPs de GitHub Actions. Si no los sube, se usan
 # mientras tengan 7 días o menos; después, solo KulturKlik. Si la agenda no se puede generar,
 # se vuelve a publicar la de la web con sus fichas. Ni la agenda ni el tiempo se versionan.
 #
@@ -18,7 +18,7 @@ on:
   schedule:
     # Programado cada hora, todo el día, en el minuto 20 (UTC). GitHub puede retrasarlo 4 a 6
     # horas: la alerta de datos publicados deja un margen de 6 horas. Lejos del minuto 30 de las
-    # pasadas de la agenda en el Mac y del minuto 0 de la cola de lugares, que hacen push y
+    # pasadas de la agenda en la Raspberry Pi y del minuto 0 de la cola de lugares, que hacen push y
     # lanzan su propio despliegue.
     - cron: "20 * * * *"
   workflow_dispatch:
@@ -57,7 +57,7 @@ jobs:
       # lugares.json y data/geocache.json. Si no se puede generar, vuelve a escribir la agenda
       # publicada con sus fichas (aviso); si tampoco puede, falla y Pages sigue con el
       # despliegue anterior: nunca se despliega una web sin agenda.
-      - name: La agenda (KulturKlik, GeoBilbao y el XML municipal del Mac)
+      - name: La agenda (KulturKlik, GeoBilbao y el XML municipal en bruto)
         run: >-
           python pipeline/build_data.py --ayuntamiento data/ayuntamiento --offline
           --out site/data/agenda.json --respaldo https://agendabotxera.eus/data/agenda.json

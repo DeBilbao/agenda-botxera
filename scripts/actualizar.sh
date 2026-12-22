@@ -8,12 +8,20 @@
 #
 # Uso:  scripts/actualizar.sh              # descarga si hace falta
 #       scripts/actualizar.sh --forzar     # descarga aunque ya se haya hecho hoy
+#       scripts/actualizar.sh --sin-cola   # la agenda, sin la cola de lugares (combinable con --forzar)
 #       scripts/actualizar.sh --solo-cola  # solo la cola de lugares (incidencias «Nuevo lugar»)
 #       scripts/actualizar.sh --simular    # descarga y enseña qué subiría, sin pull, commit, push ni cola
 #
 # Tras la descarga procesa también la cola de lugares (pipeline/tools/cola_lugares.py) y publica
 # los lugares nuevos en el mismo commit, con «Closes #N» para que GitHub cierre cada incidencia.
-# Con --solo-cola no toca la agenda; si la cola está vacía, escribe una sola línea.
+# Con --solo-cola no toca la agenda; si la cola está vacía, escribe una sola línea. Con --sin-cola
+# no la procesa (la Raspberry Pi, que no tiene sips: la cola sigue en el Mac).
+#
+# Publican dos equipos (la Raspberry Pi, la agenda; el Mac, la cola), así que main puede avanzar
+# durante la pasada: si el push se rechaza, git pull --rebase y un reintento; si hay conflicto,
+# se aborta el rebase y falla. Un commit que no se llegó a subir se sube al empezar la pasada
+# siguiente; si choca con main y solo toca datos que se vuelven a generar, se aparta en
+# refs/agenda-botxera/sin-subir/ para que no bloquee nada (SPECS §4.6).
 # Una pasada a la vez: si ya hay otra en marcha, la de la cola sale sin hacer nada y la de la
 # agenda espera hasta 20 minutos.
 #
@@ -26,14 +34,21 @@ set -euo pipefail
 
 FORCE=0
 QUEUE_ONLY=0
+NO_QUEUE=0
 DRY_RUN=0
-case "${1:-}" in
-  --forzar) FORCE=1 ;;
-  --solo-cola) QUEUE_ONLY=1 ;;
-  --simular) DRY_RUN=1; FORCE=1 ;;
-  "") ;;
-  *) echo "Uso: $0 [--forzar | --solo-cola | --simular]" >&2; exit 2 ;;
-esac
+usage() { echo "Uso: $0 [--forzar] [--sin-cola] | --solo-cola | --simular" >&2; exit 2; }
+for arg in "$@"; do
+  case "$arg" in
+    --forzar) FORCE=1 ;;
+    --sin-cola) NO_QUEUE=1 ;;
+    --solo-cola) QUEUE_ONLY=1 ;;
+    --simular) DRY_RUN=1; FORCE=1 ;;
+    *) usage ;;
+  esac
+done
+# --solo-cola y --simular van solos (--simular nunca procesa la cola).
+if [ "$QUEUE_ONLY" -eq 1 ] && [ "$#" -gt 1 ]; then usage; fi
+if [ "$DRY_RUN" -eq 1 ] && [ "$#" -gt 1 ]; then usage; fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
@@ -80,6 +95,60 @@ done
 LOCKED=1
 echo $$ >"$LOCK/pid"
 
+# ---------- Publicar con otro equipo publicando a la vez ----------
+
+# Sube HEAD a main. Si se rechaza porque main ha avanzado, trae lo nuevo con git pull --rebase
+# y reintenta una vez. Si el rebase choca, lo aborta y falla: el commit se queda en local y la
+# pasada siguiente lo vuelve a intentar (sync_main).
+push_main() {
+  git push --quiet origin HEAD:main 2>"$TMP/push.err" && return 0
+  if ! grep -qE 'rejected|fetch first|non-fast-forward' "$TMP/push.err"; then
+    sed 's/^/    /' "$TMP/push.err" >&2
+    fail "No se ha podido hacer push. El commit está hecho en local: la próxima pasada lo vuelve a intentar."
+  fi
+  say "main ha avanzado mientras tanto (lo ha subido otro equipo): git pull --rebase y otro intento…"
+  if ! git pull --rebase --quiet origin main >"$TMP/rebase.log" 2>&1; then
+    sed 's/^/    /' "$TMP/rebase.log" >&2
+    git rebase --abort >/dev/null 2>&1 || true
+    fail "Conflicto al poner el commit encima de main: otro equipo ha cambiado los mismos ficheros. Rebase abortado; el commit se queda en local y la próxima pasada lo resuelve (si solo toca datos, lo aparta y vuelve a descargar)."
+  fi
+  git push --quiet origin HEAD:main 2>"$TMP/push.err" && return 0
+  sed 's/^/    /' "$TMP/push.err" >&2
+  fail "El push ha vuelto a fallar tras el rebase. El commit está hecho en local: la próxima pasada lo vuelve a intentar."
+}
+
+# Pone main al día con origin/main antes de empezar. Si quedan commits de una pasada anterior
+# sin subir, los pone encima de main y los sube. Si chocan y solo tocan los ficheros que genera
+# esta tarea (que se vuelven a descargar o a procesar), se apartan en una referencia y se sigue
+# desde origin/main; si tocan otra cosa, falla para que lo mire una persona.
+sync_main() {
+  git fetch --quiet origin main || fail "No se ha podido hacer git fetch. Resuelve el estado del repo y vuelve a intentarlo."
+  local ahead
+  ahead="$(git rev-list --count origin/main..HEAD)"
+  if [ "$ahead" -eq 0 ]; then
+    git merge --ff-only --quiet origin/main || fail "No se ha podido poner main al día. Resuelve el estado del repo y vuelve a intentarlo."
+    return 0
+  fi
+  say "Hay $ahead commit(s) de una pasada anterior sin subir: se suben ahora…"
+  if git rebase --quiet origin/main >"$TMP/rebase.log" 2>&1; then
+    push_main
+    return 0
+  fi
+  git rebase --abort >/dev/null 2>&1 || true
+  local others
+  others="$(git log --format= --name-only origin/main..HEAD -- . ":(exclude)$MUNICIPAL" \
+    ":(exclude)${PLACES[0]}" ":(exclude)${PLACES[1]}" | sort -u)"
+  if [ -n "$others" ]; then
+    printf '    %s\n' $others >&2
+    fail "Los commits sin subir chocan con main y tocan otros ficheros además de los datos de la tarea. Revísalos a mano (git log origin/main..HEAD)."
+  fi
+  local ref
+  ref="refs/agenda-botxera/sin-subir/$(date +%Y%m%dT%H%M%S)"
+  git update-ref "$ref" HEAD
+  git reset --quiet --keep origin/main || fail "No se ha podido volver a origin/main. Revisa el estado del repo."
+  echo "  Chocaban con main y solo tocaban datos de la tarea: apartados en $ref; se vuelven a generar en esta pasada."
+}
+
 # Mensaje del commit para las incidencias hechas: «Closes #N», una por línea.
 closes_lines() { [ -s "$1" ] && awk '/^[0-9]+$/ { print "Closes #" $0 }' "$1"; }
 
@@ -90,7 +159,7 @@ if [ "$QUEUE_ONLY" -eq 1 ]; then
   if grep -q "^Cola de lugares: vacía" "$TMP/salida"; then cat "$TMP/salida"; exit 0; fi
   cat "$TMP/salida"
   say "Trayendo la última versión del repositorio…"
-  git pull --ff-only --quiet || fail "No se ha podido hacer git pull. Resuelve el estado del repo y vuelve a intentarlo."
+  sync_main
   say "Pasando los tests del pipeline…"
   python3 -m unittest discover -s pipeline/tests >/dev/null 2>&1 || fail "Los tests fallan: no se procesa la cola. Ejecuta: python3 -m unittest discover -s pipeline/tests -v"
   say "Procesando la cola de lugares…"
@@ -104,14 +173,14 @@ if [ "$QUEUE_ONLY" -eq 1 ]; then
   fi
   say "Publicando…"
   git commit --quiet --allow-empty -m "Actualiza los lugares de la cola ($(TZ=Europe/Madrid date +%F))" ${closes:+-m "$closes"}
-  git push --quiet || fail "No se ha podido hacer push. El commit está hecho en local: prueba git pull --rebase && git push."
+  push_main
   say "Hecho. La web se publicará en un par de minutos: $SITE_URL"
   exit 0
 fi
 
 if [ "$DRY_RUN" -eq 0 ]; then
   say "Trayendo la última versión del repositorio…"
-  git pull --ff-only --quiet || fail "No se ha podido hacer git pull. Resuelve el estado del repo y vuelve a intentarlo."
+  sync_main
 fi
 
 today="$(TZ=Europe/Madrid date +%F)"
@@ -145,10 +214,14 @@ if [ "$DRY_RUN" -eq 1 ]; then
   exit 0
 fi
 
-# La cola de lugares, en la misma pasada. Si falla, se suben igualmente los ficheros municipales.
-say "Procesando la cola de lugares…"
-python3 pipeline/tools/cola_lugares.py --cerradas "$TMP/cerradas" || echo "  (La cola no se ha podido procesar: se reintenta en la próxima pasada.)"
-closes="$(closes_lines "$TMP/cerradas" || true)"
+# La cola de lugares, en la misma pasada (salvo con --sin-cola). Si falla, se suben igualmente
+# los ficheros municipales.
+closes=""
+if [ "$NO_QUEUE" -eq 0 ]; then
+  say "Procesando la cola de lugares…"
+  python3 pipeline/tools/cola_lugares.py --cerradas "$TMP/cerradas" || echo "  (La cola no se ha podido procesar: se reintenta en la próxima pasada.)"
+  closes="$(closes_lines "$TMP/cerradas" || true)"
+fi
 
 git add -A -- "$MUNICIPAL" "${PLACES[@]}"
 if git diff --cached --quiet && [ -z "$closes" ]; then
@@ -158,6 +231,6 @@ fi
 
 say "Publicando…"
 git commit --quiet --allow-empty -m "Actualiza la agenda municipal en bruto (${today})" ${closes:+-m "Lugares de la cola:" -m "$closes"}
-git push --quiet || fail "No se ha podido hacer push. El commit está hecho en local: prueba git pull --rebase && git push."
+push_main
 
 say "Hecho. «Publicar» generará la agenda y la publicará en unos minutos: $SITE_URL"

@@ -16,9 +16,13 @@
 #   git clone https://github.com/DeBilbao/agenda-botxera.git ~/Servicios/agenda-botxera
 #   ~/Servicios/agenda-botxera/scripts/programar-macos.sh
 #
-# Uso:  scripts/programar-macos.sh            # instala (o reinstala) las dos tareas
-#       scripts/programar-macos.sh --probar   # lanza ahora la de la agenda y enseña el registro
-#       scripts/programar-macos.sh --quitar   # quita las dos (el registro se conserva)
+# Uso:  scripts/programar-macos.sh               # instala (o reinstala) las dos tareas
+#       scripts/programar-macos.sh --solo-cola   # deja solo la de la cola y quita la de la agenda
+#       scripts/programar-macos.sh --probar      # lanza ahora la de la agenda y enseña el registro
+#       scripts/programar-macos.sh --quitar      # quita las dos (el registro se conserva)
+#
+# --solo-cola es para cuando la agenda la descarga otro equipo (una Raspberry Pi con
+# scripts/programar-linux.sh; SPECS §4.6): la cola sigue aquí porque usa sips.
 #
 # Registro: ~/Library/Logs/agenda-botxera.log
 #
@@ -50,7 +54,7 @@ say() { printf '▶ %s\n' "$*"; }
 ok() { printf '  ✔ %s\n' "$*"; }
 fail() { printf '✖ %s\n' "$*" >&2; exit 1; }
 
-usage() { echo "Uso: $0 [--probar | --quitar]" >&2; exit 2; }
+usage() { echo "Uso: $0 [--solo-cola | --probar | --quitar]" >&2; exit 2; }
 
 is_loaded() { launchctl print "$DOMAIN/${1:-$LABEL}" >/dev/null 2>&1; }
 
@@ -228,7 +232,15 @@ EOF
   plutil -lint -s "$plist" || fail "El plist generado no es válido: $plist"
 }
 
+# Quita la tarea de la agenda (la de la cola se queda).
+remove_agenda_task() {
+  if is_loaded; then launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true; fi
+  if [ -f "$PLIST" ]; then rm "$PLIST"; fi
+  ok "Tarea $LABEL (la agenda) quitada: la descarga la hace otro equipo."
+}
+
 install() {
+  local queue_only="${1:-}"
   say "Comprobando el clon…"
   check_location
   check_repo
@@ -240,11 +252,15 @@ install() {
   say "Instalando la tarea programada…"
   remove_old_task
   merge_old_log
-  write_plist "$LABEL" "$PLIST" --ejecutar "${HOURS[@]}"
-  if is_loaded; then launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true; fi
-  launchctl bootstrap "$DOMAIN" "$PLIST" || fail "launchctl no ha podido cargar $PLIST"
-  launchctl enable "$DOMAIN/$LABEL"
-  ok "Tarea $LABEL instalada: todos los días a las ${HOURS[*]} (desde las $FORCE_FROM, con --forzar)."
+  if [ -n "$queue_only" ]; then
+    remove_agenda_task
+  else
+    write_plist "$LABEL" "$PLIST" --ejecutar "${HOURS[@]}"
+    if is_loaded; then launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true; fi
+    launchctl bootstrap "$DOMAIN" "$PLIST" || fail "launchctl no ha podido cargar $PLIST"
+    launchctl enable "$DOMAIN/$LABEL"
+    ok "Tarea $LABEL instalada: todos los días a las ${HOURS[*]} (desde las $FORCE_FROM, con --forzar)."
+  fi
   local queue_times=() hour
   for hour in "${QUEUE_HOURS[@]}"; do queue_times+=("$hour:00"); done
   write_plist "$QUEUE_LABEL" "$QUEUE_PLIST" --ejecutar-cola "${queue_times[@]}"
@@ -254,12 +270,19 @@ install() {
   ok "Tarea $QUEUE_LABEL instalada: la cola de lugares, cada hora en punto de ${QUEUE_HOURS[0]}:00 a ${QUEUE_HOURS[${#QUEUE_HOURS[@]}-1]}:00."
   ok "Registro: $LOG"
   echo
-  echo "Para probarla ahora:  $SELF --probar"
+  if [ -n "$queue_only" ]; then
+    echo "Para procesar la cola ahora:  doble clic en $ROOT/scripts/procesar-cola.command"
+  else
+    echo "Para probarla ahora:  $SELF --probar"
+  fi
   echo "Para quitarla:        $SELF --quitar"
 }
 
 probe() {
-  is_loaded || fail "La tarea no está instalada. Ejecuta primero: $SELF"
+  if ! is_loaded; then
+    is_loaded "$QUEUE_LABEL" && fail "Aquí solo está la tarea de la cola (--solo-cola): la agenda la descarga otro equipo. Para la cola, usa scripts/procesar-cola.command."
+    fail "La tarea no está instalada. Ejecuta primero: $SELF"
+  fi
   mkdir -p "$(dirname "$LOG")"
   touch "$LOG"
   local start
@@ -298,8 +321,10 @@ uninstall() {
 
 [ "$(uname -s)" = "Darwin" ] || fail "Este script es solo para macOS."
 
+[ "$#" -le 1 ] || usage
 case "${1:-}" in
   "") install ;;
+  --solo-cola) install solo-cola ;;
   --probar) probe ;;
   --quitar) uninstall ;;
   --ejecutar) run_scheduled ;;

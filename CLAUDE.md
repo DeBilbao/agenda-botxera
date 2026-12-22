@@ -18,7 +18,7 @@ Esto complementa `AGENTS.md`. Si cambia una regla técnica general, edita `AGENT
 
 ### Antes de empezar
 
-1. Cambia a `main` y haz `git pull`. La tarea programada del Mac hace commits de datos en `main` varias veces al día.
+1. Cambia a `main` y haz `git pull`. Las tareas programadas de la Raspberry Pi (la agenda municipal) y del Mac (la cola de lugares) hacen commits de datos en `main` varias veces al día.
 2. Comprueba la identidad de git **del repositorio**. En un clon nuevo de DeBilbao, configúrala antes del primer commit (un colaborador usa la suya, también noreply de GitHub):
    ```bash
    git config user.name "DeBilbao"
@@ -26,13 +26,13 @@ Esto complementa `AGENTS.md`. Si cambia una regla técnica general, edita `AGENT
    ```
    **No uses nunca la identidad global**: es de trabajo y el repositorio es público.
 3. Lee SPECS §7 (plan), §8 (pendientes) y las últimas filas de §12.
-4. `~/Servicios/agenda-botxera` es el clon de la tarea programada del Mac. **No se trabaja en él.**
+4. `~/Servicios/agenda-botxera` es el clon de la tarea programada, en el Mac y en la Raspberry Pi. **No se trabaja en él**, y no se instalan ni se quitan tareas programadas sin que el usuario lo pida.
 
 ### Flujo de git
 
 - **Una rama por encargo:** `fase-N-<tema>`, `fix/<tema>` o `docs/<tema>`, creada desde `main` actualizado.
 - Commits pequeños, con el **mensaje en castellano** y en imperativo («Añade el precio a la tarjeta»), y con un cuerpo que explique el porqué cuando no sea obvio. Los tests pasan antes de cada commit.
-- **`site/data/` no se versiona** (`.gitignore`): la agenda y el tiempo los genera «Publicar» en cada despliegue. Para probar la web en local, genera la agenda en `site/data/` (no se sube) o en otra carpeta. **No hagas commit de `data/ayuntamiento/`** en las ramas: lo sube la tarea programada del Mac.
+- **`site/data/` no se versiona** (`.gitignore`): la agenda y el tiempo los genera «Publicar» en cada despliegue. Para probar la web en local, genera la agenda en `site/data/` (no se sube) o en otra carpeta. **No hagas commit de `data/ayuntamiento/`** en las ramas: lo sube la tarea programada de la Raspberry Pi.
 - Al terminar: push de la rama y **PR con descripción** (`gh pr create`).
 - **Nunca fusiones.** Fusiona DeBilbao, con `gh pr merge <n> --merge --delete-branch`.
 - **Nunca hagas push directo ni `push --force` a `main`.**
@@ -59,7 +59,7 @@ Esto complementa `AGENTS.md`. Si cambia una regla técnica general, edita `AGENT
 
 ### Entorno
 
-- Hoy se trabaja en macOS. Antes se trabajó también en WSL. Usa rutas relativas al repositorio, nunca rutas absolutas de una máquina.
+- Hoy se trabaja en macOS. Antes se trabajó también en WSL. La descarga municipal corre en una Raspberry Pi con Debian (systemd); los scripts de `scripts/` que corren en los dos equipos tienen que funcionar con el bash 3.2 de macOS y con el de Debian. Usa rutas relativas al repositorio, nunca rutas absolutas de una máquina.
 - Los ficheros que el usuario envía en el chat **no llegan solos al ordenador**. Búscalos en `~/Downloads` y en `~/Pictures/Capturas de pantalla`.
 - `.gitattributes` normaliza los saltos de línea a LF, salvo en las fixtures y en Leaflet, que se guardan byte a byte. **No reformatees las fixtures.**
 - Usa `python3`, sin entornos virtuales.
