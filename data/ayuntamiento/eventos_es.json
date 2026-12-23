@@ -3,43 +3,38 @@
 
 	[
 			
-		{"fecha_desde":"22-12-2026","id":"1279252029197","direccion":"Deustu. San Pedro Eliza","hora":"20:00","titulo":"Deustu. San Pedro Eliza.\r\nKontzertu korala. Gabonetako\r\nabesbatza kontzertuak \/ Conciertos\r\ncorales de Navidad. Inmakuladako\r\nAbeslariak.","tipo":"Música","lugar":"Deustu. San Pedro Eliza","fecha_hasta":"22-12-2026"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Evento gratuito"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252029197&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Deusto"}]},
-			
-		{"fecha_desde":"22-12-2026","id":"1279252028595","direccion":"","hora":"19:00","titulo":"Deustu. Udaltegia \/ Centro\r\nmunicipal. Poesia errezitaldia\r\n\/ Recital de poesía. \u201CDecires 61\u201D.\r\nIdatzi-Irakurri elkartea \/ Asociación\r\nEscribe-Lee.","tipo":"Teatro y Danza","lugar":"","fecha_hasta":"22-12-2026"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Evento gratuito"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252028595&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
-			
-		{"fecha_desde":"22-12-2026","id":"1279252032212","direccion":"","hora":"20:00","titulo":"Kontzertua. \u201CBiografía\u201D.\r\nRafa Sánchez (La Unión).","tipo":"Música","lugar":"","fecha_hasta":"22-12-2026"		
+		{"fecha_desde":"23-12-2026","id":"1279252036134","direccion":"Calle San Vicente 2 48001 Bilbao","hora":"21:00","titulo":"Kontzertua.\r\n\u201CDiv@s of soul: Aretha Franklin + Otis\r\nRedding + Etta James + Ray Charles +\r\nNina Simone...\u201D.","tipo":"Música","lugar":"Kafe Antzokia","fecha_hasta":"23-12-2026"		
 			,"observaciones":"",
 		  "info":""
 		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252032212&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252036134&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":""}]},
 			
-		{"fecha_desde":"22-12-2026","id":"1279252031654","direccion":"","hora":"19:45","titulo":"Indautxu Aretoa. Zinema.\r\nFas Zinekluba. \u201CEl mensaje + Premio\r\nXIII KORTeN! Saria\u201D. Ivan Fund +\r\nLorenzo Damián García. Jatorrizko\r\nbertsioan \/ Versión original.","tipo":"Cine","lugar":"","fecha_hasta":"22-12-2026"		
+		{"fecha_desde":"23-12-2026","id":"1279252034491","direccion":"Eliptikoa plaza - Arriaga plaza","hora":"17:30","titulo":"Eliptikoa plaza - Arriaga\r\nplaza. Kalejira \/ Pasacalles.\r\n\u201COlentzero eta Mari Domingi Bilbora\r\nhelduko dira!\u201D. Hortzmuga Teatroa.","tipo":"Infantiles","lugar":"Eliptikoa plaza - Arriaga plaza","fecha_hasta":"23-12-2026"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Evento gratuito"},{"idioma":"Evento en euskera"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252034491&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":"Ibaiondo"}]},
+			
+		{"fecha_desde":"23-12-2026","id":"1279252032882","direccion":"","hora":"20:00\/20:30","titulo":"Kontzertua. \u201CClásica inmersiva\u201D.\r\nUnder the tree.\r\n\/ Umorezko bakarrizketa.\r\nMikel Bermejo.","tipo":"Música","lugar":"","fecha_hasta":"23-12-2026"		
 			,"observaciones":"",
 		  "info":""
 		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252031654&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252032882&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
+			
+		{"fecha_desde":"23-12-2026","id":"1279252019170","direccion":"Avenida Abandoibarra 4 48011 Bilbao","hora":"19:30","titulo":"Organo kontzertua. \u201CBizkaia kantuan\u201D.\r\nCarlos Fernández Bollo + Óscar\r\nRodríguez Pastora (organo-joleak) +\r\nSociedad Coral de Bilbao + Andra Mari\r\nabesbatza + Kolitza.","tipo":"Música","lugar":"Euskalduna Jauregia. Palacio de Congresos y de la Música","fecha_hasta":"23-12-2026"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252019170&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":""}]},
 			
 		{"fecha_desde":"22-12-2026","id":"1279252019887","direccion":"Avenida Abandoibarra 4 48011 Bilbao","hora":"19:30","titulo":"Umorezko\r\nantzerkia \/ Teatro de humor.\r\n\u201CTr3s en casa\u201D.\r\nZuz. \/ Dir.: Gurutze Beitia.","tipo":"Teatro y Danza","lugar":"Euskalduna Jauregia. Palacio de Congresos y de la Música","fecha_hasta":"23-12-2026"		
 			,"observaciones":"",
 		  "info":""
 		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
 				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252019887&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":""}]},
-			
-		{"fecha_desde":"22-12-2026","id":"1279252017293","direccion":"Avenida Abandoibarra 4 48011 Bilbao","hora":"17:00","titulo":"Umeentzako ikuskizuna \/\r\nEspectáculo infantil. \u201CAmagoia\r\ndragoia\u201D. Ene Kantak + Txantreako\r\nerraldoiak.","tipo":"Infantiles","lugar":"Euskalduna Jauregia. Palacio de Congresos y de la Música","fecha_hasta":"22-12-2026"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252017293&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
 				{"distrito":""}]},
 			
 		{"fecha_desde":"03-12-2026","id":"1279251644160","direccion":"Plaza Arriaga 1 48005 Bilbao","titulo":"Musikala. \u201CThe book of Mormon\u201D.\r\nZuz. \/ Dir.: David Serrano + Joan Miquel\r\nPérez.","tipo":"Música","lugar":"Teatro Arriaga","fecha_hasta":"30-12-2026"		
