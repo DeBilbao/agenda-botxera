@@ -3,38 +3,32 @@
 
 	[
 			
-		{"fecha_desde":"23-12-2026","id":"1279252036134","direccion":"Calle San Vicente 2 48001 Bilbao","hora":"21:00","titulo":"Kontzertua.\r\n\u201CDiv@s of soul: Aretha Franklin + Otis\r\nRedding + Etta James + Ray Charles +\r\nNina Simone...\u201D.","tipo":"Música","lugar":"Kafe Antzokia","fecha_hasta":"23-12-2026"		
+		{"fecha_desde":"24-12-2026","id":"1279252037938","direccion":"Basurtu. Aita Donostia plaza","hora":"17:00","titulo":"Basurtu. Aita Donostia plaza.\r\nErromeria. Dantza Plazetan. Beti Jai\r\nAlai Dantzari Taldea.","tipo":"Teatro y Danza","lugar":"Basurtu. Aita Donostia plaza","fecha_hasta":"24-12-2026"		
 			,"observaciones":"",
 		  "info":""
-		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252036134&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":""}]},
+		,"leyenda":[{"tipo":"Evento gratuito"},{"idioma":"Evento en castellano"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252037938&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":"Basurto - Zorroza"}]},
 			
-		{"fecha_desde":"23-12-2026","id":"1279252034491","direccion":"Eliptikoa plaza - Arriaga plaza","hora":"17:30","titulo":"Eliptikoa plaza - Arriaga\r\nplaza. Kalejira \/ Pasacalles.\r\n\u201COlentzero eta Mari Domingi Bilbora\r\nhelduko dira!\u201D. Hortzmuga Teatroa.","tipo":"Infantiles","lugar":"Eliptikoa plaza - Arriaga plaza","fecha_hasta":"23-12-2026"		
+		{"fecha_desde":"24-12-2026","id":"1279252036704","direccion":"Santutxu. Basarrate plaza","hora":"17:00","titulo":"Santutxu. Basarrate plaza.\r\nErromeria. Dantza Plazetan. Gaztedi\r\nDantzari Taldea.","tipo":"Teatro y Danza","lugar":"Santutxu. Basarrate plaza","fecha_hasta":"24-12-2026"		
 			,"observaciones":"",
 		  "info":""
+		,"leyenda":[{"tipo":"Evento gratuito"},{"idioma":"Evento en castellano"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252036704&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":"Begoña"}]},
+			
+		{"fecha_desde":"24-12-2026","id":"1279252036405","direccion":"Txurdinaga. Artazuriña","hora":"10:30","titulo":"Txurdinaga. Artazuriña.\r\nTrikitixa kalejira \/ Pasacalles.\r\nKultur Gabonak. \u201CTrikileku\".","tipo":"Teatro y Danza","lugar":"Txurdinaga. Artazuriña","fecha_hasta":"24-12-2026"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Evento gratuito"},{"idioma":"Evento en castellano"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252036405&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":"Otxarkoaga - Txurdinaga"}]},
+			
+		{"fecha_desde":"24-12-2026","id":"1279252035095","direccion":"Plaza Arriaga 1 48005 Bilbao","hora":"11:00","titulo":"Umeentzako harrera \/ Recepción\r\na las niñas\/os. \u201COlentzero eta Mari\r\nDomingi\u201D. ","tipo":"Infantiles","lugar":"Teatro Arriaga","fecha_hasta":"24-12-2026"		
+			,"observaciones":"",
+		  "info":"<p>Sarrerak / Entradas:&nbsp;<a href=\"http://www.bilbaokultura.eus\" target=\"_blank\">http://www.bilbaokultura.eus</a></p>"
 		,"leyenda":[{"tipo":"Evento gratuito"},{"idioma":"Evento en euskera"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252034491&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Ibaiondo"}]},
-			
-		{"fecha_desde":"23-12-2026","id":"1279252032882","direccion":"","hora":"20:00\/20:30","titulo":"Kontzertua. \u201CClásica inmersiva\u201D.\r\nUnder the tree.\r\n\/ Umorezko bakarrizketa.\r\nMikel Bermejo.","tipo":"Música","lugar":"","fecha_hasta":"23-12-2026"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252032882&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
-			
-		{"fecha_desde":"23-12-2026","id":"1279252019170","direccion":"Avenida Abandoibarra 4 48011 Bilbao","hora":"19:30","titulo":"Organo kontzertua. \u201CBizkaia kantuan\u201D.\r\nCarlos Fernández Bollo + Óscar\r\nRodríguez Pastora (organo-joleak) +\r\nSociedad Coral de Bilbao + Andra Mari\r\nabesbatza + Kolitza.","tipo":"Música","lugar":"Euskalduna Jauregia. Palacio de Congresos y de la Música","fecha_hasta":"23-12-2026"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252019170&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":""}]},
-			
-		{"fecha_desde":"22-12-2026","id":"1279252019887","direccion":"Avenida Abandoibarra 4 48011 Bilbao","hora":"19:30","titulo":"Umorezko\r\nantzerkia \/ Teatro de humor.\r\n\u201CTr3s en casa\u201D.\r\nZuz. \/ Dir.: Gurutze Beitia.","tipo":"Teatro y Danza","lugar":"Euskalduna Jauregia. Palacio de Congresos y de la Música","fecha_hasta":"23-12-2026"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252019887&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252035095&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
 				{"distrito":""}]},
 			
 		{"fecha_desde":"03-12-2026","id":"1279251644160","direccion":"Plaza Arriaga 1 48005 Bilbao","titulo":"Musikala. \u201CThe book of Mormon\u201D.\r\nZuz. \/ Dir.: David Serrano + Joan Miquel\r\nPérez.","tipo":"Música","lugar":"Teatro Arriaga","fecha_hasta":"30-12-2026"		
