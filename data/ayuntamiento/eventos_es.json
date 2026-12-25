@@ -3,34 +3,6 @@
 
 	[
 			
-		{"fecha_desde":"24-12-2026","id":"1279252037938","direccion":"Basurtu. Aita Donostia plaza","hora":"17:00","titulo":"Basurtu. Aita Donostia plaza.\r\nErromeria. Dantza Plazetan. Beti Jai\r\nAlai Dantzari Taldea.","tipo":"Teatro y Danza","lugar":"Basurtu. Aita Donostia plaza","fecha_hasta":"24-12-2026"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Evento gratuito"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252037938&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Basurto - Zorroza"}]},
-			
-		{"fecha_desde":"24-12-2026","id":"1279252036704","direccion":"Santutxu. Basarrate plaza","hora":"17:00","titulo":"Santutxu. Basarrate plaza.\r\nErromeria. Dantza Plazetan. Gaztedi\r\nDantzari Taldea.","tipo":"Teatro y Danza","lugar":"Santutxu. Basarrate plaza","fecha_hasta":"24-12-2026"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Evento gratuito"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252036704&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Begoña"}]},
-			
-		{"fecha_desde":"24-12-2026","id":"1279252036405","direccion":"Txurdinaga. Artazuriña","hora":"10:30","titulo":"Txurdinaga. Artazuriña.\r\nTrikitixa kalejira \/ Pasacalles.\r\nKultur Gabonak. \u201CTrikileku\".","tipo":"Teatro y Danza","lugar":"Txurdinaga. Artazuriña","fecha_hasta":"24-12-2026"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Evento gratuito"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252036405&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Otxarkoaga - Txurdinaga"}]},
-			
-		{"fecha_desde":"24-12-2026","id":"1279252035095","direccion":"Plaza Arriaga 1 48005 Bilbao","hora":"11:00","titulo":"Umeentzako harrera \/ Recepción\r\na las niñas\/os. \u201COlentzero eta Mari\r\nDomingi\u201D. ","tipo":"Infantiles","lugar":"Teatro Arriaga","fecha_hasta":"24-12-2026"		
-			,"observaciones":"",
-		  "info":"<p>Sarrerak / Entradas:&nbsp;<a href=\"http://www.bilbaokultura.eus\" target=\"_blank\">http://www.bilbaokultura.eus</a></p>"
-		,"leyenda":[{"tipo":"Evento gratuito"},{"idioma":"Evento en euskera"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252035095&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":""}]},
-			
 		{"fecha_desde":"03-12-2026","id":"1279251644160","direccion":"Plaza Arriaga 1 48005 Bilbao","titulo":"Musikala. \u201CThe book of Mormon\u201D.\r\nZuz. \/ Dir.: David Serrano + Joan Miquel\r\nPérez.","tipo":"Música","lugar":"Teatro Arriaga","fecha_hasta":"30-12-2026"		
 			,"observaciones":"",
 		  "info":"<p><a href=\"https://www.teatroarriaga.eus/programacion/the-book-of-mormon/\" target=\"_blank\">https://www.teatroarriaga.eus/programacion/the-book-of-mormon/</a></p>"
