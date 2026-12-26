@@ -3,6 +3,81 @@
 
 	[
 			
+		{"fecha_desde":"2026-12-26","id":"1279252041115","direccion":"","hora":"19:30\/19:00","titulo":"Umorezko\r\nantzerkia \/ Teatro de humor.\r\n\u201CTr3s en casa\u201D.\r\nZuz. \/ Dir.: Gurutze Beitia.","tipo":"Antzerkia eta Dantza","lugar":"","fecha_hasta":"2026-12-30"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252041115&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
+			
+		{"fecha_desde":"2026-12-26","id":"1279252040588","direccion":"Etorbidea Abandoibarra 4 48011 Bilbao","hora":"20:00","titulo":"Kontzertua. Fito & Fitipaldis.","tipo":"Musika","lugar":"Euskalduna Jauregia. Palacio de Congresos y de la Música","fecha_hasta":"2026-12-27"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252040588&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":""}]},
+			
+		{"fecha_desde":"2026-12-26","id":"1279252039690","direccion":"Etorbidea Abandoibarra 4 48011 Bilbao","hora":"19:30","titulo":"Umorezko\r\nantzerkia \/ Teatro de humor.\r\n\u201CTr3s en casa\u201D.\r\nZuz. \/ Dir.: Gurutze Beitia.","tipo":"Antzerkia eta Dantza","lugar":"Euskalduna Jauregia. Palacio de Congresos y de la Música","fecha_hasta":"2026-12-27"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252039690&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":""}]},
+			
+		{"fecha_desde":"2026-12-26","id":"1279252039055","direccion":"Azkuna Zentroa","hora":"19:30","titulo":"Azkuna Zentroa. Antzerkia \/\r\nTeatro - Dantza. \u201CEnsueño\u201D.\r\nLa Glo Circo.","tipo":"Antzerkia eta Dantza","lugar":"Azkuna Zentroa","fecha_hasta":"2026-12-26"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Doako jarduera"},{"idioma":"Saioa gaztelaniaz"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252039055&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":"Abando"}]},
+			
+		{"fecha_desde":"2026-12-26","id":"1279252044017","direccion":"Kalea Done Bikendi 2 48001 Bilbao","hora":"22:00","titulo":"Kafe Antzokia. Kontzertua.\r\nMikel Urdangarin.","tipo":"Musika","lugar":"Kafe Antzokia","fecha_hasta":"2026-12-26"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Euskarazko jarduera"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252044017&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":""}]},
+			
+		{"fecha_desde":"2026-12-26","id":"1279252043505","direccion":"Kalea Ibañez de Bilbao 26 48009 Bilbao","hora":"21:00","titulo":"Azkena Aretoa. Kontzertua.\r\nEl Capitán Elefante + Silicone Head.","tipo":"Musika","lugar":"Sala Azkena","fecha_hasta":"2026-12-26"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252043505&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":""}]},
+			
+		{"fecha_desde":"2026-12-26","id":"1279252043069","direccion":"Kaia Mesedeetako 1 48003 Bilbao","hora":"21:30","titulo":"Kontzertua. Mikel Renteria + The WOP Band.","tipo":"Musika","lugar":"Bilborock","fecha_hasta":"2026-12-26"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252043069&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":""}]},
+			
+		{"fecha_desde":"2026-12-26","id":"1279252042493","direccion":"Jazzon Aretoa","hora":"20:00","titulo":"Jazzon Aretoa. \u201CJam\r\nsession\u201D. Bilbaina Jazz Club. BJC. Bilbi\r\nSwing band.","tipo":"Musika","lugar":"Jazzon Aretoa","fecha_hasta":"2026-12-26"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252042493&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":"Ibaiondo"}]},
+			
+		{"fecha_desde":"2026-12-26","id":"1279252042093","direccion":"Altamira","hora":"20:00","titulo":"Altamira. Kalejira \/\r\nPasacalles. Dantza Plazetan. Irutasun\r\nDantzari Taldea.","tipo":"Antzerkia eta Dantza","lugar":"Altamira","fecha_hasta":"2026-12-26"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Doako jarduera"},{"idioma":"Saioa gaztelaniaz"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252042093&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":"Basurto - Zorroza"}]},
+			
+		{"fecha_desde":"2026-12-26","id":"1279252041537","direccion":"Zazpikale. Santiago plaza","hora":"20:00","titulo":"Zazpikale. Santiago\r\nplaza. Erromeria. Dantza Plazetan.\r\nSalbatzaile Dantza Taldea.","tipo":"Antzerkia eta Dantza","lugar":"Zazpikale. Santiago plaza","fecha_hasta":"2026-12-26"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Doako jarduera"},{"idioma":"Saioa gaztelaniaz"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252041537&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":"Ibaiondo"}]},
+			
+		{"fecha_desde":"2026-12-26","id":"1279252034213","direccion":"","hora":"19:30\/20:30","titulo":"Magia. \u201CTempo\u201D. Dakris. \/ Umorezko bakarrizketa \/\r\nMonólogo de humor.\r\n\u201CDivorciarse a los 40\u201D. Diego Arjona.","tipo":"Antzerkia eta Dantza","lugar":"","fecha_hasta":"2026-12-26"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252034213&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
+			
 		{"fecha_desde":"2026-12-03","id":"1279251644398","direccion":"Plaza Arriaga 1 48005 Bilbao","titulo":"Musikala. \u201CThe book of Mormon\u201D.\r\nZuz. \/ Dir.: David Serrano + Joan Miquel\r\nPérez.","tipo":"Musika","lugar":"Teatro Arriaga","fecha_hasta":"2026-12-30"		
 			,"observaciones":"",
 		  "info":"<p><a href=\"https://www.teatroarriaga.eus/programacion/the-book-of-mormon/\" target=\"_blank\">https://www.teatroarriaga.eus/programacion/the-book-of-mormon/</a></p>"
