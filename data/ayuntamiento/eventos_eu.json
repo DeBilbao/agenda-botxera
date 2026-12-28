@@ -3,12 +3,26 @@
 
 	[
 			
-		{"fecha_desde":"2026-12-27","id":"1279252048357","direccion":"Santutxu. San Francisco de Paula parrokia - San Francisquito","hora":"19:00","titulo":"Kontzertu korala. Gabonetako\r\nabesbatza kontzertuak \/ Conciertos\r\ncorales de Navidad. Ars Canticum\r\nAbesbatza + Musicum Ensemble\r\nOrkestra. \u2018","tipo":"Musika","lugar":"Santutxu. San Francisco de Paula parrokia - San Francisquito","fecha_hasta":"2026-12-27"		
+		{"fecha_desde":"2026-12-28","id":"1279252053600","direccion":"Etorbidea Abandoibarra 4 48011 Bilbao","hora":"19:00","titulo":"Gala eta\r\nsaria \/ Gala y premio. \u201CBilbao es\r\nballet\u201D. Laura Pérez + Juanjo Carazo +\r\nOihana Legorburu + Angelo Morgillo.","tipo":"Sari eta lehiaketak","lugar":"Euskalduna Jauregia. Palacio de Congresos y de la Música","fecha_hasta":"2026-12-28"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252053600&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":""}]},
+			
+		{"fecha_desde":"2026-12-28","id":"1279252051185","direccion":"Bidebarrieta Kulturgunea","hora":"19:00","titulo":"Liburuaren aurkezpena \/\r\nPresentación del libro. \u201CTodas las\r\nnoches, todas las ciudades\u201D. Dolores\r\nRedondo. Gonbidapena beharrezkoa\r\nda \/ Necesaria la invitación. \/ Topaketa \/ Encuentro. \u201CHaurtzaro\r\neta gaztaroko oroitzapenak \/\r\nRecuerdos de niñez y de mocedad\u201D.\r\nAsociación Unamuno elkartea.","tipo":"Jardunaldia, Hitzaldia eta Kongresua","lugar":"Bidebarrieta Kulturgunea","fecha_hasta":"2026-12-29"		
 			,"observaciones":"",
 		  "info":""
 		,"leyenda":[{"tipo":"Doako jarduera"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252048357&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Begoña"}]},
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252051185&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":"Ibaiondo"}]},
+			
+		{"fecha_desde":"2026-12-28","id":"1279252048937","direccion":"Basurtu. Inmaculada Concepción Eliza","hora":"20:00","titulo":"Basurtu. Inmaculada\r\nConcepción Eliza. Kontzertu korala.\r\nGabonetako abesbatza kontzertuak\r\n\/ Conciertos corales de Navidad. Ad\r\nLibitum Abesbatza + Deustoarrak.","tipo":"Musika","lugar":"Basurtu. Inmaculada Concepción Eliza","fecha_hasta":"2026-12-28"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Doako jarduera"},{"idioma":"Saioa gaztelaniaz"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252048937&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":"Basurto - Zorroza"}]},
 			
 		{"fecha_desde":"2026-12-27","id":"1279252047881","direccion":"Azkuna Zentroa","hora":"18:30","titulo":"Antzerkia \/ Teatro - Dantza. \u201CAlai familian\u201D. Lasala.","tipo":"Haurrentzako Ekitaldiak","lugar":"Azkuna Zentroa","fecha_hasta":"2026-12-28"		
 			,"observaciones":"",
@@ -23,38 +37,11 @@
 		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
 				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252047329&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
 			
-		{"fecha_desde":"2026-12-27","id":"1279252046488","direccion":"","hora":"12:30\/19:00","titulo":"Umorezko bakarrizketa \/\r\nMonólogo de humor. \u201CAcojonado\u201D.\r\nMiguel Miguel. \/ Umorezko bakarrizketa \/\r\nMonólogo de humor. \u201CSirviendo\r\ncomedia\u201D. Eva Cabezas.","tipo":"Antzerkia eta Dantza","lugar":"","fecha_hasta":"2026-12-27"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252046488&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
-			
-		{"fecha_desde":"2026-12-27","id":"1279252044451","direccion":"Kalea Done Bikendi 2 48001 Bilbao","hora":"19:00","titulo":"Kontzertua. McEnroe.","tipo":"Musika","lugar":"Kafe Antzokia","fecha_hasta":"2026-12-27"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252044451&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":""}]},
-			
 		{"fecha_desde":"2026-12-26","id":"1279252041115","direccion":"","hora":"19:30\/19:00","titulo":"Umorezko\r\nantzerkia \/ Teatro de humor.\r\n\u201CTr3s en casa\u201D.\r\nZuz. \/ Dir.: Gurutze Beitia.","tipo":"Antzerkia eta Dantza","lugar":"","fecha_hasta":"2026-12-30"		
 			,"observaciones":"",
 		  "info":""
 		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
 				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252041115&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
-			
-		{"fecha_desde":"2026-12-26","id":"1279252040588","direccion":"Etorbidea Abandoibarra 4 48011 Bilbao","hora":"20:00","titulo":"Kontzertua. Fito & Fitipaldis.","tipo":"Musika","lugar":"Euskalduna Jauregia. Palacio de Congresos y de la Música","fecha_hasta":"2026-12-27"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252040588&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":""}]},
-			
-		{"fecha_desde":"2026-12-26","id":"1279252039690","direccion":"Etorbidea Abandoibarra 4 48011 Bilbao","hora":"19:30","titulo":"Umorezko\r\nantzerkia \/ Teatro de humor.\r\n\u201CTr3s en casa\u201D.\r\nZuz. \/ Dir.: Gurutze Beitia.","tipo":"Antzerkia eta Dantza","lugar":"Euskalduna Jauregia. Palacio de Congresos y de la Música","fecha_hasta":"2026-12-27"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252039690&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":""}]},
 			
 		{"fecha_desde":"2026-12-03","id":"1279251644398","direccion":"Plaza Arriaga 1 48005 Bilbao","titulo":"Musikala. \u201CThe book of Mormon\u201D.\r\nZuz. \/ Dir.: David Serrano + Joan Miquel\r\nPérez.","tipo":"Musika","lugar":"Teatro Arriaga","fecha_hasta":"2026-12-30"		
 			,"observaciones":"",
