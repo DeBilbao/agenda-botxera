@@ -3,12 +3,46 @@
 
 	[
 			
-		{"fecha_desde":"2026-12-28","id":"1279252053600","direccion":"Etorbidea Abandoibarra 4 48011 Bilbao","hora":"19:00","titulo":"Gala eta\r\nsaria \/ Gala y premio. \u201CBilbao es\r\nballet\u201D. Laura Pérez + Juanjo Carazo +\r\nOihana Legorburu + Angelo Morgillo.","tipo":"Sari eta lehiaketak","lugar":"Euskalduna Jauregia. Palacio de Congresos y de la Música","fecha_hasta":"2026-12-28"		
+		{"fecha_desde":"2026-12-29","id":"1279252065581","direccion":"San Inazio. San Inazio eliza","hora":"20:00","titulo":"San Inazio. San Inazio eliza.\r\nKontzertu korala. Gabonetako\r\nabesbatza kontzertuak \/ Conciertos\r\ncorales de Navidad. Ars Viva.","tipo":"Musika","lugar":"San Inazio. San Inazio eliza","fecha_hasta":"2026-12-29"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Doako jarduera"},{"idioma":"Saioa gaztelaniaz"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252065581&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":"Deusto"}]},
+			
+		{"fecha_desde":"2026-12-29","id":"1279252065160","direccion":"La Sinsorga","hora":"19:00","titulo":"Topaketa \/\r\nEncuentro. \u201CMaría Zambrano. Filosofía\r\ny magia\u201D.","tipo":"Jardunaldia, Hitzaldia eta Kongresua","lugar":"La Sinsorga","fecha_hasta":"2026-12-29"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Doako jarduera"},{"idioma":"Saioa gaztelaniaz"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252065160&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":"Ibaiondo"}]},
+			
+		{"fecha_desde":"2026-12-29","id":"1279252063334","direccion":"Azkuna Zentroa","hora":"18:30","titulo":"Antzerkia - Txotxongiloak \/ Teatro - Titeres.\r\n\u201CZimurren artean kontukantari\u201D.\r\nLaenananaranja.","tipo":"Haurrentzako Ekitaldiak","lugar":"Azkuna Zentroa","fecha_hasta":"2026-12-29"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Euskarazko jarduera"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252063334&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":"Abando"}]},
+			
+		{"fecha_desde":"2026-12-29","id":"1279252055070","direccion":"Etorbidea Abandoibarra 4 48011 Bilbao","hora":"19:30","titulo":"Musikala.\r\n\u201CCuento de Navidad (C. Dickens)\u201D.\r\nTriana Lorite.","tipo":"Haurrentzako Ekitaldiak","lugar":"Euskalduna Jauregia. Palacio de Congresos y de la Música","fecha_hasta":"2026-12-30"		
 			,"observaciones":"",
 		  "info":""
 		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252053600&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252055070&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
 				{"distrito":""}]},
+			
+		{"fecha_desde":"2026-12-29","id":"1279252054153","direccion":"Etorbidea Abandoibarra 4 48011 Bilbao","hora":"18:00","titulo":"Magia. \u201CGlow\u201D. MAG Albert.","tipo":"Haurrentzako Ekitaldiak","lugar":"Euskalduna Jauregia. Palacio de Congresos y de la Música","fecha_hasta":"2026-12-29"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252054153&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":""}]},
+			
+		{"fecha_desde":"2026-12-29","id":"1279252061997","direccion":"","hora":"19:00","titulo":"Antzerkia \/ Teatro. \u201CLas hermanas de\r\nBuffalo Bill\u201D. Amets Bete.","tipo":"Antzerkia eta Dantza","lugar":"","fecha_hasta":"2026-12-29"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252061997&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
 			
 		{"fecha_desde":"2026-12-28","id":"1279252051185","direccion":"Bidebarrieta Kulturgunea","hora":"19:00","titulo":"Liburuaren aurkezpena \/\r\nPresentación del libro. \u201CTodas las\r\nnoches, todas las ciudades\u201D. Dolores\r\nRedondo. Gonbidapena beharrezkoa\r\nda \/ Necesaria la invitación. \/ Topaketa \/ Encuentro. \u201CHaurtzaro\r\neta gaztaroko oroitzapenak \/\r\nRecuerdos de niñez y de mocedad\u201D.\r\nAsociación Unamuno elkartea.","tipo":"Jardunaldia, Hitzaldia eta Kongresua","lugar":"Bidebarrieta Kulturgunea","fecha_hasta":"2026-12-29"		
 			,"observaciones":"",
@@ -16,20 +50,6 @@
 		,"leyenda":[{"tipo":"Doako jarduera"},{"idioma":"Saioa gaztelaniaz"}
 				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252051185&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
 				{"distrito":"Ibaiondo"}]},
-			
-		{"fecha_desde":"2026-12-28","id":"1279252048937","direccion":"Basurtu. Inmaculada Concepción Eliza","hora":"20:00","titulo":"Basurtu. Inmaculada\r\nConcepción Eliza. Kontzertu korala.\r\nGabonetako abesbatza kontzertuak\r\n\/ Conciertos corales de Navidad. Ad\r\nLibitum Abesbatza + Deustoarrak.","tipo":"Musika","lugar":"Basurtu. Inmaculada Concepción Eliza","fecha_hasta":"2026-12-28"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Doako jarduera"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252048937&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Basurto - Zorroza"}]},
-			
-		{"fecha_desde":"2026-12-27","id":"1279252047881","direccion":"Azkuna Zentroa","hora":"18:30","titulo":"Antzerkia \/ Teatro - Dantza. \u201CAlai familian\u201D. Lasala.","tipo":"Haurrentzako Ekitaldiak","lugar":"Azkuna Zentroa","fecha_hasta":"2026-12-28"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Euskarazko jarduera"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252047881&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Abando"}]},
 			
 		{"fecha_desde":"2026-12-27","id":"1279252047329","direccion":"","hora":"16:30\/19:30","titulo":"Magia. \u201CTempo\u201D. Dakris.","tipo":"Antzerkia eta Dantza","lugar":"","fecha_hasta":"2026-12-30"		
 			,"observaciones":"",
@@ -56,13 +76,6 @@
 		,"leyenda":[{"tipo":"Doako jarduera"},{"idioma":"Saio elebiduna (euskara eta gaztelania)"}
 				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279251758712&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
 				{"distrito":"Bilbao"}]},
-			
-		{"fecha_desde":"2026-07-09","id":"1279249493505","direccion":"Plaza Unamuno Miguel 4 48006 Bilbao","titulo":"EUSKAL MUSEOA. Ra Asensi. \u201DUhinak\u201D.","tipo":"Erakusketak","lugar":"Museo Vasco","fecha_hasta":"2026-12-28"		
-			,"observaciones":"<p><span class=\"negrita\">Ibiltarien Sarea</span>, bizitza osasuntsu bizi nahi duten&nbsp;18 urtetik gorako bilbotarrentzako osasun sustapeneko programa bat da.</p><p>Begirale batek,ibiltarien gaitasunaren arabera, ibilaldiaren erritmoa eta intentsitatea markatuko du, bere laguntza eskainiz ibilaldi osoan.</p><p>Ez da beharrezkoa aldez aurretik izena ematea, egutegian agertzen den leku eta orduan egotearekin nahikoa da.</p>",
-		  "info":""
-		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279249493505&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":""}]},
 			
 		{"fecha_desde":"2026-06-16","id":"1279249497271","direccion":"Alameda Mazarredo, 33","titulo":"ALKAR CONTEMPORARY. Elena Aitzkoa + Juan Muñoz + Anselm\r\nKiefer... \u201DOn Being human\u201D. ","tipo":"Erakusketak","lugar":"Alameda Mazarredo, 33","fecha_hasta":"2026-12-31"		
 			,"observaciones":"<p><span class=\"negrita\">Ibiltarien Sarea</span>, bizitza osasuntsu bizi nahi duten&nbsp;18 urtetik gorako bilbotarrentzako osasun sustapeneko programa bat da.</p><p>Begirale batek,ibiltarien gaitasunaren arabera, ibilaldiaren erritmoa eta intentsitatea markatuko du, bere laguntza eskainiz ibilaldi osoan.</p><p>Ez da beharrezkoa aldez aurretik izena ematea, egutegian agertzen den leku eta orduan egotearekin nahikoa da.</p>",
