@@ -3,89 +3,36 @@
 
 	[
 			
-		{"fecha_desde":"2026-12-30","id":"1279252066585","direccion":"Indautxu. El Carmen Eliza","hora":"20:00","titulo":"Indautxu. El Carmen Eliza.\r\nKontzertu korala. Gabonetako\r\nabesbatza kontzertuak \/ Conciertos\r\ncorales de Navidad. Coro Rossini.","tipo":"Musika","lugar":"Indautxu. El Carmen Eliza","fecha_hasta":"2026-12-30"		
+		{"fecha_desde":"2026-12-31","id":"1279252066995","direccion":"Deustu. Luzarra","hora":"11:30","titulo":"Deustu. Luzarra. Erraldoien\r\nkalejira \/ Pasacalles de gigantes.\r\nDantza Plazetan. Ondalan Erraldoien\r\nKonpartsa.","tipo":"Antzerkia eta Dantza","lugar":"Deustu. Luzarra","fecha_hasta":"2026-12-31"		
 			,"observaciones":"",
 		  "info":""
 		,"leyenda":[{"tipo":"Doako jarduera"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252066585&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Abando"}]},
-			
-		{"fecha_desde":"2026-12-30","id":"1279252066080","direccion":"","hora":"20:00","titulo":"Topaketa \/ Encuentro. \u201CEl cerebro\r\noptimista\u201D. Dr. Mikel Alonso.","tipo":"Jardunaldia, Hitzaldia eta Kongresua","lugar":"","fecha_hasta":"2026-12-30"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252066080&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
-			
-		{"fecha_desde":"2026-12-30","id":"1279252063724","direccion":"Azkuna Zentroa","hora":"18:30","titulo":"Antzerkia \/\r\nTeatro. \u201CSemaforoa\u201D.\r\nLogela multimedia.","tipo":"Haurrentzako Ekitaldiak","lugar":"Azkuna Zentroa","fecha_hasta":"2026-12-30"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Euskarazko jarduera"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252063724&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Abando"}]},
-			
-		{"fecha_desde":"2026-12-30","id":"1279252055923","direccion":"Etorbidea Abandoibarra 4 48011 Bilbao","hora":"19:30","titulo":"Kontzertu\r\nsinfonikoa.\r\n\u201CF. Mendelssohn + JC Arriaga + L. van\r\nBeethoven\u201D. Lorea López (sopranoa) +\r\nEuskal Herriko Gazte Orkestra (EGO).\r\nZuz. \/ Dir.: Iker Sánchez.","tipo":"Musika","lugar":"Euskalduna Jauregia. Palacio de Congresos y de la Música","fecha_hasta":"2026-12-30"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252055923&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":""}]},
-			
-		{"fecha_desde":"2026-12-29","id":"1279252055070","direccion":"Etorbidea Abandoibarra 4 48011 Bilbao","hora":"19:30","titulo":"Musikala.\r\n\u201CCuento de Navidad (C. Dickens)\u201D.\r\nTriana Lorite.","tipo":"Haurrentzako Ekitaldiak","lugar":"Euskalduna Jauregia. Palacio de Congresos y de la Música","fecha_hasta":"2026-12-30"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252055070&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":""}]},
-			
-		{"fecha_desde":"2026-12-27","id":"1279252047329","direccion":"","hora":"16:30\/19:30","titulo":"Magia. \u201CTempo\u201D. Dakris.","tipo":"Antzerkia eta Dantza","lugar":"","fecha_hasta":"2026-12-30"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252047329&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
-			
-		{"fecha_desde":"2026-12-26","id":"1279252041115","direccion":"","hora":"19:30\/19:00","titulo":"Umorezko\r\nantzerkia \/ Teatro de humor.\r\n\u201CTr3s en casa\u201D.\r\nZuz. \/ Dir.: Gurutze Beitia.","tipo":"Antzerkia eta Dantza","lugar":"","fecha_hasta":"2026-12-30"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252041115&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
-			
-		{"fecha_desde":"2026-12-03","id":"1279251644398","direccion":"Plaza Arriaga 1 48005 Bilbao","titulo":"Musikala. \u201CThe book of Mormon\u201D.\r\nZuz. \/ Dir.: David Serrano + Joan Miquel\r\nPérez.","tipo":"Musika","lugar":"Teatro Arriaga","fecha_hasta":"2026-12-30"		
-			,"observaciones":"",
-		  "info":"<p><a href=\"https://www.teatroarriaga.eus/programacion/the-book-of-mormon/\" target=\"_blank\">https://www.teatroarriaga.eus/programacion/the-book-of-mormon/</a></p>"
-		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279251644398&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":""}]},
-			
-		{"fecha_desde":"2026-12-01","programa":"www.bilbao.net_CSEMBEDTYPE_=internal&amp;_WRAPPER_=PruebaCacheo&amp;_PAGENAME_=Bilbaonet%2FBIO_Documento_FA%2FBIO_Documento&amp;_cid_=1279251757657&amp;_c_=BIO_Documento_FA&amp;_ADDITIONALPARAMS_=fp%253AmostrarTamanyo%3Dsi","id":"1279251758712","direccion":"","hora":"11:00-13:00","titulo":"Abenduko ibiltarien sarea","organiza":"Osasun eta Kontsumo Saila","tipo":"Programak","lugar":"","fecha_hasta":"2026-12-30"		
-			,"observaciones":"<p><span class=\"negrita\">Ibiltarien Sarea</span>, bizitza osasuntsu bizi nahi duten&nbsp;18 urtetik gorako bilbotarrentzako osasun sustapeneko programa bat da.</p><p>Begirale batek,ibiltarien gaitasunaren arabera, ibilaldiaren erritmoa eta intentsitatea markatuko du, bere laguntza eskainiz ibilaldi osoan.</p><p>Ez da beharrezkoa aldez aurretik izena ematea, egutegian agertzen den leku eta orduan egotearekin nahikoa da.</p>",
-		  "info":""
-		,"leyenda":[{"tipo":"Doako jarduera"},{"idioma":"Saio elebiduna (euskara eta gaztelania)"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279251758712&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Bilbao"}]},
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252066995&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":"Deusto"}]},
 			
 		{"fecha_desde":"2026-11-26","id":"1279252237306","direccion":"Azkuna Zentroa","titulo":"AZKUNA ZENTROA. Steve McCurry. \u201CIcons\u201D. Argazkilaritza \/\r\nFotografía.","tipo":"Erakusketak","lugar":"Azkuna Zentroa","fecha_hasta":"2027-03-29"		
-			,"observaciones":"<p><span class=\"negrita\">Ibiltarien Sarea</span>, bizitza osasuntsu bizi nahi duten&nbsp;18 urtetik gorako bilbotarrentzako osasun sustapeneko programa bat da.</p><p>Begirale batek,ibiltarien gaitasunaren arabera, ibilaldiaren erritmoa eta intentsitatea markatuko du, bere laguntza eskainiz ibilaldi osoan.</p><p>Ez da beharrezkoa aldez aurretik izena ematea, egutegian agertzen den leku eta orduan egotearekin nahikoa da.</p>",
+			,"observaciones":"",
 		  "info":""
 		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
 				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252237306&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
 				{"distrito":"Abando"}]},
 			
 		{"fecha_desde":"2026-10-21","id":"1279252236762","direccion":"Azkuna Zentroa","titulo":"AZKUNA ZENTROA.  Abigail Lazkoz. \u201CArkumea, erdi katu, erdi\r\ntxakur \/ Cordero, mitad gato, casi perro\u201D.","tipo":"Erakusketak","lugar":"Azkuna Zentroa","fecha_hasta":"2027-01-17"		
-			,"observaciones":"<p><span class=\"negrita\">Ibiltarien Sarea</span>, bizitza osasuntsu bizi nahi duten&nbsp;18 urtetik gorako bilbotarrentzako osasun sustapeneko programa bat da.</p><p>Begirale batek,ibiltarien gaitasunaren arabera, ibilaldiaren erritmoa eta intentsitatea markatuko du, bere laguntza eskainiz ibilaldi osoan.</p><p>Ez da beharrezkoa aldez aurretik izena ematea, egutegian agertzen den leku eta orduan egotearekin nahikoa da.</p>",
+			,"observaciones":"",
 		  "info":""
 		,"leyenda":[{"tipo":"Doako jarduera"},{"idioma":"Saioa gaztelaniaz"}
 				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252236762&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
 				{"distrito":"Abando"}]},
 			
 		{"fecha_desde":"2026-06-16","id":"1279249497271","direccion":"Alameda Mazarredo, 33","titulo":"ALKAR CONTEMPORARY. Elena Aitzkoa + Juan Muñoz + Anselm\r\nKiefer... \u201DOn Being human\u201D. ","tipo":"Erakusketak","lugar":"Alameda Mazarredo, 33","fecha_hasta":"2026-12-31"		
-			,"observaciones":"<p><span class=\"negrita\">Ibiltarien Sarea</span>, bizitza osasuntsu bizi nahi duten&nbsp;18 urtetik gorako bilbotarrentzako osasun sustapeneko programa bat da.</p><p>Begirale batek,ibiltarien gaitasunaren arabera, ibilaldiaren erritmoa eta intentsitatea markatuko du, bere laguntza eskainiz ibilaldi osoan.</p><p>Ez da beharrezkoa aldez aurretik izena ematea, egutegian agertzen den leku eta orduan egotearekin nahikoa da.</p>",
+			,"observaciones":"",
 		  "info":"<p><a href=\"http://www.alkarcontemporary.com\" target=\"_blank\">http://www.alkarcontemporary.com</a></p>"
 		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
 				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279249497271&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
 				{"distrito":"Abando"}]},
 			
 		{"fecha_desde":"2026-01-01","id":"1279246097045","direccion":"ALEA Elkartea","hora":"18:00. Astelehenetik ostegunera \/ De lunes a jueves  ","titulo":"EL ESPÍRITU DE LA ALHÓNDIGA. TAILERRAK. ALEA elkartea. Literatura sorkuntza eta irakurketa kluba.","tipo":"Ikastaroak, Bekak, Tailerrak","lugar":"ALEA Elkartea","fecha_hasta":"2026-12-31"		
-			,"observaciones":"<p><span class=\"negrita\">Ibiltarien Sarea</span>, bizitza osasuntsu bizi nahi duten&nbsp;18 urtetik gorako bilbotarrentzako osasun sustapeneko programa bat da.</p><p>Begirale batek,ibiltarien gaitasunaren arabera, ibilaldiaren erritmoa eta intentsitatea markatuko du, bere laguntza eskainiz ibilaldi osoan.</p><p>Ez da beharrezkoa aldez aurretik izena ematea, egutegian agertzen den leku eta orduan egotearekin nahikoa da.</p>",
+			,"observaciones":"",
 		  "info":"<p><a href=\"http://www.elespiritudelaalhondiga.es\" target=\"_blank\">http://www.elespiritudelaalhondiga.es</a>&nbsp;</p>"
 		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
 				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279246097045&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[

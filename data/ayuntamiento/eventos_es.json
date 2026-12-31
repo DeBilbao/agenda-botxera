@@ -3,89 +3,36 @@
 
 	[
 			
-		{"fecha_desde":"30-12-2026","id":"1279252066362","direccion":"Indautxu. El Carmen Eliza","hora":"20:00","titulo":"Indautxu. El Carmen Eliza.\r\nKontzertu korala. Gabonetako\r\nabesbatza kontzertuak \/ Conciertos\r\ncorales de Navidad. Coro Rossini.","tipo":"Música","lugar":"Indautxu. El Carmen Eliza","fecha_hasta":"30-12-2026"		
+		{"fecha_desde":"31-12-2026","id":"1279252066817","direccion":"Deustu. Luzarra","hora":"11:30","titulo":"Deustu. Luzarra. Erraldoien\r\nkalejira \/ Pasacalles de gigantes.\r\nDantza Plazetan. Ondalan Erraldoien\r\nKonpartsa.","tipo":"Teatro y Danza","lugar":"Deustu. Luzarra","fecha_hasta":"31-12-2026"		
 			,"observaciones":"",
 		  "info":""
 		,"leyenda":[{"tipo":"Evento gratuito"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252066362&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Abando"}]},
-			
-		{"fecha_desde":"30-12-2026","id":"1279252065866","direccion":"","hora":"20:00","titulo":"Topaketa \/ Encuentro. \u201CEl cerebro\r\noptimista\u201D. Dr. Mikel Alonso.","tipo":"Jornada, Conferencia, Congreso","lugar":"","fecha_hasta":"30-12-2026"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252065866&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
-			
-		{"fecha_desde":"30-12-2026","id":"1279252063544","direccion":"Azkuna Zentroa","hora":"18:30","titulo":"Antzerkia \/\r\nTeatro. \u201CSemaforoa\u201D.\r\nLogela multimedia.","tipo":"Infantiles","lugar":"Azkuna Zentroa","fecha_hasta":"30-12-2026"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en euskera"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252063544&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Abando"}]},
-			
-		{"fecha_desde":"30-12-2026","id":"1279252055441","direccion":"Avenida Abandoibarra 4 48011 Bilbao","hora":"19:30","titulo":"Kontzertu\r\nsinfonikoa.\r\n\u201CF. Mendelssohn + JC Arriaga + L. van\r\nBeethoven\u201D. Lorea López (sopranoa) +\r\nEuskal Herriko Gazte Orkestra (EGO).\r\nZuz. \/ Dir.: Iker Sánchez.","tipo":"Música","lugar":"Euskalduna Jauregia. Palacio de Congresos y de la Música","fecha_hasta":"30-12-2026"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252055441&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":""}]},
-			
-		{"fecha_desde":"29-12-2026","id":"1279252054598","direccion":"Avenida Abandoibarra 4 48011 Bilbao","hora":"19:30","titulo":"Musikala.\r\n\u201CCuento de Navidad (C. Dickens)\u201D.\r\nTriana Lorite.","tipo":"Infantiles","lugar":"Euskalduna Jauregia. Palacio de Congresos y de la Música","fecha_hasta":"30-12-2026"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252054598&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":""}]},
-			
-		{"fecha_desde":"27-12-2026","id":"1279252046799","direccion":"","hora":"16:30\/19:30","titulo":"Magia. \u201CTempo\u201D. Dakris.","tipo":"Teatro y Danza","lugar":"","fecha_hasta":"30-12-2026"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252046799&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
-			
-		{"fecha_desde":"26-12-2026","id":"1279252040875","direccion":"","hora":"19:30\/19:00","titulo":"Umorezko\r\nantzerkia \/ Teatro de humor.\r\n\u201CTr3s en casa\u201D.\r\nZuz. \/ Dir.: Gurutze Beitia.","tipo":"Teatro y Danza","lugar":"","fecha_hasta":"30-12-2026"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252040875&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
-			
-		{"fecha_desde":"03-12-2026","id":"1279251644160","direccion":"Plaza Arriaga 1 48005 Bilbao","titulo":"Musikala. \u201CThe book of Mormon\u201D.\r\nZuz. \/ Dir.: David Serrano + Joan Miquel\r\nPérez.","tipo":"Música","lugar":"Teatro Arriaga","fecha_hasta":"30-12-2026"		
-			,"observaciones":"",
-		  "info":"<p><a href=\"https://www.teatroarriaga.eus/programacion/the-book-of-mormon/\" target=\"_blank\">https://www.teatroarriaga.eus/programacion/the-book-of-mormon/</a></p>"
-		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279251644160&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":""}]},
-			
-		{"fecha_desde":"01-12-2026","programa":"www.bilbao.net_CSEMBEDTYPE_=internal&amp;_WRAPPER_=PruebaCacheo&amp;_PAGENAME_=Bilbaonet%2FBIO_Documento_FA%2FBIO_Documento&amp;_cid_=1279251757394&amp;_c_=BIO_Documento_FA&amp;_ADDITIONALPARAMS_=fp%253AmostrarTamanyo%3Dsi","id":"1279251758024","direccion":"","hora":"11:00-13:00","titulo":"Red de Caminantes de diciembre","organiza":"Área de Salud y Consumo","tipo":"Programas","lugar":"","fecha_hasta":"30-12-2026"		
-			,"observaciones":"<p>La <span class=\"negrita\">Red de Caminantes</span> es un programa de promoci&oacute;n de la salud que se ofrece de una manera abierta a todos los bilba&iacute;nos y bilba&iacute;nas a partir de 18 a&ntilde;os que deseen incorporar h&aacute;bitos m&aacute;s saludables a su vida cotidiana.&nbsp;</p><p>Los caminantes ser&aacute;n guiados por un monitor/dinamizador que ajustar&aacute; el ritmo y la intensidad de la marcha a la capacidad f&iacute;sica de los participantes cada d&iacute;a.</p><p>Los/as ciudadanos/as que deseen participar no necesitan inscribirse. Tan s&oacute;lo tendr&aacute;n que personarse en la fecha y lugar indicados en el calendario mensual.</p>",
-		  "info":""
-		,"leyenda":[{"tipo":"Evento gratuito"},{"idioma":"Evento biling&uuml;e (Euskera y Castellano)"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279251758024&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Bilbao"}]},
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252066817&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":"Deusto"}]},
 			
 		{"fecha_desde":"26-11-2026","id":"1279252237201","direccion":"Azkuna Zentroa","titulo":"AZKUNA ZENTROA. Steve McCurry. \u201CIcons\u201D. Argazkilaritza \/\r\nFotografía.","tipo":"Exposiciones","lugar":"Azkuna Zentroa","fecha_hasta":"29-03-2027"		
-			,"observaciones":"<p>La <span class=\"negrita\">Red de Caminantes</span> es un programa de promoci&oacute;n de la salud que se ofrece de una manera abierta a todos los bilba&iacute;nos y bilba&iacute;nas a partir de 18 a&ntilde;os que deseen incorporar h&aacute;bitos m&aacute;s saludables a su vida cotidiana.&nbsp;</p><p>Los caminantes ser&aacute;n guiados por un monitor/dinamizador que ajustar&aacute; el ritmo y la intensidad de la marcha a la capacidad f&iacute;sica de los participantes cada d&iacute;a.</p><p>Los/as ciudadanos/as que deseen participar no necesitan inscribirse. Tan s&oacute;lo tendr&aacute;n que personarse en la fecha y lugar indicados en el calendario mensual.</p>",
+			,"observaciones":"",
 		  "info":""
 		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
 				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252237201&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
 				{"distrito":"Abando"}]},
 			
 		{"fecha_desde":"21-10-2026","id":"1279252236260","direccion":"Azkuna Zentroa","titulo":"AZKUNA ZENTROA.  Abigail Lazkoz. \u201CArkumea, erdi katu, erdi\r\ntxakur \/ Cordero, mitad gato, casi perro\u201D.","tipo":"Exposiciones","lugar":"Azkuna Zentroa","fecha_hasta":"17-01-2027"		
-			,"observaciones":"<p>La <span class=\"negrita\">Red de Caminantes</span> es un programa de promoci&oacute;n de la salud que se ofrece de una manera abierta a todos los bilba&iacute;nos y bilba&iacute;nas a partir de 18 a&ntilde;os que deseen incorporar h&aacute;bitos m&aacute;s saludables a su vida cotidiana.&nbsp;</p><p>Los caminantes ser&aacute;n guiados por un monitor/dinamizador que ajustar&aacute; el ritmo y la intensidad de la marcha a la capacidad f&iacute;sica de los participantes cada d&iacute;a.</p><p>Los/as ciudadanos/as que deseen participar no necesitan inscribirse. Tan s&oacute;lo tendr&aacute;n que personarse en la fecha y lugar indicados en el calendario mensual.</p>",
+			,"observaciones":"",
 		  "info":""
 		,"leyenda":[{"tipo":"Evento gratuito"},{"idioma":"Evento en castellano"}
 				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252236260&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
 				{"distrito":"Abando"}]},
 			
 		{"fecha_desde":"16-06-2026","id":"1279249496547","direccion":"Alameda Mazarredo, 33","titulo":"ALKAR CONTEMPORARY. Elena Aitzkoa + Juan Muñoz + Anselm\r\nKiefer... \u201DOn Being human\u201D. ","tipo":"Exposiciones","lugar":"Alameda Mazarredo, 33","fecha_hasta":"31-12-2026"		
-			,"observaciones":"<p>La <span class=\"negrita\">Red de Caminantes</span> es un programa de promoci&oacute;n de la salud que se ofrece de una manera abierta a todos los bilba&iacute;nos y bilba&iacute;nas a partir de 18 a&ntilde;os que deseen incorporar h&aacute;bitos m&aacute;s saludables a su vida cotidiana.&nbsp;</p><p>Los caminantes ser&aacute;n guiados por un monitor/dinamizador que ajustar&aacute; el ritmo y la intensidad de la marcha a la capacidad f&iacute;sica de los participantes cada d&iacute;a.</p><p>Los/as ciudadanos/as que deseen participar no necesitan inscribirse. Tan s&oacute;lo tendr&aacute;n que personarse en la fecha y lugar indicados en el calendario mensual.</p>",
+			,"observaciones":"",
 		  "info":"<p><a href=\"http://www.alkarcontemporary.com\" target=\"_blank\">http://www.alkarcontemporary.com</a></p>"
 		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
 				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279249496547&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
 				{"distrito":"Abando"}]},
 			
 		{"fecha_desde":"01-01-2026","id":"1279246096311","direccion":"ALEA Elkartea","hora":"18:00. Astelehenetik ostegunera \/ De lunes a jueves  ","titulo":"EL ESPÍRITU DE LA ALHÓNDIGA. TAILERRAK \/ TALLERES. ALEA elkartea. Literatura sorkuntza eta irakurketa kluba \/ Creación literaria y club de\r\nlectura.","tipo":"Cursos, Becas, Talleres","lugar":"ALEA Elkartea","fecha_hasta":"31-12-2026"		
-			,"observaciones":"<p>La <span class=\"negrita\">Red de Caminantes</span> es un programa de promoci&oacute;n de la salud que se ofrece de una manera abierta a todos los bilba&iacute;nos y bilba&iacute;nas a partir de 18 a&ntilde;os que deseen incorporar h&aacute;bitos m&aacute;s saludables a su vida cotidiana.&nbsp;</p><p>Los caminantes ser&aacute;n guiados por un monitor/dinamizador que ajustar&aacute; el ritmo y la intensidad de la marcha a la capacidad f&iacute;sica de los participantes cada d&iacute;a.</p><p>Los/as ciudadanos/as que deseen participar no necesitan inscribirse. Tan s&oacute;lo tendr&aacute;n que personarse en la fecha y lugar indicados en el calendario mensual.</p>",
+			,"observaciones":"",
 		  "info":"<p><a href=\"http://www.elespiritudelaalhondiga.es\" target=\"_blank\">http://www.elespiritudelaalhondiga.es</a>&nbsp;</p>"
 		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
 				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279246096311&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
