@@ -3,13 +3,6 @@
 
 	[
 			
-		{"fecha_desde":"2026-12-31","id":"1279252066995","direccion":"Deustu. Luzarra","hora":"11:30","titulo":"Deustu. Luzarra. Erraldoien\r\nkalejira \/ Pasacalles de gigantes.\r\nDantza Plazetan. Ondalan Erraldoien\r\nKonpartsa.","tipo":"Antzerkia eta Dantza","lugar":"Deustu. Luzarra","fecha_hasta":"2026-12-31"		
-			,"observaciones":"",
-		  "info":""
-		,"leyenda":[{"tipo":"Doako jarduera"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252066995&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Deusto"}]},
-			
 		{"fecha_desde":"2026-11-26","id":"1279252237306","direccion":"Azkuna Zentroa","titulo":"AZKUNA ZENTROA. Steve McCurry. \u201CIcons\u201D. Argazkilaritza \/\r\nFotografía.","tipo":"Erakusketak","lugar":"Azkuna Zentroa","fecha_hasta":"2027-03-29"		
 			,"observaciones":"",
 		  "info":""
@@ -22,74 +15,4 @@
 		  "info":""
 		,"leyenda":[{"tipo":"Doako jarduera"},{"idioma":"Saioa gaztelaniaz"}
 				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252236762&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Abando"}]},
-			
-		{"fecha_desde":"2026-06-16","id":"1279249497271","direccion":"Alameda Mazarredo, 33","titulo":"ALKAR CONTEMPORARY. Elena Aitzkoa + Juan Muñoz + Anselm\r\nKiefer... \u201DOn Being human\u201D. ","tipo":"Erakusketak","lugar":"Alameda Mazarredo, 33","fecha_hasta":"2026-12-31"		
-			,"observaciones":"",
-		  "info":"<p><a href=\"http://www.alkarcontemporary.com\" target=\"_blank\">http://www.alkarcontemporary.com</a></p>"
-		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279249497271&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Abando"}]},
-			
-		{"fecha_desde":"2026-01-01","id":"1279246097045","direccion":"ALEA Elkartea","hora":"18:00. Astelehenetik ostegunera \/ De lunes a jueves  ","titulo":"EL ESPÍRITU DE LA ALHÓNDIGA. TAILERRAK. ALEA elkartea. Literatura sorkuntza eta irakurketa kluba.","tipo":"Ikastaroak, Bekak, Tailerrak","lugar":"ALEA Elkartea","fecha_hasta":"2026-12-31"		
-			,"observaciones":"",
-		  "info":"<p><a href=\"http://www.elespiritudelaalhondiga.es\" target=\"_blank\">http://www.elespiritudelaalhondiga.es</a>&nbsp;</p>"
-		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saioa gaztelaniaz"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279246097045&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Abando"}]},
-			
-		{"fecha_desde":"2026-01-01","id":"1279246054194","direccion":"Artxandako Funikularra ","titulo":"Artxandako Funikularra. ","tipo":"Ikastaroak, Bekak, Tailerrak","lugar":"Artxandako Funikularra ","fecha_hasta":"2026-12-31"		
-			,"observaciones":"<p>Primer s&aacute;bado del mes en castellano, 10:00.</p><p>Euskarazko taldeekin adostuko da data eta ordua.</p>",
-		  "info":"<p>Informazioa + Erreserbak: 94 401 00 10 / 010</p>"
-		,"leyenda":[{"tipo":"Doako jarduera"},{"idioma":"Euskarazko jarduera"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279246054194&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Uribarri"}]},
-			
-		{"fecha_desde":"2026-01-01","id":"1279246054578","direccion":"Bilboko Udal","titulo":"Udaletxerako bisita gidatuak. ","tipo":"Haurrentzako Ekitaldiak","lugar":"Bilboko Udal","fecha_hasta":"2026-12-31"		
-			,"observaciones":"<p>Primer s&aacute;bado del mes en castellano, 10:00.</p><p>Euskarazko taldeekin adostuko da data eta ordua.</p>",
-		  "info":"<p>Erreserbak:</p><p><a href=\"http://www.bilbao.eus\" target=\"_blank\">http://www.bilbao.eus</a></p><p>944204354</p><p>&nbsp;</p><p>&nbsp;</p>"
-		,"leyenda":[{"tipo":"Doako jarduera"},{"idioma":"Euskarazko jarduera"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279246054578&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Uribarri"}]},
-			
-		{"fecha_desde":"2026-01-01","id":"1279246060420","direccion":"Kaia Sota Ramon de la 1 48011 Bilbao","hora":"21:00. Ostiral eta larunbatetan \/ Los viernes y sábados. ","titulo":"Ikuskizuna. Carola garabia. Argi eta soinu ikuskizuna.","tipo":"Ikastaroak, Bekak, Tailerrak","lugar":"Itsasmuseum Bilbao","fecha_hasta":"2026-12-31"		
-			,"observaciones":"<p>Primer s&aacute;bado del mes en castellano, 10:00.</p><p>Euskarazko taldeekin adostuko da data eta ordua.</p>",
-		  "info":"<p><a href=\"http://www.itsasmuseum.eus\" target=\"_blank\">http://www.itsasmuseum.eus</a></p>"
-		,"leyenda":[{"tipo":"Doako jarduera"},{"idioma":"Euskarazko jarduera"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279246060420&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":""}]},
-			
-		{"fecha_desde":"2026-01-01","id":"1279246024789","direccion":"Kaia Sota Ramon de la 1 48011 Bilbao","hora":"17:00. Larunbatetan \/ Sábados: 11:30","titulo":"ERAIN, erriberako aroztegia. Bisita gidatuak. ","tipo":"Ikastaroak, Bekak, Tailerrak","lugar":"Itsasmuseum Bilbao","fecha_hasta":"2026-12-31"		
-			,"observaciones":"<p>Primer s&aacute;bado del mes en castellano, 10:00.</p><p>Euskarazko taldeekin adostuko da data eta ordua.</p>",
-		  "info":"<p><a href=\"http://www.itsasmuseum.eus\" target=\"_blank\">http://www.itsasmuseum.eus</a></p><p>&nbsp;</p>"
-		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saio elebiduna (euskara eta gaztelania)"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279246024789&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":""}]},
-			
-		{"fecha_desde":"2026-01-01","id":"1279246022168","direccion":"Kaia Sota Ramon de la 1 48011 Bilbao","hora":"11:30","titulo":"Gabarra Athletic. Bisita gidatuak.","tipo":"Ikastaroak, Bekak, Tailerrak","lugar":"Itsasmuseum Bilbao","fecha_hasta":"2026-12-31"		
-			,"observaciones":"<p>Primer s&aacute;bado del mes en castellano, 10:00.</p><p>Euskarazko taldeekin adostuko da data eta ordua.</p>",
-		  "info":"<p><a href=\"http://www.itsasmuseum.eus\" target=\"_blank\">http://www.itsasmuseum.eus</a></p><p>&nbsp;</p>"
-		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Saio elebiduna (euskara eta gaztelania)"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279246022168&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":""}]},
-			
-		{"fecha_desde":"2026-01-01","id":"1279246094434","direccion":"Euskararen Etxea","titulo":"Bisita gidatuak. Euskararen Interpretazio Zentroa.\r\n","tipo":"Ikastaroak, Bekak, Tailerrak","lugar":"Euskararen Etxea","fecha_hasta":"2026-12-31"		
-			,"observaciones":"<p>- Euskeraz: astelehenetan, ostegunetan eta larunbatetan.<br />- En castellano: martes, mi&eacute;rcoles y s&aacute;bados.</p>",
-		  "info":"<p><a href=\"http://www.euskararenetxea.eus\" target=\"_blank\">http://www.euskararenetxea.eus</a>&nbsp;-- 94 402 80 81</p>"
-		,"leyenda":[{"tipo":"Doako jarduera"},{"idioma":"Euskarazko jarduera"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279246094434&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":"Deusto"}]},
-			
-		{"fecha_desde":"2026-01-01","id":"1279246059239","direccion":"Kaia Sota Ramon de la 1 48011 Bilbao","titulo":"\"Scape Room\". Isasmuseum Bilbao. Bilbao 1803 Scape Room.","tipo":"Ikastaroak, Bekak, Tailerrak","lugar":"Itsasmuseum Bilbao","fecha_hasta":"2026-12-31"		
-			,"observaciones":"<p>Ostiraletan, larunbatetan eta igandeetan / Viernes, s&aacute;bado y domingos</p>",
-		  "info":"<p>94 608 55 00 --&nbsp;<a href=\"http://www.itsasmuseum.eus\" target=\"_blank\">http://www.itsasmuseum.eus</a></p>"
-		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Euskarazko jarduera"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279246059239&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":""}]},
-			
-		{"fecha_desde":"2022-01-01","id":"1279239720948","direccion":"Kaia Sota Ramon de la 1 48011 Bilbao","titulo":"Scape Room. Isasmuseum Bilbao. Bilbao 1803 Scape Room.","tipo":"Ikastaroak, Bekak, Tailerrak","lugar":"Itsasmuseum Bilbao","fecha_hasta":"2026-12-31"		
-			,"observaciones":"<p>Ostiraletan, larunbatetan eta igandeetan / Viernes, s&aacute;bado y domingos</p>",
-		  "info":"<p>94 608 55 00 --&nbsp;<a href=\"http://www.itsasmuseum.eus\" target=\"_blank\">http://www.itsasmuseum.eus</a></p>"
-		,"leyenda":[{"tipo":"Saio ordaindua"},{"idioma":"Euskarazko jarduera"}
-				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279239720948&amp;language=eu&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
-				{"distrito":""}]}]
+				{"distrito":"Abando"}]}]
