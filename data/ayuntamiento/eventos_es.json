@@ -3,6 +3,58 @@
 
 	[
 			
+		{"fecha_desde":"02-01-2027","id":"1279252192388","direccion":"Calle San Vicente 2 48001 Bilbao","hora":"23:59","titulo":"Kontzertua. Stereorocks. Extre + Erlo + Zelaia.","tipo":"Música","lugar":"Kafe Antzokia","fecha_hasta":"02-01-2027"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252192388&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":""}]},
+			
+		{"fecha_desde":"02-01-2027","id":"1279252192039","direccion":"La Sinsorga. Askao, 9","hora":"21:00","titulo":"Kabareta. Las Fellini.","tipo":"Teatro y Danza","lugar":"La Sinsorga. Askao, 9","fecha_hasta":"02-01-2027"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252192039&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":"Ibaiondo"}]},
+			
+		{"fecha_desde":"02-01-2027","id":"1279252188101","direccion":"Muelle Merced de la 1 48003 Bilbao","hora":"21:00","titulo":"Ikuskizuna \/\r\nEspectáculo. \u201CSeñoras en la sombra\u201D.\r\nYogurinha Vorova + Nenita Danger +\r\nGlenda Galore + Agnes La Sucia.","tipo":"Teatro y Danza","lugar":"Bilborock","fecha_hasta":"02-01-2027"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252188101&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":""}]},
+			
+		{"fecha_desde":"02-01-2027","id":"1279252187339","direccion":"","hora":"20:30","titulo":"Antzerkia \/ Teatro. \u201C3 en impro\u201D. Impro impar.","tipo":"Teatro y Danza","lugar":"","fecha_hasta":"02-01-2027"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252187339&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
+			
+		{"fecha_desde":"02-01-2027","id":"1279252184984","direccion":"","hora":"19:30\/19:00","titulo":"Antzerkia \/\r\nTeatro. \u201CLa Virgen del Rocío se parece\r\nporque se lo ha indicado su psicóloga\u201D.\r\nZuz. \/ Dir.: Laura Ortega.","tipo":"Teatro y Danza","lugar":"","fecha_hasta":"03-01-2027"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252184984&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
+			
+		{"fecha_desde":"02-01-2027","id":"1279252178050","direccion":"","hora":"Día 2 y 3, 16:30\/19:30. Día 4, 12:00","titulo":"Magia. \u201CTempo\u201D. Dakris.","tipo":"Teatro y Danza","lugar":"","fecha_hasta":"04-01-2027"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252178050&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
+			
+		{"fecha_desde":"02-01-2027","id":"1279252177497","direccion":"Calle Iparraguirre 55 48010 Bilbao","hora":"12:00\/17:00","titulo":"Zinema. Zinetxiki zinemaldia.","tipo":"Infantiles","lugar":"Benedicto Bilbao Museoa","fecha_hasta":"03-01-2027"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en castellano"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252177497&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento","distritos":[
+				{"distrito":""}]},
+			
+		{"fecha_desde":"02-01-2027","id":"1279252175698","direccion":"","hora":"12:00\/18:00","titulo":"Antzerkia \/ Teatro. \u201CGutarrak: denok dugu lekua\u201D.\r\nGaztelerazko azpitituluak \/\r\nSubtítulos en castellano.","tipo":"Infantiles","lugar":"","fecha_hasta":"10-01-2027"		
+			,"observaciones":"",
+		  "info":""
+		,"leyenda":[{"tipo":"Evento de pago"},{"idioma":"Evento en euskera"}
+				],"parametros":"http://www.bilbao.net/cs/Satellite?c=BIO_Evento_FA&amp;cid=1279252175698&amp;language=es&amp;pageid=1272990243152&amp;pagename=Bilbaonet/BIO_Evento_FA/BIO_Evento"},
+			
 		{"fecha_desde":"26-11-2026","id":"1279252237201","direccion":"Azkuna Zentroa","titulo":"AZKUNA ZENTROA. Steve McCurry. \u201CIcons\u201D. Argazkilaritza \/\r\nFotografía.","tipo":"Exposiciones","lugar":"Azkuna Zentroa","fecha_hasta":"29-03-2027"		
 			,"observaciones":"",
 		  "info":""
